@@ -1,0 +1,14 @@
+{
+  "name": "airbiz-secure-starter",
+  "private": true,
+  "packageManager": "pnpm@10.33.0",
+  "scripts": {
+    "dev:web": "pnpm --filter web dev",
+    "dev:api": "pnpm --filter api start:dev",
+    "build": "pnpm -r build",
+    "lint": "pnpm -r lint",
+    "db:generate": "pnpm --dir prisma run generate",
+    "db:migrate": "pnpm --dir prisma run migrate",
+    "db:studio": "pnpm --dir prisma run studio"
+  }
+}

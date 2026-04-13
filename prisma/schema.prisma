@@ -1,0 +1,196 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  OWNER
+  ADMIN
+  DISPATCHER
+  TECHNICIAN
+  ACCOUNTANT
+}
+
+enum JobStatus {
+  SCHEDULED
+  EN_ROUTE
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+enum InvoiceStatus {
+  DRAFT
+  ISSUED
+  PAID
+  VOID
+  OVERDUE
+}
+
+enum PaymentMethod {
+  CASH
+  TRANSFER
+  PROMPTPAY
+  CARD
+}
+
+model Branch {
+  id          String     @id @default(cuid())
+  name        String
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  users       User[]
+  customers   Customer[]
+  jobs        Job[]
+}
+
+model User {
+  id              String      @id @default(cuid())
+  branchId        String
+  fullName        String
+  email           String      @unique
+  passwordHash    String
+  role            UserRole
+  mfaEnabled      Boolean     @default(false)
+  isActive        Boolean     @default(true)
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+  branch          Branch      @relation(fields: [branchId], references: [id])
+  assignedJobs    Job[]       @relation("TechnicianJobs")
+  auditLogs       AuditLog[]
+}
+
+model Customer {
+  id              String         @id @default(cuid())
+  branchId        String
+  fullName        String
+  phone           String
+  email           String?
+  lineUserId      String?
+  marketingOptIn  Boolean        @default(false)
+  notes           String?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  branch          Branch         @relation(fields: [branchId], references: [id])
+  locations       ServiceLocation[]
+  units           AirconUnit[]
+  jobs            Job[]
+}
+
+model ServiceLocation {
+  id              String      @id @default(cuid())
+  customerId      String
+  label           String
+  addressLine1    String
+  addressLine2    String?
+  district        String?
+  province        String?
+  postalCode      String?
+  latitude        Decimal?
+  longitude       Decimal?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+  customer        Customer    @relation(fields: [customerId], references: [id])
+  units           AirconUnit[]
+  jobs            Job[]
+}
+
+model AirconUnit {
+  id                String      @id @default(cuid())
+  customerId        String
+  serviceLocationId String
+  brand             String?
+  model             String?
+  serialNumber      String?
+  btu               Int?
+  installDate       DateTime?
+  lastCleanedAt     DateTime?
+  notes             String?
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+  customer          Customer    @relation(fields: [customerId], references: [id])
+  serviceLocation   ServiceLocation @relation(fields: [serviceLocationId], references: [id])
+  jobs              Job[]
+}
+
+model Job {
+  id                String      @id @default(cuid())
+  branchId          String
+  customerId        String
+  serviceLocationId String
+  airconUnitId      String?
+  technicianId      String?
+  serviceType       String
+  scheduledStart    DateTime
+  scheduledEnd      DateTime?
+  status            JobStatus   @default(SCHEDULED)
+  problemSummary    String?
+  technicianNotes   String?
+  internalCost      Decimal?
+  customerPrice     Decimal?
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+  branch            Branch      @relation(fields: [branchId], references: [id])
+  customer          Customer    @relation(fields: [customerId], references: [id])
+  serviceLocation   ServiceLocation @relation(fields: [serviceLocationId], references: [id])
+  airconUnit        AirconUnit? @relation(fields: [airconUnitId], references: [id])
+  technician        User?       @relation("TechnicianJobs", fields: [technicianId], references: [id])
+  invoice           Invoice?
+  photos            JobPhoto[]
+}
+
+model JobPhoto {
+  id          String    @id @default(cuid())
+  jobId        String
+  objectKey    String
+  photoType    String
+  createdAt    DateTime  @default(now())
+  job          Job       @relation(fields: [jobId], references: [id])
+}
+
+model Invoice {
+  id             String        @id @default(cuid())
+  jobId           String       @unique
+  invoiceNumber   String       @unique
+  status          InvoiceStatus @default(DRAFT)
+  subtotal        Decimal
+  taxAmount       Decimal      @default(0)
+  total           Decimal
+  issuedAt        DateTime?
+  dueAt           DateTime?
+  paidAt          DateTime?
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+  job             Job          @relation(fields: [jobId], references: [id])
+  payments        Payment[]
+}
+
+model Payment {
+  id             String       @id @default(cuid())
+  invoiceId       String
+  method          PaymentMethod
+  amount          Decimal
+  reference       String?
+  paidAt          DateTime
+  createdAt       DateTime     @default(now())
+  invoice         Invoice      @relation(fields: [invoiceId], references: [id])
+}
+
+model AuditLog {
+  id             String       @id @default(cuid())
+  userId          String?
+  action          String
+  entityType      String
+  entityId        String
+  metadataJson    Json?
+  ipAddress       String?
+  userAgent       String?
+  createdAt       DateTime     @default(now())
+  user            User?        @relation(fields: [userId], references: [id])
+
+  @@index([entityType, entityId])
+}
