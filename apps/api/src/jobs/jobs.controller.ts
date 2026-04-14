@@ -4,7 +4,7 @@ import { JobStatus } from '@prisma/client';
 import { JobsService } from './jobs.service';
 
 const JOB_STATUS = ['SCHEDULED', 'EN_ROUTE', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED'] as const;
-type JobStatus = (typeof JOB_STATUS)[number];
+type JobStatusInput = (typeof JOB_STATUS)[number];
 
 class CreateJobDto {
   @IsString()
@@ -34,7 +34,7 @@ class CreateJobDto {
 
 class UpdateStatusDto {
   @IsEnum(JOB_STATUS)
-  status!: JobStatus;
+  status!: JobStatusInput;
 }
 
 @Controller('jobs')
