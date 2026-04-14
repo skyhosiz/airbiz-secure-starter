@@ -1,19 +1,35 @@
 import { Body, Controller, Get, Param, Patch, Post } from '@nestjs/common';
-import { IsEnum, IsString, MinLength } from 'class-validator';
+import { IsEnum, IsISO8601, IsOptional, IsString, MinLength } from 'class-validator';
+import { JobStatus } from '@prisma/client';
+import { JobsService } from './jobs.service';
 
-const JOB_STATUS = ['scheduled', 'en_route', 'in_progress', 'completed', 'cancelled'] as const;
+const JOB_STATUS = ['SCHEDULED', 'EN_ROUTE', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED'] as const;
 type JobStatus = (typeof JOB_STATUS)[number];
 
 class CreateJobDto {
   @IsString()
+  branchId!: string;
+
+  @IsString()
   customerId!: string;
 
+  @IsString()
+  serviceLocationId!: string;
+
+  @IsOptional()
   @IsString()
   technicianId!: string;
 
   @IsString()
   @MinLength(3)
   serviceType!: string;
+
+  @IsISO8601()
+  scheduledStart!: string;
+
+  @IsOptional()
+  @IsISO8601()
+  scheduledEnd?: string;
 }
 
 class UpdateStatusDto {
@@ -23,30 +39,29 @@ class UpdateStatusDto {
 
 @Controller('jobs')
 export class JobsController {
-  private readonly jobs = [
-    { id: 'job_001', customerId: 'cust_001', technicianId: 'tech_001', serviceType: 'cleaning', status: 'scheduled' },
-  ];
+  constructor(private readonly jobs: JobsService) {}
 
   @Get()
   findAll() {
-    return this.jobs;
+    return this.jobs.findAll();
   }
 
   @Post()
   create(@Body() dto: CreateJobDto) {
-    return {
-      id: 'job_new',
-      ...dto,
-      status: 'scheduled',
-    };
+    return this.jobs.create({
+      branch: { connect: { id: dto.branchId } },
+      customer: { connect: { id: dto.customerId } },
+      serviceLocation: { connect: { id: dto.serviceLocationId } },
+      technician: dto.technicianId ? { connect: { id: dto.technicianId } } : undefined,
+      serviceType: dto.serviceType,
+      scheduledStart: new Date(dto.scheduledStart),
+      scheduledEnd: dto.scheduledEnd ? new Date(dto.scheduledEnd) : undefined,
+      status: JobStatus.SCHEDULED,
+    });
   }
 
   @Patch(':id/status')
   updateStatus(@Param('id') id: string, @Body() dto: UpdateStatusDto) {
-    return {
-      id,
-      status: dto.status,
-      audit: 'Remember to create audit log entry in real implementation',
-    };
+    return this.jobs.updateStatus(id, dto.status as JobStatus);
   }
 }
