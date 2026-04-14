@@ -79,6 +79,8 @@ model Customer {
   locations       ServiceLocation[]
   units           AirconUnit[]
   jobs            Job[]
+
+  @@index([branchId, phone])
 }
 
 model ServiceLocation {
@@ -141,6 +143,10 @@ model Job {
   technician        User?       @relation("TechnicianJobs", fields: [technicianId], references: [id])
   invoice           Invoice?
   photos            JobPhoto[]
+
+  @@index([branchId, scheduledStart])
+  @@index([technicianId, scheduledStart])
+  @@index([branchId, status])
 }
 
 model JobPhoto {
@@ -167,6 +173,8 @@ model Invoice {
   updatedAt       DateTime     @updatedAt
   job             Job          @relation(fields: [jobId], references: [id])
   payments        Payment[]
+
+  @@index([status, dueAt])
 }
 
 model Payment {
@@ -178,6 +186,8 @@ model Payment {
   paidAt          DateTime
   createdAt       DateTime     @default(now())
   invoice         Invoice      @relation(fields: [invoiceId], references: [id])
+
+  @@index([invoiceId])
 }
 
 model AuditLog {
@@ -193,4 +203,5 @@ model AuditLog {
   user            User?        @relation(fields: [userId], references: [id])
 
   @@index([entityType, entityId])
+  @@index([userId, createdAt])
 }
