@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import { Prisma, JobStatus } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 
@@ -10,7 +10,39 @@ export class JobsService {
     return this.prisma.job.findMany({ orderBy: { scheduledStart: 'desc' } });
   }
 
-  create(data: Prisma.JobCreateInput) {
+  async create(data: Prisma.JobCreateInput) {
+    const customerId = data.customer.connect?.id;
+    const serviceLocationId = data.serviceLocation.connect?.id;
+    const technicianId = data.technician?.connect?.id;
+
+    if (!customerId || !serviceLocationId) {
+      throw new BadRequestException('customerId and serviceLocationId are required');
+    }
+
+    const serviceLocation = await this.prisma.serviceLocation.findUnique({
+      where: { id: serviceLocationId },
+      select: { customerId: true },
+    });
+
+    if (!serviceLocation) {
+      throw new BadRequestException('serviceLocationId does not exist');
+    }
+
+    if (serviceLocation.customerId !== customerId) {
+      throw new BadRequestException('serviceLocationId does not belong to customerId');
+    }
+
+    if (technicianId) {
+      const technician = await this.prisma.user.findUnique({
+        where: { id: technicianId },
+        select: { id: true },
+      });
+
+      if (!technician) {
+        throw new BadRequestException('technicianId does not exist');
+      }
+    }
+
     return this.prisma.job.create({ data });
   }
 
