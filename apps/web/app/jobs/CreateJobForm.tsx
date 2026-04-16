@@ -45,9 +45,21 @@ export function CreateJobForm({ options }: CreateJobFormProps) {
 
   const selectedCustomer = options.customers.find((customer) => customer.id === customerId);
   const serviceLocations = options.serviceLocations.filter((location) => location.customerId === customerId);
+  const hasSelectedCustomer = Boolean(customerId);
+  const hasServiceLocations = serviceLocations.length > 0;
+  const isServiceLocationDisabled = !hasSelectedCustomer || !hasServiceLocations;
+  const isFormComplete = Boolean(
+    selectedCustomer?.branchId && customerId && serviceLocationId && technicianId && serviceType.trim() && scheduledStart,
+  );
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!isFormComplete) {
+      setSuccess(null);
+      setError('กรุณาเลือกข้อมูลให้ครบก่อนบันทึกงาน');
+      return;
+    }
+
     setIsSubmitting(true);
     setSuccess(null);
     setError(null);
@@ -117,16 +129,20 @@ export function CreateJobForm({ options }: CreateJobFormProps) {
             id="jobServiceLocationId"
             value={serviceLocationId}
             onChange={(event) => setServiceLocationId(event.target.value)}
-            disabled={!customerId}
-            required
+            disabled={isServiceLocationDisabled}
           >
-            <option value="">{customerId ? 'เลือกที่อยู่บริการ' : 'เลือกลูกค้าก่อน'}</option>
+            <option value="">
+              {!customerId ? 'เลือกลูกค้าก่อน' : hasServiceLocations ? 'เลือกที่อยู่บริการ' : 'ลูกค้านี้ยังไม่มีที่อยู่บริการ'}
+            </option>
             {serviceLocations.map((location) => (
               <option key={location.id} value={location.id}>
                 {location.label} - {location.addressLine1}
               </option>
             ))}
           </select>
+          {customerId && !hasServiceLocations ? (
+            <p className="muted">ลูกค้านี้ยังไม่มีที่อยู่บริการ จึงยังสร้างงานไม่ได้</p>
+          ) : null}
         </div>
         <div>
           <label htmlFor="jobTechnicianId">ช่าง</label>
@@ -153,7 +169,7 @@ export function CreateJobForm({ options }: CreateJobFormProps) {
             required
           />
         </div>
-        <button className="button" type="submit" disabled={isSubmitting}>
+        <button className="button" type="submit" disabled={isSubmitting || !isFormComplete}>
           {isSubmitting ? 'กำลังบันทึก...' : 'บันทึกงาน'}
         </button>
       </form>
