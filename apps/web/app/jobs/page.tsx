@@ -1,5 +1,6 @@
 import { Nav } from '../../components/Nav';
 import { CreateJobForm } from './CreateJobForm';
+import { UpdateJobStatusForm } from './UpdateJobStatusForm';
 
 type JobFormOptions = {
   customers: Array<{
@@ -87,6 +88,7 @@ export default async function JobsPage() {
                 <th style={{ textAlign: 'left', padding: '10px 8px', borderBottom: '1px solid #283352' }}>เวลานัด</th>
                 <th style={{ textAlign: 'left', padding: '10px 8px', borderBottom: '1px solid #283352' }}>ลูกค้า</th>
                 <th style={{ textAlign: 'left', padding: '10px 8px', borderBottom: '1px solid #283352' }}>ช่าง</th>
+                <th style={{ textAlign: 'left', padding: '10px 8px', borderBottom: '1px solid #283352' }}>เปลี่ยนสถานะ</th>
               </tr>
             </thead>
             <tbody>
@@ -97,6 +99,9 @@ export default async function JobsPage() {
                   <td style={{ padding: '10px 8px', borderBottom: '1px solid #283352' }}>{formatDate(job.scheduledStart)}</td>
                   <td style={{ padding: '10px 8px', borderBottom: '1px solid #283352' }}>{job.customerId}</td>
                   <td style={{ padding: '10px 8px', borderBottom: '1px solid #283352' }}>{job.technicianId ?? '-'}</td>
+                  <td style={{ padding: '10px 8px', borderBottom: '1px solid #283352' }}>
+                    <UpdateJobStatusForm jobId={job.id} currentStatus={job.status} />
+                  </td>
                 </tr>
               ))}
             </tbody>
