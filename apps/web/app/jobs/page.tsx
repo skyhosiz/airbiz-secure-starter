@@ -1,6 +1,25 @@
 import { Nav } from '../../components/Nav';
 import { CreateJobForm } from './CreateJobForm';
 
+type JobFormOptions = {
+  customers: Array<{
+    id: string;
+    branchId: string;
+    fullName: string;
+    phone: string;
+  }>;
+  serviceLocations: Array<{
+    id: string;
+    customerId: string;
+    label: string;
+    addressLine1: string;
+  }>;
+  technicians: Array<{
+    id: string;
+    fullName: string;
+  }>;
+};
+
 type Job = {
   id: string;
   customerId: string;
@@ -21,6 +40,17 @@ async function getJobs(): Promise<Job[]> {
   return response.json();
 }
 
+async function getJobFormOptions(): Promise<JobFormOptions> {
+  const apiUrl = process.env.API_URL ?? 'http://localhost:4000';
+  const response = await fetch(`${apiUrl}/jobs/form-options`, { cache: 'no-store' });
+
+  if (!response.ok) {
+    throw new Error('โหลดข้อมูลสำหรับสร้างงานไม่สำเร็จ');
+  }
+
+  return response.json();
+}
+
 function formatDate(value: string) {
   return new Intl.DateTimeFormat('th-TH', {
     dateStyle: 'medium',
@@ -30,7 +60,7 @@ function formatDate(value: string) {
 }
 
 export default async function JobsPage() {
-  const jobs = await getJobs();
+  const [jobs, formOptions] = await Promise.all([getJobs(), getJobFormOptions()]);
 
   return (
     <main className="container">
@@ -40,7 +70,7 @@ export default async function JobsPage() {
         <p className="muted">รายการงานจากระบบจริง</p>
       </section>
 
-      <CreateJobForm />
+      <CreateJobForm options={formOptions} />
 
       {jobs.length === 0 ? (
         <section className="card">

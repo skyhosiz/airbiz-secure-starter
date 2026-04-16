@@ -1,5 +1,5 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
-import { Prisma, JobStatus } from '@prisma/client';
+import { Prisma, JobStatus, UserRole } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 
 @Injectable()
@@ -8,6 +8,26 @@ export class JobsService {
 
   findAll() {
     return this.prisma.job.findMany({ orderBy: { scheduledStart: 'desc' } });
+  }
+
+  async getFormOptions() {
+    const [customers, serviceLocations, technicians] = await Promise.all([
+      this.prisma.customer.findMany({
+        orderBy: { createdAt: 'desc' },
+        select: { id: true, branchId: true, fullName: true, phone: true },
+      }),
+      this.prisma.serviceLocation.findMany({
+        orderBy: { createdAt: 'desc' },
+        select: { id: true, customerId: true, label: true, addressLine1: true },
+      }),
+      this.prisma.user.findMany({
+        where: { role: UserRole.TECHNICIAN, isActive: true },
+        orderBy: { fullName: 'asc' },
+        select: { id: true, fullName: true },
+      }),
+    ]);
+
+    return { customers, serviceLocations, technicians };
   }
 
   async create(data: Prisma.JobCreateInput) {

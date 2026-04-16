@@ -9,9 +9,31 @@ type CreateJobResult = {
   status: string;
 };
 
-export function CreateJobForm() {
+type JobFormOptions = {
+  customers: Array<{
+    id: string;
+    branchId: string;
+    fullName: string;
+    phone: string;
+  }>;
+  serviceLocations: Array<{
+    id: string;
+    customerId: string;
+    label: string;
+    addressLine1: string;
+  }>;
+  technicians: Array<{
+    id: string;
+    fullName: string;
+  }>;
+};
+
+type CreateJobFormProps = {
+  options: JobFormOptions;
+};
+
+export function CreateJobForm({ options }: CreateJobFormProps) {
   const router = useRouter();
-  const [branchId, setBranchId] = useState('branch-test-001');
   const [customerId, setCustomerId] = useState('');
   const [serviceLocationId, setServiceLocationId] = useState('');
   const [technicianId, setTechnicianId] = useState('');
@@ -20,6 +42,9 @@ export function CreateJobForm() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [success, setSuccess] = useState<CreateJobResult | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  const selectedCustomer = options.customers.find((customer) => customer.id === customerId);
+  const serviceLocations = options.serviceLocations.filter((location) => location.customerId === customerId);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -33,7 +58,7 @@ export function CreateJobForm() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          branchId,
+          branchId: selectedCustomer?.branchId,
           customerId,
           serviceLocationId,
           technicianId,
@@ -68,25 +93,51 @@ export function CreateJobForm() {
       <h2>เพิ่มงาน</h2>
       <form onSubmit={handleSubmit}>
         <div>
-          <label htmlFor="jobBranchId">รหัสสาขา</label>
-          <input id="jobBranchId" value={branchId} onChange={(event) => setBranchId(event.target.value)} required />
+          <label htmlFor="jobCustomerId">ลูกค้า</label>
+          <select
+            id="jobCustomerId"
+            value={customerId}
+            onChange={(event) => {
+              setCustomerId(event.target.value);
+              setServiceLocationId('');
+            }}
+            required
+          >
+            <option value="">เลือกลูกค้า</option>
+            {options.customers.map((customer) => (
+              <option key={customer.id} value={customer.id}>
+                {customer.fullName} ({customer.phone})
+              </option>
+            ))}
+          </select>
         </div>
         <div>
-          <label htmlFor="jobCustomerId">รหัสลูกค้า</label>
-          <input id="jobCustomerId" value={customerId} onChange={(event) => setCustomerId(event.target.value)} required />
-        </div>
-        <div>
-          <label htmlFor="jobServiceLocationId">รหัสที่อยู่บริการ</label>
-          <input
+          <label htmlFor="jobServiceLocationId">ที่อยู่บริการ</label>
+          <select
             id="jobServiceLocationId"
             value={serviceLocationId}
             onChange={(event) => setServiceLocationId(event.target.value)}
+            disabled={!customerId}
             required
-          />
+          >
+            <option value="">{customerId ? 'เลือกที่อยู่บริการ' : 'เลือกลูกค้าก่อน'}</option>
+            {serviceLocations.map((location) => (
+              <option key={location.id} value={location.id}>
+                {location.label} - {location.addressLine1}
+              </option>
+            ))}
+          </select>
         </div>
         <div>
-          <label htmlFor="jobTechnicianId">รหัสช่าง</label>
-          <input id="jobTechnicianId" value={technicianId} onChange={(event) => setTechnicianId(event.target.value)} required />
+          <label htmlFor="jobTechnicianId">ช่าง</label>
+          <select id="jobTechnicianId" value={technicianId} onChange={(event) => setTechnicianId(event.target.value)} required>
+            <option value="">เลือกช่าง</option>
+            {options.technicians.map((technician) => (
+              <option key={technician.id} value={technician.id}>
+                {technician.fullName}
+              </option>
+            ))}
+          </select>
         </div>
         <div>
           <label htmlFor="jobServiceType">ประเภทงาน</label>

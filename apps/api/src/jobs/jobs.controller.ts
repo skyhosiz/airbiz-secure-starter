@@ -46,6 +46,11 @@ export class JobsController {
     return this.jobs.findAll();
   }
 
+  @Get('form-options')
+  getFormOptions() {
+    return this.jobs.getFormOptions();
+  }
+
   @Post()
   create(@Body() dto: CreateJobDto) {
     return this.jobs.create({
