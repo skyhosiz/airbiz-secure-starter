@@ -1,0 +1,78 @@
+import { Nav } from '../../components/Nav';
+import { CreateJobForm } from './CreateJobForm';
+
+type Job = {
+  id: string;
+  customerId: string;
+  technicianId: string | null;
+  serviceType: string;
+  scheduledStart: string;
+  status: string;
+};
+
+async function getJobs(): Promise<Job[]> {
+  const apiUrl = process.env.API_URL ?? 'http://localhost:4000';
+  const response = await fetch(`${apiUrl}/jobs`, { cache: 'no-store' });
+
+  if (!response.ok) {
+    throw new Error('โหลดรายการงานไม่สำเร็จ');
+  }
+
+  return response.json();
+}
+
+function formatDate(value: string) {
+  return new Intl.DateTimeFormat('th-TH', {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+    timeZone: 'Asia/Bangkok',
+  }).format(new Date(value));
+}
+
+export default async function JobsPage() {
+  const jobs = await getJobs();
+
+  return (
+    <main className="container">
+      <Nav />
+      <section className="card">
+        <h1>งาน</h1>
+        <p className="muted">รายการงานจากระบบจริง</p>
+      </section>
+
+      <CreateJobForm />
+
+      {jobs.length === 0 ? (
+        <section className="card">
+          <h2>ยังไม่มีงาน</h2>
+          <p className="muted">เมื่องานถูกเพิ่มจาก API รายการจะแสดงที่นี่</p>
+        </section>
+      ) : (
+        <section className="card">
+          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+            <thead>
+              <tr>
+                <th style={{ textAlign: 'left', padding: '10px 8px', borderBottom: '1px solid #283352' }}>สถานะ</th>
+                <th style={{ textAlign: 'left', padding: '10px 8px', borderBottom: '1px solid #283352' }}>ประเภทงาน</th>
+                <th style={{ textAlign: 'left', padding: '10px 8px', borderBottom: '1px solid #283352' }}>เวลานัด</th>
+                <th style={{ textAlign: 'left', padding: '10px 8px', borderBottom: '1px solid #283352' }}>ลูกค้า</th>
+                <th style={{ textAlign: 'left', padding: '10px 8px', borderBottom: '1px solid #283352' }}>ช่าง</th>
+              </tr>
+            </thead>
+            <tbody>
+              {jobs.map((job) => (
+                <tr key={job.id}>
+                  <td style={{ padding: '10px 8px', borderBottom: '1px solid #283352' }}>{job.status}</td>
+                  <td style={{ padding: '10px 8px', borderBottom: '1px solid #283352' }}>{job.serviceType}</td>
+                  <td style={{ padding: '10px 8px', borderBottom: '1px solid #283352' }}>{formatDate(job.scheduledStart)}</td>
+                  <td style={{ padding: '10px 8px', borderBottom: '1px solid #283352' }}>{job.customerId}</td>
+                  <td style={{ padding: '10px 8px', borderBottom: '1px solid #283352' }}>{job.technicianId ?? '-'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+      )}
+    </main>
+  );
+}

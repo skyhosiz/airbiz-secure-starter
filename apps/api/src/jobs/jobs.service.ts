@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma, JobStatus } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 
@@ -46,7 +46,16 @@ export class JobsService {
     return this.prisma.job.create({ data });
   }
 
-  updateStatus(id: string, status: JobStatus) {
+  async updateStatus(id: string, status: JobStatus) {
+    const job = await this.prisma.job.findUnique({
+      where: { id },
+      select: { id: true },
+    });
+
+    if (!job) {
+      throw new NotFoundException('job id does not exist');
+    }
+
     return this.prisma.job.update({
       where: { id },
       data: { status },

@@ -6,6 +6,8 @@ export function Nav() {
         <div className="muted">AC Service • CRM • Jobs • Security-first</div>
       </div>
       <div style={{ display: 'flex', gap: 12 }}>
+        <a href="/customers">Customers</a>
+        <a href="/jobs">Jobs</a>
         <a href="/login">Login</a>
         <a href="/dashboard">Dashboard</a>
       </div>
