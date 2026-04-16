@@ -1,5 +1,6 @@
 import { Nav } from '../../components/Nav';
 import { CreateCustomerForm } from './CreateCustomerForm';
+import { CreateServiceLocationForm } from './CreateServiceLocationForm';
 
 type Customer = {
   id: string;
@@ -36,6 +37,7 @@ export default async function CustomersPage() {
       </section>
 
       <CreateCustomerForm />
+      <CreateServiceLocationForm customers={customers} />
 
       {customers.length === 0 ? (
         <section className="card">

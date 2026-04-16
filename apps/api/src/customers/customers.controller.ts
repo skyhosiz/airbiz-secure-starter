@@ -18,6 +18,40 @@ class CreateCustomerDto {
   notes?: string;
 }
 
+class CreateServiceLocationDto {
+  @IsString()
+  @MinLength(1)
+  label!: string;
+
+  @IsString()
+  @MinLength(1)
+  addressLine1!: string;
+
+  @IsOptional()
+  @IsString()
+  addressLine2?: string;
+
+  @IsString()
+  @MinLength(1)
+  district!: string;
+
+  @IsString()
+  @MinLength(1)
+  province!: string;
+
+  @IsString()
+  @MinLength(1)
+  postalCode!: string;
+
+  @IsOptional()
+  @IsString()
+  latitude?: string;
+
+  @IsOptional()
+  @IsString()
+  longitude?: string;
+}
+
 @Controller('customers')
 export class CustomersController {
   constructor(private readonly customers: CustomersService) {}
@@ -39,6 +73,20 @@ export class CustomersController {
       fullName: dto.fullName,
       phone: dto.phone,
       notes: dto.notes ?? null,
+    });
+  }
+
+  @Post(':id/service-locations')
+  createServiceLocation(@Param('id') customerId: string, @Body() dto: CreateServiceLocationDto) {
+    return this.customers.createServiceLocation(customerId, {
+      label: dto.label,
+      addressLine1: dto.addressLine1,
+      addressLine2: dto.addressLine2,
+      district: dto.district,
+      province: dto.province,
+      postalCode: dto.postalCode,
+      latitude: dto.latitude,
+      longitude: dto.longitude,
     });
   }
 }
