@@ -8,6 +8,16 @@ type Customer = {
   phone: string;
   notes: string | null;
   createdAt: string;
+  locations: ServiceLocation[];
+};
+
+type ServiceLocation = {
+  id: string;
+  label: string;
+  addressLine1: string;
+  district: string | null;
+  province: string | null;
+  postalCode: string | null;
 };
 
 async function getCustomers(): Promise<Customer[]> {
@@ -23,6 +33,10 @@ async function getCustomers(): Promise<Customer[]> {
 
 function maskPhone(phone: string) {
   return phone.replace(/(\d{3})\d+(\d{2})$/, '$1***$2');
+}
+
+function formatServiceLocationArea(location: ServiceLocation) {
+  return [location.district, location.province, location.postalCode].filter(Boolean).join(' ') || '-';
 }
 
 export default async function CustomersPage() {
@@ -57,7 +71,24 @@ export default async function CustomersPage() {
             <tbody>
               {customers.map((customer) => (
                 <tr key={customer.id}>
-                  <td style={{ padding: '10px 8px', borderBottom: '1px solid #283352' }}>{customer.fullName}</td>
+                  <td style={{ padding: '10px 8px', borderBottom: '1px solid #283352' }}>
+                    <div>{customer.fullName}</div>
+                    <div style={{ marginTop: '8px' }}>
+                      {customer.locations.length === 0 ? (
+                        <span className="muted">ยังไม่มีที่อยู่บริการ</span>
+                      ) : (
+                        <ul style={{ margin: 0, paddingLeft: '18px' }}>
+                          {customer.locations.map((location) => (
+                            <li key={location.id} style={{ marginBottom: '8px' }}>
+                              <strong>{location.label}</strong>
+                              <div>{location.addressLine1}</div>
+                              <div className="muted">{formatServiceLocationArea(location)}</div>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  </td>
                   <td style={{ padding: '10px 8px', borderBottom: '1px solid #283352' }}>{maskPhone(customer.phone)}</td>
                   <td style={{ padding: '10px 8px', borderBottom: '1px solid #283352' }}>{customer.notes ?? '-'}</td>
                 </tr>

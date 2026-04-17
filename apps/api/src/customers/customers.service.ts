@@ -36,7 +36,22 @@ export class CustomersService {
   constructor(private readonly prisma: PrismaService) {}
 
   findAll() {
-    return this.prisma.customer.findMany({ orderBy: { createdAt: 'desc' } });
+    return this.prisma.customer.findMany({
+      orderBy: { createdAt: 'desc' },
+      include: {
+        locations: {
+          select: {
+            id: true,
+            label: true,
+            addressLine1: true,
+            district: true,
+            province: true,
+            postalCode: true,
+          },
+          orderBy: { createdAt: 'desc' },
+        },
+      },
+    });
   }
 
   findOne(id: string) {
