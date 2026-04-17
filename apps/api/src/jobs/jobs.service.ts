@@ -7,7 +7,20 @@ export class JobsService {
   constructor(private readonly prisma: PrismaService) {}
 
   findAll() {
-    return this.prisma.job.findMany({ orderBy: { scheduledStart: 'desc' } });
+    return this.prisma.job.findMany({
+      orderBy: { scheduledStart: 'desc' },
+      include: {
+        customer: {
+          select: { fullName: true },
+        },
+        serviceLocation: {
+          select: { label: true },
+        },
+        technician: {
+          select: { fullName: true },
+        },
+      },
+    });
   }
 
   async getFormOptions() {

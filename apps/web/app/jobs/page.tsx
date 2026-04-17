@@ -24,10 +24,20 @@ type JobFormOptions = {
 type Job = {
   id: string;
   customerId: string;
+  serviceLocationId: string;
   technicianId: string | null;
   serviceType: string;
   scheduledStart: string;
   status: string;
+  customer: {
+    fullName: string;
+  };
+  serviceLocation: {
+    label: string;
+  };
+  technician: {
+    fullName: string;
+  } | null;
 };
 
 async function getJobs(): Promise<Job[]> {
@@ -97,8 +107,13 @@ export default async function JobsPage() {
                   <td style={{ padding: '10px 8px', borderBottom: '1px solid #283352' }}>{job.status}</td>
                   <td style={{ padding: '10px 8px', borderBottom: '1px solid #283352' }}>{job.serviceType}</td>
                   <td style={{ padding: '10px 8px', borderBottom: '1px solid #283352' }}>{formatDate(job.scheduledStart)}</td>
-                  <td style={{ padding: '10px 8px', borderBottom: '1px solid #283352' }}>{job.customerId}</td>
-                  <td style={{ padding: '10px 8px', borderBottom: '1px solid #283352' }}>{job.technicianId ?? '-'}</td>
+                  <td style={{ padding: '10px 8px', borderBottom: '1px solid #283352' }}>
+                    <div>{job.customer.fullName}</div>
+                    <div className="muted">{job.serviceLocation.label}</div>
+                  </td>
+                  <td style={{ padding: '10px 8px', borderBottom: '1px solid #283352' }}>
+                    {job.technician?.fullName ?? 'ยังไม่ระบุช่าง'}
+                  </td>
                   <td style={{ padding: '10px 8px', borderBottom: '1px solid #283352' }}>
                     <UpdateJobStatusForm jobId={job.id} currentStatus={job.status} />
                   </td>
