@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Post } from '@nestjs/common';
+import { Body, Controller, Get, Param, Patch, Post } from '@nestjs/common';
 import { IsOptional, IsPhoneNumber, IsString, MinLength } from 'class-validator';
 import { CustomersService } from './customers.service';
 
@@ -78,6 +78,28 @@ class CreateAirconUnitDto {
   notes?: string;
 }
 
+class UpdateAirconUnitDto {
+  @IsOptional()
+  @IsString()
+  brand?: string;
+
+  @IsOptional()
+  @IsString()
+  model?: string;
+
+  @IsOptional()
+  @IsString()
+  serialNumber?: string;
+
+  @IsOptional()
+  @IsString()
+  btu?: string;
+
+  @IsOptional()
+  @IsString()
+  notes?: string;
+}
+
 @Controller('customers')
 export class CustomersController {
   constructor(private readonly customers: CustomersService) {}
@@ -120,6 +142,21 @@ export class CustomersController {
   createAirconUnit(@Param('id') customerId: string, @Body() dto: CreateAirconUnitDto) {
     return this.customers.createAirconUnit(customerId, {
       serviceLocationId: dto.serviceLocationId,
+      brand: dto.brand,
+      model: dto.model,
+      serialNumber: dto.serialNumber,
+      btu: dto.btu,
+      notes: dto.notes,
+    });
+  }
+
+  @Patch(':customerId/aircon-units/:unitId')
+  updateAirconUnit(
+    @Param('customerId') customerId: string,
+    @Param('unitId') unitId: string,
+    @Body() dto: UpdateAirconUnitDto,
+  ) {
+    return this.customers.updateAirconUnit(customerId, unitId, {
       brand: dto.brand,
       model: dto.model,
       serialNumber: dto.serialNumber,

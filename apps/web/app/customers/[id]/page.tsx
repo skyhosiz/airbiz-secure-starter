@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Nav } from '../../../components/Nav';
 import { CreateAirconUnitForm } from './CreateAirconUnitForm';
+import { EditAirconUnitForm } from './EditAirconUnitForm';
 
 type CustomerDetailPageProps = {
   params: Promise<{
@@ -145,6 +146,7 @@ export default async function CustomerDetailPage({ params }: CustomerDetailPageP
                 {unit.serialNumber ? <div>Serial: {unit.serialNumber}</div> : null}
                 {unit.btu ? <div>BTU: {unit.btu}</div> : null}
                 {unit.notes ? <div className="muted">{unit.notes}</div> : null}
+                <EditAirconUnitForm customerId={customer.id} unit={unit} />
               </li>
             ))}
           </ul>

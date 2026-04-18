@@ -22,6 +22,14 @@ type CreateAirconUnitData = {
   notes?: string;
 };
 
+type UpdateAirconUnitData = {
+  brand?: string;
+  model?: string;
+  serialNumber?: string;
+  btu?: string;
+  notes?: string;
+};
+
 function optionalText(value?: string) {
   const trimmed = value?.trim();
   return trimmed ? trimmed : null;
@@ -185,6 +193,43 @@ export class CustomersService {
         btu: optionalPositiveIntText(data.btu),
         notes: optionalText(data.notes),
       },
+    });
+  }
+
+  async updateAirconUnit(customerId: string, unitId: string, data: UpdateAirconUnitData) {
+    const unit = await this.prisma.airconUnit.findUnique({
+      where: { id: unitId },
+      select: { customerId: true },
+    });
+
+    if (!unit) {
+      throw new BadRequestException('airconUnitId does not exist');
+    }
+
+    if (unit.customerId !== customerId) {
+      throw new BadRequestException('airconUnitId does not belong to customerId');
+    }
+
+    const updateData: Prisma.AirconUnitUpdateInput = {};
+    if (data.brand !== undefined) {
+      updateData.brand = optionalText(data.brand);
+    }
+    if (data.model !== undefined) {
+      updateData.model = optionalText(data.model);
+    }
+    if (data.serialNumber !== undefined) {
+      updateData.serialNumber = optionalText(data.serialNumber);
+    }
+    if (data.btu !== undefined) {
+      updateData.btu = optionalPositiveIntText(data.btu);
+    }
+    if (data.notes !== undefined) {
+      updateData.notes = optionalText(data.notes);
+    }
+
+    return this.prisma.airconUnit.update({
+      where: { id: unitId },
+      data: updateData,
     });
   }
 }
