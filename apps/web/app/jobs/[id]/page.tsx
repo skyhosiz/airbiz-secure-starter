@@ -1,0 +1,97 @@
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { Nav } from '../../../components/Nav';
+
+type JobDetailPageProps = {
+  params: Promise<{
+    id: string;
+  }>;
+};
+
+type JobDetail = {
+  id: string;
+  status: string;
+  serviceType: string;
+  scheduledStart: string;
+  scheduledEnd: string | null;
+  customer: {
+    fullName: string;
+  };
+  serviceLocation: {
+    label: string;
+  };
+  technician: {
+    fullName: string;
+  } | null;
+};
+
+async function getJobDetail(id: string): Promise<JobDetail | null> {
+  const apiUrl = process.env.API_URL ?? 'http://localhost:4000';
+  const response = await fetch(`${apiUrl}/jobs/${id}`, { cache: 'no-store' });
+
+  if (response.status === 404) {
+    return null;
+  }
+
+  if (!response.ok) {
+    throw new Error('โหลดข้อมูลงานไม่สำเร็จ');
+  }
+
+  return response.json();
+}
+
+function formatDate(value: string) {
+  return new Intl.DateTimeFormat('th-TH', {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+    timeZone: 'Asia/Bangkok',
+  }).format(new Date(value));
+}
+
+export default async function JobDetailPage({ params }: JobDetailPageProps) {
+  const { id } = await params;
+  const job = await getJobDetail(id);
+
+  if (!job) {
+    notFound();
+  }
+
+  return (
+    <main className="container">
+      <Nav />
+      <section className="card">
+        <Link href="/jobs" className="muted">
+          กลับไปหน้างาน
+        </Link>
+        <h1>รายละเอียดงาน</h1>
+        <p className="muted">ข้อมูลงานจากระบบจริง</p>
+        <dl className="grid">
+          <div>
+            <dt className="muted">สถานะ</dt>
+            <dd style={{ margin: 0 }}>{job.status}</dd>
+          </div>
+          <div>
+            <dt className="muted">ประเภทงาน</dt>
+            <dd style={{ margin: 0 }}>{job.serviceType}</dd>
+          </div>
+          <div>
+            <dt className="muted">เวลานัด</dt>
+            <dd style={{ margin: 0 }}>{formatDate(job.scheduledStart)}</dd>
+          </div>
+          <div>
+            <dt className="muted">ลูกค้า</dt>
+            <dd style={{ margin: 0 }}>{job.customer.fullName}</dd>
+          </div>
+          <div>
+            <dt className="muted">ที่อยู่บริการ</dt>
+            <dd style={{ margin: 0 }}>{job.serviceLocation.label}</dd>
+          </div>
+          <div>
+            <dt className="muted">ช่าง</dt>
+            <dd style={{ margin: 0 }}>{job.technician?.fullName ?? 'ยังไม่ระบุช่าง'}</dd>
+          </div>
+        </dl>
+      </section>
+    </main>
+  );
+}

@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { Nav } from '../../components/Nav';
 import { CreateJobForm } from './CreateJobForm';
 import { UpdateJobStatusForm } from './UpdateJobStatusForm';
@@ -105,7 +106,11 @@ export default async function JobsPage() {
               {jobs.map((job) => (
                 <tr key={job.id}>
                   <td style={{ padding: '10px 8px', borderBottom: '1px solid #283352' }}>{job.status}</td>
-                  <td style={{ padding: '10px 8px', borderBottom: '1px solid #283352' }}>{job.serviceType}</td>
+                  <td style={{ padding: '10px 8px', borderBottom: '1px solid #283352' }}>
+                    <Link href={`/jobs/${job.id}`} style={{ textDecoration: 'underline' }}>
+                      {job.serviceType}
+                    </Link>
+                  </td>
                   <td style={{ padding: '10px 8px', borderBottom: '1px solid #283352' }}>{formatDate(job.scheduledStart)}</td>
                   <td style={{ padding: '10px 8px', borderBottom: '1px solid #283352' }}>
                     <div>{job.customer.fullName}</div>

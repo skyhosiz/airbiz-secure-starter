@@ -23,6 +23,34 @@ export class JobsService {
     });
   }
 
+  async findOne(id: string) {
+    const job = await this.prisma.job.findUnique({
+      where: { id },
+      select: {
+        id: true,
+        status: true,
+        serviceType: true,
+        scheduledStart: true,
+        scheduledEnd: true,
+        customer: {
+          select: { fullName: true },
+        },
+        serviceLocation: {
+          select: { label: true },
+        },
+        technician: {
+          select: { fullName: true },
+        },
+      },
+    });
+
+    if (!job) {
+      throw new NotFoundException('job id does not exist');
+    }
+
+    return job;
+  }
+
   async getFormOptions() {
     const [customers, serviceLocations, technicians] = await Promise.all([
       this.prisma.customer.findMany({
