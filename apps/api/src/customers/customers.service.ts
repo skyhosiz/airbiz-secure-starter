@@ -55,7 +55,39 @@ export class CustomersService {
   }
 
   findOne(id: string) {
-    return this.prisma.customer.findUnique({ where: { id } });
+    return this.prisma.customer.findUnique({
+      where: { id },
+      include: {
+        locations: {
+          select: {
+            id: true,
+            label: true,
+            addressLine1: true,
+            addressLine2: true,
+            district: true,
+            province: true,
+            postalCode: true,
+          },
+          orderBy: { createdAt: 'desc' },
+        },
+        jobs: {
+          select: {
+            id: true,
+            serviceType: true,
+            scheduledStart: true,
+            scheduledEnd: true,
+            status: true,
+            serviceLocation: {
+              select: { label: true },
+            },
+            technician: {
+              select: { fullName: true },
+            },
+          },
+          orderBy: { scheduledStart: 'desc' },
+        },
+      },
+    });
   }
 
   create(data: Prisma.CustomerCreateInput) {

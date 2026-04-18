@@ -1,0 +1,153 @@
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { Nav } from '../../../components/Nav';
+
+type CustomerDetailPageProps = {
+  params: Promise<{
+    id: string;
+  }>;
+};
+
+type ServiceLocation = {
+  id: string;
+  label: string;
+  addressLine1: string;
+  addressLine2: string | null;
+  district: string | null;
+  province: string | null;
+  postalCode: string | null;
+};
+
+type Job = {
+  id: string;
+  serviceType: string;
+  scheduledStart: string;
+  scheduledEnd: string | null;
+  status: string;
+  serviceLocation: {
+    label: string;
+  };
+  technician: {
+    fullName: string;
+  } | null;
+};
+
+type CustomerDetail = {
+  id: string;
+  fullName: string;
+  phone: string;
+  notes: string | null;
+  locations: ServiceLocation[];
+  jobs: Job[];
+};
+
+async function getCustomerDetail(id: string): Promise<CustomerDetail | null> {
+  const apiUrl = process.env.API_URL ?? 'http://localhost:4000';
+  const response = await fetch(`${apiUrl}/customers/${id}`, { cache: 'no-store' });
+
+  if (!response.ok) {
+    throw new Error('โหลดข้อมูลลูกค้าไม่สำเร็จ');
+  }
+
+  return response.json();
+}
+
+function formatServiceLocationArea(location: ServiceLocation) {
+  return [location.district, location.province, location.postalCode].filter(Boolean).join(' ') || '-';
+}
+
+function formatDate(value: string) {
+  return new Intl.DateTimeFormat('th-TH', {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+    timeZone: 'Asia/Bangkok',
+  }).format(new Date(value));
+}
+
+export default async function CustomerDetailPage({ params }: CustomerDetailPageProps) {
+  const { id } = await params;
+  const customer = await getCustomerDetail(id);
+
+  if (!customer) {
+    notFound();
+  }
+
+  return (
+    <main className="container">
+      <Nav />
+      <section className="card">
+        <Link href="/customers" className="muted">
+          กลับไปหน้าลูกค้า
+        </Link>
+        <h1>{customer.fullName}</h1>
+        <p className="muted">ข้อมูลลูกค้าจากระบบจริง</p>
+        <dl className="grid">
+          <div>
+            <dt className="muted">ชื่อ</dt>
+            <dd style={{ margin: 0 }}>{customer.fullName}</dd>
+          </div>
+          <div>
+            <dt className="muted">เบอร์โทร</dt>
+            <dd style={{ margin: 0 }}>{customer.phone}</dd>
+          </div>
+          <div>
+            <dt className="muted">หมายเหตุ</dt>
+            <dd style={{ margin: 0 }}>{customer.notes?.trim() ? customer.notes : '-'}</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section className="card">
+        <h2>ที่อยู่บริการ</h2>
+        {customer.locations.length === 0 ? (
+          <p className="muted">ลูกค้าคนนี้ยังไม่มีที่อยู่บริการ</p>
+        ) : (
+          <ul style={{ margin: 0, paddingLeft: '18px' }}>
+            {customer.locations.map((location) => (
+              <li key={location.id} style={{ marginBottom: '12px' }}>
+                <strong>{location.label}</strong>
+                <div>{location.addressLine1}</div>
+                {location.addressLine2 ? <div>{location.addressLine2}</div> : null}
+                <div className="muted">{formatServiceLocationArea(location)}</div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section className="card">
+        <h2>งานของลูกค้า</h2>
+        {customer.jobs.length === 0 ? (
+          <p className="muted">ลูกค้าคนนี้ยังไม่มีงานในระบบ</p>
+        ) : (
+          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+            <thead>
+              <tr>
+                <th style={{ textAlign: 'left', padding: '10px 8px', borderBottom: '1px solid #283352' }}>สถานะ</th>
+                <th style={{ textAlign: 'left', padding: '10px 8px', borderBottom: '1px solid #283352' }}>ประเภทงาน</th>
+                <th style={{ textAlign: 'left', padding: '10px 8px', borderBottom: '1px solid #283352' }}>เวลานัด</th>
+                <th style={{ textAlign: 'left', padding: '10px 8px', borderBottom: '1px solid #283352' }}>ที่อยู่บริการ</th>
+                <th style={{ textAlign: 'left', padding: '10px 8px', borderBottom: '1px solid #283352' }}>ช่าง</th>
+              </tr>
+            </thead>
+            <tbody>
+              {customer.jobs.map((job) => (
+                <tr key={job.id}>
+                  <td style={{ padding: '10px 8px', borderBottom: '1px solid #283352' }}>{job.status}</td>
+                  <td style={{ padding: '10px 8px', borderBottom: '1px solid #283352' }}>{job.serviceType}</td>
+                  <td style={{ padding: '10px 8px', borderBottom: '1px solid #283352' }}>{formatDate(job.scheduledStart)}</td>
+                  <td style={{ padding: '10px 8px', borderBottom: '1px solid #283352' }}>
+                    {job.serviceLocation.label}
+                  </td>
+                  <td style={{ padding: '10px 8px', borderBottom: '1px solid #283352' }}>
+                    {job.technician?.fullName ?? 'ยังไม่ระบุช่าง'}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </section>
+    </main>
+  );
+}

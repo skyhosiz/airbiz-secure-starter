@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { Nav } from '../../components/Nav';
 import { CreateCustomerForm } from './CreateCustomerForm';
 import { CreateServiceLocationForm } from './CreateServiceLocationForm';
@@ -72,7 +73,11 @@ export default async function CustomersPage() {
               {customers.map((customer) => (
                 <tr key={customer.id}>
                   <td style={{ padding: '10px 8px', borderBottom: '1px solid #283352' }}>
-                    <div>{customer.fullName}</div>
+                    <div>
+                      <Link href={`/customers/${customer.id}`} style={{ textDecoration: 'underline' }}>
+                        {customer.fullName}
+                      </Link>
+                    </div>
                     <div style={{ marginTop: '8px' }}>
                       {customer.locations.length === 0 ? (
                         <span className="muted">ยังไม่มีที่อยู่บริการ</span>
