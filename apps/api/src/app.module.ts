@@ -10,7 +10,7 @@ import { CustomersService } from './customers/customers.service';
 import { JobsService } from './jobs/jobs.service';
 
 @Module({
-  imports: [ConfigModule.forRoot({ isGlobal: true })],
+  imports: [ConfigModule.forRoot({ isGlobal: true, envFilePath: ['.env', '../../.env'] })],
   controllers: [HealthController, AuthController, LineController, CustomersController, JobsController],
   providers: [PrismaService, CustomersService, JobsService],
 })
