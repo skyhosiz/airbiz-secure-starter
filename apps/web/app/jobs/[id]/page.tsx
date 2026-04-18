@@ -20,6 +20,12 @@ type JobDetail = {
   serviceLocation: {
     label: string;
   };
+  airconUnit: {
+    brand: string | null;
+    model: string | null;
+    serialNumber: string | null;
+    btu: number | null;
+  } | null;
   technician: {
     fullName: string;
   } | null;
@@ -46,6 +52,15 @@ function formatDate(value: string) {
     timeStyle: 'short',
     timeZone: 'Asia/Bangkok',
   }).format(new Date(value));
+}
+
+function formatAirconUnit(unit: JobDetail['airconUnit']) {
+  if (!unit) {
+    return 'ยังไม่ระบุเครื่องแอร์';
+  }
+
+  const name = [unit.brand, unit.model].filter(Boolean).join(' ') || unit.serialNumber || 'ไม่ระบุรุ่น';
+  return unit.btu ? `${name} (${unit.btu} BTU)` : name;
 }
 
 export default async function JobDetailPage({ params }: JobDetailPageProps) {
@@ -85,6 +100,10 @@ export default async function JobDetailPage({ params }: JobDetailPageProps) {
           <div>
             <dt className="muted">ที่อยู่บริการ</dt>
             <dd style={{ margin: 0 }}>{job.serviceLocation.label}</dd>
+          </div>
+          <div>
+            <dt className="muted">เครื่องแอร์</dt>
+            <dd style={{ margin: 0 }}>{formatAirconUnit(job.airconUnit)}</dd>
           </div>
           <div>
             <dt className="muted">ช่าง</dt>

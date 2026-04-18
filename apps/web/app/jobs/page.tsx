@@ -16,6 +16,15 @@ type JobFormOptions = {
     label: string;
     addressLine1: string;
   }>;
+  airconUnits: Array<{
+    id: string;
+    customerId: string;
+    serviceLocationId: string;
+    brand: string | null;
+    model: string | null;
+    serialNumber: string | null;
+    btu: number | null;
+  }>;
   technicians: Array<{
     id: string;
     fullName: string;
@@ -36,6 +45,12 @@ type Job = {
   serviceLocation: {
     label: string;
   };
+  airconUnit: {
+    brand: string | null;
+    model: string | null;
+    serialNumber: string | null;
+    btu: number | null;
+  } | null;
   technician: {
     fullName: string;
   } | null;
@@ -69,6 +84,15 @@ function formatDate(value: string) {
     timeStyle: 'short',
     timeZone: 'Asia/Bangkok',
   }).format(new Date(value));
+}
+
+function formatAirconUnit(unit: Job['airconUnit']) {
+  if (!unit) {
+    return 'ยังไม่ระบุเครื่องแอร์';
+  }
+
+  const name = [unit.brand, unit.model].filter(Boolean).join(' ') || unit.serialNumber || 'ไม่ระบุรุ่น';
+  return unit.btu ? `${name} (${unit.btu} BTU)` : name;
 }
 
 export default async function JobsPage() {
@@ -115,6 +139,7 @@ export default async function JobsPage() {
                   <td style={{ padding: '10px 8px', borderBottom: '1px solid #283352' }}>
                     <div>{job.customer.fullName}</div>
                     <div className="muted">{job.serviceLocation.label}</div>
+                    <div className="muted">เครื่องแอร์: {formatAirconUnit(job.airconUnit)}</div>
                   </td>
                   <td style={{ padding: '10px 8px', borderBottom: '1px solid #283352' }}>
                     {job.technician?.fullName ?? 'ยังไม่ระบุช่าง'}

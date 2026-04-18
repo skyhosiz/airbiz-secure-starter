@@ -16,6 +16,14 @@ export class JobsService {
         serviceLocation: {
           select: { label: true },
         },
+        airconUnit: {
+          select: {
+            brand: true,
+            model: true,
+            serialNumber: true,
+            btu: true,
+          },
+        },
         technician: {
           select: { fullName: true },
         },
@@ -38,6 +46,14 @@ export class JobsService {
         serviceLocation: {
           select: { label: true },
         },
+        airconUnit: {
+          select: {
+            brand: true,
+            model: true,
+            serialNumber: true,
+            btu: true,
+          },
+        },
         technician: {
           select: { fullName: true },
         },
@@ -52,7 +68,7 @@ export class JobsService {
   }
 
   async getFormOptions() {
-    const [customers, serviceLocations, technicians] = await Promise.all([
+    const [customers, serviceLocations, airconUnits, technicians] = await Promise.all([
       this.prisma.customer.findMany({
         orderBy: { createdAt: 'desc' },
         select: { id: true, branchId: true, fullName: true, phone: true },
@@ -61,6 +77,18 @@ export class JobsService {
         orderBy: { createdAt: 'desc' },
         select: { id: true, customerId: true, label: true, addressLine1: true },
       }),
+      this.prisma.airconUnit.findMany({
+        orderBy: { createdAt: 'desc' },
+        select: {
+          id: true,
+          customerId: true,
+          serviceLocationId: true,
+          brand: true,
+          model: true,
+          serialNumber: true,
+          btu: true,
+        },
+      }),
       this.prisma.user.findMany({
         where: { role: UserRole.TECHNICIAN, isActive: true },
         orderBy: { fullName: 'asc' },
@@ -68,12 +96,13 @@ export class JobsService {
       }),
     ]);
 
-    return { customers, serviceLocations, technicians };
+    return { customers, serviceLocations, airconUnits, technicians };
   }
 
   async create(data: Prisma.JobCreateInput) {
     const customerId = data.customer.connect?.id;
     const serviceLocationId = data.serviceLocation.connect?.id;
+    const airconUnitId = data.airconUnit?.connect?.id;
     const technicianId = data.technician?.connect?.id;
 
     if (!customerId || !serviceLocationId) {
@@ -91,6 +120,25 @@ export class JobsService {
 
     if (serviceLocation.customerId !== customerId) {
       throw new BadRequestException('serviceLocationId does not belong to customerId');
+    }
+
+    if (airconUnitId) {
+      const airconUnit = await this.prisma.airconUnit.findUnique({
+        where: { id: airconUnitId },
+        select: { customerId: true, serviceLocationId: true },
+      });
+
+      if (!airconUnit) {
+        throw new BadRequestException('airconUnitId does not exist');
+      }
+
+      if (airconUnit.customerId !== customerId) {
+        throw new BadRequestException('airconUnitId does not belong to customerId');
+      }
+
+      if (airconUnit.serviceLocationId !== serviceLocationId) {
+        throw new BadRequestException('airconUnitId does not belong to serviceLocationId');
+      }
     }
 
     if (technicianId) {

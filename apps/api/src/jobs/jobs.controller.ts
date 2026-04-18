@@ -18,6 +18,10 @@ class CreateJobDto {
 
   @IsOptional()
   @IsString()
+  airconUnitId?: string;
+
+  @IsOptional()
+  @IsString()
   technicianId!: string;
 
   @IsString()
@@ -62,6 +66,7 @@ export class JobsController {
       branch: { connect: { id: dto.branchId } },
       customer: { connect: { id: dto.customerId } },
       serviceLocation: { connect: { id: dto.serviceLocationId } },
+      airconUnit: dto.airconUnitId ? { connect: { id: dto.airconUnitId } } : undefined,
       technician: dto.technicianId ? { connect: { id: dto.technicianId } } : undefined,
       serviceType: dto.serviceType,
       scheduledStart: new Date(dto.scheduledStart),
