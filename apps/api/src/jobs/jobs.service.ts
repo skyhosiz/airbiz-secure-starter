@@ -99,6 +99,46 @@ export class JobsService {
     return { customers, serviceLocations, airconUnits, technicians };
   }
 
+  async findByTechnician(technicianId: string) {
+    const technician = await this.prisma.user.findUnique({
+      where: { id: technicianId },
+      select: { id: true, role: true },
+    });
+
+    if (!technician || technician.role !== UserRole.TECHNICIAN) {
+      throw new NotFoundException('technician id does not exist');
+    }
+
+    return this.prisma.job.findMany({
+      where: { technicianId },
+      orderBy: { scheduledStart: 'asc' },
+      select: {
+        id: true,
+        status: true,
+        serviceType: true,
+        scheduledStart: true,
+        scheduledEnd: true,
+        customer: {
+          select: { fullName: true },
+        },
+        serviceLocation: {
+          select: { label: true },
+        },
+        airconUnit: {
+          select: {
+            brand: true,
+            model: true,
+            serialNumber: true,
+            btu: true,
+          },
+        },
+        technician: {
+          select: { fullName: true },
+        },
+      },
+    });
+  }
+
   async create(data: Prisma.JobCreateInput) {
     const customerId = data.customer.connect?.id;
     const serviceLocationId = data.serviceLocation.connect?.id;

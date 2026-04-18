@@ -55,6 +55,11 @@ export class JobsController {
     return this.jobs.getFormOptions();
   }
 
+  @Get('technician/:technicianId')
+  findByTechnician(@Param('technicianId') technicianId: string) {
+    return this.jobs.findByTechnician(technicianId);
+  }
+
   @Get(':id')
   findOne(@Param('id') id: string) {
     return this.jobs.findOne(id);
