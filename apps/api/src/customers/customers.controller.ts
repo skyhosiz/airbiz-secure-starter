@@ -52,6 +52,32 @@ class CreateServiceLocationDto {
   longitude?: string;
 }
 
+class CreateAirconUnitDto {
+  @IsString()
+  @MinLength(1)
+  serviceLocationId!: string;
+
+  @IsOptional()
+  @IsString()
+  brand?: string;
+
+  @IsOptional()
+  @IsString()
+  model?: string;
+
+  @IsOptional()
+  @IsString()
+  serialNumber?: string;
+
+  @IsOptional()
+  @IsString()
+  btu?: string;
+
+  @IsOptional()
+  @IsString()
+  notes?: string;
+}
+
 @Controller('customers')
 export class CustomersController {
   constructor(private readonly customers: CustomersService) {}
@@ -87,6 +113,18 @@ export class CustomersController {
       postalCode: dto.postalCode,
       latitude: dto.latitude,
       longitude: dto.longitude,
+    });
+  }
+
+  @Post(':id/aircon-units')
+  createAirconUnit(@Param('id') customerId: string, @Body() dto: CreateAirconUnitDto) {
+    return this.customers.createAirconUnit(customerId, {
+      serviceLocationId: dto.serviceLocationId,
+      brand: dto.brand,
+      model: dto.model,
+      serialNumber: dto.serialNumber,
+      btu: dto.btu,
+      notes: dto.notes,
     });
   }
 }

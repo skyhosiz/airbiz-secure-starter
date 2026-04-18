@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Nav } from '../../../components/Nav';
+import { CreateAirconUnitForm } from './CreateAirconUnitForm';
 
 type CustomerDetailPageProps = {
   params: Promise<{
@@ -32,6 +33,19 @@ type Job = {
   } | null;
 };
 
+type AirconUnit = {
+  id: string;
+  serviceLocationId: string;
+  brand: string | null;
+  model: string | null;
+  serialNumber: string | null;
+  btu: number | null;
+  notes: string | null;
+  serviceLocation: {
+    label: string;
+  };
+};
+
 type CustomerDetail = {
   id: string;
   fullName: string;
@@ -39,6 +53,7 @@ type CustomerDetail = {
   notes: string | null;
   locations: ServiceLocation[];
   jobs: Job[];
+  units: AirconUnit[];
 };
 
 async function getCustomerDetail(id: string): Promise<CustomerDetail | null> {
@@ -109,6 +124,27 @@ export default async function CustomerDetailPage({ params }: CustomerDetailPageP
                 <div>{location.addressLine1}</div>
                 {location.addressLine2 ? <div>{location.addressLine2}</div> : null}
                 <div className="muted">{formatServiceLocationArea(location)}</div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <CreateAirconUnitForm customerId={customer.id} serviceLocations={customer.locations} />
+
+      <section className="card">
+        <h2>เครื่องแอร์</h2>
+        {customer.units.length === 0 ? (
+          <p className="muted">ลูกค้าคนนี้ยังไม่มีเครื่องแอร์ในระบบ</p>
+        ) : (
+          <ul style={{ margin: 0, paddingLeft: '18px' }}>
+            {customer.units.map((unit) => (
+              <li key={unit.id} style={{ marginBottom: '12px' }}>
+                <strong>{[unit.brand, unit.model].filter(Boolean).join(' ') || 'ยังไม่ระบุรุ่น'}</strong>
+                <div className="muted">ที่อยู่บริการ: {unit.serviceLocation.label}</div>
+                {unit.serialNumber ? <div>Serial: {unit.serialNumber}</div> : null}
+                {unit.btu ? <div>BTU: {unit.btu}</div> : null}
+                {unit.notes ? <div className="muted">{unit.notes}</div> : null}
               </li>
             ))}
           </ul>

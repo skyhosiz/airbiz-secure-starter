@@ -13,9 +13,36 @@ type CreateServiceLocationData = {
   longitude?: string;
 };
 
+type CreateAirconUnitData = {
+  serviceLocationId: string;
+  brand?: string;
+  model?: string;
+  serialNumber?: string;
+  btu?: string;
+  notes?: string;
+};
+
 function optionalText(value?: string) {
   const trimmed = value?.trim();
   return trimmed ? trimmed : null;
+}
+
+function optionalPositiveIntText(value?: string) {
+  const trimmed = value?.trim();
+  if (!trimmed) {
+    return null;
+  }
+
+  if (!/^[1-9]\d*$/.test(trimmed)) {
+    throw new BadRequestException('btu must be a positive integer');
+  }
+
+  const parsed = Number(trimmed);
+  if (!Number.isSafeInteger(parsed)) {
+    throw new BadRequestException('btu is too large');
+  }
+
+  return parsed;
 }
 
 function optionalDecimalText(value?: string) {
@@ -86,6 +113,21 @@ export class CustomersService {
           },
           orderBy: { scheduledStart: 'desc' },
         },
+        units: {
+          select: {
+            id: true,
+            serviceLocationId: true,
+            brand: true,
+            model: true,
+            serialNumber: true,
+            btu: true,
+            notes: true,
+            serviceLocation: {
+              select: { label: true },
+            },
+          },
+          orderBy: { createdAt: 'desc' },
+        },
       },
     });
   }
@@ -115,6 +157,33 @@ export class CustomersService {
         postalCode: data.postalCode,
         latitude: optionalDecimalText(data.latitude),
         longitude: optionalDecimalText(data.longitude),
+      },
+    });
+  }
+
+  async createAirconUnit(customerId: string, data: CreateAirconUnitData) {
+    const serviceLocation = await this.prisma.serviceLocation.findUnique({
+      where: { id: data.serviceLocationId },
+      select: { customerId: true },
+    });
+
+    if (!serviceLocation) {
+      throw new BadRequestException('serviceLocationId does not exist');
+    }
+
+    if (serviceLocation.customerId !== customerId) {
+      throw new BadRequestException('serviceLocationId does not belong to customerId');
+    }
+
+    return this.prisma.airconUnit.create({
+      data: {
+        customer: { connect: { id: customerId } },
+        serviceLocation: { connect: { id: data.serviceLocationId } },
+        brand: optionalText(data.brand),
+        model: optionalText(data.model),
+        serialNumber: optionalText(data.serialNumber),
+        btu: optionalPositiveIntText(data.btu),
+        notes: optionalText(data.notes),
       },
     });
   }
