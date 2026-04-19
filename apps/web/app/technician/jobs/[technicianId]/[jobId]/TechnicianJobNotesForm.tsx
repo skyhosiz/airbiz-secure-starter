@@ -52,6 +52,7 @@ export function TechnicianJobNotesForm({ technicianId, jobId, initialNotes }: Te
       <label>
         บันทึกเพิ่มเติม
         <textarea
+          data-testid="technician-notes-textarea"
           value={technicianNotes}
           onChange={(event) => setTechnicianNotes(event.target.value)}
           rows={5}
@@ -59,7 +60,7 @@ export function TechnicianJobNotesForm({ technicianId, jobId, initialNotes }: Te
           disabled={isSubmitting}
         />
       </label>
-      <button type="submit" disabled={isSubmitting}>
+      <button type="submit" disabled={isSubmitting} data-testid="technician-notes-submit">
         {isSubmitting ? 'กำลังบันทึก...' : 'บันทึกโน้ต'}
       </button>
       {message ? <p className="muted">{message}</p> : null}
