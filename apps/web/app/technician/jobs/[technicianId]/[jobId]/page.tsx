@@ -85,6 +85,8 @@ export default async function TechnicianJobDetailPage({ params }: TechnicianJobD
 
   const photos = job.photos ?? [];
   const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? process.env.API_URL ?? 'http://localhost:4000';
+  const hasTechnicianNotes = Boolean(job.technicianNotes?.trim());
+  const hasJobPhotos = photos.length > 0;
 
   return (
     <main className="container">
@@ -128,6 +130,15 @@ export default async function TechnicianJobDetailPage({ params }: TechnicianJobD
       </section>
 
       <TechnicianJobStatusForm technicianId={technicianId} jobId={job.id} currentStatus={job.status} />
+
+      <section className="card">
+        <h2>สรุปหลักฐานก่อนปิดงาน</h2>
+        <ul style={{ marginBottom: 0, paddingLeft: '20px' }}>
+          <li>{hasTechnicianNotes ? 'มีโน้ตช่างแล้ว' : 'ยังไม่มีโน้ตช่าง'}</li>
+          <li>{hasJobPhotos ? 'มีรูปหน้างานแล้ว' : 'ยังไม่มีรูปหน้างาน'}</li>
+          <li>รายการตรวจงานตอนนี้เป็นตัวช่วยบนหน้านี้เท่านั้น และยังไม่ถูกบันทึกลงระบบ</li>
+        </ul>
+      </section>
 
       <section className="card">
         <h2>รายการตรวจงาน (ยังไม่บันทึก)</h2>
