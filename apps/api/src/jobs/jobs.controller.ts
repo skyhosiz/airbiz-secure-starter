@@ -1,7 +1,9 @@
-import { Body, Controller, Get, Param, Patch, Post, UploadedFile, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Get, Param, Patch, Post, Res, UploadedFile, UseInterceptors } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { IsEnum, IsISO8601, IsOptional, IsString, MinLength } from 'class-validator';
 import { JobStatus } from '@prisma/client';
+import { createReadStream } from 'fs';
+import type { Response } from 'express';
 import { JobsService } from './jobs.service';
 
 const JOB_STATUS = ['SCHEDULED', 'EN_ROUTE', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED'] as const;
@@ -88,6 +90,20 @@ export class JobsController {
   @Get('technician/:technicianId/:jobId')
   findTechnicianJobDetail(@Param('technicianId') technicianId: string, @Param('jobId') jobId: string) {
     return this.jobs.findTechnicianJobDetail(technicianId, jobId);
+  }
+
+  @Get('technician/:technicianId/:jobId/photos/:photoId/file')
+  async getTechnicianPhotoFile(
+    @Param('technicianId') technicianId: string,
+    @Param('jobId') jobId: string,
+    @Param('photoId') photoId: string,
+    @Res() response: Response,
+  ) {
+    const photoFile = await this.jobs.getTechnicianPhotoFile(technicianId, jobId, photoId);
+
+    response.setHeader('Content-Type', photoFile.contentType);
+    response.setHeader('Cache-Control', 'no-store');
+    return createReadStream(photoFile.filePath).pipe(response);
   }
 
   @Get(':id')

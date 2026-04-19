@@ -2,8 +2,8 @@ import { BadRequestException, Injectable, InternalServerErrorException, NotFound
 import { ConfigService } from '@nestjs/config';
 import { Prisma, JobStatus, UserRole } from '@prisma/client';
 import { randomBytes, randomUUID } from 'crypto';
-import { mkdir, rm, writeFile } from 'fs/promises';
-import { join, normalize, resolve, sep } from 'path';
+import { mkdir, rm, stat, writeFile } from 'fs/promises';
+import { extname, join, normalize, resolve, sep } from 'path';
 import { PrismaService } from '../prisma/prisma.service';
 
 const PHOTO_TYPES = ['BEFORE', 'AFTER', 'ISSUE', 'OTHER'] as const;
@@ -11,6 +11,12 @@ const PHOTO_MIME_TO_EXTENSION: Record<string, string> = {
   'image/jpeg': 'jpg',
   'image/png': 'png',
   'image/webp': 'webp',
+};
+const PHOTO_EXTENSION_TO_MIME: Record<string, string> = {
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.png': 'image/png',
+  '.webp': 'image/webp',
 };
 const PHOTO_SIZE_LIMIT_BYTES = 5 * 1024 * 1024;
 
@@ -413,5 +419,60 @@ export class JobsService {
       await rm(targetPath, { force: true }).catch(() => undefined);
       throw caught;
     }
+  }
+
+  async getTechnicianPhotoFile(technicianId: string, jobId: string, photoId: string) {
+    await this.ensureTechnician(technicianId);
+
+    const photo = await this.prisma.jobPhoto.findFirst({
+      where: {
+        id: photoId,
+        jobId,
+        job: { technicianId },
+      },
+      select: {
+        objectKey: true,
+      },
+    });
+
+    if (!photo) {
+      throw new NotFoundException('photo id does not exist for technician job');
+    }
+
+    const uploadLocalDir = this.config.get<string>('UPLOAD_LOCAL_DIR')?.trim();
+
+    if (!uploadLocalDir) {
+      throw new InternalServerErrorException('UPLOAD_LOCAL_DIR is required for dev photo view');
+    }
+
+    const uploadRoot = resolve(uploadLocalDir);
+    const relativePath = normalize(photo.objectKey);
+    const filePath = resolve(uploadRoot, relativePath);
+
+    if (filePath !== uploadRoot && !filePath.startsWith(`${uploadRoot}${sep}`)) {
+      throw new InternalServerErrorException('invalid photo path');
+    }
+
+    const contentType = PHOTO_EXTENSION_TO_MIME[extname(photo.objectKey).toLowerCase()];
+
+    if (!contentType) {
+      throw new InternalServerErrorException('unsupported stored photo type');
+    }
+
+    try {
+      const fileStat = await stat(filePath);
+
+      if (!fileStat.isFile()) {
+        throw new NotFoundException('photo file does not exist');
+      }
+    } catch (caught) {
+      if (caught instanceof NotFoundException) {
+        throw caught;
+      }
+
+      throw new NotFoundException('photo file does not exist');
+    }
+
+    return { filePath, contentType };
   }
 }

@@ -84,6 +84,7 @@ export default async function TechnicianJobDetailPage({ params }: TechnicianJobD
   }
 
   const photos = job.photos ?? [];
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? process.env.API_URL ?? 'http://localhost:4000';
 
   return (
     <main className="container">
@@ -156,8 +157,16 @@ export default async function TechnicianJobDetailPage({ params }: TechnicianJobD
             {photos.map((photo) => (
               <li key={photo.id}>
                 <strong>{photo.photoType}</strong>
+                <div style={{ marginTop: '8px' }}>
+                  <img
+                    src={`${apiUrl}/jobs/technician/${technicianId}/${job.id}/photos/${photo.id}/file`}
+                    alt={`รูปหน้างาน ${photo.photoType}`}
+                    style={{ borderRadius: '8px', maxWidth: '100%', width: '100%' }}
+                  />
+                </div>
                 <div className="muted">รหัสไฟล์: {photo.objectKey}</div>
                 <div className="muted">บันทึกเมื่อ: {formatDate(photo.createdAt)}</div>
+                <div className="muted">ถ้าเปิดรูปไม่ได้ ให้ใช้รหัสไฟล์นี้ตรวจสอบใน dev storage</div>
               </li>
             ))}
           </ul>
