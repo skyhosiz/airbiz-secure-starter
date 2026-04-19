@@ -79,6 +79,7 @@ export class JobsService {
         serviceType: true,
         scheduledStart: true,
         scheduledEnd: true,
+        technicianNotes: true,
         customer: {
           select: { fullName: true },
         },
@@ -95,6 +96,9 @@ export class JobsService {
         },
         technician: {
           select: { fullName: true },
+        },
+        _count: {
+          select: { photos: true },
         },
       },
     });

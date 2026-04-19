@@ -14,6 +14,7 @@ type JobDetail = {
   serviceType: string;
   scheduledStart: string;
   scheduledEnd: string | null;
+  technicianNotes: string | null;
   customer: {
     fullName: string;
   };
@@ -29,6 +30,9 @@ type JobDetail = {
   technician: {
     fullName: string;
   } | null;
+  _count: {
+    photos: number;
+  };
 };
 
 async function getJobDetail(id: string): Promise<JobDetail | null> {
@@ -71,6 +75,9 @@ export default async function JobDetailPage({ params }: JobDetailPageProps) {
     notFound();
   }
 
+  const hasTechnicianNotes = Boolean(job.technicianNotes?.trim());
+  const photoCount = job._count.photos;
+
   return (
     <main className="container">
       <Nav />
@@ -110,6 +117,15 @@ export default async function JobDetailPage({ params }: JobDetailPageProps) {
             <dd style={{ margin: 0 }}>{job.technician?.fullName ?? 'ยังไม่ระบุช่าง'}</dd>
           </div>
         </dl>
+      </section>
+
+      <section className="card">
+        <h2>สรุปหลักฐานงานช่าง</h2>
+        <ul style={{ marginBottom: 0, paddingLeft: '20px' }}>
+          <li>{hasTechnicianNotes ? 'มีบันทึกช่างแล้ว' : 'ยังไม่มีบันทึกช่าง'}</li>
+          <li>{photoCount > 0 ? `มีรูปหน้างานแล้ว ${photoCount} รูป` : 'ยังไม่มีรูปหน้างาน'}</li>
+          <li>รายการตรวจงานยังไม่ได้ถูกบันทึกลงระบบ</li>
+        </ul>
       </section>
     </main>
   );
