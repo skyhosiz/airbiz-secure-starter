@@ -51,7 +51,15 @@ test('technician can update status from job detail', async ({ page, request }) =
 
   await page.goto(`/technician/jobs/${sample.technicianId}/${sample.jobId}`);
   await page.getByTestId('technician-status-select').selectOption(nextStatus);
+  const updateResponsePromise = page.waitForResponse(
+    (response) =>
+      response.url() === `${apiURL}/jobs/technician/${sample.technicianId}/${sample.jobId}/status` &&
+      response.request().method() === 'PATCH',
+  );
   await page.getByTestId('technician-status-submit').click();
+
+  const updateResponse = await updateResponsePromise;
+  expect(updateResponse.ok(), `PATCH ${apiURL}/jobs/technician/${sample.technicianId}/${sample.jobId}/status should succeed`).toBeTruthy();
 
   await expect(page.getByTestId('technician-status-select')).toHaveValue(nextStatus);
 

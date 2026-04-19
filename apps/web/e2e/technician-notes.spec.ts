@@ -40,8 +40,21 @@ test('technician can update notes from job detail', async ({ page, request }) =>
   const nextNotes = `E2E technician note ${Date.now()}`;
 
   await page.goto(`/technician/jobs/${sample.technicianId}/${sample.jobId}`);
-  await page.getByTestId('technician-notes-textarea').fill(nextNotes);
+  const notesTextarea = page.getByTestId('technician-notes-textarea');
+  await notesTextarea.selectText();
+  await notesTextarea.press('Backspace');
+  await notesTextarea.pressSequentially(nextNotes);
+  await expect(notesTextarea).toHaveValue(nextNotes);
+
+  const updateResponsePromise = page.waitForResponse(
+    (response) =>
+      response.url() === `${apiURL}/jobs/technician/${sample.technicianId}/${sample.jobId}/notes` &&
+      response.request().method() === 'PATCH',
+  );
   await page.getByTestId('technician-notes-submit').click();
+
+  const updateResponse = await updateResponsePromise;
+  expect(updateResponse.ok(), `PATCH ${apiURL}/jobs/technician/${sample.technicianId}/${sample.jobId}/notes should succeed`).toBeTruthy();
 
   await expect(page.getByText(nextNotes)).toBeVisible();
 
