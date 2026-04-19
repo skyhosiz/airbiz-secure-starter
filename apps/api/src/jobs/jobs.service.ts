@@ -6,6 +6,17 @@ import { PrismaService } from '../prisma/prisma.service';
 export class JobsService {
   constructor(private readonly prisma: PrismaService) {}
 
+  private async ensureTechnician(technicianId: string) {
+    const technician = await this.prisma.user.findUnique({
+      where: { id: technicianId },
+      select: { id: true, role: true },
+    });
+
+    if (!technician || technician.role !== UserRole.TECHNICIAN) {
+      throw new NotFoundException('technician id does not exist');
+    }
+  }
+
   findAll() {
     return this.prisma.job.findMany({
       orderBy: { scheduledStart: 'desc' },
@@ -139,6 +150,46 @@ export class JobsService {
     });
   }
 
+  async findTechnicianJobDetail(technicianId: string, jobId: string) {
+    await this.ensureTechnician(technicianId);
+
+    const job = await this.prisma.job.findFirst({
+      where: { id: jobId, technicianId },
+      select: {
+        id: true,
+        status: true,
+        serviceType: true,
+        scheduledStart: true,
+        scheduledEnd: true,
+        problemSummary: true,
+        technicianNotes: true,
+        customer: {
+          select: { fullName: true },
+        },
+        serviceLocation: {
+          select: { label: true },
+        },
+        airconUnit: {
+          select: {
+            brand: true,
+            model: true,
+            serialNumber: true,
+            btu: true,
+          },
+        },
+        technician: {
+          select: { fullName: true },
+        },
+      },
+    });
+
+    if (!job) {
+      throw new NotFoundException('job id does not exist for technician');
+    }
+
+    return job;
+  }
+
   async create(data: Prisma.JobCreateInput) {
     const customerId = data.customer.connect?.id;
     const serviceLocationId = data.serviceLocation.connect?.id;
@@ -208,6 +259,30 @@ export class JobsService {
     return this.prisma.job.update({
       where: { id },
       data: { status },
+    });
+  }
+
+  async updateTechnicianNotes(technicianId: string, jobId: string, technicianNotes?: string) {
+    await this.ensureTechnician(technicianId);
+
+    const job = await this.prisma.job.findFirst({
+      where: { id: jobId, technicianId },
+      select: { id: true },
+    });
+
+    if (!job) {
+      throw new NotFoundException('job id does not exist for technician');
+    }
+
+    const normalizedNotes = technicianNotes?.trim() || null;
+
+    return this.prisma.job.update({
+      where: { id: job.id },
+      data: { technicianNotes: normalizedNotes },
+      select: {
+        id: true,
+        technicianNotes: true,
+      },
     });
   }
 }

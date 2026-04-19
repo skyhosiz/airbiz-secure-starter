@@ -41,6 +41,12 @@ class UpdateStatusDto {
   status!: JobStatusInput;
 }
 
+class UpdateTechnicianNotesDto {
+  @IsOptional()
+  @IsString()
+  technicianNotes?: string;
+}
+
 @Controller('jobs')
 export class JobsController {
   constructor(private readonly jobs: JobsService) {}
@@ -58,6 +64,11 @@ export class JobsController {
   @Get('technician/:technicianId')
   findByTechnician(@Param('technicianId') technicianId: string) {
     return this.jobs.findByTechnician(technicianId);
+  }
+
+  @Get('technician/:technicianId/:jobId')
+  findTechnicianJobDetail(@Param('technicianId') technicianId: string, @Param('jobId') jobId: string) {
+    return this.jobs.findTechnicianJobDetail(technicianId, jobId);
   }
 
   @Get(':id')
@@ -83,5 +94,14 @@ export class JobsController {
   @Patch(':id/status')
   updateStatus(@Param('id') id: string, @Body() dto: UpdateStatusDto) {
     return this.jobs.updateStatus(id, dto.status as JobStatus);
+  }
+
+  @Patch('technician/:technicianId/:jobId/notes')
+  updateTechnicianNotes(
+    @Param('technicianId') technicianId: string,
+    @Param('jobId') jobId: string,
+    @Body() dto: UpdateTechnicianNotesDto,
+  ) {
+    return this.jobs.updateTechnicianNotes(technicianId, jobId, dto.technicianNotes);
   }
 }

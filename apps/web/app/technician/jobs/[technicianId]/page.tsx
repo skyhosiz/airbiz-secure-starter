@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Nav } from '../../../../components/Nav';
 
@@ -90,7 +91,11 @@ export default async function TechnicianJobsPage({ params }: TechnicianJobsPageP
           {jobs.map((job) => (
             <article key={job.id} className="card">
               <div className="muted">{formatDate(job.scheduledStart)}</div>
-              <h2 style={{ marginBottom: '8px' }}>{job.serviceType}</h2>
+              <h2 style={{ marginBottom: '8px' }}>
+                <Link href={`/technician/jobs/${technicianId}/${job.id}`} style={{ textDecoration: 'underline' }}>
+                  {job.serviceType}
+                </Link>
+              </h2>
               <dl className="grid">
                 <div>
                   <dt className="muted">สถานะ</dt>

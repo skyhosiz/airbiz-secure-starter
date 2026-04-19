@@ -1,0 +1,132 @@
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { Nav } from '../../../../../components/Nav';
+import { TechnicianJobNotesForm } from './TechnicianJobNotesForm';
+
+type TechnicianJobDetailPageProps = {
+  params: Promise<{
+    technicianId: string;
+    jobId: string;
+  }>;
+};
+
+type TechnicianJobDetail = {
+  id: string;
+  status: string;
+  serviceType: string;
+  scheduledStart: string;
+  scheduledEnd: string | null;
+  problemSummary: string | null;
+  technicianNotes: string | null;
+  customer: {
+    fullName: string;
+  };
+  serviceLocation: {
+    label: string;
+  };
+  airconUnit: {
+    brand: string | null;
+    model: string | null;
+    serialNumber: string | null;
+    btu: number | null;
+  } | null;
+  technician: {
+    fullName: string;
+  };
+};
+
+async function getTechnicianJobDetail(technicianId: string, jobId: string): Promise<TechnicianJobDetail | null> {
+  const apiUrl = process.env.API_URL ?? 'http://localhost:4000';
+  const response = await fetch(`${apiUrl}/jobs/technician/${technicianId}/${jobId}`, { cache: 'no-store' });
+
+  if (response.status === 404) {
+    return null;
+  }
+
+  if (!response.ok) {
+    throw new Error('โหลดรายละเอียดงานของช่างไม่สำเร็จ');
+  }
+
+  return response.json();
+}
+
+function formatDate(value: string) {
+  return new Intl.DateTimeFormat('th-TH', {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+    timeZone: 'Asia/Bangkok',
+  }).format(new Date(value));
+}
+
+function formatAirconUnit(unit: TechnicianJobDetail['airconUnit']) {
+  if (!unit) {
+    return 'ยังไม่ระบุเครื่องแอร์';
+  }
+
+  const name = [unit.brand, unit.model].filter(Boolean).join(' ') || unit.serialNumber || 'ไม่ระบุรุ่น';
+  return unit.btu ? `${name} (${unit.btu} BTU)` : name;
+}
+
+export default async function TechnicianJobDetailPage({ params }: TechnicianJobDetailPageProps) {
+  const { technicianId, jobId } = await params;
+  const job = await getTechnicianJobDetail(technicianId, jobId);
+
+  if (!job) {
+    notFound();
+  }
+
+  return (
+    <main className="container">
+      <Nav />
+      <section className="card">
+        <Link href={`/technician/jobs/${technicianId}`} className="muted">
+          กลับไปหน้างานของช่าง
+        </Link>
+        <h1>รายละเอียดงาน</h1>
+        <p className="muted">งานของ {job.technician.fullName}</p>
+        <dl className="grid">
+          <div>
+            <dt className="muted">สถานะ</dt>
+            <dd style={{ margin: 0 }}>{job.status}</dd>
+          </div>
+          <div>
+            <dt className="muted">ประเภทงาน</dt>
+            <dd style={{ margin: 0 }}>{job.serviceType}</dd>
+          </div>
+          <div>
+            <dt className="muted">เวลาเริ่ม</dt>
+            <dd style={{ margin: 0 }}>{formatDate(job.scheduledStart)}</dd>
+          </div>
+          <div>
+            <dt className="muted">เวลาสิ้นสุด</dt>
+            <dd style={{ margin: 0 }}>{job.scheduledEnd ? formatDate(job.scheduledEnd) : 'ยังไม่ระบุ'}</dd>
+          </div>
+          <div>
+            <dt className="muted">ลูกค้า</dt>
+            <dd style={{ margin: 0 }}>{job.customer.fullName}</dd>
+          </div>
+          <div>
+            <dt className="muted">ที่อยู่บริการ</dt>
+            <dd style={{ margin: 0 }}>{job.serviceLocation.label}</dd>
+          </div>
+          <div>
+            <dt className="muted">เครื่องแอร์</dt>
+            <dd style={{ margin: 0 }}>{formatAirconUnit(job.airconUnit)}</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section className="card">
+        <h2>สรุปปัญหา</h2>
+        <p>{job.problemSummary ?? 'ยังไม่มีสรุปปัญหา'}</p>
+      </section>
+
+      <section className="card">
+        <h2>โน้ตช่างล่าสุด</h2>
+        <p>{job.technicianNotes ?? 'ยังไม่มีบันทึกจากช่าง'}</p>
+      </section>
+
+      <TechnicianJobNotesForm technicianId={technicianId} jobId={job.id} initialNotes={job.technicianNotes} />
+    </main>
+  );
+}
