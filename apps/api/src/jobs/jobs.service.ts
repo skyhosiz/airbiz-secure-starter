@@ -1,10 +1,32 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { Prisma, JobStatus, UserRole } from '@prisma/client';
+import { randomBytes, randomUUID } from 'crypto';
+import { mkdir, rm, writeFile } from 'fs/promises';
+import { join, normalize, resolve, sep } from 'path';
 import { PrismaService } from '../prisma/prisma.service';
+
+const PHOTO_TYPES = ['BEFORE', 'AFTER', 'ISSUE', 'OTHER'] as const;
+const PHOTO_MIME_TO_EXTENSION: Record<string, string> = {
+  'image/jpeg': 'jpg',
+  'image/png': 'png',
+  'image/webp': 'webp',
+};
+const PHOTO_SIZE_LIMIT_BYTES = 5 * 1024 * 1024;
+
+type PhotoType = (typeof PHOTO_TYPES)[number];
+type UploadPhotoFile = {
+  buffer?: Buffer;
+  mimetype?: string;
+  size?: number;
+};
 
 @Injectable()
 export class JobsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly config: ConfigService,
+  ) {}
 
   private async ensureTechnician(technicianId: string) {
     const technician = await this.prisma.user.findUnique({
@@ -315,5 +337,81 @@ export class JobsService {
         status: true,
       },
     });
+  }
+
+  async uploadTechnicianPhoto(technicianId: string, jobId: string, photoType: string, photo?: UploadPhotoFile) {
+    await this.ensureTechnician(technicianId);
+
+    const job = await this.prisma.job.findFirst({
+      where: { id: jobId, technicianId },
+      select: { id: true },
+    });
+
+    if (!job) {
+      throw new NotFoundException('job id does not exist for technician');
+    }
+
+    if (!PHOTO_TYPES.includes(photoType as PhotoType)) {
+      throw new BadRequestException('photoType must be BEFORE, AFTER, ISSUE, or OTHER');
+    }
+
+    if (!photo?.buffer || !photo.mimetype || typeof photo.size !== 'number') {
+      throw new BadRequestException('photo file is required');
+    }
+
+    if (photo.size <= 0) {
+      throw new BadRequestException('photo file is empty');
+    }
+
+    if (photo.size > PHOTO_SIZE_LIMIT_BYTES) {
+      throw new BadRequestException('photo file must be 5 MB or smaller');
+    }
+
+    const extension = PHOTO_MIME_TO_EXTENSION[photo.mimetype];
+
+    if (!extension) {
+      throw new BadRequestException('photo file must be image/jpeg, image/png, or image/webp');
+    }
+
+    const uploadLocalDir = this.config.get<string>('UPLOAD_LOCAL_DIR')?.trim();
+
+    if (!uploadLocalDir) {
+      throw new InternalServerErrorException('UPLOAD_LOCAL_DIR is required for dev photo uploads');
+    }
+
+    const uploadRoot = resolve(uploadLocalDir);
+    const photoId = randomUUID();
+    const randomSuffix = randomBytes(8).toString('hex');
+    const objectKey = `job-photos/${job.id}/${photoId}-${randomSuffix}.${extension}`;
+    const relativePath = normalize(objectKey);
+    const targetPath = resolve(uploadRoot, relativePath);
+
+    if (targetPath !== uploadRoot && !targetPath.startsWith(`${uploadRoot}${sep}`)) {
+      throw new InternalServerErrorException('invalid upload path');
+    }
+
+    await mkdir(join(uploadRoot, 'job-photos', job.id), { recursive: true });
+    await writeFile(targetPath, photo.buffer);
+
+    try {
+      return await this.prisma.jobPhoto.create({
+        data: {
+          id: photoId,
+          jobId: job.id,
+          objectKey,
+          photoType,
+        },
+        select: {
+          id: true,
+          jobId: true,
+          objectKey: true,
+          photoType: true,
+          createdAt: true,
+        },
+      });
+    } catch (caught) {
+      await rm(targetPath, { force: true }).catch(() => undefined);
+      throw caught;
+    }
   }
 }

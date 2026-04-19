@@ -1,10 +1,19 @@
-import { Body, Controller, Get, Param, Patch, Post } from '@nestjs/common';
+import { Body, Controller, Get, Param, Patch, Post, UploadedFile, UseInterceptors } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
 import { IsEnum, IsISO8601, IsOptional, IsString, MinLength } from 'class-validator';
 import { JobStatus } from '@prisma/client';
 import { JobsService } from './jobs.service';
 
 const JOB_STATUS = ['SCHEDULED', 'EN_ROUTE', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED'] as const;
 type JobStatusInput = (typeof JOB_STATUS)[number];
+const JOB_PHOTO_TYPES = ['BEFORE', 'AFTER', 'ISSUE', 'OTHER'] as const;
+type JobPhotoTypeInput = (typeof JOB_PHOTO_TYPES)[number];
+
+type UploadedPhoto = {
+  buffer?: Buffer;
+  mimetype?: string;
+  size?: number;
+};
 
 class CreateJobDto {
   @IsString()
@@ -50,6 +59,11 @@ class UpdateTechnicianNotesDto {
 class UpdateTechnicianStatusDto {
   @IsEnum(JOB_STATUS)
   status!: JobStatusInput;
+}
+
+class UploadTechnicianPhotoDto {
+  @IsEnum(JOB_PHOTO_TYPES)
+  photoType!: JobPhotoTypeInput;
 }
 
 @Controller('jobs')
@@ -117,5 +131,16 @@ export class JobsController {
     @Body() dto: UpdateTechnicianStatusDto,
   ) {
     return this.jobs.updateTechnicianStatus(technicianId, jobId, dto.status as JobStatus);
+  }
+
+  @Post('technician/:technicianId/:jobId/photos')
+  @UseInterceptors(FileInterceptor('photo', { limits: { fileSize: 5 * 1024 * 1024 } }))
+  uploadTechnicianPhoto(
+    @Param('technicianId') technicianId: string,
+    @Param('jobId') jobId: string,
+    @Body() dto: UploadTechnicianPhotoDto,
+    @UploadedFile() photo?: UploadedPhoto,
+  ) {
+    return this.jobs.uploadTechnicianPhoto(technicianId, jobId, dto.photoType, photo);
   }
 }

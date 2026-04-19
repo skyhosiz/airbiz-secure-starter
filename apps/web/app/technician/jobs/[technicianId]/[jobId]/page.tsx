@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Nav } from '../../../../../components/Nav';
 import { TechnicianJobNotesForm } from './TechnicianJobNotesForm';
+import { TechnicianJobPhotoUploadForm } from './TechnicianJobPhotoUploadForm';
 import { TechnicianJobStatusForm } from './TechnicianJobStatusForm';
 
 type TechnicianJobDetailPageProps = {
@@ -167,6 +168,8 @@ export default async function TechnicianJobDetailPage({ params }: TechnicianJobD
         <h2>โน้ตช่างล่าสุด</h2>
         <p>{job.technicianNotes ?? 'ยังไม่มีบันทึกจากช่าง'}</p>
       </section>
+
+      <TechnicianJobPhotoUploadForm technicianId={technicianId} jobId={job.id} />
 
       <TechnicianJobNotesForm technicianId={technicianId} jobId={job.id} initialNotes={job.technicianNotes} />
     </main>
