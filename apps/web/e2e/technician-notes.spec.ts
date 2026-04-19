@@ -39,11 +39,15 @@ test('technician can update notes from job detail', async ({ page, request }) =>
 
   const nextNotes = `E2E technician note ${Date.now()}`;
 
+  const resetResponse = await request.patch(`${apiURL}/jobs/technician/${sample.technicianId}/${sample.jobId}/notes`, {
+    data: { technicianNotes: '' },
+  });
+  expect(resetResponse.ok(), `PATCH ${apiURL}/jobs/technician/${sample.technicianId}/${sample.jobId}/notes should reset notes`).toBeTruthy();
+
   await page.goto(`/technician/jobs/${sample.technicianId}/${sample.jobId}`);
   const notesTextarea = page.getByTestId('technician-notes-textarea');
-  await notesTextarea.selectText();
-  await notesTextarea.press('Backspace');
-  await notesTextarea.pressSequentially(nextNotes);
+  await expect(notesTextarea).toHaveValue('');
+  await notesTextarea.fill(nextNotes);
   await expect(notesTextarea).toHaveValue(nextNotes);
 
   const updateResponsePromise = page.waitForResponse(
