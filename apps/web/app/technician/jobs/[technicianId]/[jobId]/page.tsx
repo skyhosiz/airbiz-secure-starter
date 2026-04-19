@@ -34,6 +34,12 @@ type TechnicianJobDetail = {
   technician: {
     fullName: string;
   };
+  photos?: Array<{
+    id: string;
+    objectKey: string;
+    photoType: string;
+    createdAt: string;
+  }>;
 };
 
 async function getTechnicianJobDetail(technicianId: string, jobId: string): Promise<TechnicianJobDetail | null> {
@@ -75,6 +81,8 @@ export default async function TechnicianJobDetailPage({ params }: TechnicianJobD
   if (!job) {
     notFound();
   }
+
+  const photos = job.photos ?? [];
 
   return (
     <main className="container">
@@ -136,6 +144,23 @@ export default async function TechnicianJobDetailPage({ params }: TechnicianJobD
       <section className="card">
         <h2>สรุปปัญหา</h2>
         <p>{job.problemSummary ?? 'ยังไม่มีสรุปปัญหา'}</p>
+      </section>
+
+      <section className="card">
+        <h2>รูปหน้างาน</h2>
+        {photos.length === 0 ? (
+          <p className="muted">ยังไม่มีรูปหน้างาน</p>
+        ) : (
+          <ul style={{ marginBottom: 0, paddingLeft: '20px' }}>
+            {photos.map((photo) => (
+              <li key={photo.id}>
+                <strong>{photo.photoType}</strong>
+                <div className="muted">รหัสไฟล์: {photo.objectKey}</div>
+                <div className="muted">บันทึกเมื่อ: {formatDate(photo.createdAt)}</div>
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
 
       <section className="card">

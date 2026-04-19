@@ -180,6 +180,15 @@ export class JobsService {
         technician: {
           select: { fullName: true },
         },
+        photos: {
+          orderBy: { createdAt: 'desc' },
+          select: {
+            id: true,
+            objectKey: true,
+            photoType: true,
+            createdAt: true,
+          },
+        },
       },
     });
 
