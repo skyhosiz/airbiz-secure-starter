@@ -120,6 +120,20 @@ export default async function TechnicianJobDetailPage({ params }: TechnicianJobD
       <TechnicianJobStatusForm technicianId={technicianId} jobId={job.id} currentStatus={job.status} />
 
       <section className="card">
+        <h2>รายการตรวจงาน (ยังไม่บันทึก)</h2>
+        <p className="muted">
+          ใช้เป็นตัวช่วยตรวจงานหน้างานเท่านั้น ระบบยังไม่บันทึกรายการนี้
+        </p>
+        <ul style={{ marginBottom: 0, paddingLeft: '20px' }}>
+          <li>ตรวจสภาพพื้นที่และแจ้งลูกค้าก่อนเริ่มงาน</li>
+          <li>ตรวจไฟเข้าเครื่องและอุปกรณ์ควบคุม</li>
+          <li>ตรวจแผ่นกรอง คอยล์เย็น และทางน้ำทิ้ง</li>
+          <li>ทดสอบความเย็น เสียง และการทำงานหลังบริการ</li>
+          <li>เก็บพื้นที่ทำงานและแจ้งผลให้ลูกค้าทราบ</li>
+        </ul>
+      </section>
+
+      <section className="card">
         <h2>สรุปปัญหา</h2>
         <p>{job.problemSummary ?? 'ยังไม่มีสรุปปัญหา'}</p>
       </section>
