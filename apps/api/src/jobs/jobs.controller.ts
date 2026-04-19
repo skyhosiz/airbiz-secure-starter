@@ -47,6 +47,11 @@ class UpdateTechnicianNotesDto {
   technicianNotes?: string;
 }
 
+class UpdateTechnicianStatusDto {
+  @IsEnum(JOB_STATUS)
+  status!: JobStatusInput;
+}
+
 @Controller('jobs')
 export class JobsController {
   constructor(private readonly jobs: JobsService) {}
@@ -103,5 +108,14 @@ export class JobsController {
     @Body() dto: UpdateTechnicianNotesDto,
   ) {
     return this.jobs.updateTechnicianNotes(technicianId, jobId, dto.technicianNotes);
+  }
+
+  @Patch('technician/:technicianId/:jobId/status')
+  updateTechnicianStatus(
+    @Param('technicianId') technicianId: string,
+    @Param('jobId') jobId: string,
+    @Body() dto: UpdateTechnicianStatusDto,
+  ) {
+    return this.jobs.updateTechnicianStatus(technicianId, jobId, dto.status as JobStatus);
   }
 }

@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Nav } from '../../../../../components/Nav';
 import { TechnicianJobNotesForm } from './TechnicianJobNotesForm';
+import { TechnicianJobStatusForm } from './TechnicianJobStatusForm';
 
 type TechnicianJobDetailPageProps = {
   params: Promise<{
@@ -115,6 +116,8 @@ export default async function TechnicianJobDetailPage({ params }: TechnicianJobD
           </div>
         </dl>
       </section>
+
+      <TechnicianJobStatusForm technicianId={technicianId} jobId={job.id} currentStatus={job.status} />
 
       <section className="card">
         <h2>สรุปปัญหา</h2>

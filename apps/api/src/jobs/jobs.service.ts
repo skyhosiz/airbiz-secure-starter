@@ -285,4 +285,26 @@ export class JobsService {
       },
     });
   }
+
+  async updateTechnicianStatus(technicianId: string, jobId: string, status: JobStatus) {
+    await this.ensureTechnician(technicianId);
+
+    const job = await this.prisma.job.findFirst({
+      where: { id: jobId, technicianId },
+      select: { id: true },
+    });
+
+    if (!job) {
+      throw new NotFoundException('job id does not exist for technician');
+    }
+
+    return this.prisma.job.update({
+      where: { id: job.id },
+      data: { status },
+      select: {
+        id: true,
+        status: true,
+      },
+    });
+  }
 }
