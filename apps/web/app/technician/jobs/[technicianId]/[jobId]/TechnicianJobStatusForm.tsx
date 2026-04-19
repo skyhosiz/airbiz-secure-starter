@@ -19,6 +19,7 @@ export function TechnicianJobStatusForm({ technicianId, jobId, currentStatus }: 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const isCompleted = currentStatus === 'COMPLETED' || status === 'COMPLETED';
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -68,6 +69,8 @@ export function TechnicianJobStatusForm({ technicianId, jobId, currentStatus }: 
           ))}
         </select>
       </label>
+      <p className="muted">เลือก COMPLETED เพื่อปิดงานนี้</p>
+      {isCompleted ? <p className="muted">งานนี้ถูกปิดแล้ว</p> : null}
       <button type="submit" disabled={isSubmitting} data-testid="technician-status-submit">
         {isSubmitting ? 'กำลังบันทึก...' : 'บันทึกสถานะ'}
       </button>
