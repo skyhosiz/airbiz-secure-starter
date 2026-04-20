@@ -228,3 +228,29 @@
   - auto-install hook หลัง clone
 - next step:
   - อัปเดตขั้นตอนใช้งานในทีมให้ทุกเครื่องติดตั้ง hook ด้วย `scripts/install-hooks.sh`
+
+### 2026-04-20
+- งานที่ทำ:
+  - Add workflow anti-hallucination rules
+- ไฟล์ที่แก้:
+  - `AGENTS.md`
+  - `docs/agent/workflow-rules.md`
+- ผลลัพธ์:
+  - repo มีเอกสาร `docs/agent/workflow-rules.md`
+  - `AGENTS.md` บังคับใช้ human-in-the-loop validation สำหรับงานสรุปสถานะและการ commit
+- หลักฐาน:
+  - ไฟล์:
+    - `AGENTS.md`
+    - `docs/agent/workflow-rules.md`
+  - คำสั่ง:
+    - `git diff --staged`
+    - `git status --short`
+  - output/log:
+    - staged diff แสดงการเพิ่ม rule ใหม่ใน `AGENTS.md`
+    - staged diff แสดงไฟล์ใหม่ `docs/agent/workflow-rules.md`
+    - `git status --short` แสดง `M  AGENTS.md` และ `A  docs/agent/workflow-rules.md`
+- สิ่งที่ยังไม่ได้ทำ:
+  - ยังไม่ได้ commit happy path ของก้อนนี้
+  - ยังไม่ได้ยกระดับเป็น CI enforcement
+- next step:
+  - stage status docs ให้ครบ แล้ว commit ก้อนนี้ให้ผ่าน pre-commit policy

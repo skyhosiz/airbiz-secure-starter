@@ -6,6 +6,8 @@
 - ระบบหลักฝั่ง customer/jobs/technician เดินได้ในระดับ local runtime
 - technician flow มี detail, notes, status update, checklist UI aid, photo upload/view แบบ dev-only และ completion evidence summary
 - `/jobs/[id]` แสดง completion evidence summary แบบ read-only ได้
+- repo มี `docs/agent/workflow-rules.md` สำหรับ Workflow & Anti-Hallucination Rules
+- `AGENTS.md` บังคับใช้ Human-in-the-loop validation สำหรับการอัปเดตสถานะและการ commit
 - repo มี pre-commit hook แบบ version-controlled ที่ `hooks/pre-commit`
 - repo มี manual install script ที่ `scripts/install-hooks.sh`
 - install script และ hook smoke test ผ่านแล้วในระดับ local git workflow
@@ -16,7 +18,10 @@
 - persistent project status docs:
   - `docs/status/current-status.md`
   - `docs/status/work-log.md`
+- workflow anti-hallucination rules:
+  - `docs/agent/workflow-rules.md`
 - AGENTS rule บังคับให้อัปเดต status docs หลังจบทุกก้อนงาน
+- AGENTS rule บังคับใช้ `docs/agent/workflow-rules.md` สำหรับ human-in-the-loop validation
 - distributed pre-commit hook:
   - `hooks/pre-commit`
   - `scripts/install-hooks.sh`
@@ -68,6 +73,7 @@
 - pre-commit enforcement ยังเป็น manual install ต่อเครื่อง ยังไม่ใช่ CI-level enforcement
 
 ## ขั้นถัดไปที่ปลอดภัยที่สุด
+- ใช้ state machine จาก `docs/agent/workflow-rules.md` กับทุกก้อนที่เป็น “สรุปงาน / อัปเดต status / เตรียม commit”
 - อัปเดต/สื่อสารขั้นตอนติดตั้ง hook ให้ทุกเครื่องในทีมรัน `scripts/install-hooks.sh` หลัง clone
 - ถ้าจะยกระดับ enforcement ต่อ ให้ทำ CI/check ฝั่ง server แยกอีกก้อน โดยไม่เปลี่ยน behavior ของ local hook
 - ถ้าจะต่อเรื่องรูป: ทำ proposal/approval pack สำหรับ production photo storage, signed URL, security policy, EXIF handling, rollback/degraded mode
@@ -80,6 +86,9 @@
   - install script รันสำเร็จ
   - `.git/hooks/pre-commit` ถูก copy จาก repo source จริง
   - commit ถูก block จริงเมื่อ stage status docs ไม่ครบ
+- Staged diff proof:
+  - `git diff --staged` แสดง rule ใหม่ใน `AGENTS.md`
+  - `git diff --staged` แสดงไฟล์ใหม่ `docs/agent/workflow-rules.md`
 - API smoke:
   - notes/status/photo upload/photo view และ `/jobs/[id]` evidence fields ถูกพิสูจน์จาก PowerShell smoke ใน thread
 - HTML/content smoke:
@@ -87,6 +96,7 @@
 - E2E:
   - ล่าสุด `pnpm --filter web test:e2e` ผ่านครบ `7 passed`
 - สิ่งที่ยังไม่ได้พิสูจน์:
+  - commit happy path ของก้อน `workflow-rules` หลัง stage status docs ครบ
   - production deployment
   - auth/session behavior จริง
   - signed URL / S3 path จริง
