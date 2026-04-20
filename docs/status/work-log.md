@@ -199,3 +199,5 @@
   - ยังไม่ได้บังคับผ่าน hook จริงก่อน commit
 - next step:
   - ทำก้อน pre-commit checklist แยก เพื่อบังคับ update status docs, block ไฟล์นอก scope และตรวจ whitespace
+
+<!-- hook smoke work-log too -->

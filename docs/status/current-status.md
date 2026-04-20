@@ -76,3 +76,5 @@
   - production deployment
   - auth/session behavior จริง
   - signed URL / S3 path จริง
+
+<!-- hook smoke current-status only -->
