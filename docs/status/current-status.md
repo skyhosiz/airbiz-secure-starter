@@ -100,3 +100,28 @@
   - production deployment
   - auth/session behavior จริง
   - signed URL / S3 path จริง
+
+
+  ### Job Evidence Summary (/jobs/[id])
+
+สถานะ: เสร็จแล้ว (Verified)
+
+รายละเอียด:
+- Backend: GET /jobs/:id ส่ง technicianNotes และ _count.photos
+- Frontend: แสดง read-only summary ของหลักฐานงานช่าง
+- แสดง:
+  - มี/ไม่มีบันทึกช่าง
+  - มี/ไม่มีรูปหน้างาน (พร้อมจำนวนรูป)
+
+สถานะข้อมูลล่าสุด:
+- technicianNotes = null → แสดง "ยังไม่มีบันทึกช่าง"
+- photos = 0 → แสดง "ยังไม่มีรูปหน้างาน"
+
+การพิสูจน์:
+- API smoke test: ผ่าน
+- HTML content check: ผ่าน (ข้อความตรงกับข้อมูลจริง)
+- ไม่มีการ hardcode หรือ fake state
+
+ข้อจำกัด:
+- checklist ยังไม่ถูกบันทึกลงระบบ (UI-only)
+- ยังไม่มี validation ก่อนปิดงาน

@@ -254,3 +254,33 @@
   - ยังไม่ได้ยกระดับเป็น CI enforcement
 - next step:
   - stage status docs ให้ครบ แล้ว commit ก้อนนี้ให้ผ่าน pre-commit policy
+
+  ## [Job Evidence Summary Verification] - 2026-04-20 16:29
+
+Scope:
+- Verify /jobs/[id] evidence summary (notes + photos)
+
+What was verified:
+- GET /jobs/:id returns:
+  - technicianNotes
+  - _count.photos
+- Frontend renders:
+  - "สรุปหลักฐานงานช่าง"
+  - "ยังไม่มีบันทึกช่าง" เมื่อ notes เป็น null
+  - "ยังไม่มีรูปหน้างาน" เมื่อ photos = 0
+
+Evidence:
+- PowerShell API response:
+  - technicianNotes = null
+  - _count.photos = 0
+- Web response:
+  - StatusCode = 200
+  - Content checks = True ทั้งหมด
+
+Result:
+- UI ตรงกับ API จริง 100%
+- ไม่มี fake state หรือ mismatch
+
+Notes:
+- Feature นี้เสร็จแล้วใน scope ปัจจุบัน
+- ยังไม่มี persisted checklist และ validation (ตั้งใจเว้นไว้)
