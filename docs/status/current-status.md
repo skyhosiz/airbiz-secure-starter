@@ -6,6 +6,10 @@
 - ระบบหลักฝั่ง customer/jobs/technician เดินได้ในระดับ local runtime
 - technician flow มี detail, notes, status update, checklist UI aid, photo upload/view แบบ dev-only และ completion evidence summary
 - `/jobs/[id]` แสดง completion evidence summary แบบ read-only ได้
+- repo มี pre-commit hook แบบ version-controlled ที่ `hooks/pre-commit`
+- repo มี manual install script ที่ `scripts/install-hooks.sh`
+- install script และ hook smoke test ผ่านแล้วในระดับ local git workflow
+- workflow ตอนนี้มี enforcement จริงก่อน commit สำหรับ status docs, blocked files และ whitespace gate
 - E2E ล่าสุดผ่านครบ 7 tests ตามหลักฐานจาก `pnpm --filter web test:e2e`
 
 ## ทำเสร็จแล้ว
@@ -13,6 +17,10 @@
   - `docs/status/current-status.md`
   - `docs/status/work-log.md`
 - AGENTS rule บังคับให้อัปเดต status docs หลังจบทุกก้อนงาน
+- distributed pre-commit hook:
+  - `hooks/pre-commit`
+  - `scripts/install-hooks.sh`
+- local install + smoke test ของ pre-commit hook
 - `/customers` list และ create customer
 - create service location และแสดง service locations ใน customer flows
 - `/customers/[id]` detail จากข้อมูลจริง
@@ -57,15 +65,21 @@
 - ยังไม่มี signed URL / S3 / metadata sanitization ระดับ production
 - checklist ยังเป็น local-only จึงห้ามสื่อว่าถูกบันทึกแล้ว
 - auth และ authorization ยังไม่ถูกทำ จึงยังไม่พร้อมเปิดใช้งานจริงนอก local trusted environment
+- pre-commit enforcement ยังเป็น manual install ต่อเครื่อง ยังไม่ใช่ CI-level enforcement
 
 ## ขั้นถัดไปที่ปลอดภัยที่สุด
-- ตั้ง pre-commit checklist แยกอีกก้อนเพื่อบังคับ update `work-log.md`, `current-status.md`, block ไฟล์นอก scope และตรวจ whitespace
+- อัปเดต/สื่อสารขั้นตอนติดตั้ง hook ให้ทุกเครื่องในทีมรัน `scripts/install-hooks.sh` หลัง clone
+- ถ้าจะยกระดับ enforcement ต่อ ให้ทำ CI/check ฝั่ง server แยกอีกก้อน โดยไม่เปลี่ยน behavior ของ local hook
 - ถ้าจะต่อเรื่องรูป: ทำ proposal/approval pack สำหรับ production photo storage, signed URL, security policy, EXIF handling, rollback/degraded mode
 - ถ้าจะต่อ feature หลัก: เริ่มก้อนที่ไม่แตะ auth ก่อน เช่น completion/dispatcher visibility เพิ่มเติม หรือ operational dashboard แบบ read-only
 
 ## สถานะการพิสูจน์ล่าสุด
 - Compile:
   - web TypeScript ผ่านในก้อนล่าสุดที่ตรวจ
+- Local git hook smoke:
+  - install script รันสำเร็จ
+  - `.git/hooks/pre-commit` ถูก copy จาก repo source จริง
+  - commit ถูก block จริงเมื่อ stage status docs ไม่ครบ
 - API smoke:
   - notes/status/photo upload/photo view และ `/jobs/[id]` evidence fields ถูกพิสูจน์จาก PowerShell smoke ใน thread
 - HTML/content smoke:
@@ -76,5 +90,3 @@
   - production deployment
   - auth/session behavior จริง
   - signed URL / S3 path จริง
-
-<!-- hook smoke current-status only -->

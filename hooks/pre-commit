@@ -1,0 +1,45 @@
+#!/bin/sh
+
+set -eu
+
+staged_files="$(git diff --cached --name-only --diff-filter=ACMR)"
+
+if [ -z "$staged_files" ]; then
+  exit 0
+fi
+
+fail() {
+  printf '%s\n' "$*" >&2
+}
+
+has_staged_file() {
+  printf '%s\n' "$staged_files" | grep -F -x -- "$1" >/dev/null 2>&1
+}
+
+if ! has_staged_file "docs/status/work-log.md"; then
+  fail "pre-commit failed: ต้อง stage docs/status/work-log.md ทุกครั้งก่อน commit"
+  exit 1
+fi
+
+if ! has_staged_file "docs/status/current-status.md"; then
+  fail "pre-commit failed: ต้อง stage docs/status/current-status.md ทุกครั้งก่อน commit"
+  exit 1
+fi
+
+blocked_files="$(printf '%s\n' "$staged_files" | grep -E '(^|/)(test-results)(/|$)|\.tsbuildinfo$' || true)"
+
+if [ -n "$blocked_files" ]; then
+  fail "pre-commit failed: พบไฟล์ที่ห้าม commit"
+  printf '%s\n' "$blocked_files" >&2
+  exit 1
+fi
+
+whitespace_output="$(git diff --cached --check || true)"
+
+if [ -n "$whitespace_output" ]; then
+  fail "pre-commit failed: พบ whitespace error ใน staged changes"
+  printf '%s\n' "$whitespace_output" >&2
+  exit 1
+fi
+
+exit 0

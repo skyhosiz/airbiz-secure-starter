@@ -200,4 +200,31 @@
 - next step:
   - ทำก้อน pre-commit checklist แยก เพื่อบังคับ update status docs, block ไฟล์นอก scope และตรวจ whitespace
 
-<!-- hook smoke work-log too -->
+### 2026-04-20
+- งานที่ทำ:
+  - Add distributed pre-commit hook with install script
+- ไฟล์ที่แก้:
+  - `hooks/pre-commit`
+  - `scripts/install-hooks.sh`
+- ผลลัพธ์:
+  - repo มี pre-commit hook แบบ version-controlled สำหรับแจกจ่ายให้ทุกเครื่อง
+  - มี manual install script ที่ copy hook ไป `.git/hooks/pre-commit` และตั้ง execute bit
+  - behavior ของ hook เดิมถูกคงไว้เหมือนเดิม
+- หลักฐาน:
+  - ไฟล์:
+    - `hooks/pre-commit`
+    - `scripts/install-hooks.sh`
+    - `.git/hooks/pre-commit`
+  - คำสั่ง:
+    - `& "C:\Program Files\Git\bin\bash.exe" ./scripts/install-hooks.sh`
+    - `Get-Content -Raw ".git/hooks/pre-commit"`
+    - `git commit -m "hook install smoke"`
+  - output/log:
+    - install script ตอบ `Installed pre-commit hook to .../.git/hooks/pre-commit`
+    - local hook มี content ตรงกับ repo source
+    - commit ถูก block จริงด้วยข้อความ `ต้อง stage docs/status/work-log.md ทุกครั้งก่อน commit`
+- สิ่งที่ยังไม่ได้ทำ:
+  - CI enforcement
+  - auto-install hook หลัง clone
+- next step:
+  - อัปเดตขั้นตอนใช้งานในทีมให้ทุกเครื่องติดตั้ง hook ด้วย `scripts/install-hooks.sh`
