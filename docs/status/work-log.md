@@ -1,0 +1,201 @@
+# Work Log
+
+กติกา:
+- ไฟล์นี้เป็น append-only log
+- ให้เพิ่ม entry ใหม่ท้ายไฟล์เมื่อจบแต่ละก้อนงาน
+- ห้ามใช้ docs 01–09 แทนไฟล์นี้
+- ถ้างานยังไม่จบ ห้ามลงว่าเสร็จแล้ว
+
+## Template Entry
+
+### YYYY-MM-DD HH:mm
+- งานที่ทำ:
+- ไฟล์ที่แก้:
+  - `path/to/file`
+- ผลลัพธ์:
+- หลักฐาน:
+  - ไฟล์:
+  - คำสั่ง:
+  - output/log:
+- สิ่งที่ยังไม่ได้ทำ:
+- next step:
+
+---
+
+### 2026-04-20
+- งานที่ทำ:
+  - เพิ่ม completion evidence summary บน technician job detail แบบ read-only
+- ไฟล์ที่แก้:
+  - `apps/web/app/technician/jobs/[technicianId]/[jobId]/page.tsx`
+- ผลลัพธ์:
+  - หน้า technician job detail แสดงว่า job นี้มีโน้ตช่างแล้วหรือยัง
+  - แสดงว่ามีรูปหน้างานแล้วหรือยัง
+  - ย้ำว่า checklist ยัง local-only และยังไม่ถูกบันทึกลงระบบ
+- หลักฐาน:
+  - คำสั่ง:
+    - `Invoke-WebRequest -UseBasicParsing "$web/technician/jobs/$($technician.id)/$($job.id)"`
+    - `Invoke-RestMethod "$api/jobs/technician/$($technician.id)/$($job.id)"`
+  - output/log:
+    - HTML/content smoke พบ `สรุปหลักฐานก่อนปิดงาน`
+    - พบข้อความ `มีโน้ตช่างแล้ว` และ `มีรูปหน้างานแล้ว`
+- สิ่งที่ยังไม่ได้ทำ:
+  - ไม่ได้ทำ persisted checklist
+  - ไม่ได้ทำ validation/block การปิดงาน
+- next step:
+  - เพิ่ม visibility ฝั่ง `/jobs/[id]`
+
+### 2026-04-20
+- งานที่ทำ:
+  - เพิ่ม completion evidence summary แบบ read-only บน `/jobs/[id]`
+- ไฟล์ที่แก้:
+  - `apps/api/src/jobs/jobs.service.ts`
+  - `apps/web/app/jobs/[id]/page.tsx`
+- ผลลัพธ์:
+  - `GET /jobs/:id` ส่ง `technicianNotes` และ `_count.photos`
+  - `/jobs/[id]` แสดงสรุปหลักฐานงานช่างจากข้อมูลจริง
+- หลักฐาน:
+  - คำสั่ง:
+    - `Invoke-RestMethod "$api/jobs/$($job.id)"`
+    - `Invoke-WebRequest -UseBasicParsing "$web/jobs/$($job.id)"`
+  - output/log:
+    - response มี `technicianNotes`
+    - response มี `_count.photos`
+    - HTML/content smoke พบ `สรุปหลักฐานงานช่าง`
+  - commit:
+    - `c173803 Show job completion evidence on job detail`
+- สิ่งที่ยังไม่ได้ทำ:
+  - ไม่ได้เพิ่ม interaction ใหม่
+  - ไม่ได้เพิ่ม E2E ในก้อนเดียวกัน
+- next step:
+  - เพิ่ม E2E read-only สำหรับ `/jobs/[id]`
+
+### 2026-04-20
+- งานที่ทำ:
+  - เพิ่ม E2E read-only สำหรับ job detail evidence summary
+- ไฟล์ที่แก้:
+  - `apps/web/e2e/job-detail-evidence.spec.ts`
+- ผลลัพธ์:
+  - มี Playwright test ตรวจ `/jobs/[id]` evidence summary จาก preflight API จริง
+- หลักฐาน:
+  - คำสั่ง:
+    - `pnpm --filter web exec playwright test e2e/job-detail-evidence.spec.ts`
+  - output/log:
+    - `1 passed`
+  - commit:
+    - `d50a6b8 Add job detail evidence E2E test`
+- สิ่งที่ยังไม่ได้ทำ:
+  - ไม่ได้ขยายไป flow อื่น
+- next step:
+  - รวมเข้ากับ full E2E suite และตามเก็บ flaky tests ที่เหลือ
+
+### 2026-04-20
+- งานที่ทำ:
+  - เพิ่ม photo upload แบบ dev-only / metadata-first สำหรับ technician job detail
+- ไฟล์ที่แก้:
+  - `.env.example`
+  - `.gitignore`
+  - `apps/api/src/jobs/jobs.controller.ts`
+  - `apps/api/src/jobs/jobs.service.ts`
+  - `apps/web/app/technician/jobs/[technicianId]/[jobId]/page.tsx`
+  - `apps/web/app/technician/jobs/[technicianId]/[jobId]/TechnicianJobPhotoUploadForm.tsx`
+- ผลลัพธ์:
+  - technician upload รูปหน้างานได้แบบ local private folder
+  - backend เก็บ metadata และหน้า detail แสดง metadata ได้
+- หลักฐาน:
+  - คำสั่ง:
+    - `curl.exe -s -X POST -F "photo=@..." -F "photoType=BEFORE" "$api/jobs/technician/.../photos"`
+    - `Invoke-RestMethod "$api/jobs/technician/$($technician.id)/$($job.id)"`
+  - output/log:
+    - response upload คืน `id`, `objectKey`, `photoType`, `createdAt`
+    - detail API อ่าน `photos` กลับมาเจอ item ที่เพิ่ง upload
+  - commit:
+    - `6e18038 Add dev-only technician job photo upload`
+- สิ่งที่ยังไม่ได้ทำ:
+  - signed URL
+  - S3
+  - delete
+  - production-safe EXIF handling
+- next step:
+  - เพิ่ม protected photo view route
+
+### 2026-04-20
+- งานที่ทำ:
+  - เพิ่ม protected photo view route แบบ dev-only และแสดงรูปจริงบน technician job detail
+- ไฟล์ที่แก้:
+  - `apps/api/src/jobs/jobs.controller.ts`
+  - `apps/api/src/jobs/jobs.service.ts`
+  - `apps/web/app/technician/jobs/[technicianId]/[jobId]/page.tsx`
+- ผลลัพธ์:
+  - มี `GET /jobs/technician/:technicianId/:jobId/photos/:photoId/file`
+  - หน้า job detail ใช้ route นี้แสดงรูปจริงได้
+- หลักฐาน:
+  - คำสั่ง:
+    - `Invoke-WebRequest -UseBasicParsing "$api/jobs/technician/.../photos/.../file"`
+  - output/log:
+    - ได้ `StatusCode 200`
+    - ได้ `Content-Type image/png`
+    - หน้า HTML มี `src` ของ protected file route
+- สิ่งที่ยังไม่ได้ทำ:
+  - signed URL
+  - S3
+  - production hardening
+- next step:
+  - เพิ่ม E2E photo view
+
+### 2026-04-20
+- งานที่ทำ:
+  - เพิ่มและ stabilize E2E ของ technician flows
+- ไฟล์ที่แก้:
+  - `apps/web/e2e/technician-photo-upload.spec.ts`
+  - `apps/web/e2e/technician-photo-view.spec.ts`
+  - `apps/web/e2e/technician-notes.spec.ts`
+  - `apps/web/e2e/technician-status.spec.ts`
+- ผลลัพธ์:
+  - E2E ของ notes/status/photo upload/photo view ใช้งานได้
+  - notes test ถูกทำให้เสถียรด้วยการ reset notes ผ่าน API ก่อนเปิดหน้า
+- หลักฐาน:
+  - คำสั่ง:
+    - `pnpm --filter web exec playwright test e2e/technician-notes.spec.ts`
+    - `pnpm --filter web test:e2e`
+  - output/log:
+    - `1 passed`
+    - `7 passed`
+  - commit:
+    - `024adf0 Stabilize technician notes and status E2E tests`
+- สิ่งที่ยังไม่ได้ทำ:
+  - ยังไม่ได้ต่อ CI/CD
+- next step:
+  - maintain test data isolation ถ้าจะเพิ่ม suite ใหญ่ขึ้น
+
+### 2026-04-20
+- งานที่ทำ:
+  - เพิ่มระบบบันทึกสถานะงานถาวรของโปรเจกต์ใน repo
+  - สร้าง snapshot status และ append-only work log
+  - เพิ่ม rule ใน `AGENTS.md` ให้ต้องอัปเดต 2 ไฟล์นี้หลังจบทุกก้อนงาน
+- ไฟล์ที่แก้:
+  - `AGENTS.md`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- ผลลัพธ์:
+  - โปรเจกต์มีจุดอ้างอิงสถานะล่าสุดถาวรใน repo
+  - มี work log สำหรับส่งต่องานโดยไม่พึ่งบทสนทนาอย่างเดียว
+  - มีกติกาบังคับใน agent workflow แล้วว่าต้องอัปเดต status docs ทุกก้อน
+- หลักฐาน:
+  - ไฟล์:
+    - `AGENTS.md`
+    - `docs/status/current-status.md`
+    - `docs/status/work-log.md`
+  - คำสั่ง:
+    - `Select-String -Path AGENTS.md -Pattern "Persistent status docs"`
+    - `Get-Content -Raw "docs/status/current-status.md"`
+    - `Get-Content -Raw "docs/status/work-log.md"`
+    - `git diff --check`
+  - output/log:
+    - พบ section `Persistent status docs` ใน `AGENTS.md`
+    - `current-status.md` มีหัวข้อ snapshot ครบ
+    - `work-log.md` มี template และ log entries
+- สิ่งที่ยังไม่ได้ทำ:
+  - ยังไม่ได้เพิ่ม automation หรือ pre-commit checklist
+  - ยังไม่ได้บังคับผ่าน hook จริงก่อน commit
+- next step:
+  - ทำก้อน pre-commit checklist แยก เพื่อบังคับ update status docs, block ไฟล์นอก scope และตรวจ whitespace
