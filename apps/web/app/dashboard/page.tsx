@@ -52,7 +52,10 @@ function buildMetrics(jobs: DashboardJob[]) {
   return [
     { title: 'งานทั้งหมด', value: jobs.length },
     { title: 'SCHEDULED', value: jobs.filter((job) => job.status === 'SCHEDULED').length },
+    { title: 'EN_ROUTE', value: jobs.filter((job) => job.status === 'EN_ROUTE').length },
     { title: 'IN_PROGRESS', value: jobs.filter((job) => job.status === 'IN_PROGRESS').length },
+    { title: 'COMPLETED', value: jobs.filter((job) => job.status === 'COMPLETED').length },
+    { title: 'CANCELLED', value: jobs.filter((job) => job.status === 'CANCELLED').length },
     { title: 'ยังไม่ระบุช่าง', value: jobs.filter((job) => !job.technician).length },
   ];
 }
@@ -61,6 +64,7 @@ export default async function DashboardPage() {
   try {
     const jobs = await getJobs();
     const metrics = buildMetrics(jobs);
+    const activeJobs = jobs.filter((job) => job.status === 'EN_ROUTE' || job.status === 'IN_PROGRESS');
     const recentJobs = jobs.slice(0, 5);
 
     return (
@@ -80,6 +84,29 @@ export default async function DashboardPage() {
               <h2>{item.value}</h2>
             </div>
           ))}
+        </section>
+
+        <section className="card">
+          <h2>งานที่กำลังดำเนินการ</h2>
+          <p className="muted">นับเฉพาะงานสถานะ EN_ROUTE และ IN_PROGRESS จาก GET /jobs เท่านั้น</p>
+          {activeJobs.length === 0 ? (
+            <p className="muted">ยังไม่มีงานสถานะ EN_ROUTE หรือ IN_PROGRESS</p>
+          ) : (
+            <ul>
+              {activeJobs.map((job) => (
+                <li key={job.id}>
+                  <p>
+                    <Link href={`/jobs/${job.id}`}>{job.serviceType}</Link>
+                  </p>
+                  <p className="muted">สถานะ: {getStatusLabel(job.status)}</p>
+                  <p className="muted">เวลานัด: {formatDate(job.scheduledStart)}</p>
+                  <p className="muted">ลูกค้า: {job.customer.fullName}</p>
+                  <p className="muted">สถานที่: {job.serviceLocation.label}</p>
+                  <p className="muted">ช่าง: {job.technician?.fullName ?? 'ยังไม่ระบุช่าง'}</p>
+                </li>
+              ))}
+            </ul>
+          )}
         </section>
 
         {jobs.length === 0 ? (

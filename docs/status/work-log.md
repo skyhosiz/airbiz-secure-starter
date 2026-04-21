@@ -360,3 +360,32 @@ Notes:
   - ยังไม่ได้เพิ่ม CI/server-side enforcement
 - next step:
   - อัปเดต status docs, ตรวจ `git diff --check`, stage เฉพาะ README และ status docs, และห้าม stage `apps/api/tsconfig.tsbuildinfo`
+
+### 2026-04-22
+- งานที่ทำ:
+  - เพิ่ม advanced operational metrics บน `/dashboard` แบบ read-only
+  - เพิ่ม section `งานที่กำลังดำเนินการ` โดยนับเฉพาะ `EN_ROUTE` และ `IN_PROGRESS`
+- ไฟล์ที่แก้:
+  - `apps/web/app/dashboard/page.tsx`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- ผลลัพธ์:
+  - dashboard แสดง metric เพิ่มสำหรับ `EN_ROUTE`, `COMPLETED`, `CANCELLED`
+  - dashboard แสดงงานที่กำลังดำเนินการจาก `EN_ROUTE + IN_PROGRESS`
+  - ไม่เพิ่ม overdue, SLA, date math, sorting logic, endpoint, schema, auth, dependency หรือ CSS class ใหม่
+- หลักฐาน:
+  - คำสั่ง:
+    - `git diff --check`
+    - `pnpm --filter web exec tsc --noEmit --incremental false -p tsconfig.json`
+    - `Invoke-RestMethod "http://localhost:4000/jobs"`
+    - `Invoke-WebRequest -UseBasicParsing "http://localhost:3000/dashboard"`
+  - output/log:
+    - `GET /jobs` ได้ `total = 12`, `EN_ROUTE = 3`, `IN_PROGRESS = 2`, `COMPLETED = 0`, `CANCELLED = 0`, `active = 5`
+    - `/dashboard` ได้ `StatusCode 200`
+    - content smoke ได้ `hasEnRoute = true`, `hasCompleted = true`, `hasCancelled = true`, `hasActiveSection = true`, `hasDefinition = true`
+- สิ่งที่ยังไม่ได้ทำ:
+  - ไม่ได้แตะ backend/schema/auth/styles/dependency
+  - ไม่ได้เพิ่ม overdue/SLA/reporting logic
+  - ยังไม่ได้เพิ่ม E2E เฉพาะ dashboard advanced metrics
+- next step:
+  - stage `apps/web/app/dashboard/page.tsx`, `docs/status/current-status.md`, `docs/status/work-log.md` แล้ว commit ผ่าน pre-commit hook

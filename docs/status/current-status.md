@@ -1,5 +1,22 @@
 # Current Project Status
 
+## Dashboard Advanced Metrics Update
+- สถานะ: เตรียม commit หลัง verify แล้ว
+- `/dashboard` เพิ่ม metric read-only จาก `GET /jobs`:
+  - `EN_ROUTE`
+  - `COMPLETED`
+  - `CANCELLED`
+- `/dashboard` เพิ่ม section `งานที่กำลังดำเนินการ`
+- section `งานที่กำลังดำเนินการ` derive จาก `EN_ROUTE` + `IN_PROGRESS` เท่านั้น
+- ไม่ได้เพิ่ม overdue, SLA, date math, sorting logic, endpoint, schema, auth, dependency หรือ CSS class ใหม่
+- หลักฐาน compile:
+  - `pnpm --filter web exec tsc --noEmit --incremental false -p tsconfig.json`
+- หลักฐาน API smoke:
+  - `GET /jobs` ได้ `total = 12`, `EN_ROUTE = 3`, `IN_PROGRESS = 2`, `COMPLETED = 0`, `CANCELLED = 0`, `active = 5`
+- หลักฐาน HTML/content smoke:
+  - `/dashboard` ตอบ `StatusCode 200`
+  - content มี `EN_ROUTE`, `COMPLETED`, `CANCELLED`, `งานที่กำลังดำเนินการ`, และนิยาม `นับเฉพาะงานสถานะ EN_ROUTE และ IN_PROGRESS จาก GET /jobs เท่านั้น`
+
 ## README Workflow Onboarding Update
 - สถานะ: กำลังเตรียม commit
 - `README.md` เพิ่ม section `Workflow และ Pre-commit Hook`
