@@ -7,7 +7,7 @@
 - `/dashboard` มี metrics แบบ read-only และมี section `งานที่ยังไม่ระบุช่าง` จาก `GET /jobs`
 - `/jobs` มี operational summary แบบ read-only จาก `GET /jobs`
 - `/jobs/[id]` มี evidence summary และ E2E สำหรับ relation หลักของหน้า detail
-- technician flow มี notes, status, photo upload/view แบบ dev-only และ completion evidence summary
+- technician flow มี jobs summary, notes, status, photo upload/view แบบ dev-only และ completion evidence summary
 - policy/docs ถูก partition เป็น module ใต้ `docs/agent/` แล้ว
 - มี docs reference checker ที่ `scripts/check-doc-references.ps1`
 - pre-commit hook มีทั้ง source ที่ `hooks/pre-commit` และ install script ที่ `scripts/install-hooks.sh`
@@ -30,6 +30,7 @@
 - `/jobs/[id]` evidence summary แบบ read-only
 - E2E สำหรับ `/jobs/[id]` evidence summary
 - E2E สำหรับ `/jobs/[id]` relation หลักแบบ read-only
+- technician jobs operational summary จาก `GET /jobs/technician/:technicianId`
 - technician notes/status/photo upload/photo view flows ในระดับ local/dev-only
 - persistent status docs:
   - `docs/status/current-status.md`
@@ -62,6 +63,16 @@
 - เพิ่ม read-only visibility หรือ coverage จุดอื่นที่ยังใช้ endpoint ปัจจุบันได้ โดยยังไม่แตะ auth/schema/backend ถ้าไม่มีอนุมัติเพิ่ม
 
 ## สถานะการพิสูจน์ล่าสุด
+- technician jobs operational summary ผ่านในระดับ compile และ HTML/content smoke:
+  - `pnpm --filter web exec tsc --noEmit --incremental false -p tsconfig.json`
+  - `git diff --check`
+  - `Invoke-RestMethod "http://localhost:4000/jobs/form-options"`
+  - `Invoke-RestMethod "http://localhost:4000/jobs/technician/$($technician.id)"`
+  - `Invoke-WebRequest -UseBasicParsing "http://localhost:3000/technician/jobs/$($technician.id)"`
+  - output: selected `technicianId = tech-test-001`
+  - output: technician page ได้ `StatusCode 200`
+  - output: `GET /jobs/technician/tech-test-001` ได้ `total = 12`, `SCHEDULED = 7`, `EN_ROUTE = 3`, `IN_PROGRESS = 2`, `COMPLETED = 0`, `CANCELLED = 0`
+  - content smoke พบ `งานทั้งหมด`, `SCHEDULED`, `EN_ROUTE`, `IN_PROGRESS`, `COMPLETED`, `CANCELLED`
 - `/jobs` operational summary ผ่านในระดับ compile, HTML/content smoke และ E2E:
   - `pnpm --filter web exec tsc --noEmit --incremental false -p tsconfig.json`
   - `git diff --check`

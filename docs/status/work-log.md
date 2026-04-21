@@ -680,3 +680,34 @@ Notes:
   - ไม่ได้เพิ่ม mock/fixture server สำหรับ SSR
 - next step:
   - เลือก read-only visibility หรือ coverage จุดถัดไปที่ verify ได้จริงจาก endpoint ปัจจุบัน
+
+### 2026-04-22 06:56
+- งานที่ทำ:
+  - เพิ่ม operational summary แบบ read-only บนหน้า `/technician/jobs/[technicianId]`
+- ไฟล์ที่แก้:
+  - `apps/web/app/technician/jobs/[technicianId]/page.tsx`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- ผลลัพธ์:
+  - หน้า technician jobs list แสดง summary จาก `GET /jobs/technician/:technicianId`
+  - แสดง metric `งานทั้งหมด`, `SCHEDULED`, `EN_ROUTE`, `IN_PROGRESS`, `COMPLETED`, และ `CANCELLED`
+  - ไม่แตะ backend, schema, auth, styles, dependency, endpoint หรือ mutation behavior เดิม
+- หลักฐาน:
+  - คำสั่ง:
+    - `pnpm --filter web exec tsc --noEmit --incremental false -p tsconfig.json`
+    - `git diff --check`
+    - `Invoke-RestMethod "http://localhost:4000/jobs/form-options"`
+    - `Invoke-RestMethod "http://localhost:4000/jobs/technician/$($technician.id)"`
+    - `Invoke-WebRequest -UseBasicParsing "http://localhost:3000/technician/jobs/$($technician.id)"`
+  - output/log:
+    - TypeScript compile exited with code 0
+    - `git diff --check` exited with code 0
+    - selected `technicianId = tech-test-001`
+    - technician page ได้ `StatusCode 200`
+    - `GET /jobs/technician/tech-test-001` ได้ `total = 12`, `SCHEDULED = 7`, `EN_ROUTE = 3`, `IN_PROGRESS = 2`, `COMPLETED = 0`, `CANCELLED = 0`
+    - HTML/content smoke พบข้อความ metric ครบ
+- สิ่งที่ยังไม่ได้ทำ:
+  - ไม่ได้เพิ่ม E2E เฉพาะ technician jobs summary
+  - ไม่ได้เพิ่ม filtering, sorting, overdue, SLA หรือ assignment workflow
+- next step:
+  - เพิ่ม E2E read-only สำหรับ technician jobs summary ถ้าต้องการปิด regression risk ของหน้านี้

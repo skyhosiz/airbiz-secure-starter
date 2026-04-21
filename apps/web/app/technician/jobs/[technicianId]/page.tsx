@@ -31,6 +31,8 @@ type TechnicianJob = {
   };
 };
 
+const JOB_STATUSES = ['SCHEDULED', 'EN_ROUTE', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED'] as const;
+
 async function getTechnicianJobs(technicianId: string): Promise<TechnicianJob[] | null> {
   const apiUrl = process.env.API_URL ?? 'http://localhost:4000';
   const response = await fetch(`${apiUrl}/jobs/technician/${technicianId}`, { cache: 'no-store' });
@@ -63,6 +65,17 @@ function formatAirconUnit(unit: TechnicianJob['airconUnit']) {
   return unit.btu ? `${name} (${unit.btu} BTU)` : name;
 }
 
+function countJobsByStatus(jobs: TechnicianJob[], status: string) {
+  return jobs.filter((job) => job.status === status).length;
+}
+
+function buildTechnicianJobMetrics(jobs: TechnicianJob[]) {
+  return [
+    { title: 'งานทั้งหมด', value: jobs.length },
+    ...JOB_STATUSES.map((status) => ({ title: status, value: countJobsByStatus(jobs, status) })),
+  ];
+}
+
 export default async function TechnicianJobsPage({ params }: TechnicianJobsPageProps) {
   const { technicianId } = await params;
   const jobs = await getTechnicianJobs(technicianId);
@@ -72,6 +85,7 @@ export default async function TechnicianJobsPage({ params }: TechnicianJobsPageP
   }
 
   const technicianName = jobs[0]?.technician.fullName ?? 'ช่าง';
+  const metrics = buildTechnicianJobMetrics(jobs);
 
   return (
     <main className="container">
@@ -79,6 +93,15 @@ export default async function TechnicianJobsPage({ params }: TechnicianJobsPageP
       <section className="card">
         <h1>งานของ{technicianName}</h1>
         <p className="muted">รายการงานสำหรับช่างแบบอ่านอย่างเดียว</p>
+      </section>
+
+      <section className="grid">
+        {metrics.map((item) => (
+          <div className="card" key={item.title}>
+            <p className="muted">{item.title}</p>
+            <h2>{item.value}</h2>
+          </div>
+        ))}
       </section>
 
       {jobs.length === 0 ? (
