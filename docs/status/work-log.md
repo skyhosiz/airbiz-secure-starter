@@ -473,3 +473,43 @@ Notes:
   - ไม่ได้ mutate data
 - next step:
   - commit ก้อน E2E read-only job detail relation หลัง stage spec file และ status docs ครบ
+
+### 2026-04-22
+- งานที่ทำ:
+  - Partitioned agent policy documentation into domain-specific modules.
+  - Rewrote `AGENTS.md` as the canonical routing map.
+  - Converted legacy flat `docs/agent/*.md` files into compatibility pointers.
+- ไฟล์ที่แก้:
+  - `AGENTS.md`
+  - `docs/agent/core.md`
+  - `docs/agent/workflow/task-execution.md`
+  - `docs/agent/workflow/anti-hallucination.md`
+  - `docs/agent/docs/status-and-worklog-rules.md`
+  - `docs/agent/repo/commit-and-diff-rules.md`
+  - `docs/agent/testing/verification-rules.md`
+  - `docs/agent/testing/e2e-rules.md`
+  - `docs/agent/testing/release-gates.md`
+  - `docs/agent/ui/frontend-ssr-and-state.md`
+  - `docs/agent/ui/forms-mobile-upload.md`
+  - `docs/agent/architecture/data-security-boundaries.md`
+  - `docs/agent/architecture/operations-and-governance.md`
+  - `docs/agent/frontend-ui-rules.md`
+  - `docs/agent/testing-and-verification-rules.md`
+  - `docs/agent/release-gates-and-approval-rules.md`
+  - `docs/agent/workflow-rules.md`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- ผลลัพธ์:
+  - Policy rules are routed by domain instead of concentrated in one large `AGENTS.md`.
+  - `AGENTS.md` now keeps universal rules, routing, and minimal execution expectations.
+  - Governance docs `docs/01-09` remain canonical references and were not rewritten.
+  - No production/test runtime code was changed.
+- หลักฐาน:
+  - Source audit included `AGENTS.md`, `README.md`, `docs/agent/*.md`, `docs/status/*.md`, and `docs/01-09`.
+  - Source-to-destination mapping was completed before migration.
+  - Validation commands were run after migration before commit preparation.
+- สิ่งที่ยังไม่ได้ทำ:
+  - Did not rotate old work-log entries into `docs/status/archive/`.
+  - Did not add CI/server-side enforcement for policy docs.
+- next step:
+  - If needed, do work-log archival as a separate docs-only task.

@@ -1,5 +1,21 @@
 # Current Project Status
 
+## Agent Policy Partitioning
+- Status: migrated and ready for validation/commit
+- `AGENTS.md` is now the canonical routing map for agent behavior.
+- Agent policy details are partitioned into domain modules under:
+  - `docs/agent/core.md`
+  - `docs/agent/workflow/`
+  - `docs/agent/testing/`
+  - `docs/agent/ui/`
+  - `docs/agent/architecture/`
+  - `docs/agent/repo/`
+  - `docs/agent/docs/`
+- Legacy flat companion files under `docs/agent/*.md` are compatibility pointers only.
+- Governance docs `docs/01-09` remain canonical project/governance references and were not rewritten.
+- No production code, test code, schema, dependency, or runtime behavior was changed.
+- Work-log archival was not included; it should remain a separate cleanup if needed.
+
 ## Job Detail Readonly E2E Coverage
 - สถานะ: verified และพร้อม commit
 - เพิ่ม E2E read-only สำหรับ `/jobs/[id]` ที่ `apps/web/e2e/job-detail-readonly.spec.ts`
