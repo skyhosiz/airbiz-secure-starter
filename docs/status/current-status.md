@@ -1,5 +1,20 @@
 # Current Project Status
 
+## Docs Reference Check
+- Status: implemented and locally validated
+- Added lightweight PowerShell docs reference checker:
+  - `scripts/check-doc-references.ps1`
+- The checker scans:
+  - `AGENTS.md`
+  - `docs/agent/**/*.md`
+- The checker validates local Markdown links plus inline/bare references to:
+  - `AGENTS.md`
+  - `docs/**/*.md`
+- Latest validation:
+  - `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/check-doc-references.ps1`
+  - output: `Documentation references OK: checked 17 files.`
+- No production code, test code, schema, dependency, auth, config, or runtime behavior was changed.
+
 ## Agent Policy Partitioning
 - Status: migrated and ready for validation/commit
 - `AGENTS.md` is now the canonical routing map for agent behavior.

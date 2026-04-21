@@ -513,3 +513,24 @@ Notes:
   - Did not add CI/server-side enforcement for policy docs.
 - next step:
   - If needed, do work-log archival as a separate docs-only task.
+
+### 2026-04-22
+- งานที่ทำ:
+  - Added a lightweight documentation reference checker to detect path/link drift after agent policy partitioning.
+- ไฟล์ที่แก้:
+  - `scripts/check-doc-references.ps1`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- ผลลัพธ์:
+  - The checker scans `AGENTS.md` and `docs/agent/**/*.md`.
+  - It validates local Markdown links and references to `AGENTS.md` / `docs/**/*.md`.
+  - It reports broken documentation references with source file and line number.
+  - No production/test runtime code was changed.
+- หลักฐาน:
+  - Command: `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/check-doc-references.ps1`
+  - Output: `Documentation references OK: checked 17 files.`
+- สิ่งที่ยังไม่ได้ทำ:
+  - Did not add CI/server-side enforcement for the checker.
+  - Did not include work-log archival in this task.
+- next step:
+  - Consider wiring the checker into a separate CI or pre-commit enhancement task if stricter enforcement is needed.
