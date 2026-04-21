@@ -1,6 +1,6 @@
 # Current Project Status
 
-อัปเดตล่าสุด: 2026-04-20
+อัปเดตล่าสุด: 2026-04-21
 
 ## สถานะล่าสุด
 - ระบบหลักฝั่ง customer/jobs/technician เดินได้ในระดับ local runtime
@@ -13,8 +13,10 @@
 - install script และ hook smoke test ผ่านแล้วในระดับ local git workflow
 - workflow ตอนนี้มี enforcement จริงก่อน commit สำหรับ status docs, blocked files และ whitespace gate
 - E2E ล่าสุดผ่านครบ 7 tests ตามหลักฐานจาก `pnpm --filter web test:e2e`
+- `/dashboard` เป็น read-only operational dashboard จาก `GET /jobs`
 
 ## ทำเสร็จแล้ว
+- read-only dashboard จาก jobs API (total, scheduled, in-progress, unassigned + job list)
 - persistent project status docs:
   - `docs/status/current-status.md`
   - `docs/status/work-log.md`
@@ -77,7 +79,7 @@
 - อัปเดต/สื่อสารขั้นตอนติดตั้ง hook ให้ทุกเครื่องในทีมรัน `scripts/install-hooks.sh` หลัง clone
 - ถ้าจะยกระดับ enforcement ต่อ ให้ทำ CI/check ฝั่ง server แยกอีกก้อน โดยไม่เปลี่ยน behavior ของ local hook
 - ถ้าจะต่อเรื่องรูป: ทำ proposal/approval pack สำหรับ production photo storage, signed URL, security policy, EXIF handling, rollback/degraded mode
-- ถ้าจะต่อ feature หลัก: เริ่มก้อนที่ไม่แตะ auth ก่อน เช่น completion/dispatcher visibility เพิ่มเติม หรือ operational dashboard แบบ read-only
+- ถ้าจะต่อ feature หลัก: เริ่มก้อนที่ไม่แตะ auth ก่อน เช่น completion/dispatcher visibility เพิ่มเติม หรือ operational dashboard metrics ระดับ advanced
 
 ## สถานะการพิสูจน์ล่าสุด
 - Compile:
@@ -93,6 +95,8 @@
   - notes/status/photo upload/photo view และ `/jobs/[id]` evidence fields ถูกพิสูจน์จาก PowerShell smoke ใน thread
 - HTML/content smoke:
   - technician detail และ `/jobs/[id]` evidence summary ถูกพิสูจน์แล้ว
+  - `/dashboard` ตอบ `200` และมีข้อความ `Dashboard`, `งานทั้งหมด`, `SCHEDULED`, `IN_PROGRESS`, `ยังไม่ระบุช่าง`, `รายการงาน`, `แสดงตัวอย่าง 5 งานจากระบบ`
+  - ตอน API ปิด `/dashboard` ยังตอบ `200` และแสดง error state จริง (`ยังโหลด dashboard ไม่สำเร็จ`, `หน้า /jobs ยังใช้ดูข้อมูลงานได้ตามปกติ`, `ไปที่หน้ารายการงาน`)
 - E2E:
   - ล่าสุด `pnpm --filter web test:e2e` ผ่านครบ `7 passed`
 - สิ่งที่ยังไม่ได้พิสูจน์:

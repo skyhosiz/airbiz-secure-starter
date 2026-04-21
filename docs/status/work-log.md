@@ -284,3 +284,53 @@ Result:
 Notes:
 - Feature นี้เสร็จแล้วใน scope ปัจจุบัน
 - ยังไม่มี persisted checklist และ validation (ตั้งใจเว้นไว้)
+
+### 2026-04-21 19:27
+- งานที่ทำ:
+  - เปลี่ยน `/dashboard` จาก hardcode เป็น read-only dashboard จาก `GET /jobs`
+- ไฟล์ที่แก้:
+  - `apps/web/app/dashboard/page.tsx`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- ผลลัพธ์:
+  - แสดง metric: งานทั้งหมด, SCHEDULED, IN_PROGRESS, ยังไม่ระบุช่าง
+  - แสดงรายการงาน 5 รายการแบบ read-only
+  - มี empty state
+  - มี error state ในโค้ด แต่ยังไม่ได้พิสูจน์ runtime ในรอบนี้
+- หลักฐาน:
+  - คำสั่ง:
+    - `Invoke-RestMethod "$api/jobs"`
+    - `Invoke-WebRequest -UseBasicParsing "$web/dashboard"`
+  - output/log:
+    - API metrics: `total = 12`, `scheduled = 7`, `inProgress = 2`, `unassigned = 0`
+    - dashboard ตอบ `StatusCode 200`
+    - HTML/content smoke พบ `Dashboard`, `งานทั้งหมด`, `SCHEDULED`, `IN_PROGRESS`, `ยังไม่ระบุช่าง`, `รายการงาน`, `แสดงตัวอย่าง 5 งานจากระบบ`
+- สิ่งที่ยังไม่ได้ทำ:
+  - ยังไม่ได้พิสูจน์ error state ตอน API fail
+  - ไม่มี aggregation ขั้นสูง
+  - ไม่มี auth
+- next step:
+  - พิสูจน์ error state ของ `/dashboard` ตอน API fail แล้วค่อย `git diff --check`, stage และ commit
+
+### 2026-04-21 19:39
+- งานที่ทำ:
+  - พิสูจน์ degraded/error state ของ `/dashboard` ตอน API ปิด
+- ไฟล์ที่แก้:
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- ผลลัพธ์:
+  - ตอน API ปิด หน้า `/dashboard` ยังตอบ `200`
+  - render error state ได้จริงและยังมี fallback link ไป `/jobs`
+- หลักฐาน:
+  - คำสั่ง:
+    - `Invoke-WebRequest -UseBasicParsing "$web/dashboard"`
+  - output/log:
+    - `statusCode : 200`
+    - `hasErrorTitle : True`
+    - `hasFallbackText : True`
+    - `hasJobsLink : True`
+- สิ่งที่ยังไม่ได้ทำ:
+  - ยังไม่ได้ตรวจ `git diff --check`
+  - ยังไม่ได้ stage และ commit
+- next step:
+  - รัน `git diff --check`, ตรวจ `git status`, แล้ว stage/commit ก้อน dashboard

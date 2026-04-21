@@ -1,45 +1,142 @@
+import Link from 'next/link';
 import { Nav } from '../../components/Nav';
 
-const tiles = [
-  { title: 'งานวันนี้', value: '12' },
-  { title: 'รอเก็บเงิน', value: '4' },
-  { title: 'เตือนล้างแอร์สัปดาห์นี้', value: '26' },
-  { title: 'ลูกค้ากลับมาซ้ำ', value: '61%' },
-];
+type DashboardJob = {
+  id: string;
+  status: string;
+  serviceType: string;
+  scheduledStart: string;
+  customer: {
+    fullName: string;
+  };
+  serviceLocation: {
+    label: string;
+  };
+  technician: {
+    fullName: string;
+  } | null;
+};
 
-export default function DashboardPage() {
-  return (
-    <main className="container">
-      <Nav />
-      <section className="grid">
-        {tiles.map((item) => (
-          <div className="card" key={item.title}>
-            <div className="muted">{item.title}</div>
-            <div style={{ fontSize: 40, fontWeight: 800 }}>{item.value}</div>
-          </div>
-        ))}
-      </section>
+const STATUS_LABELS: Record<string, string> = {
+  SCHEDULED: 'SCHEDULED',
+  EN_ROUTE: 'EN_ROUTE',
+  IN_PROGRESS: 'IN_PROGRESS',
+  COMPLETED: 'COMPLETED',
+  CANCELLED: 'CANCELLED',
+};
 
-      <section className="grid">
-        <div className="card">
-          <h2>สิ่งที่ควรทำต่อทันที</h2>
-          <ol>
-            <li>เชื่อม auth จริงและบังคับ MFA สำหรับ owner/admin</li>
-            <li>สร้าง customer + aircon unit CRUD</li>
-            <li>สร้าง job board และ technician view</li>
-            <li>เชื่อม API และฐานข้อมูลผ่าน Prisma</li>
-          </ol>
-        </div>
-        <div className="card">
-          <h2>Security reminders</h2>
-          <ul>
-            <li>อย่าเก็บ token ไว้ใน localStorage</li>
-            <li>mask เบอร์โทรในหน้าที่ไม่จำเป็น</li>
-            <li>ใช้ signed URL สำหรับรูปหน้างาน</li>
-            <li>log ทุกการแก้ราคา/คืนเงิน/ลบข้อมูล</li>
-          </ul>
-        </div>
-      </section>
-    </main>
-  );
+async function getJobs(): Promise<DashboardJob[]> {
+  const apiUrl = process.env.API_URL ?? 'http://localhost:4000';
+  const response = await fetch(`${apiUrl}/jobs`, { cache: 'no-store' });
+
+  if (!response.ok) {
+    throw new Error('โหลดรายการงานสำหรับ dashboard ไม่สำเร็จ');
+  }
+
+  return response.json();
+}
+
+function formatDate(value: string) {
+  return new Intl.DateTimeFormat('th-TH', {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+    timeZone: 'Asia/Bangkok',
+  }).format(new Date(value));
+}
+
+function getStatusLabel(status: string) {
+  return STATUS_LABELS[status] ?? status;
+}
+
+function buildMetrics(jobs: DashboardJob[]) {
+  return [
+    { title: 'งานทั้งหมด', value: jobs.length },
+    { title: 'SCHEDULED', value: jobs.filter((job) => job.status === 'SCHEDULED').length },
+    { title: 'IN_PROGRESS', value: jobs.filter((job) => job.status === 'IN_PROGRESS').length },
+    { title: 'ยังไม่ระบุช่าง', value: jobs.filter((job) => !job.technician).length },
+  ];
+}
+
+export default async function DashboardPage() {
+  try {
+    const jobs = await getJobs();
+    const metrics = buildMetrics(jobs);
+    const recentJobs = jobs.slice(0, 5);
+
+    return (
+      <main className="container">
+        <Nav />
+
+        <section className="card">
+          <h1>Dashboard</h1>
+          <p className="muted">สรุปภาพรวมงานแบบ read-only จากข้อมูลจริงของระบบ</p>
+          <p className="muted">หน้านี้ใช้ข้อมูลจาก GET /jobs เท่านั้น</p>
+        </section>
+
+        <section className="grid">
+          {metrics.map((item) => (
+            <div className="card" key={item.title}>
+              <p className="muted">{item.title}</p>
+              <h2>{item.value}</h2>
+            </div>
+          ))}
+        </section>
+
+        {jobs.length === 0 ? (
+          <section className="card">
+            <h2>ยังไม่มีงาน</h2>
+            <p className="muted">เมื่อมีข้อมูลงานจาก API แล้ว dashboard จะสรุปข้อมูลให้อัตโนมัติ</p>
+            <p>
+              <Link href="/jobs">ไปที่หน้ารายการงาน</Link>
+            </p>
+          </section>
+        ) : (
+          <section className="card">
+            <h2>รายการงาน</h2>
+            <p className="muted">แสดงตัวอย่าง 5 งานจากระบบ</p>
+            <ul>
+              {recentJobs.map((job) => (
+                <li key={job.id}>
+                  <p>
+                    <Link href={`/jobs/${job.id}`}>{job.serviceType}</Link>
+                  </p>
+                  <p className="muted">สถานะ: {getStatusLabel(job.status)}</p>
+                  <p className="muted">เวลานัด: {formatDate(job.scheduledStart)}</p>
+                  <p className="muted">ลูกค้า: {job.customer.fullName}</p>
+                  <p className="muted">สถานที่: {job.serviceLocation.label}</p>
+                  <p className="muted">ช่าง: {job.technician?.fullName ?? 'ยังไม่ระบุช่าง'}</p>
+                </li>
+              ))}
+            </ul>
+            <p>
+              <Link href="/jobs">ดูรายการงานทั้งหมด</Link>
+            </p>
+          </section>
+        )}
+      </main>
+    );
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'เกิดข้อผิดพลาดที่ไม่ทราบสาเหตุ';
+
+    return (
+      <main className="container">
+        <Nav />
+
+        <section className="card">
+          <h1>Dashboard</h1>
+          <p className="muted">สรุปภาพรวมงานแบบ read-only จากข้อมูลจริงของระบบ</p>
+          <p className="muted">หน้านี้ใช้ข้อมูลจาก GET /jobs เท่านั้น</p>
+        </section>
+
+        <section className="card">
+          <h2>ยังโหลด dashboard ไม่สำเร็จ</h2>
+          <p className="muted">หน้า /jobs ยังใช้ดูข้อมูลงานได้ตามปกติ</p>
+          <p className="muted">สาเหตุล่าสุด: {message}</p>
+          <p>
+            <Link href="/jobs">ไปที่หน้ารายการงาน</Link>
+          </p>
+        </section>
+      </main>
+    );
+  }
 }
