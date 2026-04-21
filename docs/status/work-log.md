@@ -653,3 +653,30 @@ Notes:
   - ไม่ได้เพิ่ม filtering, sorting, overdue, SLA หรือ assignment workflow
 - next step:
   - เพิ่ม E2E read-only สำหรับ `/jobs` summary ถ้าต้องการปิดความเสี่ยง regression ของหน้านี้
+
+### 2026-04-22
+- งานที่ทำ:
+  - เพิ่ม E2E read-only coverage สำหรับ `/jobs` operational summary
+- ไฟล์ที่แก้:
+  - `apps/web/e2e/jobs-summary.spec.ts`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- ผลลัพธ์:
+  - test preflight ผ่าน `GET /jobs` จริง
+  - test คำนวณ expected count จาก response จริงของ `GET /jobs`
+  - test ตรวจ metric `งานทั้งหมด`, `SCHEDULED`, `EN_ROUTE`, `IN_PROGRESS`, `COMPLETED`, `CANCELLED`, และ `ยังไม่ระบุช่าง`
+  - ไม่ mock SSR fetch และไม่ mutate data
+- หลักฐาน:
+  - คำสั่ง:
+    - `pnpm --filter web exec playwright test e2e/jobs-summary.spec.ts`
+    - `pnpm --filter web test:e2e`
+    - `git diff --check`
+  - output/log:
+    - spec ใหม่ผ่าน `1 passed`
+    - full E2E suite ผ่าน `10 passed`
+    - `git diff --check` exited with code 0
+- สิ่งที่ยังไม่ได้ทำ:
+  - ไม่ได้แตะ backend, auth, schema, styles, config, dependency หรือ mutation flow
+  - ไม่ได้เพิ่ม mock/fixture server สำหรับ SSR
+- next step:
+  - เลือก read-only visibility หรือ coverage จุดถัดไปที่ verify ได้จริงจาก endpoint ปัจจุบัน
