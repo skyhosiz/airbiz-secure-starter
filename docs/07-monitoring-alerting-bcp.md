@@ -1,4 +1,4 @@
-# Monitoring, Alerting, and Business Continuity Plan
+﻿# Monitoring, Alerting และ Business Continuity Plan
 
 เอกสารนี้ระบุว่าเมื่อเกิดปัญหา ระบบยังต้องใช้งานอย่างไร แจ้งใคร เมื่อไร และแก้อย่างไรโดยไม่งม
 
@@ -13,18 +13,18 @@
 ---
 
 ## 2) เครื่องมือแนะนำ
-- **Sentry** — error tracking, performance, release health
-- **Uptime Kuma** — health check และ uptime monitor
-- **PostHog** — product analytics และ usage trends
-- **Grafana + Prometheus** หรือ managed metrics ใน phase ถัดไป — system metrics
-- **Cloudflare** — edge protection, rate limiting, WAF, availability layer
-- **Better Stack / PagerDuty / Opsgenie** (เลือกตามงบ) — alert routing / on-call
+- **Sentry** - error tracking, performance, release health
+- **Uptime Kuma** - health check และ uptime monitor
+- **PostHog** - product analytics และ usage trends
+- **Grafana + Prometheus** หรือ managed metrics ใน phase ถัดไป - system metrics
+- **Cloudflare** - edge protection, rate limiting, WAF, availability layer
+- **Better Stack / PagerDuty / Opsgenie** เลือกตามงบ - alert routing / on-call
 
 สำหรับ phase แรก ใช้ขั้นต่ำ:
 - Sentry
 - Uptime Kuma
 - Cloudflare
-- Email/LINE alert for admin
+- Email/LINE alert สำหรับ admin
 
 ---
 
@@ -70,7 +70,7 @@
 - data exposure
 - unauthorized access confirmed
 
-**Response target:** เริ่มตอบสนองทันที
+**เป้าหมายการตอบสนอง:** เริ่มตอบสนองทันที
 
 ### SEV-2
 ฟังก์ชันสำคัญบางส่วนใช้ไม่ได้ แต่ยังมีทางทำงานต่อ
@@ -79,7 +79,7 @@
 - upload รูปมีปัญหา
 - invoice ออกไม่ได้บางเคส
 
-**Response target:** เริ่มตอบสนองภายใน 15–30 นาที
+**เป้าหมายการตอบสนอง:** เริ่มตอบสนองภายใน 15-30 นาที
 
 ### SEV-3
 กระทบบางกลุ่มผู้ใช้หรือเป็น degradation
@@ -88,7 +88,7 @@
 - analytics delay
 - report generation fail
 
-**Response target:** แก้ภายในวันทำการหรือ window ถัดไป
+**เป้าหมายการตอบสนอง:** แก้ภายในวันทำการหรือ window ถัดไป
 
 ### SEV-4
 warning / improvement / noise ที่ยังไม่กระทบงานหลัก
@@ -132,7 +132,7 @@ warning / improvement / noise ที่ยังไม่กระทบงา�
 
 ---
 
-## 7) Announcements and status communication
+## 7) การประกาศและการสื่อสารสถานะ
 
 ระบบควรมีอย่างน้อย 2 วิธีประกาศ:
 1. in-app banner
@@ -165,7 +165,7 @@ warning / improvement / noise ที่ยังไม่กระทบงา�
 
 ### 9.1 Minimum baseline
 - daily automated backup
-- retention อย่างน้อย 14–30 วันตามงบ
+- retention อย่างน้อย 14-30 วันตามงบ
 - restore drill เป็นรอบ
 - เก็บ backup แยกจาก production account/zone เมื่อทำได้
 

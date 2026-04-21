@@ -1,9 +1,8 @@
-# Release Gates and Approval Rules
+﻿# Release Gates and Approval Rules
 
-Compatibility pointer.
-
-Start from `AGENTS.md`, then read:
+ไฟล์นี้เป็น compatibility pointer เท่านั้น
+กฎ release gates และ approval ถูกย้ายไปที่:
 
 - `docs/agent/testing/release-gates.md`
 
-The detailed release-gate policy has moved into that module.
+ให้ใช้ไฟล์ใหม่เป็นแหล่งอ้างอิงหลัก

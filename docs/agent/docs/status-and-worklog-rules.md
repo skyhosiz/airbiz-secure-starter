@@ -1,55 +1,53 @@
-# Status and Work-Log Rules
+﻿# Status and Work-Log Rules
 
-Use this file for persistent project status and work-log maintenance.
-`AGENTS.md` remains the canonical entry point.
+ใช้ไฟล์นี้สำหรับการดูแลสถานะโครงการถาวรและ work log
+`AGENTS.md` ยังเป็น entry point หลักที่เป็น canonical
 
-## Required Files
+## ไฟล์ที่ต้องมี
 
-The project status must be persisted in repository files, not only in chat.
+สถานะโครงการต้องถูกบันทึกไว้ในไฟล์ของ repository ไม่ใช่อยู่แค่ในบทสนทนา
 
 - `docs/status/current-status.md`
-  - latest project snapshot
-  - reflects current status only
-  - not append-only
+  - snapshot ล่าสุดของโครงการ
+  - สะท้อนสถานะปัจจุบันเท่านั้น
+  - ไม่ใช่ append-only log
 - `docs/status/work-log.md`
   - append-only log
-  - records every completed work item in time order
-  - docs `01` through `09` must not be used as a substitute for the work log
+  - บันทึกงานทุกก้อนที่จบแล้วตามลำดับเวลา
+  - ห้ามใช้ docs `01` ถึง `09` แทน work log
 
-## Required After Every Completed Work Item
+## สิ่งที่ต้องทำหลังจบงานทุกก้อน
 
-- Update `docs/status/current-status.md`.
-- Append a new entry to `docs/status/work-log.md`.
-- Do not rewrite old work-log entries except typo/format fixes that do not change facts.
-- If work is not complete, do not append it as complete.
-- If there is no real verification evidence, state the true verification level:
-  compile, API smoke, HTML/content smoke, E2E, or not yet checked.
+- อัปเดต `docs/status/current-status.md`
+- append entry ใหม่ใน `docs/status/work-log.md`
+- ห้าม rewrite entry เก่าใน work log ยกเว้นแก้ typo หรือ format เล็กน้อยที่ไม่เปลี่ยนข้อเท็จจริง
+- ถ้างานยังไม่จบ ห้าม append ว่าเสร็จแล้ว
+- ถ้ายังไม่มีหลักฐาน verify จริง ต้องระบุระดับ verification ตามจริง เช่น compile, API smoke, HTML/content smoke, E2E หรือยังไม่ได้ตรวจ
 
-## Minimum Current Status Contents
+## เนื้อหาขั้นต่ำของ Current Status
 
-`current-status.md` must include at least:
+`current-status.md` ต้องมีอย่างน้อย:
 
-- latest status
-- completed work
-- work in progress
-- not yet done
-- remaining risks
-- safest next step
-- latest proof/verification status
+- สถานะล่าสุด
+- งานที่ทำเสร็จแล้ว
+- งานที่กำลังทำ
+- งานที่ยังไม่ทำ
+- ความเสี่ยงค้าง
+- ขั้นถัดไปที่ปลอดภัยที่สุด
+- สถานะ proof/verification ล่าสุด
 
-## Minimum Work-Log Entry Contents
+## เนื้อหาขั้นต่ำของ Work-Log Entry
 
-Each entry in `work-log.md` must include at least:
+แต่ละ entry ใน `work-log.md` ต้องมีอย่างน้อย:
 
-- date/time
-- work performed
-- files changed
-- result
-- evidence
-- not done
+- วันที่/เวลา
+- งานที่ทำ
+- ไฟล์ที่แก้
+- ผลลัพธ์
+- หลักฐาน
+- สิ่งที่ยังไม่ได้ทำ
 - next step
 
 ## Archive Rule
 
-Do not use docs `01` through `09` as work-log archives. If rotation is needed,
-use `docs/status/archive/` and keep entries unchanged.
+ห้ามใช้ docs `01` ถึง `09` เป็น archive ของ work log ถ้าต้อง rotate ให้ใช้ `docs/status/archive/` และต้องคง entry เดิมโดยไม่เปลี่ยนเนื้อหา

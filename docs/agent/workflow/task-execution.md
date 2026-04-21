@@ -1,152 +1,143 @@
-# Task Execution Workflow
+﻿# Task Execution Workflow
 
-Use this file for task flow, scope control, local verification, environment handling,
-and user-agent collaboration rules. `AGENTS.md` remains the canonical entry point.
+ใช้ไฟล์นี้สำหรับ task flow, scope control, local verification, environment handling และกฎการทำงานร่วมกันระหว่างผู้ใช้กับ agent
+`AGENTS.md` ยังเป็น entry point หลักที่เป็น canonical
 
 ## Required Reading Before Any Change
 
-Before changing files, read at least:
+ก่อนแก้ไฟล์ ต้องอ่านอย่างน้อย:
 
 1. `AGENTS.md`
-2. Files explicitly named by the user
-3. Files directly involved in the flow
-4. Related schema, DTO, controller, service, page, or component files
-5. Related README/docs when present
+2. ไฟล์ที่ผู้ใช้ระบุชื่อโดยตรง
+3. ไฟล์ที่เกี่ยวข้องกับ flow โดยตรง
+4. schema, DTO, controller, service, page หรือ component ที่เกี่ยวข้อง
+5. README/docs ที่เกี่ยวข้องเมื่อมี
 
-For backend work, read the controller, service, related DTO/validation, and
-`prisma/schema.prisma` if database behavior is involved.
+สำหรับ backend ให้ controller, service, DTO/validation ที่เกี่ยวข้อง และ `prisma/schema.prisma` ถ้าเกี่ยวกับ database behavior
 
-For frontend work, read the related page/component, real API call site, route, and
-types/interfaces actually used by the page.
+สำหรับ frontend ให้อ่าน page/component ที่เกี่ยวข้อง จุดเรียก API จริง route และ type/interface ที่ page ใช้อยู่จริง
 
-Do not edit from guessed structure.
+ห้ามแก้จากการเดาโครงสร้าง
 
 ## Mandatory Pre-Change Summary
 
-Before editing files, summarize:
+ก่อนแก้ไฟล์ ต้องสรุป:
 
-1. Current architecture: files, request/response path, routes/pages/components/services
-2. Verified local status: what is checked, what is not checked, compile/runtime/smoke state
-3. Current risks: breakage risk, scope risk, security/data consistency risk
-4. Safest next step: smallest useful change and why it is safest
-5. Files to change: file list, reason, and risk per file
+1. Current architecture: ไฟล์ request/response path route/page/component/service ที่เกี่ยวข้อง
+2. Verified local status: ตรวจอะไรแล้ว อะไรยังไม่ได้ตรวจ สถานะ compile/runtime/smoke
+3. Current risks: ความเสี่ยงพัง scope หลุด หรือแตะ security/data consistency
+4. Safest next step: การเปลี่ยนแปลงที่เล็กและคุ้มที่สุด พร้อมเหตุผล
+5. Files to change: รายชื่อไฟล์ เหตุผล และความเสี่ยงของแต่ละไฟล์
 
-Do not edit before this summary is complete unless the user explicitly defines a
-different emergency process.
+ห้ามแก้ก่อนสรุปครบ ยกเว้นผู้ใช้ระบุ emergency process สำหรับงานรอบนั้นอย่างชัดเจน
 
 ## Scope Control
 
-Keep changes as small, reversible, and verifiable as possible.
+ทำให้การเปลี่ยนแปลงเล็กที่สุด ย้อนกลับง่ายที่สุด และตรวจผลได้ง่ายที่สุด
 
-Allowed without extra approval when already in scope:
+ทำได้โดยไม่ต้องขออนุมัติเพิ่มเมื่ออยู่ใน scope แล้ว:
 
-- Point logic in the approved scope
-- Small UI/UX patches in an existing flow
-- Small types/interfaces/components directly supporting the task
-- Small read-only endpoint changes when necessary and explained first
+- logic เฉพาะจุดใน scope ที่อนุมัติแล้ว
+- UI/UX patch เล็กใน flow เดิม
+- type/interface/component เล็กที่รองรับงานนั้นโดยตรง
+- read-only endpoint ขนาดเล็กเมื่อจำเป็นและอธิบายก่อน
 
-Must request approval before touching:
+ต้องขออนุมัติก่อนแตะ:
 
-- auth, authorization, or session
-- schema or migration
+- auth, authorization หรือ session
+- schema หรือ migration
 - dependency versions
 - lint/build/test config
-- payment or webhook
+- payment หรือ webhook
 - secret/env strategy
 - deployment
-- broad new endpoints
-- large refactors
-- behavior changes to existing routes that affect multiple flows
+- endpoint ใหม่ที่กระทบกว้าง
+- large refactor
+- behavior change ของ route เดิมที่กระทบหลาย flow
 
-If the task reaches these areas, stop and ask for approval.
+ถ้างานไหลไปถึงเรื่องเหล่านี้ ให้หยุดและขออนุมัติ
 
 ## Compile vs Runtime vs Smoke Test
 
-Keep these separate:
+ต้องแยกให้ชัด:
 
-- Compile: TypeScript/build/lint passes
-- Runtime: API/web starts, env exists, ports are open
-- Smoke test: real request/page/content/interaction proves behavior
+- Compile: TypeScript/build/lint ผ่าน
+- Runtime: API/web start ได้ env มีจริง port เปิดจริง
+- Smoke test: request/page/content/interaction จริงพิสูจน์ behavior
 
-Do not treat compile success as runtime success. Do not treat route logs as smoke
-test success.
+ห้ามเอา compile success ไปแทน runtime success และห้ามเอา route log ไปแทน smoke test
 
 ## Long-Running Command Policy
 
-Do not automatically run long-running commands:
+ห้ามรันคำสั่ง long-running เองโดยอัตโนมัติ:
 
 - `pnpm dev`
 - `pnpm dev:api`
 - `pnpm dev:web`
 - `next dev`
 - `nest start --watch`
-- browser automation that waits on a running server
-- any command that naturally stays open
+- browser automation ที่รอ server ค้าง
+- คำสั่งใด ๆ ที่โดยธรรมชาติไม่จบเอง
 
-Instead, provide commands for the user to run. Prefer commands that finish quickly,
-such as `tsc --noEmit`, `Invoke-RestMethod`, `Invoke-WebRequest`, `git diff`,
-`Select-String`, `Format-Table`, and `ConvertTo-Json`.
+ให้ส่งคำสั่งให้ผู้ใช้รันแทน เลือกคำสั่งที่จบเร็ว เช่น `tsc --noEmit`, `Invoke-RestMethod`, `Invoke-WebRequest`, `git diff`, `Select-String`, `Format-Table`, `ConvertTo-Json`
 
-If runtime testing is needed, state clearly how to start DB/API/Web, which env is
-needed, what URL to open, what should be seen, and where to inspect failures.
+ถ้าต้องทดสอบ runtime ให้บอกชัดว่าต้อง start DB/API/Web อย่างไร ใช้ env อะไร เปิด URL ไหน ควรเห็นอะไร และถ้าไม่ผ่านต้องดูอะไรต่อ
 
 ## Environment Policy
 
-If a command or feature depends on env, state which env is required and which side
-uses it.
+ถ้าคำสั่งหรือ feature พึ่ง env ให้ระบุว่า env ไหนจำเป็นและฝั่งไหนใช้
 
-Examples:
+ตัวอย่าง:
 
-- API requires `DATABASE_URL`
-- Web does not need `DATABASE_URL` when it calls the API
-- Web may use `NEXT_PUBLIC_API_URL` or fallback behavior
+- API ต้องใช้ `DATABASE_URL`
+- Web ไม่ต้องใช้ `DATABASE_URL` ถ้าเรียก API ผ่าน network
+- Web อาจใช้ `NEXT_PUBLIC_API_URL` หรือ fallback behavior
 
-Do not call the system broken when the issue may be missing env.
+ห้ามสรุปว่าระบบพังถ้าปัญหาอาจเป็น env ไม่ครบ
 
 ## Local Verification Mode
 
-The default mode for this project is that the user runs local runtime.
+ค่าเริ่มต้นของโปรเจกต์นี้คือผู้ใช้เป็นคนรัน local runtime
 
-Agent responsibilities:
+หน้าที่ของ agent:
 
-- Read code
-- Analyze architecture
-- Summarize risks
-- Edit code/docs
-- Summarize diff
-- Provide short PowerShell-first verification commands
-- Interpret user-provided output
+- อ่าน code
+- วิเคราะห์ architecture
+- สรุป risks
+- แก้ code/docs
+- สรุป diff
+- ให้คำสั่ง verify แบบ PowerShell-first ที่สั้น
+- ตีความ output ที่ผู้ใช้ส่งกลับมา
 
-User responsibilities:
+หน้าที่ของผู้ใช้:
 
-- Start DB/API/Web
-- Set env
-- Open browser
-- Run PowerShell smoke tests
-- Send output/screenshots back
+- start DB/API/Web
+- set env
+- เปิด browser
+- รัน PowerShell smoke tests
+- ส่ง output/screenshots กลับมา
 
-Do not take over long-running runtime processes.
+ห้ามแย่งรัน long-running runtime processes
 
 ## Preferred Collaboration Sequence
 
-1. Read relevant files
-2. Summarize architecture, verified status, risks, and safest next step
-3. Summarize files to change
-4. Wait for approval unless the user has explicitly allowed continuation
-5. Edit
-6. Summarize diff
-7. Provide verification commands for the user
-8. Check verification preflight: object exists, fields exist, URLs are complete
-9. Let the user send results
-10. Summarize pass/fail from evidence
+1. อ่านไฟล์ที่เกี่ยวข้อง
+2. สรุป architecture, verified status, risks และ safest next step
+3. สรุป files to change
+4. รออนุมัติ เว้นแต่ผู้ใช้อนุญาตให้เดินต่อชัดเจนแล้ว
+5. แก้ไฟล์
+6. สรุป diff
+7. ให้คำสั่ง verify สำหรับผู้ใช้
+8. ตรวจ preflight ของ verify: object มีจริง field มีจริง URL ครบ
+9. ให้ผู้ใช้ส่งผลกลับมา
+10. สรุป pass/fail จากหลักฐาน
 
-Do not skip sequence steps unless the user explicitly changes the process for the
-current task.
+ห้ามข้ามขั้น เว้นแต่ผู้ใช้เปลี่ยน process ของงานรอบนั้นชัดเจน
 
 ## Absolute Rule for Runtime Proof
 
-If long-running commands, env runtime, or browser interaction are material to proof:
+ถ้า long-running commands, env runtime หรือ browser interaction เป็นหลักฐานสำคัญ:
 
-- The agent must not claim verification was completed
-- The user must run it
-- The agent summarizes commands and interprets results only
+- agent ห้ามอ้างว่า verify เรียบร้อยแล้ว
+- ผู้ใช้ต้องเป็นคนรัน
+- agent ให้คำสั่งและตีความผลเท่านั้น

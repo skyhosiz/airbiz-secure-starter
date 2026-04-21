@@ -1,58 +1,41 @@
-# Architecture, Data, and Security Boundaries
+﻿# Data and Security Boundaries
 
-Use this file for backend, API, database, security, authorization, file upload, and
-data-boundary decisions. `AGENTS.md` remains the canonical entry point.
+ใช้ไฟล์นี้สำหรับ backend, API boundaries, database relations, auth/authorization gates, upload/media security และ data consistency
+`AGENTS.md` ยังเป็น entry point หลักที่เป็น canonical
 
-## Backend Change Reading Requirements
+## Backend Required Reading
 
-For backend work, read:
+ก่อนแก้ backend ให้อ่าน:
 
-- controller
-- service
-- DTO or validation
-- `prisma/schema.prisma` when database behavior is involved
+- controller ที่เกี่ยวข้อง
+- service ที่เกี่ยวข้อง
+- DTO หรือ validation ที่เกี่ยวข้อง
+- `prisma/schema.prisma` ถ้าแตะ DB behavior
+- frontend caller ถ้าการเปลี่ยนแปลงมีผลกับ response shape
 
-Do not patch backend behavior from guessed flow.
+## API Boundary Rules
 
-## API and Data Boundaries
+- ห้ามเพิ่ม endpoint ใหม่ที่กระทบกว้างโดยไม่มีอนุมัติ
+- ถ้าต้องเพิ่มข้อมูลใน response ให้เพิ่มเฉพาะ field ที่จำเป็น
+- list endpoint ต้องไม่ expose ข้อมูลเกินจำเป็น
+- detail endpoint สามารถให้ข้อมูล relation มากกว่า list ได้ แต่ต้องมีเหตุผล
 
-- Controller should stay thin.
-- Business rules belong in services/domain logic.
-- Input validation must not be bypassed.
-- API contracts should change narrowly and only for proven needs.
-- Read-only endpoint additions must be small, justified, and scoped.
-- Do not expose data beyond what the use case requires.
+## Database and Relation Rules
 
-## Database and Relation Consistency
+- ต้องรักษา data consistency ระหว่าง customer, serviceLocation, airconUnit และ job
+- ห้ามทำ relation ให้หลวมเพื่อความเร็ว
+- schema/migration ต้องขออนุมัติก่อนเสมอ
+- ห้ามใช้ schema change เพื่อแก้ frontend issue เล็ก ๆ
 
-- Customers, service locations, aircon units, jobs, and technicians must keep clear
-  ownership and relations.
-- Do not loosen relation checks for speed.
-- Do not add schema/migration without explicit approval.
-- Do not store personal data beyond operational need.
-- Indexing decisions should follow real query patterns, not guesses.
+## Auth and Authorization Gates
 
-## Auth and Authorization
+- auth, authorization และ session เป็น scope ที่ต้องขออนุมัติก่อนเสมอ
+- ถ้ายังไม่มี auth จริง ห้ามเรียก flow ว่า production-safe
+- route ที่เป็น technician/customer/dispatcher ต้องไม่ขยาย exposure โดยไม่คิด authorization
 
-- Auth, authorization, and session work always requires explicit approval.
-- Deny by default.
-- Role alone is not enough for production authorization decisions.
-- Access rules should also consider ownership, branch/team, assigned technician,
-  job status, and object relation where relevant.
+## File Upload and Media Security
 
-## File Upload and Media
-
-- Production media flow must use safe storage strategy, signed access where needed,
-  file type whitelist, size limits, metadata sanitization, and rollback/degraded mode.
-- Dev-only local upload/view routes must remain clearly documented as not production-safe.
-- Do not present local/dev-only media access as production-ready.
-
-## Security Governance References
-
-When work touches security, auth, permissions, storage, production readiness, or
-release criteria, also read:
-
-- `docs/02-security-baseline.md`
-- `docs/03-permissions-matrix.md`
-- `docs/06-engineering-decision-rules.md`
-- `docs/08-release-acceptance-checklist.md`
+- photo upload/view ปัจจุบันเป็น dev-only จนกว่าจะมี signed URL/S3/security policy จริง
+- ห้ามเปิด public bucket สำหรับรูปหน้างาน
+- production media flow ต้องพิจารณา EXIF stripping, metadata sanitization, access control, rollback และ degraded mode
+- ห้ามทำ signed URL แบบจริงโดยไม่มี approval pack

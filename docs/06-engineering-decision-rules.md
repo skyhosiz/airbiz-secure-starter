@@ -1,10 +1,10 @@
-# Engineering Decision Rules
+# กฎการตัดสินใจเชิงวิศวกรรม
 
 เอกสารนี้ใช้เป็นคู่มือสำหรับตัดสินใจเชิงวิศวกรรมให้สอดคล้องกับ Project Constitution
 
 ---
 
-## 1) Rules for dependencies and frameworks
+## 1) กฎสำหรับ dependencies และ frameworks
 
 ### 1.1 ห้ามใช้คำว่า `latest` ใน production release
 เหตุผล:
@@ -27,7 +27,7 @@
 
 ---
 
-## 2) Rules for backend design
+## 2) กฎสำหรับการออกแบบ backend
 
 ### 2.1 API ทุกตัวต้องมี 4 ชั้น
 1. authentication
@@ -56,7 +56,7 @@
 
 ---
 
-## 3) Rules for database design
+## 3) กฎสำหรับการออกแบบ database
 
 ### 3.1 ข้อมูลหลักที่ต้องมี owner ชัดเจน
 ทุก record สำคัญต้องรู้ว่าเป็นของ:
@@ -89,7 +89,7 @@
 
 ---
 
-## 4) Rules for auth and access control
+## 4) กฎสำหรับ auth และ access control
 
 ### 4.1 Role อย่างเดียวไม่พอ
 ต้องมี resource-based authorization ด้วย เช่น:
@@ -108,7 +108,7 @@
 
 ---
 
-## 5) Rules for frontend and UX
+## 5) กฎสำหรับ frontend และ UX
 
 ### 5.1 80% ของผู้ใช้ต้องจบงานหลักได้ใน 3 คลิกใหญ่หรือน้อยกว่า
 งานหลักเช่น:
@@ -132,7 +132,7 @@
 
 ---
 
-## 6) Rules for file uploads
+## 6) กฎสำหรับ file uploads
 
 ### 6.1 รับเฉพาะชนิดไฟล์ที่ whitelist
 - image/jpeg
@@ -149,7 +149,7 @@
 
 ---
 
-## 7) Rules for logging and observability
+## 7) กฎสำหรับ logging และ observability
 
 ### 7.1 ห้าม log PII เกินจำเป็น
 - ไม่ log เบอร์เต็มถ้าไม่จำเป็น
@@ -173,7 +173,7 @@
 
 ---
 
-## 8) Rules for reliability and incident handling
+## 8) กฎสำหรับ reliability และ incident handling
 
 ### 8.1 Define degraded mode ไว้ล่วงหน้า
 ตัวอย่าง:
@@ -187,7 +187,7 @@
 
 ---
 
-## 9) Rules for release management
+## 9) กฎสำหรับ release management
 
 ### 9.1 ก่อน merge
 - lint ผ่าน
@@ -209,7 +209,7 @@
 
 ---
 
-## 10) Rules for roadmap prioritization
+## 10) กฎสำหรับ roadmap prioritization
 
 จัดลำดับงานด้วยคะแนนรวมจาก:
 - Business impact

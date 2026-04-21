@@ -556,21 +556,21 @@ Notes:
   - Consider a separate task to wire this checker into local pre-commit or CI if enforcement is needed.
 
 ### 2026-04-22
-- เธเธฒเธเธ—เธตเนเธ—เธณ:
+- งานที่ทำ:
   - Added a read-only dashboard section for jobs without an assigned technician.
   - Extended dashboard metrics E2E coverage for the new section.
-- เนเธเธฅเนเธ—เธตเนเนเธเน:
+- ไฟล์ที่แก้:
   - `apps/web/app/dashboard/page.tsx`
   - `apps/web/e2e/dashboard-metrics.spec.ts`
   - `docs/status/current-status.md`
   - `docs/status/work-log.md`
-- เธเธฅเธฅเธฑเธเธเน:
+- ผลลัพธ์:
   - `/dashboard` now shows `งานที่ยังไม่ระบุช่าง`.
   - The section is derived only from `GET /jobs` jobs where `technician` is missing.
   - The dashboard metrics E2E test now verifies the section against real API data.
   - No backend, schema, auth, styles, dependency, config, endpoint, sorting, date math, overdue, or SLA logic was changed.
-- เธซเธฅเธฑเธเธเธฒเธ:
-  - เธเธณเธชเธฑเนเธ:
+- หลักฐาน:
+  - คำสั่ง:
     - `pnpm --filter web exec tsc --noEmit --incremental false -p tsconfig.json`
     - `git diff --check`
     - `pnpm --filter web exec playwright test e2e/dashboard-metrics.spec.ts`
@@ -580,9 +580,47 @@ Notes:
     - `git diff --check` exited with code 0
     - dashboard metrics spec passed: `1 passed`
     - full E2E suite passed: `9 passed`
-- เธชเธดเนเธเธ—เธตเนเธขเธฑเธเนเธกเนเนเธ”เนเธ—เธณ:
+- สิ่งที่ยังไม่ได้ทำ:
   - Did not add assignment mutation behavior.
   - Did not add backend filtering or a new endpoint.
   - Did not add overdue, SLA, sorting, or date math logic.
 - next step:
   - Keep the next product task read-only unless assignment workflow requirements are explicitly approved.
+
+### 2026-04-22
+- งานที่ทำ:
+  - แปลงเอกสาร Markdown ของ repo ให้ใช้ภาษาไทยเป็นหลักตามแนวทางที่ปลอดภัย
+  - คง technical token, path, command, enum, framework name, role name และ commit hash ตามเดิม
+  - ไม่แตะ dependency docs ใน `node_modules`
+- ไฟล์ที่แก้:
+  - `AGENTS.md`
+  - `README.md`
+  - `docs/01-master-plan.md`
+  - `docs/02-security-baseline.md`
+  - `docs/03-permissions-matrix.md`
+  - `docs/04-roadmap-12-weeks.md`
+  - `docs/05-project-constitution.md`
+  - `docs/06-engineering-decision-rules.md`
+  - `docs/07-monitoring-alerting-bcp.md`
+  - `docs/08-release-acceptance-checklist.md`
+  - `docs/09-rules-traceability-matrix.md`
+  - `docs/agent/**/*.md`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- ผลลัพธ์:
+  - เอกสาร policy, governance, README และ status snapshot อ่านเป็นภาษาไทยเป็นหลัก
+  - แก้ mojibake labels ที่พบใน work log
+  - ยังรักษา identifiers ที่จำเป็นต่อการทำงาน เช่น `GET /jobs`, `EN_ROUTE`, `pnpm`, `Playwright`, paths และ command examples
+- หลักฐาน:
+  - คำสั่ง:
+    - `rg --files -g "*.md" -g "!node_modules/**"`
+    - `git diff --check`
+    - `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/check-doc-references.ps1`
+    - mojibake scan สำหรับ repo Markdown files
+  - output/log:
+    - validation จะถูกรันซ้ำหลัง patch นี้ก่อนสรุป final
+- สิ่งที่ยังไม่ได้ทำ:
+  - ไม่ได้แปลไฟล์ใน `node_modules` เพราะเป็น dependency ภายนอกและไม่ควรแก้
+  - ไม่ได้แตะ production code, test code, schema, dependency หรือ config
+- next step:
+  - ตรวจ diff, docs references, whitespace และ mojibake scan ก่อน commit หรือส่งต่อ review

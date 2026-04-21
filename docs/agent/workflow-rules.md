@@ -1,9 +1,4 @@
-# Workflow and Anti-Hallucination Rules
+﻿# Workflow & Anti-Hallucination Rules
 
-Compatibility pointer.
-
-Start from `AGENTS.md`, then read:
-
-- `docs/agent/workflow/anti-hallucination.md`
-
-The detailed anti-hallucination state machine has moved into that module.
+ไฟล์นี้ย้ายรายละเอียดไปที่ `docs/agent/workflow/anti-hallucination.md`
+ให้ใช้ไฟล์นั้นเป็นแหล่งอ้างอิงหลัก

@@ -1,79 +1,60 @@
-# Release Gates and Approval Rules
+﻿# Release Gates and Approval Rules
 
-Use this file when summarizing pass/fail, defining evidence gates, or deciding
-whether a task needs renewed approval. `AGENTS.md` remains the canonical entry point.
+ใช้ไฟล์นี้เมื่อสรุป pass/fail เตรียม release gate หรือเริ่มชน scope ที่ต้องขออนุมัติใหม่
+`AGENTS.md` ยังเป็น entry point หลักที่เป็น canonical
 
-## Before Saying PASS
+## Evidence Checklist Before Saying PASS
 
-Before saying work passed, evidence must match the change type.
+ก่อนพูดว่า “ผ่านแล้ว” ต้องมีหลักฐานเหมาะสมกับงานก้อนนั้น
 
-For backend patches, at minimum:
+สำหรับ backend patch อย่างน้อยต้องมี:
 
-- clear diff
-- compile/type check when relevant
-- real API response or real command output
+- diff ที่ชัด
+- compile หรือ type check ถ้าเกี่ยวข้อง
+- API response จริงหรือ command output จริง
 
-For frontend patches, at minimum:
+สำหรับ frontend patch อย่างน้อยต้องมี:
 
-- route opens
-- required content exists in HTML or screenshot
-- important interaction has real evidence, or is explicitly not yet checked
+- route เปิดได้
+- content ที่ต้องมีอยู่จริงใน HTML หรือภาพหน้าเว็บ
+- ถ้ามี interaction สำคัญ ต้องมีหลักฐานว่า interaction ผ่านจริง หรือระบุว่ายังไม่ได้ตรวจ interaction จริง
 
-For end-to-end flows, at minimum:
+สำหรับ end-to-end flow อย่างน้อยต้องมี:
 
-- real input
-- real response
-- page/list/update reflects the result
+- input จริง
+- response จริง
+- หน้าเว็บหรือ list/update ที่สะท้อนผลจริง
 
-If evidence is incomplete, use precise levels:
+ถ้าหลักฐานไม่ครบ ให้ใช้คำที่ระบุระดับ เช่น:
 
-- passed at compile level
-- passed at API smoke level
-- passed at HTML/content smoke level
-- browser interaction not yet verified
+- ผ่านในระดับ compile
+- ผ่านในระดับ API smoke test
+- ผ่านในระดับ HTML/content smoke test
+- ยังไม่ได้ยืนยัน browser interaction จริง
 
-Do not collapse all evidence into a broad "passed".
+## Approval Gates
 
-## Release Gates by Change Type
-
-Frontend read-only patch:
-
-- route opens
-- new content renders
-- important existing fields remain
-
-Frontend mutation patch:
-
-- real API smoke
-- real read-back verification
-- page reflects result
-- state whether browser interaction was verified
-
-API contract patch:
-
-- real endpoint response shape
-- page/flow using the field still works
-- explicit note of affected routes
-
-Upload/media patch:
-
-- happy path
-- invalid file/input path
-- read-back/detail verification
-- dev-only / not production-safe limitations if applicable
-
-## Stop and Ask for Approval Again
-
-Stop immediately and request approval when the task touches:
+ต้องขออนุมัติก่อนแตะ:
 
 - auth / authorization / session
 - schema / migration
-- dependency versions
-- broad new endpoints
-- env / secret strategy
-- deployment / storage strategy
+- dependency
+- lint/build/test config
 - payment / webhook
+- secret/env strategy
+- deployment
+- endpoint ใหม่ที่กว้าง
 - large refactor
-- production hardening affecting multiple flows
+- behavior change ที่กระทบหลาย flow
 
-Do not use "only a small change" to bypass this gate.
+ถ้าพบว่าต้องขยาย scope ไปยังรายการเหล่านี้ ให้หยุดและเสนอ scope ใหม่ก่อน
+
+## Release Readiness Language
+
+ห้ามพูดว่า “ระบบพร้อม production” ถ้ายังมี risk หลัก เช่น:
+
+- ไม่มี auth/authorization จริง
+- ไม่มี production-safe photo flow
+- ไม่มี CI/server-side enforcement
+- ยังไม่ได้ทดสอบ deployment จริง
+- ยังไม่มี rollback/degraded-mode strategy

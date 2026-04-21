@@ -1,18 +1,18 @@
-# AirBiz Secure Starter
+﻿# AirBiz Secure Starter
 
 Starter monorepo สำหรับระบบบริหารงานช่างแอร์แบบ security-first
 
 ## เครื่องมือ / แอปที่ต้องติดตั้ง
-1. **Visual Studio Code** — ใช้เขียนโค้ด
-2. **Git** — ใช้ version control
-3. **Node.js LTS** — runtime สำหรับ Next.js / NestJS
-4. **pnpm** — package manager
-5. **Docker Desktop** — รัน PostgreSQL และ Redis ในเครื่อง
-6. **Postman** หรือ **Insomnia** — ทดสอบ API
-7. **TablePlus** หรือ **DBeaver** — ดูฐานข้อมูล PostgreSQL
-8. **1Password** หรือ **Bitwarden** — เก็บ secret อย่างปลอดภัย
+1. **Visual Studio Code** - ใช้เขียนโค้ด
+2. **Git** - ใช้ version control
+3. **Node.js LTS** - runtime สำหรับ Next.js / NestJS
+4. **pnpm** - package manager
+5. **Docker Desktop** - รัน PostgreSQL และ Redis ในเครื่อง
+6. **Postman** หรือ **Insomnia** - ทดสอบ API
+7. **TablePlus** หรือ **DBeaver** - ดูฐานข้อมูล PostgreSQL
+8. **1Password** หรือ **Bitwarden** - เก็บ secret อย่างปลอดภัย
 
-## สแตก
+## Stack
 - Frontend: Next.js + TypeScript
 - Backend: NestJS
 - Database: PostgreSQL
@@ -113,8 +113,7 @@ hook นี้ copy จาก `hooks/pre-commit` ไปที่ `.git/hooks/pre
 - อย่าเปิด public bucket ให้รูปหน้างาน
 - Owner/Admin ต้องเปิด MFA ทุกบัญชี
 
-
-## Governance and operating docs
+## Governance และ operating docs
 - [01-master-plan](docs/01-master-plan.md)
 - [02-security-baseline](docs/02-security-baseline.md)
 - [03-permissions-matrix](docs/03-permissions-matrix.md)

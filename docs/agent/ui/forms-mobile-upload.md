@@ -1,57 +1,37 @@
-# Forms, Mobile UX, Upload, and Degraded Mode Rules
+﻿# Forms, Mobile, Upload, and Degraded Mode Rules
 
-Use this file for forms, mutations, mobile technician flows, upload UX, slow
-network behavior, and degraded mode. `AGENTS.md` remains the canonical entry point.
+ใช้ไฟล์นี้สำหรับ form UX, mutation UX, upload UX, mobile UX, slow network และ degraded mode
+`AGENTS.md` ยังเป็น entry point หลักที่เป็น canonical
 
-## Mutation Forms Must Define States
+## Forms
 
-Every form/action that mutates data must define:
+- form ต้องลด error ของผู้ใช้จริง
+- validation ฝั่ง UI ช่วย UX ได้ แต่ห้ามแทน backend validation
+- ถ้า browser validation เป็นภาษาอังกฤษและทำให้ผู้ใช้สับสน ให้เสนอ UX ในหน้าเป็นทางเลือกแรก
+- ห้าม submit อัตโนมัติถ้า flow ไม่ได้กำหนดไว้ชัด
 
-- what is shown while the request is pending
-- how the page updates on success
-- what the user sees on failure
+## Mutation UX
 
-## Prevent Duplicate Submits
+- mutation ต้องมี feedback ที่ชัดเจน
+- ต้องรอ response จริงก่อนสรุปผล
+- หลัง mutate ให้ read back หรือ verify state ที่เกี่ยวข้องเมื่อจำเป็น
+- ห้ามเปลี่ยน API contract เพื่อแก้ UX เล็ก ๆ ถ้าไม่จำเป็น
 
-- Submit/action buttons should prevent duplicate submission while a request is pending.
-- If duplicate submit remains possible, there must be a clear reason it is safe.
+## Upload UX
 
-## Do Not Clear Input Before Real Success
+- upload รูปในโปรเจกต์นี้ยังถือว่าเสี่ยงสูงกว่างาน UI ปกติ
+- dev-only upload/view ต้องระบุว่าไม่ production-safe
+- ห้ามทำให้ผู้ใช้เข้าใจว่ามี signed URL หรือ S3 ถ้ายังไม่ได้ทำจริง
+- ห้ามเพิ่ม production media behavior โดยไม่มี security review
 
-- Do not clear form input before success is known.
-- Only clear optimistically when intentionally designed and clearly explained.
-- If submit fails, user input should remain available for correction.
+## Mobile UX
 
-## Use Safe Defaults
+- technician flow ต้องคำนึงถึง mobile-first
+- action สำคัญต้องกดง่าย อ่านง่าย และลดการกดพลาด
+- ห้าม polish visual หนัก ๆ ก่อน flow หลักนิ่ง
 
-- Required fields should be only what is truly necessary.
-- Defaults must not cause unintended data changes.
-- Validation messages should explain how to fix the problem.
+## Slow Network / Degraded Mode
 
-## Upload Flow UX
-
-For upload features:
-
-- state accepted file types
-- state max size when relevant
-- explain upload failures in user-understandable language
-- do not leave users guessing whether the file was accepted
-
-## Mobile and Slow Network
-
-Technician flows such as notes, status update, photo upload, and job detail must:
-
-- remain understandable when requests are slow
-- show visible pending state
-- show understandable error messages
-
-## Degraded Mode
-
-If a feature is temporarily unavailable:
-
-- state what still works
-- state what does not work
-- state what the user should do next
-
-Do not let a small feature failure break the whole page. Do not design critical
-flows assuming a perfect network.
+- ถ้า network ช้า ต้องมี loading/pending state ที่เข้าใจง่ายเมื่อเหมาะสม
+- error message ต้องบอกทางไปต่อ
+- ถ้า feature ยังไม่พร้อม production ให้สื่อสารข้อจำกัดตรง ๆ

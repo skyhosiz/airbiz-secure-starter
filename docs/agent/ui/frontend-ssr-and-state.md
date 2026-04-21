@@ -1,68 +1,53 @@
-# Frontend SSR, State, and Data-Shape Rules
+﻿# Frontend SSR and State Rules
 
-Use this file for frontend, SSR, async UI, state ownership, API contract, and
-privacy/list-view exposure rules. `AGENTS.md` remains the canonical entry point.
+ใช้ไฟล์นี้สำหรับ frontend, SSR, async UI, state ownership และ API data shape
+`AGENTS.md` ยังเป็น entry point หลักที่เป็น canonical
 
-## Fetching State Must Be Clear
+## Required Reading
 
-Every page/component that fetches data must define:
+ก่อนแก้ frontend ให้อ่าน:
 
-- loading state
-- empty state
-- error state
+- page/component ที่เกี่ยวข้อง
+- route ที่เกี่ยวข้อง
+- จุดเรียก API จริง
+- type/interface ที่ใช้อยู่จริง
+- policy module ที่เกี่ยวข้องกับ testing หรือ form ถ้ามี
 
-Do not implement only the happy path while leaving the page silent, stuck, or
-showing partial fake data when requests fail or remain pending.
+## SSR / Server Component Rules
 
-## Do Not Display Facts the Endpoint Does Not Return
+- แยก server-side fetch ออกจาก browser fetch ให้ชัด
+- ห้าม assume ว่า Playwright `page.route()` ดัก SSR fetch ได้
+- ถ้า page เป็น Server Component ให้ verify ผ่าน content ที่ render จริง หรือผ่าน API preflight ที่สัมพันธ์กัน
+- อย่าเพิ่ม client state ถ้า server-rendered data เพียงพอ
 
-- Do not display factual UI text from fields the endpoint does not return.
-- Do not assume one endpoint has the same payload as another similar endpoint.
-- If a page needs a new field, prove the current response has it or request/implement
-  the smallest API patch first.
+## API Data Shape
 
-## SSR and Hydration Safety
-
-In server-rendered or SSR-relevant render paths:
-
-- Do not use `window`, `document`, `localStorage`, browser-only APIs, `Date.now()`,
-  `new Date()`, `Math.random()`, or non-deterministic values without an explicit guard.
-- Move browser-only state to client-side code when needed and explain why.
-- Do not assume hydration is safe without proof.
-
-## Post-Mutation Strategy Must Be Clear
-
-After every mutation, explicitly choose one strategy:
-
-1. refresh/reload from server
-2. revalidate/refetch
-3. optimistic update
-
-Do not mix strategies in one change without explanation.
+- ห้ามใช้ field ที่ endpoint ไม่ได้ส่งจริง
+- ถ้า list endpoint กับ detail endpoint ต่างกัน ต้องอ่าน code path หรือ inspect response จริง
+- ห้าม expose ข้อมูลส่วนตัวเกินจำเป็นใน list view
+- ถ้าต้องเพิ่ม field ใหม่ ให้เลือก field ที่เล็กที่สุดและ read-only ก่อนเมื่อทำได้
 
 ## State Ownership
 
-- One important state concern should have one primary source of truth.
-- Avoid duplicating state unnecessarily.
-- Do not mirror props into local state without a reason.
-- If local state exists for draft/editing, state which value is the source of truth.
-- Avoid global state unless there is proven need.
-- Do not create derived state when it can be safely computed during render.
+- state ที่เป็น source of truth ควรอยู่ฝั่ง backend/DB
+- UI-only state ต้องสื่อสารชัดว่าไม่ได้ persist
+- ห้ามทำให้ผู้ใช้เข้าใจว่า checklist หรือข้อมูล local-only ถูกบันทึกแล้ว
 
-## API Contract and Data-Shape Extension
+## Error / Empty / Degraded State
 
-- UI must not guess payload shape.
-- If list/detail endpoint names are similar, do not assume identical shapes.
-- If UI needs a field, prove it from code path or real response.
-- Prefer the narrowest extension of an existing endpoint before adding a new endpoint.
-- Add only necessary fields.
-- Do not expand payloads for speculative future use.
-- If a new field has privacy/security risk, explain it before patching.
+- page สำคัญต้องมี empty state ที่เข้าใจง่าย
+- error state ต้องไม่ทำให้ UI crash
+- degraded mode ต้องบอกว่าผู้ใช้ยังทำอะไรต่อได้บ้าง
+- ห้ามซ่อน error โดยไม่อธิบาย path ต่อไป
 
-## Privacy, Logging, and List-View Exposure
+## Privacy / List Exposure
 
-- List views must expose only data needed for the role/use case.
-- Do not add fields to list views just because the frontend can call them easily.
-- Do not log tokens, sessions, cookies, secrets, or excessive PII.
-- If response/body evidence is needed, mask personal data first.
-- UI summaries/evidence must not leak data beyond the viewer's role/use case.
+- list view ต้องแสดงข้อมูลเท่าที่จำเป็น
+- detail view จึงค่อยแสดง relation หรือข้อมูลลึกกว่า
+- ถ้ายังไม่มี auth/authorization จริง ห้ามออกแบบเหมือน production-safe
+
+## UI Copy
+
+- ใช้ข้อความไทยที่ผู้ใช้ปลายทางเข้าใจง่าย
+- ข้อความต้องไม่บอกเกินความจริงของระบบ
+- ถ้ายังเป็น dev-only หรือ local-only ต้องระบุให้ชัด

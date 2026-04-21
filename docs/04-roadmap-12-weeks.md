@@ -1,62 +1,62 @@
-# 12-Week Roadmap
+﻿# Roadmap 12 สัปดาห์
 
-## Week 1
-- Confirm scope with owner
-- Map current workflow
-- Define roles and permissions
-- Create repo, environments, Docker, CI
+## สัปดาห์ที่ 1
+- ยืนยัน scope กับ owner
+- map workflow ปัจจุบัน
+- กำหนด roles และ permissions
+- สร้าง repo, environments, Docker และ CI
 
-## Week 2
-- Design ERD and Prisma schema
-- Build auth skeleton
-- Add audit log table and middleware
+## สัปดาห์ที่ 2
+- ออกแบบ ERD และ Prisma schema
+- สร้าง auth skeleton
+- เพิ่ม audit log table และ middleware
 
-## Week 3
+## สัปดาห์ที่ 3
 - Customer + location CRUD
 - Aircon unit CRUD
-- Search and filtering
+- Search และ filtering
 
-## Week 4
+## สัปดาห์ที่ 4
 - Job creation flow
 - Calendar / schedule board
 - Technician assignment
 
-## Week 5
+## สัปดาห์ที่ 5
 - Mobile technician job page
 - Checklist + notes
 - Before/after photo upload
 
-## Week 6
+## สัปดาห์ที่ 6
 - Quote + invoice module
 - Payment status tracking
 - Daily summary dashboard
 
-## Week 7
+## สัปดาห์ที่ 7
 - LINE outbound notifications
-- Reminder scheduling via queue
+- Reminder scheduling ผ่าน queue
 - Webhook verification
 
-## Week 8
+## สัปดาห์ที่ 8
 - Backup / restore drill
 - Rate limiting
-- Security review against checklist
+- Security review เทียบ checklist
 
-## Week 9
+## สัปดาห์ที่ 9
 - End-to-end testing
-- UAT with real business flow
-- Fix critical UX bottlenecks
+- UAT ด้วย business flow จริง
+- แก้ critical UX bottlenecks
 
-## Week 10
+## สัปดาห์ที่ 10
 - Reporting
 - Branch segmentation
 - Customer repeat-service view
 
-## Week 11
+## สัปดาห์ที่ 11
 - Deploy staging
 - Logging, monitoring, alerting
-- MFA enablement
+- เปิดใช้ MFA
 
-## Week 12
+## สัปดาห์ที่ 12
 - Production cutover
 - Staff training
-- Incident runbook rehearsal
+- ซ้อม incident runbook

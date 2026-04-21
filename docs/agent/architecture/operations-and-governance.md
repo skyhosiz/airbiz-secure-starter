@@ -1,39 +1,31 @@
-# Operations and Governance References
+﻿# Operations and Governance Rules
 
-Use this file when work touches roadmap, reliability, monitoring, operations,
-release readiness, or project-level decision criteria. `AGENTS.md` remains the
-canonical entry point.
+ใช้ไฟล์นี้สำหรับ roadmap, release readiness, monitoring, business continuity, security baseline, permissions และ engineering decision criteria
+`AGENTS.md` ยังเป็น entry point หลักที่เป็น canonical
 
-## Governance Documents
+## Governance Sources
 
-The docs `01` through `09` are canonical project/governance references and are not
-work-log replacements.
+เมื่อทำงานด้าน governance ให้อ่าน source document ที่เกี่ยวข้อง:
 
-- `docs/01-master-plan.md`: product goal, modules, release plan, MVP done criteria
-- `docs/02-security-baseline.md`: non-negotiable security controls and threat list
-- `docs/03-permissions-matrix.md`: role and permission reference
-- `docs/04-roadmap-12-weeks.md`: roadmap reference
-- `docs/05-project-constitution.md`: project constitution and decision priorities
-- `docs/06-engineering-decision-rules.md`: engineering decision rules
-- `docs/07-monitoring-alerting-bcp.md`: monitoring, alerting, and continuity plan
-- `docs/08-release-acceptance-checklist.md`: release acceptance and stop-ship checks
-- `docs/09-rules-traceability-matrix.md`: rule traceability and approved stack baseline
+- `docs/01-master-plan.md`
+- `docs/02-security-baseline.md`
+- `docs/03-permissions-matrix.md`
+- `docs/04-roadmap-12-weeks.md`
+- `docs/05-project-constitution.md`
+- `docs/06-engineering-decision-rules.md`
+- `docs/07-monitoring-alerting-bcp.md`
+- `docs/08-release-acceptance-checklist.md`
+- `docs/09-rules-traceability-matrix.md`
 
-## Decision Priority
+## Governance Rules
 
-When there are competing options, prioritize:
+- ห้ามบอกว่า production-ready ถ้ายังไม่ผ่าน release acceptance checklist
+- security baseline ต้องมาก่อน convenience
+- permission matrix ต้องเป็นฐานคิดก่อนแตะ auth/authorization
+- monitoring, alerting, backup และ restore path เป็นส่วนหนึ่งของ readiness ไม่ใช่งานเสริม
+- ถ้ามีการเปลี่ยน decision rule หรือ roadmap ต้อง update reference ที่เกี่ยวข้องให้สอดคล้องกัน
 
-1. correctness
-2. security
-3. stability and operability
-4. auditability and reversibility
-5. UX
-6. polish
+## Scope
 
-## Operations and Reliability
-
-- Degraded mode must be explicit.
-- Incidents and monitoring should produce actionable evidence.
-- Backups and restore paths must be treated as real operational requirements before
-  production readiness.
-- Release claims must follow evidence gates in `docs/agent/testing/release-gates.md`.
+- งาน governance/docs ต้องไม่แตะ runtime code เว้นแต่ user ระบุชัด
+- ถ้างาน governance พบ product risk ให้รายงานเป็น risk หรือ next step ไม่ใช่แก้ feature code ทันที

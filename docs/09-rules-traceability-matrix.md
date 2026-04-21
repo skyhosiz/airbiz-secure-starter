@@ -1,4 +1,4 @@
-# Rules Traceability Matrix
+﻿# Rules Traceability Matrix
 
 เอกสารนี้ map กฎ 15 ข้อของโปรเจกต์เข้ากับการออกแบบและวิธีตรวจรับ เพื่อให้ไม่ลืมระหว่างทำงาน
 
@@ -6,7 +6,7 @@
 |---|---|---|---|
 | 1. ถูกต้องมากที่สุด | แยก fact/assumption/test | requirement review, UAT, source notes | review doc + UAT evidence |
 | 2. เครื่องมือเร็ว ดี คุ้ม ทันสมัย | stack ต้อง balance speed/cost/stability | approved stack list | architecture review |
-| 3. ต้องจำสิ่งที่คุยกัน | requirements เป็น constitution | docs 05–09 เป็น baseline | ทุก proposal อ้าง rule set |
+| 3. ต้องจำสิ่งที่คุยกัน | requirements เป็น constitution | docs 05-09 เป็น baseline | ทุก proposal อ้าง rule set |
 | 4. security first | authz, MFA, private storage, backup | security baseline + checklist | security review |
 | 5. ใช้ง่าย | mobile-first, clear UI, short flows | UX rules + user testing | task completion test |
 | 6. แก้ตรงจุด | logs, traces, runbooks | monitoring & BCP | incident drill |
@@ -34,7 +34,7 @@
 - Analytics: PostHog
 - Secrets: Bitwarden or 1Password
 
-## Known issue to fix before production
+## Known issue ที่ต้องแก้ก่อน production
 ปัจจุบัน starter repo ใช้ dependency version แบบ `latest` ในหลาย package.json ซึ่ง **ไม่ควรใช้ต่อเมื่อจะเข้าสู่ production** เพราะทำให้ build ไม่ deterministic และเสี่ยงทั้ง compatibility และ security drift
 
 ### Required correction

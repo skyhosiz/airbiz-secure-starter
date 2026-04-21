@@ -1,20 +1,20 @@
-# AirBiz Secure Starter — Master Plan
+﻿# AirBiz Secure Starter - Master Plan
 
-## Goal
-Build a security-first field-service platform for an air-conditioner service business.
+## เป้าหมาย
+สร้าง platform งานบริการภาคสนามแบบ security-first สำหรับธุรกิจบริการแอร์
 
-## Business outcome targets
+## ผลลัพธ์ทางธุรกิจที่ต้องการ
 - ลดงานหลุดนัดและการตอบแชตซ้ำ
-- เก็บประวัติลูกค้า/เครื่องเป็นระบบ
-- เพิ่มงานซ้ำจากการเตือนล้างแอร์อัตโนมัติ
+- เก็บประวัติลูกค้าและเครื่องแอร์อย่างเป็นระบบ
+- เพิ่มงานซ้ำจากการแจ้งเตือนล้างแอร์อัตโนมัติ
 - ลดข้อผิดพลาดจากการคิดราคาและใบงานหน้างาน
 - พร้อมต่อยอดเป็น SaaS ให้ร้านอื่น
 
-## Core modules
-1. Authentication + RBAC + MFA for owner/admin
+## Module หลัก
+1. Authentication + RBAC + MFA สำหรับ owner/admin
 2. Customer CRM
 3. Address / service locations
-4. Aircon unit history per machine
+4. ประวัติเครื่องแอร์รายเครื่อง
 5. Appointment + dispatch
 6. Job execution + checklist + before/after photos
 7. Quote / invoice / payment
@@ -22,8 +22,8 @@ Build a security-first field-service platform for an air-conditioner service bus
 9. Audit log + reporting
 10. Security + backup + incident response
 
-## Suggested releases
-### Release 1 — Internal operations MVP
+## Release ที่แนะนำ
+### Release 1 - Internal operations MVP
 - Login
 - Customer CRUD
 - Aircon units CRUD
@@ -33,23 +33,23 @@ Build a security-first field-service platform for an air-conditioner service bus
 - Invoice + payment status
 - Audit log
 
-### Release 2 — Revenue engine
-- Automated reminder for periodic cleaning
+### Release 2 - Revenue engine
+- Automated reminder สำหรับ periodic cleaning
 - Customer self-booking page
 - Quote approval link
 - Deposit support
 - Area-based dispatch
 
-### Release 3 — Expansion
+### Release 3 - Expansion
 - Multi-branch
 - Contract maintenance
 - Technician performance analytics
 - SaaS tenant isolation
 
-## What "done" means for MVP
-- Owner can create and assign jobs
-- Technician can see only assigned jobs
-- Customer history and machine history are searchable
-- Critical actions create audit logs
-- Backup + restore path documented and tested
-- Basic security tests pass
+## ความหมายของคำว่า done สำหรับ MVP
+- Owner สร้างและ assign งานได้
+- Technician เห็นเฉพาะงานที่ได้รับมอบหมาย
+- ค้นหา customer history และ machine history ได้
+- Critical actions สร้าง audit logs
+- มีเอกสารและทดสอบ backup + restore path แล้ว
+- Basic security tests ผ่าน

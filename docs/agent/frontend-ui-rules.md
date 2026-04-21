@@ -1,11 +1,9 @@
-# Frontend UI Rules
+﻿# Frontend UI Rules
 
-Compatibility pointer.
-
-Start from `AGENTS.md`, then read the current UI policy modules:
+ไฟล์นี้เป็น compatibility pointer เท่านั้น
+กฎ frontend/UI ถูกย้ายไปที่:
 
 - `docs/agent/ui/frontend-ssr-and-state.md`
 - `docs/agent/ui/forms-mobile-upload.md`
 
-The detailed frontend policy has moved into those domain modules to avoid duplicate
-rules and make routing deterministic.
+ให้ใช้ไฟล์ใหม่เป็นแหล่งอ้างอิงหลัก

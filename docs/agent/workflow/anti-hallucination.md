@@ -1,31 +1,23 @@
-# Workflow and Anti-Hallucination Rules
+﻿# Anti-Hallucination Workflow
 
-Use this file for status updates, work summaries, and commit preparation.
-`AGENTS.md` remains the canonical entry point.
+ใช้ไฟล์นี้เมื่อผู้ใช้ขอ “สรุปงาน”, “อัปเดต status” หรือ “เตรียม commit”
+`AGENTS.md` ยังเป็น entry point หลักที่เป็น canonical
 
-When asked to summarize work, update status, or prepare a commit, follow this
-state machine without skipping steps:
+## State Machine
 
-## Step 1: Grounding
+ห้ามลัดขั้นตอน:
 
-Run `git diff --staged`. If there is no staged diff, run `git diff`.
-This diff is the source of truth for the status/work-log update.
+1. Grounding
+   - รัน `git diff --staged`
+   - ถ้าไม่มี staged diff ให้ใช้ `git diff`
+   - ใช้ผลลัพธ์นี้เป็น source of truth
+2. Fact-Only
+   - สกัดข้อความสำหรับ `work-log.md` และ `current-status.md` จากผลลัพธ์ของขั้น Grounding เท่านั้น
+   - ห้ามสรุปจาก intent หรือบทสนทนาอย่างเดียว
+3. Drafting
+   - แสดง draft ข้อความที่จะเขียนลงไฟล์ใน chat ก่อน
+4. Human Gate
+   - ถามว่า `ยืนยันให้ทับไฟล์และ commit ไหม? (พิมพ์ OK)`
+   - ห้ามแก้ไฟล์จริงหรือรัน commit จนกว่าจะได้รับ `OK`
 
-## Step 2: Fact-Only Extraction
-
-Extract content for `docs/status/work-log.md` and
-`docs/status/current-status.md` only from the Step 1 diff.
-
-Do not summarize from intent or conversation when writing status docs.
-
-## Step 3: Drafting
-
-Show the draft text that will be written to files before writing it.
-
-## Step 4: Human Gate
-
-Ask: `ยืนยันให้ทับไฟล์และ commit ไหม? (พิมพ์ OK)`
-
-Do not edit real files or run commit commands until the user confirms with `OK`,
-unless the user has explicitly granted permission for the current task to continue
-without an additional OK.
+ถ้าผู้ใช้ให้ OK สำหรับงานรอบนั้นแล้ว ให้ดำเนินต่อภายใน scope ที่อนุมัติเท่านั้น

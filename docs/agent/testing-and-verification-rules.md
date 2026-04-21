@@ -1,12 +1,10 @@
-# Testing and Verification Rules
+﻿# Testing and Verification Rules
 
-Compatibility pointer.
-
-Start from `AGENTS.md`, then read the current testing policy modules:
+ไฟล์นี้เป็น compatibility pointer เท่านั้น
+กฎ testing/verification ถูกย้ายไปที่:
 
 - `docs/agent/testing/verification-rules.md`
 - `docs/agent/testing/e2e-rules.md`
 - `docs/agent/testing/release-gates.md`
 
-The detailed testing policy has moved into those domain modules to avoid duplicate
-rules and make routing deterministic.
+ให้ใช้ไฟล์ใหม่เป็นแหล่งอ้างอิงหลัก

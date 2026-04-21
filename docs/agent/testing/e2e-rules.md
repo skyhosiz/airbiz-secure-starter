@@ -1,41 +1,31 @@
-# E2E and Flaky Test Rules
+﻿# E2E Rules
 
-Use this file when creating, fixing, or interpreting Playwright/E2E tests.
-`AGENTS.md` remains the canonical entry point.
+ใช้ไฟล์นี้สำหรับ Playwright/E2E, test isolation และ flaky test handling
+`AGENTS.md` ยังเป็น entry point หลักที่เป็น canonical
 
-## Mutating E2E Tests Need Preflight
+## E2E Scope
 
-Every E2E test that mutates real data must first prove:
+- E2E ต้องพิสูจน์ behavior ที่ผู้ใช้เห็นจริงหรือ flow สำคัญจริง
+- ห้ามเพิ่ม E2E ที่พึ่งข้อมูลปลอมโดยไม่ชัดเจน
+- สำหรับ read-only test ให้ preflight ผ่าน API และ skip ชัดเจนถ้าไม่มี sample data
+- สำหรับ mutation test ให้เลือกข้อมูลที่ valid และอ่านกลับเพื่อยืนยันผล
 
-- where the sample object comes from
-- whether relations are valid
-- whether fields used by the test exist in the response
+## Mocking Strategy
 
-## Reset or Setup Before Testing
+- ห้าม mock SSR fetch โดยเดาว่า `page.route()` จะดัก server-side fetch ได้
+- ถ้า architecture เป็น SSR/Server Component ให้ระบุข้อจำกัดของ mock ให้ชัด
+- ถ้า mock ไม่ถูก intercept ให้ถือเป็น verify setup limitation ก่อน ไม่ใช่ app fail
 
-If a test can fail because previous state remains, reset/setup through API or
-fixture before opening the page.
+## Flaky Test Rules
 
-Do not rely on test data being empty or unchanged.
+- test ต้องไม่พึ่ง timing ที่เปราะบาง
+- ต้องรอ response หรือ UI state ที่ชัดเจน
+- ถ้า test แก้ข้อมูล shared data ต้อง isolate หรือ reset state ให้เสถียร
+- ห้ามแก้ feature code เพื่อซ่อน flaky test ถ้าปัญหาอยู่ที่ test
 
-## Assertions Must Follow Real Data or Checked Code Paths
+## Assertion Pattern
 
-- Do not assert text/fields from guesses.
-- If text depends on real data, read real data first or inspect the render code path.
-- For read-only detail pages, prefer preflight through the real API and assertions
-  based on the real payload.
-
-## Separate App Failures from Test Failures
-
-When tests fail, apply the failure interpretation rules from
-`docs/agent/testing/verification-rules.md`.
-
-Do not call the app broken if preflight is invalid, test data is wrong, or the test
-attempts to mock a server-side fetch path that Playwright cannot intercept.
-
-## SSR Mocking Caveat
-
-For SSR/Server Component fetches, Playwright `page.route()` intercepts browser/page
-requests and may not cover server-side `fetch()` from the Next server. Do not write
-or keep an E2E test that depends on this unless the architecture is explicitly set
-up to support it.
+- assert จากข้อความหรือ state ที่ render จริง
+- ห้ามเดา selector ที่ไม่มีใน component/page จริง
+- ถ้าใช้ `data-testid` ต้องมีเหตุผลและไม่ทำให้ UX code เสีย
+- ต้องแยก responsibility ของ spec แต่ละไฟล์ให้ชัด

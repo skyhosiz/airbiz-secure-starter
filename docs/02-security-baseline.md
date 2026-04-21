@@ -1,53 +1,53 @@
-# Security Baseline
+﻿# Security Baseline
 
-## Non-negotiables
-- MFA required for owner/admin
-- Least privilege by default
-- Private object storage with signed URLs
-- Secrets never committed to git
-- Encrypted transport everywhere (HTTPS in real deployment)
-- Audit log for admin and financial actions
-- Backups tested, not just configured
-- Input validation on every boundary
-- Dependency scanning in CI
-- Incident response playbook exists before launch
+## สิ่งที่ห้ามต่อรอง
+- owner/admin ต้องใช้ MFA
+- ใช้ least privilege เป็นค่าเริ่มต้น
+- Object storage ต้องเป็น private และเข้าถึงผ่าน signed URLs
+- ห้าม commit secrets เข้า git
+- ทุกการรับส่งข้อมูลต้องเข้ารหัส (HTTPS ใน deployment จริง)
+- ต้องมี audit log สำหรับ admin actions และ financial actions
+- ต้องทดสอบ backups ไม่ใช่แค่ตั้งค่าไว้
+- ต้อง validate input ทุก boundary
+- ต้องมี dependency scanning ใน CI
+- ต้องมี incident response playbook ก่อน launch
 
-## Security controls by layer
+## Security controls ตาม layer
 ### Identity
-- Managed auth or hardened custom auth
+- ใช้ managed auth หรือ custom auth ที่ harden แล้ว
 - Session cookies: HttpOnly + Secure + SameSite
-- Password hashing with Argon2id or bcrypt with strong policy
+- Password hashing ด้วย Argon2id หรือ bcrypt พร้อม policy ที่แข็งแรง
 - Refresh token rotation
-- Forced password reset for bootstrap account
+- บังคับ reset password สำหรับ bootstrap account
 
 ### Authorization
 - Role-based access control
-- Resource ownership checks (job belongs to branch, technician, tenant)
-- Deny-by-default route policy
+- ตรวจ resource ownership เช่น job ต้องเป็นของ branch, technician หรือ tenant ที่ถูกต้อง
+- Route policy ต้อง deny-by-default
 
 ### Data
 - Data minimization
-- Mask PII in UI where full value is unnecessary
-- EXIF stripping for uploaded images
-- Retention policy for old photos and logs
+- Mask PII ใน UI เมื่อไม่จำเป็นต้องเห็นค่าทั้งหมด
+- Strip EXIF สำหรับรูปที่ upload
+- มี retention policy สำหรับรูปและ log เก่า
 
 ### API
 - Validation pipe / DTO schema validation
 - Rate limiting
-- CSRF protection where cookie-based mutation endpoints exist
-- Webhook signature verification for LINE
+- CSRF protection เมื่อมี cookie-based mutation endpoints
+- Webhook signature verification สำหรับ LINE
 
 ### Infra
-- Separate dev/staging/prod
+- แยก dev/staging/prod
 - Daily DB backup + restore drill
-- WAF/CDN in front of production
+- WAF/CDN หน้า production
 - Centralized error monitoring
 
 ## Initial threat list
-- Broken access control between technicians and branches
-- Stolen session/token
+- Broken access control ระหว่าง technicians และ branches
+- Session/token ถูกขโมย
 - Malicious file upload
 - Webhook spoofing
-- Leaked secrets in repo or logs
-- PII overexposure in exports
-- Ransomware / accidental deletion without restore path
+- Secrets หลุดใน repo หรือ logs
+- PII overexposure ใน exports
+- Ransomware / accidental deletion โดยไม่มี restore path
