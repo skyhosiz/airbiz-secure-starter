@@ -416,3 +416,33 @@ Notes:
   - ยังไม่ได้เพิ่ม CI/server-side enforcement
 - next step:
   - update status docs, stage `apps/web/e2e/dashboard-metrics.spec.ts` และ status docs, แล้ว commit ผ่าน pre-commit hook
+
+### 2026-04-22
+- งานที่ทำ:
+  - บันทึก Lesson Learned ของความพยายามเพิ่ม E2E สำหรับ `/dashboard` error state
+  - ยืนยันข้อจำกัดว่า Playwright `page.route()` ไม่ครอบ server-side fetch ของ SSR ใน architecture ปัจจุบัน
+- ไฟล์ที่แก้:
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- ผลลัพธ์:
+  - ระบุชัดว่า E2E error-state attempt ถูก block เพราะ `interceptedJobsRequest = false`
+  - ระบุชัดว่าเป็น verify setup limitation ไม่ใช่ app fail
+  - ไม่ commit failing test
+  - cleanup failing E2E file และ test-results แล้ว
+- หลักฐาน:
+  - คำสั่ง:
+    - `pnpm --filter web exec playwright test e2e/dashboard-error-state.spec.ts`
+    - `Remove-Item "apps/web/e2e/dashboard-error-state.spec.ts"`
+    - `Remove-Item -Recurse -Force "apps/web/test-results"`
+    - `git restore "apps/web/test-results/.last-run.json"`
+    - `git status --short`
+  - output/log:
+    - test fail ที่ `Playwright route must intercept GET /jobs; if this fails, SSR fetch is not covered by this mock`
+    - `Received: false` สำหรับ `interceptedJobsRequest`
+    - หลัง cleanup และ restore แล้ว `git status --short` กลับมา clean ก่อนอัปเดต docs
+- สิ่งที่ยังไม่ได้ทำ:
+  - ไม่ได้เพิ่ม E2E error-state test สำหรับ `/dashboard`
+  - ไม่ได้แตะ feature code/backend/schema/auth/styles/config/dependency
+  - ยังไม่ได้ออกแบบ SSR error-state automated test strategy ใหม่
+- next step:
+  - เลือกงาน read-only ที่ verify ได้จริงโดยไม่ต้อง mock SSR fetch หรือทำ proposal แยกสำหรับ SSR error-state test strategy

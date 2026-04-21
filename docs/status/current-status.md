@@ -1,5 +1,22 @@
 # Current Project Status
 
+## Dashboard Error-State E2E Lesson Learned
+- สถานะ: blocker ถูกยอมรับและ cleanup แล้ว
+- เป้าหมายเดิมคือเพิ่ม E2E สำหรับ `/dashboard` ตอน `GET /jobs` fail
+- วิธีที่ทดลองคือใช้ Playwright `page.route('**/jobs')` เพื่อ mock API ให้ตอบ fail
+- ผลลัพธ์จริง: mock flag ไม่ถูก trigger (`interceptedJobsRequest = false`)
+- สาเหตุ: `/dashboard` เป็น SSR/Server Component และเรียก `GET /jobs` ผ่าน server-side `fetch()` ของ Next server
+- ข้อจำกัดสำคัญ: Playwright `page.route()` intercept request ฝั่ง browser/page แต่ไม่ครอบ server-side fetch ของ SSR ใน architecture ปัจจุบัน
+- การ fail นี้เป็น verify setup limitation ไม่ใช่ app fail
+- ไม่ commit failing test และไม่มี E2E error-state test ค้างใน repo
+- cleanup แล้ว:
+  - ลบ `apps/web/e2e/dashboard-error-state.spec.ts`
+  - restore `apps/web/test-results/.last-run.json`
+  - `git status --short` กลับมา clean ก่อนอัปเดต status docs
+- next step ที่ปลอดภัยกว่า:
+  - เลือกงาน read-only ที่ verify ได้จริงโดยไม่ต้อง mock SSR fetch
+  - หรือทำ proposal แยกสำหรับ SSR error-state test strategy ถ้าต้องการพิสูจน์ degraded path แบบ automated จริง
+
 ## Dashboard Metrics E2E Update
 - สถานะ: เตรียม commit หลัง E2E verify แล้ว
 - เพิ่ม E2E read-only สำหรับ `/dashboard` ที่ `apps/web/e2e/dashboard-metrics.spec.ts`
