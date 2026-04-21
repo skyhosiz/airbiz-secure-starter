@@ -389,3 +389,30 @@ Notes:
   - ยังไม่ได้เพิ่ม E2E เฉพาะ dashboard advanced metrics
 - next step:
   - stage `apps/web/app/dashboard/page.tsx`, `docs/status/current-status.md`, `docs/status/work-log.md` แล้ว commit ผ่าน pre-commit hook
+
+### 2026-04-22
+- งานที่ทำ:
+  - เพิ่ม Playwright E2E read-only สำหรับ dashboard advanced metrics
+- ไฟล์ที่แก้:
+  - `apps/web/e2e/dashboard-metrics.spec.ts`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- ผลลัพธ์:
+  - E2E ตรวจ `/dashboard` ผ่านข้อมูลจริงจาก `GET /jobs`
+  - ตรวจ metric `EN_ROUTE`, `COMPLETED`, `CANCELLED` ตาม count จริงจาก API
+  - ตรวจ section `งานที่กำลังดำเนินการ`
+  - ตรวจนิยาม section ว่าใช้ `EN_ROUTE` + `IN_PROGRESS`
+- หลักฐาน:
+  - คำสั่ง:
+    - `pnpm --filter web test:e2e`
+    - `git status --short`
+    - `git diff --no-index -- /dev/null apps/web/e2e/dashboard-metrics.spec.ts`
+  - output/log:
+    - full E2E รอบแรก `8 passed`
+    - full E2E รอบสอง `8 passed`
+    - `git status --short` แสดง `?? apps/web/e2e/dashboard-metrics.spec.ts`
+- สิ่งที่ยังไม่ได้ทำ:
+  - ไม่ได้แตะ feature code/backend/schema/auth/styles/dependency/config
+  - ยังไม่ได้เพิ่ม CI/server-side enforcement
+- next step:
+  - update status docs, stage `apps/web/e2e/dashboard-metrics.spec.ts` และ status docs, แล้ว commit ผ่าน pre-commit hook

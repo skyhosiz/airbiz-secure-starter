@@ -1,5 +1,18 @@
 # Current Project Status
 
+## Dashboard Metrics E2E Update
+- สถานะ: เตรียม commit หลัง E2E verify แล้ว
+- เพิ่ม E2E read-only สำหรับ `/dashboard` ที่ `apps/web/e2e/dashboard-metrics.spec.ts`
+- test preflight ผ่าน `GET /jobs`
+- test assert metric `EN_ROUTE`, `COMPLETED`, `CANCELLED` จาก count จริงของ API
+- test assert section `งานที่กำลังดำเนินการ`
+- test assert นิยามว่า section นี้นับจาก `EN_ROUTE` + `IN_PROGRESS`
+- หลักฐาน E2E:
+  - `pnpm --filter web test:e2e` ผ่าน `8 passed` รอบแรก
+  - `pnpm --filter web test:e2e` ผ่าน `8 passed` รอบสอง
+- working tree ก่อนอัปเดต status docs:
+  - `?? apps/web/e2e/dashboard-metrics.spec.ts`
+
 ## Dashboard Advanced Metrics Update
 - สถานะ: เตรียม commit หลัง verify แล้ว
 - `/dashboard` เพิ่ม metric read-only จาก `GET /jobs`:
