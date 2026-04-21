@@ -1,5 +1,21 @@
 # Current Project Status
 
+## Job Detail Readonly E2E Coverage
+- สถานะ: verified และพร้อม commit
+- เพิ่ม E2E read-only สำหรับ `/jobs/[id]` ที่ `apps/web/e2e/job-detail-readonly.spec.ts`
+- test นี้ตรวจ relation หลักของหน้า job detail จากข้อมูลจริง:
+  - `status`
+  - `serviceType`
+  - `customer.fullName`
+  - `serviceLocation.label`
+  - `technician.fullName` เมื่อมี technician
+- แยก responsibility จาก `job-detail-evidence.spec.ts`:
+  - `job-detail-readonly.spec.ts` ตรวจ relation หลักของหน้า detail
+  - `job-detail-evidence.spec.ts` ตรวจ section `สรุปหลักฐานงานช่าง` โดยตรง
+- หลักฐานล่าสุด:
+  - `pnpm --filter web exec playwright test e2e/job-detail-readonly.spec.ts` ผ่าน `1 passed`
+  - `pnpm --filter web test:e2e` ผ่าน `9 passed`
+
 ## Dashboard Error-State E2E Lesson Learned
 - สถานะ: blocker ถูกยอมรับและ cleanup แล้ว
 - เป้าหมายเดิมคือเพิ่ม E2E สำหรับ `/dashboard` ตอน `GET /jobs` fail

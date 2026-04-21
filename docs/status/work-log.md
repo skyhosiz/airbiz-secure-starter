@@ -446,3 +446,30 @@ Notes:
   - ยังไม่ได้ออกแบบ SSR error-state automated test strategy ใหม่
 - next step:
   - เลือกงาน read-only ที่ verify ได้จริงโดยไม่ต้อง mock SSR fetch หรือทำ proposal แยกสำหรับ SSR error-state test strategy
+
+### 2026-04-22
+- งานที่ทำ:
+  - เพิ่ม Playwright E2E read-only สำหรับ `/jobs/[id]` เพื่อ verify relation หลักจากข้อมูลจริง
+  - แยก responsibility ชัดเจนจาก `job-detail-evidence.spec.ts`
+- ไฟล์ที่แก้:
+  - `apps/web/e2e/job-detail-readonly.spec.ts`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- ผลลัพธ์:
+  - `job-detail-readonly.spec.ts` ตรวจ `status`, `serviceType`, `customer.fullName`, `serviceLocation.label`, และ `technician.fullName` เมื่อมี technician
+  - test ใช้ preflight จาก `GET /jobs` และดึง detail จริงจาก `GET /jobs/:id`
+  - test ยืนยันว่า evidence summary ยังอยู่บนหน้า detail
+  - `job-detail-evidence.spec.ts` ยังรับผิดชอบการตรวจ section `สรุปหลักฐานงานช่าง` โดยตรง
+- หลักฐาน:
+  - คำสั่ง:
+    - `pnpm --filter web exec playwright test e2e/job-detail-readonly.spec.ts`
+    - `pnpm --filter web test:e2e`
+  - output/log:
+    - E2E เฉพาะไฟล์ใหม่ผ่าน `1 passed`
+    - full E2E suite ผ่าน `9 passed`
+- สิ่งที่ยังไม่ได้ทำ:
+  - ไม่ได้แตะ backend/schema/auth/session/styles/config/dependency
+  - ไม่ได้ mock SSR fetch
+  - ไม่ได้ mutate data
+- next step:
+  - commit ก้อน E2E read-only job detail relation หลัง stage spec file และ status docs ครบ
