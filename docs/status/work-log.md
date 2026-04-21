@@ -334,3 +334,29 @@ Notes:
   - ยังไม่ได้ stage และ commit
 - next step:
   - รัน `git diff --check`, ตรวจ `git status`, แล้ว stage/commit ก้อน dashboard
+### 2026-04-21
+- งานที่ทำ:
+  - เพิ่ม README onboarding สำหรับ workflow และ pre-commit hook
+- ไฟล์ที่แก้:
+  - `README.md`
+- ผลลัพธ์:
+  - README อธิบายวิธีติดตั้ง pre-commit hook ด้วย `scripts/install-hooks.sh`
+  - README อธิบายว่า hook บังคับ stage `docs/status/current-status.md` และ `docs/status/work-log.md`
+  - README ระบุว่า hook block `test-results/`, `*.tsbuildinfo`, และ whitespace error
+  - README อธิบาย workflow ต่อ 1 ก้อน: ทำงาน, verify, update status docs, stage, ตรวจ status, commit
+- หลักฐาน:
+  - ไฟล์:
+    - `README.md`
+  - คำสั่ง:
+    - `git diff -- README.md`
+    - `git status --short`
+  - output/log:
+    - `git diff -- README.md` แสดง section `Workflow และ Pre-commit Hook`
+    - `git diff -- README.md` แสดง section `Workflow การทำงานต่อ 1 ก้อน`
+    - `git status --short` แสดง `M README.md`
+    - `git status --short` แสดง untracked `apps/api/tsconfig.tsbuildinfo` ซึ่งต้องไม่ commit
+- สิ่งที่ยังไม่ได้ทำ:
+  - ยังไม่ได้ commit ก้อนนี้
+  - ยังไม่ได้เพิ่ม CI/server-side enforcement
+- next step:
+  - อัปเดต status docs, ตรวจ `git diff --check`, stage เฉพาะ README และ status docs, และห้าม stage `apps/api/tsconfig.tsbuildinfo`

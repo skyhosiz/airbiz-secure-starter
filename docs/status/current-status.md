@@ -1,5 +1,16 @@
 # Current Project Status
 
+## README Workflow Onboarding Update
+- สถานะ: กำลังเตรียม commit
+- `README.md` เพิ่ม section `Workflow และ Pre-commit Hook`
+- `README.md` เพิ่ม section `Workflow การทำงานต่อ 1 ก้อน`
+- เป็น docs-only patch และยังไม่มี runtime change
+- หลักฐาน: `git diff -- README.md`
+- สถานะ working tree ล่าสุดจาก `git status --short`:
+  - `M README.md`
+  - `?? apps/api/tsconfig.tsbuildinfo`
+- ต้องห้าม stage หรือ commit `apps/api/tsconfig.tsbuildinfo`
+
 อัปเดตล่าสุด: 2026-04-21
 
 ## สถานะล่าสุด

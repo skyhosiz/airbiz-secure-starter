@@ -61,6 +61,41 @@ pnpm --dir prisma prisma migrate dev --name init
 pnpm --dir prisma prisma studio
 ```
 
+## Workflow และ Pre-commit Hook
+หลัง clone repo ให้ติดตั้ง pre-commit hook ด้วยคำสั่ง:
+
+```bash
+./scripts/install-hooks.sh
+```
+
+บน Windows ที่ใช้ Git Bash ให้รันจาก PowerShell ได้ด้วย:
+
+```powershell
+& "C:\Program Files\Git\bin\bash.exe" ./scripts/install-hooks.sh
+```
+
+hook นี้ copy จาก `hooks/pre-commit` ไปที่ `.git/hooks/pre-commit` และตั้ง execute bit ให้ local repo
+
+ก่อน commit hook จะบังคับ:
+- ต้อง stage `docs/status/current-status.md`
+- ต้อง stage `docs/status/work-log.md`
+- ห้าม stage ไฟล์ใน `test-results/`
+- ห้าม stage ไฟล์ `*.tsbuildinfo`
+- ห้ามมี whitespace error จาก `git diff --cached --check`
+
+## Workflow การทำงานต่อ 1 ก้อน
+ทำงานทีละก้อนเล็ก ๆ และตรวจหลักฐานก่อน commit:
+
+1. แก้เฉพาะไฟล์ใน scope ของก้อนนั้น
+2. verify ด้วยคำสั่งที่เหมาะกับก้อนงาน
+3. อัปเดต `docs/status/current-status.md`
+4. append log ลง `docs/status/work-log.md`
+5. stage ไฟล์งานพร้อม status docs
+6. ตรวจ `git status --short`
+7. commit
+
+ห้ามสรุปว่างานเสร็จหรือผ่านแล้วถ้ายังไม่มีหลักฐาน verify ที่ตรวจได้จริง
+
 ## ลำดับงานที่ควรทำต่อ
 1. ผูก auth จริงและบังคับ MFA สำหรับ owner/admin
 2. เชื่อม Prisma ใน API
