@@ -65,6 +65,7 @@ export default async function DashboardPage() {
     const jobs = await getJobs();
     const metrics = buildMetrics(jobs);
     const activeJobs = jobs.filter((job) => job.status === 'EN_ROUTE' || job.status === 'IN_PROGRESS');
+    const unassignedJobs = jobs.filter((job) => !job.technician);
     const recentJobs = jobs.slice(0, 5);
 
     return (
@@ -103,6 +104,28 @@ export default async function DashboardPage() {
                   <p className="muted">ลูกค้า: {job.customer.fullName}</p>
                   <p className="muted">สถานที่: {job.serviceLocation.label}</p>
                   <p className="muted">ช่าง: {job.technician?.fullName ?? 'ยังไม่ระบุช่าง'}</p>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
+        <section className="card">
+          <h2>งานที่ยังไม่ระบุช่าง</h2>
+          <p className="muted">นับเฉพาะงานที่ยังไม่มีช่างจาก GET /jobs เท่านั้น</p>
+          {unassignedJobs.length === 0 ? (
+            <p className="muted">งานทั้งหมดมีช่างแล้ว</p>
+          ) : (
+            <ul>
+              {unassignedJobs.map((job) => (
+                <li key={job.id}>
+                  <p>
+                    <Link href={`/jobs/${job.id}`}>{job.serviceType}</Link>
+                  </p>
+                  <p className="muted">สถานะ: {getStatusLabel(job.status)}</p>
+                  <p className="muted">เวลานัด: {formatDate(job.scheduledStart)}</p>
+                  <p className="muted">ลูกค้า: {job.customer.fullName}</p>
+                  <p className="muted">สถานที่: {job.serviceLocation.label}</p>
                 </li>
               ))}
             </ul>

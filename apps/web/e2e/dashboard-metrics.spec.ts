@@ -2,6 +2,9 @@ import { expect, test } from '@playwright/test';
 
 type DashboardJob = {
   status?: string;
+  technician?: {
+    fullName?: string;
+  } | null;
 };
 
 const TRACKED_STATUSES = ['EN_ROUTE', 'COMPLETED', 'CANCELLED'] as const;
@@ -23,6 +26,7 @@ test('dashboard renders advanced operational metrics', async ({ page, request })
   }
 
   const activeJobCount = jobs.filter((job) => job.status === 'EN_ROUTE' || job.status === 'IN_PROGRESS').length;
+  const unassignedJobCount = jobs.filter((job) => !job.technician).length;
 
   await page.goto('/dashboard');
 
@@ -43,5 +47,15 @@ test('dashboard renders advanced operational metrics', async ({ page, request })
     const activeSection = page.locator('.card').filter({ hasText: 'งานที่กำลังดำเนินการ' });
 
     await expect(activeSection.getByText('EN_ROUTE').or(activeSection.getByText('IN_PROGRESS')).first()).toBeVisible();
+  }
+
+  const unassignedSection = page.locator('.card').filter({ hasText: 'งานที่ยังไม่ระบุช่าง' });
+  await expect(unassignedSection).toBeVisible();
+  await expect(page.getByText('นับเฉพาะงานที่ยังไม่มีช่างจาก GET /jobs เท่านั้น')).toBeVisible();
+
+  if (unassignedJobCount === 0) {
+    await expect(page.getByText('งานทั้งหมดมีช่างแล้ว')).toBeVisible();
+  } else {
+    await expect(unassignedSection.getByRole('link').first()).toBeVisible();
   }
 });

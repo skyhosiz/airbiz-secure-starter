@@ -554,3 +554,35 @@ Notes:
   - Did not change pre-commit hook behavior.
 - next step:
   - Consider a separate task to wire this checker into local pre-commit or CI if enforcement is needed.
+
+### 2026-04-22
+- เธเธฒเธเธ—เธตเนเธ—เธณ:
+  - Added a read-only dashboard section for jobs without an assigned technician.
+  - Extended dashboard metrics E2E coverage for the new section.
+- เนเธเธฅเนเธ—เธตเนเนเธเน:
+  - `apps/web/app/dashboard/page.tsx`
+  - `apps/web/e2e/dashboard-metrics.spec.ts`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- เธเธฅเธฅเธฑเธเธเน:
+  - `/dashboard` now shows `งานที่ยังไม่ระบุช่าง`.
+  - The section is derived only from `GET /jobs` jobs where `technician` is missing.
+  - The dashboard metrics E2E test now verifies the section against real API data.
+  - No backend, schema, auth, styles, dependency, config, endpoint, sorting, date math, overdue, or SLA logic was changed.
+- เธซเธฅเธฑเธเธเธฒเธ:
+  - เธเธณเธชเธฑเนเธ:
+    - `pnpm --filter web exec tsc --noEmit --incremental false -p tsconfig.json`
+    - `git diff --check`
+    - `pnpm --filter web exec playwright test e2e/dashboard-metrics.spec.ts`
+    - `pnpm --filter web test:e2e`
+  - output/log:
+    - TypeScript compile exited with code 0
+    - `git diff --check` exited with code 0
+    - dashboard metrics spec passed: `1 passed`
+    - full E2E suite passed: `9 passed`
+- เธชเธดเนเธเธ—เธตเนเธขเธฑเธเนเธกเนเนเธ”เนเธ—เธณ:
+  - Did not add assignment mutation behavior.
+  - Did not add backend filtering or a new endpoint.
+  - Did not add overdue, SLA, sorting, or date math logic.
+- next step:
+  - Keep the next product task read-only unless assignment workflow requirements are explicitly approved.

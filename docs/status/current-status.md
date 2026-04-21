@@ -1,5 +1,18 @@
 # Current Project Status
 
+## Dashboard Unassigned Jobs Section
+- Status: implemented and locally validated
+- `/dashboard` now shows a read-only section named `งานที่ยังไม่ระบุช่าง`.
+- The section is derived only from the existing `GET /jobs` payload by checking jobs without `technician`.
+- `apps/web/e2e/dashboard-metrics.spec.ts` now verifies the section from real API data.
+- Latest validation:
+  - `pnpm --filter web exec tsc --noEmit --incremental false -p tsconfig.json`
+  - `git diff --check`
+  - `pnpm --filter web exec playwright test e2e/dashboard-metrics.spec.ts`
+  - `pnpm --filter web test:e2e`
+  - output: dashboard metrics spec `1 passed`; full E2E suite `9 passed`
+- No backend, schema, auth, styles, dependency, config, endpoint, sorting, date math, overdue, or SLA logic was changed.
+
 ## Docs Reference Check
 - Status: expanded and locally validated
 - Added lightweight PowerShell docs reference checker:
