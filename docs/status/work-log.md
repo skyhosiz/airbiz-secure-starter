@@ -624,3 +624,32 @@ Notes:
   - ไม่ได้แตะ production code, test code, schema, dependency หรือ config
 - next step:
   - ตรวจ diff, docs references, whitespace และ mojibake scan ก่อน commit หรือส่งต่อ review
+
+### 2026-04-22 02:24
+- งานที่ทำ:
+  - เพิ่ม operational summary แบบ read-only บนหน้า `/jobs`
+- ไฟล์ที่แก้:
+  - `apps/web/app/jobs/page.tsx`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- ผลลัพธ์:
+  - `/jobs` แสดง summary จาก `GET /jobs` ก่อนส่วน create form และตารางงาน
+  - แสดง metric `งานทั้งหมด`, `SCHEDULED`, `EN_ROUTE`, `IN_PROGRESS`, `COMPLETED`, `CANCELLED`, และ `ยังไม่ระบุช่าง`
+  - ไม่แตะ backend, schema, auth, styles, dependency, endpoint หรือ mutation behavior เดิม
+- หลักฐาน:
+  - คำสั่ง:
+    - `pnpm --filter web exec tsc --noEmit --incremental false -p tsconfig.json`
+    - `git diff --check`
+    - `Invoke-RestMethod "http://localhost:4000/jobs"`
+    - `Invoke-WebRequest -UseBasicParsing "http://localhost:3000/jobs"`
+  - output/log:
+    - TypeScript compile exited with code 0
+    - `git diff --check` exited with code 0
+    - `/jobs` ได้ `StatusCode 200`
+    - `GET /jobs` ได้ `total = 12`, `SCHEDULED = 7`, `EN_ROUTE = 2`, `IN_PROGRESS = 3`, `COMPLETED = 0`, `CANCELLED = 0`, `unassigned = 0`
+    - HTML/content smoke พบข้อความ metric ครบ
+- สิ่งที่ยังไม่ได้ทำ:
+  - ไม่ได้เพิ่ม E2E เฉพาะหน้า `/jobs`
+  - ไม่ได้เพิ่ม filtering, sorting, overdue, SLA หรือ assignment workflow
+- next step:
+  - เพิ่ม E2E read-only สำหรับ `/jobs` summary ถ้าต้องการปิดความเสี่ยง regression ของหน้านี้

@@ -5,6 +5,7 @@
 ## สถานะล่าสุด
 - ระบบหลักฝั่ง customer/jobs/technician เดินได้ในระดับ local runtime ตามหลักฐานก่อนหน้า
 - `/dashboard` มี metrics แบบ read-only และมี section `งานที่ยังไม่ระบุช่าง` จาก `GET /jobs`
+- `/jobs` มี operational summary แบบ read-only จาก `GET /jobs`
 - `/jobs/[id]` มี evidence summary และ E2E สำหรับ relation หลักของหน้า detail
 - technician flow มี notes, status, photo upload/view แบบ dev-only และ completion evidence summary
 - policy/docs ถูก partition เป็น module ใต้ `docs/agent/` แล้ว
@@ -17,6 +18,14 @@
 - Dashboard section `งานที่กำลังดำเนินการ` จาก `EN_ROUTE + IN_PROGRESS`
 - Dashboard section `งานที่ยังไม่ระบุช่าง` จาก job ที่ไม่มี `technician`
 - E2E สำหรับ dashboard metrics ที่ตรวจจากข้อมูล API จริง
+- `/jobs` operational summary:
+  - `งานทั้งหมด`
+  - `SCHEDULED`
+  - `EN_ROUTE`
+  - `IN_PROGRESS`
+  - `COMPLETED`
+  - `CANCELLED`
+  - `ยังไม่ระบุช่าง`
 - `/jobs/[id]` evidence summary แบบ read-only
 - E2E สำหรับ `/jobs/[id]` evidence summary
 - E2E สำหรับ `/jobs/[id]` relation หลักแบบ read-only
@@ -29,7 +38,7 @@
 - distributable pre-commit hook installer
 
 ## กำลังทำ
-- Docs localization cleanup: แปลงเอกสาร Markdown ของ repo ให้ใช้ภาษาไทยเป็นหลัก โดยคง technical token, path, command, enum, framework name และ commit hash ตามเดิม
+- ยังไม่มีงานค้างใน snapshot นี้
 
 ## ยังไม่ทำ
 - auth / authorization / session จริง
@@ -47,14 +56,20 @@
 - ยังไม่มี auth/authorization จริง จึงยังไม่พร้อมเปิดใช้นอก local trusted environment
 - checklist ยังเป็น local-only และต้องไม่สื่อว่าถูกบันทึกลงระบบแล้ว
 - pre-commit enforcement ยังพึ่ง manual install ต่อเครื่อง
-- งาน localization เป็น docs-only แต่ diff อาจกว้าง ต้องตรวจ reference และ mojibake scan ก่อนสรุปว่าปลอดภัย
 
 ## ขั้นถัดไปที่ปลอดภัยที่สุด
-- ปิดงาน docs localization ให้ครบ: ตรวจ `git diff --check`, ตรวจ docs reference, scan mojibake และตรวจ `git status --short`
-- หลังจากนั้นจึงกลับไปเลือก product task แบบ read-only ที่ verify ได้จริงโดยไม่แตะ auth/schema/backend ถ้าไม่มีอนุมัติเพิ่ม
+- เพิ่ม coverage หรือ read-only visibility ที่ verify ได้จาก endpoint ปัจจุบัน โดยยังไม่แตะ auth/schema/backend ถ้าไม่มีอนุมัติเพิ่ม
 
 ## สถานะการพิสูจน์ล่าสุด
-- ก่อนงาน localization ล่าสุด dashboard unassigned jobs section ผ่าน:
+- `/jobs` operational summary ผ่านในระดับ compile และ HTML/content smoke:
+  - `pnpm --filter web exec tsc --noEmit --incremental false -p tsconfig.json`
+  - `git diff --check`
+  - `Invoke-RestMethod "http://localhost:4000/jobs"`
+  - `Invoke-WebRequest -UseBasicParsing "http://localhost:3000/jobs"`
+  - output: `/jobs` ได้ `StatusCode 200`
+  - output: `GET /jobs` ได้ `total = 12`, `SCHEDULED = 7`, `EN_ROUTE = 2`, `IN_PROGRESS = 3`, `COMPLETED = 0`, `CANCELLED = 0`, `unassigned = 0`
+  - content smoke พบ `งานทั้งหมด`, `SCHEDULED`, `EN_ROUTE`, `IN_PROGRESS`, `COMPLETED`, `CANCELLED`, `ยังไม่ระบุช่าง`
+- ก่อนหน้านี้ dashboard unassigned jobs section ผ่าน:
   - `pnpm --filter web exec tsc --noEmit --incremental false -p tsconfig.json`
   - `git diff --check`
   - `pnpm --filter web exec playwright test e2e/dashboard-metrics.spec.ts` ได้ `1 passed`
@@ -62,4 +77,4 @@
 - งาน docs reference check ก่อนหน้าเคยผ่าน:
   - `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/check-doc-references.ps1`
   - output: `Documentation references OK: checked 29 files.`
-- งาน localization รอบนี้ยังต้องรัน validation ซ้ำหลังแก้ไฟล์ครบ
+- งาน localization docs commit แล้วก่อนหน้านี้

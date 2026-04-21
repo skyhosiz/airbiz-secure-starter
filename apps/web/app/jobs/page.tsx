@@ -56,6 +56,8 @@ type Job = {
   } | null;
 };
 
+const JOB_STATUSES = ['SCHEDULED', 'EN_ROUTE', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED'] as const;
+
 async function getJobs(): Promise<Job[]> {
   const apiUrl = process.env.API_URL ?? 'http://localhost:4000';
   const response = await fetch(`${apiUrl}/jobs`, { cache: 'no-store' });
@@ -95,8 +97,21 @@ function formatAirconUnit(unit: Job['airconUnit']) {
   return unit.btu ? `${name} (${unit.btu} BTU)` : name;
 }
 
+function countJobsByStatus(jobs: Job[], status: string) {
+  return jobs.filter((job) => job.status === status).length;
+}
+
+function buildJobMetrics(jobs: Job[]) {
+  return [
+    { title: 'งานทั้งหมด', value: jobs.length },
+    ...JOB_STATUSES.map((status) => ({ title: status, value: countJobsByStatus(jobs, status) })),
+    { title: 'ยังไม่ระบุช่าง', value: jobs.filter((job) => !job.technician).length },
+  ];
+}
+
 export default async function JobsPage() {
   const [jobs, formOptions] = await Promise.all([getJobs(), getJobFormOptions()]);
+  const metrics = buildJobMetrics(jobs);
 
   return (
     <main className="container">
@@ -104,6 +119,15 @@ export default async function JobsPage() {
       <section className="card">
         <h1>งาน</h1>
         <p className="muted">รายการงานจากระบบจริง</p>
+      </section>
+
+      <section className="grid">
+        {metrics.map((item) => (
+          <div className="card" key={item.title}>
+            <p className="muted">{item.title}</p>
+            <h2>{item.value}</h2>
+          </div>
+        ))}
       </section>
 
       <CreateJobForm options={formOptions} />
