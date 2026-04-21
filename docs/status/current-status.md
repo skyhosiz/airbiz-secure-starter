@@ -1,18 +1,19 @@
 # Current Project Status
 
 ## Docs Reference Check
-- Status: implemented and locally validated
+- Status: expanded and locally validated
 - Added lightweight PowerShell docs reference checker:
   - `scripts/check-doc-references.ps1`
 - The checker scans:
   - `AGENTS.md`
-  - `docs/agent/**/*.md`
+  - `README.md`
+  - `docs/**/*.md`
 - The checker validates local Markdown links plus inline/bare references to:
   - `AGENTS.md`
   - `docs/**/*.md`
 - Latest validation:
   - `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/check-doc-references.ps1`
-  - output: `Documentation references OK: checked 17 files.`
+  - output: `Documentation references OK: checked 29 files.`
 - No production code, test code, schema, dependency, auth, config, or runtime behavior was changed.
 
 ## Agent Policy Partitioning

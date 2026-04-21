@@ -3,8 +3,9 @@ $ErrorActionPreference = "Stop"
 $repoRoot = Resolve-Path (Join-Path $PSScriptRoot "..")
 $sourceFiles = @(
   Join-Path $repoRoot "AGENTS.md"
+  Join-Path $repoRoot "README.md"
 ) + @(
-  Get-ChildItem (Join-Path $repoRoot "docs/agent") -Recurse -File -Filter "*.md" |
+  Get-ChildItem (Join-Path $repoRoot "docs") -Recurse -File -Filter "*.md" |
     Select-Object -ExpandProperty FullName
 )
 

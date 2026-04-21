@@ -534,3 +534,23 @@ Notes:
   - Did not include work-log archival in this task.
 - next step:
   - Consider wiring the checker into a separate CI or pre-commit enhancement task if stricter enforcement is needed.
+
+### 2026-04-22
+- งานที่ทำ:
+  - Expanded lightweight documentation reference checker coverage.
+- ไฟล์ที่แก้:
+  - `scripts/check-doc-references.ps1`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- ผลลัพธ์:
+  - The checker now scans `AGENTS.md`, `README.md`, and all `docs/**/*.md`.
+  - It still validates local Markdown links and references to `AGENTS.md` / `docs/**/*.md`.
+  - No production/test runtime code was changed.
+- หลักฐาน:
+  - Command: `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/check-doc-references.ps1`
+  - Output: `Documentation references OK: checked 29 files.`
+- สิ่งที่ยังไม่ได้ทำ:
+  - Did not add CI/server-side enforcement for the checker.
+  - Did not change pre-commit hook behavior.
+- next step:
+  - Consider a separate task to wire this checker into local pre-commit or CI if enforcement is needed.
