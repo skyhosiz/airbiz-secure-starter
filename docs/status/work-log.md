@@ -1,8 +1,8 @@
-﻿# Work Log
+﻿# บันทึกงาน
 
-Archive note:
-- Older whole dated sections were rotated to `docs/status/archive/work-log-2026-04-20-to-2026-04-22.md`.
-- This active log keeps the template and the most recent whole dated sections for the current UI foundation checkpoint.
+หมายเหตุ archive:
+- whole dated sections เก่าถูก rotate ไปที่ `docs/status/archive/work-log-2026-04-20-to-2026-04-22.md`.
+- active log นี้เก็บ template และ whole dated sections ล่าสุดสำหรับ current UI foundation checkpoint.
 
 กติกา:
 - ไฟล์นี้เป็น append-only log
@@ -202,35 +202,35 @@ Archive note:
   - ถ้าจะทำ Phase 4 ต่อ ให้เลือก `/customers` table หรือ technician job cards เป็นก้อนแยกหลัง audit/approval ใหม่
 
 ### 2026-04-22
-- Work completed:
-  - Normalized oversized non-agent status docs.
-  - Rotated older whole dated work-log sections into an archive file.
-  - Rewrote current status into a concise current snapshot with archive pointers.
-- Files changed:
+- งานที่ทำ:
+  - normalize status docs ที่เป็น non-agent และมีขนาดใหญ่เกินจำเป็น.
+  - rotate whole dated sections เก่าของ work log ไปไว้ใน archive file.
+  - เขียน current status ใหม่ให้เป็น current snapshot แบบกระชับ พร้อม pointer ไป archive.
+- ไฟล์ที่แก้:
   - `docs/status/work-log.md`
   - `docs/status/archive/work-log-2026-04-20-to-2026-04-22.md`
   - `docs/status/current-status.md`
-- Result:
-  - Active work log now keeps the template and the latest whole dated sections for the current UI foundation checkpoint.
-  - Older dated sections remain preserved in archive without splitting dated sections.
-  - Current status now focuses on the current checkpoint, latest concise verification state, risks, and next step.
-  - No AGENT docs, product/runtime code, backend, schema, auth, API, or unrelated docs were changed.
-- Evidence:
-  - Files:
+- ผลลัพธ์:
+  - active work log เก็บ template และ whole dated sections ล่าสุดสำหรับ current UI foundation checkpoint.
+  - dated sections เก่าถูกเก็บใน archive โดยไม่ตัด section ครึ่ง.
+  - current status โฟกัส checkpoint ปัจจุบัน, concise verification state ล่าสุด, risks, และ next step.
+  - ไม่แตะ AGENT docs, product/runtime code, backend, schema, auth, API หรือ unrelated docs.
+- หลักฐาน:
+  - ไฟล์:
     - `docs/status/work-log.md`
     - `docs/status/archive/work-log-2026-04-20-to-2026-04-22.md`
     - `docs/status/current-status.md`
-  - Commands:
+  - คำสั่ง:
     - `git diff --check`
     - `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/check-doc-references.ps1`
     - `git status --short`
   - output/log:
     - `git diff --check` exited with code 0
     - docs reference checker returned `Documentation references OK: checked 31 files.`
-    - `git status --short` showed only the approved status docs and archive path before staging
-- Not done:
-  - Did not modify `AGENTS.md` or `docs/agent/**`.
-  - Did not modify product/runtime code.
-  - Did not trim or split UI/governance reference docs because audit did not show clear value.
+    - `git status --short` แสดงเฉพาะ status docs และ archive path ที่อนุมัติก่อน staging
+- สิ่งที่ยังไม่ได้ทำ:
+  - ไม่ได้แก้ `AGENTS.md` หรือ `docs/agent/**`.
+  - ไม่ได้แก้ product/runtime code.
+  - ไม่ได้ trim หรือ split UI/governance reference docs เพราะ audit ไม่พบ value ที่ชัดเจน.
 - next step:
-  - Keep future work-log entries concise and rotate again only when the active log becomes hard to use.
+  - ทำ future work-log entries ให้กระชับ และ rotate อีกครั้งเฉพาะเมื่อ active log เริ่มใช้งานยาก.
