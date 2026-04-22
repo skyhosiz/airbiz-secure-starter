@@ -24,6 +24,7 @@
   - `ลูกค้าทั้งหมด`
   - `ที่อยู่บริการทั้งหมด`
   - `ลูกค้ายังไม่มีที่อยู่บริการ`
+- E2E สำหรับ `/customers` operational summary ที่ตรวจจากข้อมูล API จริง
 - `/jobs` operational summary:
   - `งานทั้งหมด`
   - `SCHEDULED`
@@ -77,11 +78,13 @@
 - เพิ่ม read-only visibility หรือ coverage จุดอื่นที่ยังใช้ endpoint ปัจจุบันได้ โดยยังไม่แตะ auth/schema/backend ถ้าไม่มีอนุมัติเพิ่ม
 
 ## สถานะการพิสูจน์ล่าสุด
-- `/customers` operational summary ผ่านในระดับ compile และ HTML/content smoke:
+- `/customers` operational summary ผ่านในระดับ compile, HTML/content smoke และ E2E:
   - `pnpm --filter web exec tsc --noEmit --incremental false -p tsconfig.json`
   - `git diff --check`
   - `Invoke-RestMethod "http://localhost:4000/customers"`
   - `Invoke-WebRequest -UseBasicParsing "http://localhost:3000/customers"`
+  - `pnpm --filter web exec playwright test e2e/customers-summary.spec.ts` ได้ `1 passed`
+  - `pnpm --filter web test:e2e` ได้ `13 passed`
   - output: `/customers` ได้ `StatusCode 200`
   - output: `GET /customers` ได้ `customers = 5`, `serviceLocations = 3`, `customersWithoutServiceLocation = 3`
   - content smoke พบ `ลูกค้าทั้งหมด`, `ที่อยู่บริการทั้งหมด`, `ลูกค้ายังไม่มีที่อยู่บริการ`
