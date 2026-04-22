@@ -1172,3 +1172,41 @@ Notes:
   - ไม่ได้รัน E2E suite เพราะก้อนนี้ validate ตาม typecheck + smoke + diff/docs checks
 - next step:
   - ถ้าจะทำ UI ต่อ ให้เลือก Phase 3 summary card pattern เป็นก้อนเล็กแยก
+
+### 2026-04-22
+- งานที่ทำ:
+  - Implement Phase 3 จาก `docs/ui/web-ui-foundation.md` สำหรับ shared summary card pattern
+- ไฟล์ที่แก้:
+  - `apps/web/components/SummaryCards.tsx`
+  - `apps/web/app/styles.css`
+  - `apps/web/app/dashboard/page.tsx`
+  - `apps/web/app/jobs/page.tsx`
+  - `apps/web/app/customers/page.tsx`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- ผลลัพธ์:
+  - เพิ่ม shared `SummaryCards` component สำหรับ label/value/hint structure
+  - `/dashboard`, `/jobs`, และ `/customers` ใช้ summary card markup เดียวกัน
+  - เพิ่ม CSS เฉพาะ `.summary-grid` และ `.summary-card*`
+  - คง metrics, counts, links, forms, tables, filters และ data derivation logic เดิม
+  - ไม่แตะ backend, schema, auth, API contract หรือ detail pages
+- หลักฐาน:
+  - คำสั่ง:
+    - `pnpm --filter web exec tsc --noEmit --incremental false -p tsconfig.json`
+    - `Invoke-WebRequest -UseBasicParsing "http://localhost:3000/dashboard"`
+    - `Invoke-WebRequest -UseBasicParsing "http://localhost:3000/jobs"`
+    - `Invoke-WebRequest -UseBasicParsing "http://localhost:3000/customers"`
+    - `git diff --check`
+    - `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/check-doc-references.ps1`
+  - output/log:
+    - TypeScript exited with code 0
+    - `/dashboard` ได้ `StatusCode 200`
+    - `/jobs` ได้ `StatusCode 200`
+    - `/customers` ได้ `StatusCode 200`
+    - `git diff --check` exited with code 0
+    - docs reference checker ได้ `Documentation references OK: checked 30 files.`
+- สิ่งที่ยังไม่ได้ทำ:
+  - ไม่ได้ refactor table/list/card pattern, forms, filters, links, API หรือ detail pages
+  - ไม่ได้รัน E2E suite เพราะเปลี่ยนเฉพาะ layout/markup summary cards และไม่แตะ behavior ที่ existing E2E cover อย่างมีนัยสำคัญ
+- next step:
+  - ถ้าจะทำ UI ต่อ ให้เลือก Phase 4 table/list/card pattern เป็นก้อนเล็กแยก

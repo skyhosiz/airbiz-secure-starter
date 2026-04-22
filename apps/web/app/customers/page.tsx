@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { AppShell } from '../../components/AppShell';
+import { SummaryCards } from '../../components/SummaryCards';
 import { CreateCustomerForm } from './CreateCustomerForm';
 import { CreateServiceLocationForm } from './CreateServiceLocationForm';
 
@@ -68,14 +69,7 @@ export default async function CustomersPage() {
         </div>
       </section>
 
-      <section className="grid">
-        {metrics.map((item) => (
-          <div className="card" key={item.title}>
-            <p className="muted">{item.title}</p>
-            <h2>{item.value}</h2>
-          </div>
-        ))}
-      </section>
+      <SummaryCards items={metrics} />
 
       <CreateCustomerForm />
       <CreateServiceLocationForm customers={customers} />

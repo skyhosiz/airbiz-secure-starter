@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { AppShell } from '../../components/AppShell';
+import { SummaryCards } from '../../components/SummaryCards';
 
 type DashboardJob = {
   id: string;
@@ -81,14 +82,7 @@ export default async function DashboardPage() {
           </div>
         </section>
 
-        <section className="grid">
-          {metrics.map((item) => (
-            <div className="card" key={item.title}>
-              <p className="muted">{item.title}</p>
-              <h2>{item.value}</h2>
-            </div>
-          ))}
-        </section>
+        <SummaryCards items={metrics} />
 
         <section className="card">
           <h2>งานที่กำลังดำเนินการ</h2>

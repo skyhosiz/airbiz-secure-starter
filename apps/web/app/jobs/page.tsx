@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { AppShell } from '../../components/AppShell';
+import { SummaryCards } from '../../components/SummaryCards';
 import { CreateJobForm } from './CreateJobForm';
 import { UpdateJobStatusForm } from './UpdateJobStatusForm';
 
@@ -126,14 +127,7 @@ export default async function JobsPage() {
         </div>
       </section>
 
-      <section className="grid">
-        {metrics.map((item) => (
-          <div className="card" key={item.title}>
-            <p className="muted">{item.title}</p>
-            <h2>{item.value}</h2>
-          </div>
-        ))}
-      </section>
+      <SummaryCards items={metrics} />
 
       <CreateJobForm options={formOptions} />
 
