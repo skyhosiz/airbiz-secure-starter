@@ -137,38 +137,38 @@ export default async function JobsPage() {
           <p className="muted">เมื่องานถูกเพิ่มจาก API รายการจะแสดงที่นี่</p>
         </section>
       ) : (
-        <section className="card">
-          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+        <section className="card jobs-table-card">
+          <table className="jobs-table">
             <thead>
               <tr>
-                <th style={{ textAlign: 'left', padding: '10px 8px', borderBottom: '1px solid #283352' }}>สถานะ</th>
-                <th style={{ textAlign: 'left', padding: '10px 8px', borderBottom: '1px solid #283352' }}>ประเภทงาน</th>
-                <th style={{ textAlign: 'left', padding: '10px 8px', borderBottom: '1px solid #283352' }}>เวลานัด</th>
-                <th style={{ textAlign: 'left', padding: '10px 8px', borderBottom: '1px solid #283352' }}>ลูกค้า</th>
-                <th style={{ textAlign: 'left', padding: '10px 8px', borderBottom: '1px solid #283352' }}>ช่าง</th>
-                <th style={{ textAlign: 'left', padding: '10px 8px', borderBottom: '1px solid #283352' }}>เปลี่ยนสถานะ</th>
+                <th className="jobs-table__header">สถานะ</th>
+                <th className="jobs-table__header">ประเภทงาน</th>
+                <th className="jobs-table__header">เวลานัด</th>
+                <th className="jobs-table__header">ลูกค้า</th>
+                <th className="jobs-table__header">ช่าง</th>
+                <th className="jobs-table__header">เปลี่ยนสถานะ</th>
               </tr>
             </thead>
             <tbody>
               {jobs.map((job) => (
                 <tr key={job.id}>
-                  <td style={{ padding: '10px 8px', borderBottom: '1px solid #283352' }}>{job.status}</td>
-                  <td style={{ padding: '10px 8px', borderBottom: '1px solid #283352' }}>
+                  <td className="jobs-table__cell">{job.status}</td>
+                  <td className="jobs-table__cell">
                     <Link href={`/jobs/${job.id}`} style={{ textDecoration: 'underline' }}>
                       {job.serviceType}
                     </Link>
                   </td>
-                  <td style={{ padding: '10px 8px', borderBottom: '1px solid #283352' }}>{formatDate(job.scheduledStart)}</td>
-                  <td style={{ padding: '10px 8px', borderBottom: '1px solid #283352' }}>
+                  <td className="jobs-table__cell">{formatDate(job.scheduledStart)}</td>
+                  <td className="jobs-table__cell">
                     <div>
                       <Link href={`/customers/${job.customerId}`} style={{ textDecoration: 'underline' }}>
                         {job.customer.fullName}
                       </Link>
                     </div>
-                    <div className="muted">{job.serviceLocation.label}</div>
-                    <div className="muted">เครื่องแอร์: {formatAirconUnit(job.airconUnit)}</div>
+                    <div className="jobs-table__secondary">{job.serviceLocation.label}</div>
+                    <div className="jobs-table__secondary">เครื่องแอร์: {formatAirconUnit(job.airconUnit)}</div>
                   </td>
-                  <td style={{ padding: '10px 8px', borderBottom: '1px solid #283352' }}>
+                  <td className="jobs-table__cell">
                     {job.technician && job.technicianId ? (
                       <Link href={`/technician/jobs/${job.technicianId}`} style={{ textDecoration: 'underline' }}>
                         {job.technician.fullName}
@@ -177,7 +177,7 @@ export default async function JobsPage() {
                       'ยังไม่ระบุช่าง'
                     )}
                   </td>
-                  <td style={{ padding: '10px 8px', borderBottom: '1px solid #283352' }}>
+                  <td className="jobs-table__cell">
                     <UpdateJobStatusForm jobId={job.id} currentStatus={job.status} />
                   </td>
                 </tr>

@@ -1210,3 +1210,39 @@ Notes:
   - ไม่ได้รัน E2E suite เพราะเปลี่ยนเฉพาะ layout/markup summary cards และไม่แตะ behavior ที่ existing E2E cover อย่างมีนัยสำคัญ
 - next step:
   - ถ้าจะทำ UI ต่อ ให้เลือก Phase 4 table/list/card pattern เป็นก้อนเล็กแยก
+
+### 2026-04-22
+- งานที่ทำ:
+  - Implement Phase 4 first slice จาก `docs/ui/web-ui-foundation.md` สำหรับ `/jobs` operational table pattern
+- ไฟล์ที่แก้:
+  - `apps/web/app/jobs/page.tsx`
+  - `apps/web/app/styles.css`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- ผลลัพธ์:
+  - เปลี่ยน repeated inline table styles ใน `/jobs` เป็น class-based markup เฉพาะ `jobs-table*`
+  - เพิ่ม `.jobs-table-card`, `.jobs-table`, `.jobs-table__header`, `.jobs-table__cell`, และ `.jobs-table__secondary`
+  - คง column order, links, `UpdateJobStatusForm`, forms, data derivation, summary logic และ API usage เดิม
+  - ไม่แตะ `/customers`, `/technician/jobs/[technicianId]`, backend, schema, auth, API contract หรือ detail pages
+- หลักฐาน:
+  - คำสั่ง:
+    - `pnpm --filter web exec tsc --noEmit --incremental false -p tsconfig.json`
+    - `Invoke-WebRequest -UseBasicParsing "http://localhost:3000/jobs"`
+    - `Invoke-WebRequest -UseBasicParsing "http://localhost:3000/dashboard"`
+    - `Invoke-WebRequest -UseBasicParsing "http://localhost:3000/customers"`
+    - `git diff --check`
+    - `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/check-doc-references.ps1`
+  - output/log:
+    - TypeScript exited with code 0
+    - `/jobs` ได้ `StatusCode 200`
+    - `/dashboard` ได้ `StatusCode 200`
+    - `/customers` ได้ `StatusCode 200`
+    - `git diff --check` exited with code 0
+    - docs reference checker ได้ `Documentation references OK: checked 30 files.`
+- สิ่งที่ยังไม่ได้ทำ:
+  - ไม่ได้ refactor `/customers` table
+  - ไม่ได้ refactor `/technician/jobs/[technicianId]` card/list pattern
+  - ไม่ได้เปลี่ยน table-to-card/mobile pattern
+  - ไม่ได้รัน E2E suite เพราะเปลี่ยนเฉพาะ class-based table markup/style และไม่แตะ behavior ที่ existing E2E cover อย่างมีนัยสำคัญ
+- next step:
+  - ถ้าจะทำ Phase 4 ต่อ ให้เลือก `/customers` table หรือ technician job cards เป็นก้อนแยกหลัง audit/approval ใหม่
