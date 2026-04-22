@@ -883,3 +883,29 @@ Notes:
   - ยังไม่ได้แก้ mojibake ที่มีอยู่เดิมในข้อความ UI บางส่วน
 - next step:
   - เพิ่ม E2E read-only สำหรับ customer detail job link ถ้าต้องการปิด regression risk จุด navigation นี้
+
+### 2026-04-22 07:35
+- งานที่ทำ:
+  - เพิ่ม E2E read-only coverage สำหรับ customer detail job link ไปหน้า job detail
+- ไฟล์ที่แก้:
+  - `apps/web/e2e/customer-detail-job-link.spec.ts`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- ผลลัพธ์:
+  - test preflight ผ่าน `GET /customers` เพื่อหา customer จริง
+  - test วน `GET /customers/:id` เพื่อเลือก customer ที่มี job จริง
+  - test ดึง `GET /jobs/:jobId` เพื่อยืนยันปลายทาง job detail payload จริง
+  - test เปิด `/customers/:id`, assert link `/jobs/:jobId`, click link และ assert หน้า `/jobs/:jobId` render relation หลัก
+  - ไม่ mock SSR fetch และไม่ mutate data
+- หลักฐาน:
+  - คำสั่ง:
+    - `pnpm --filter web exec playwright test e2e/customer-detail-job-link.spec.ts`
+    - `pnpm --filter web test:e2e`
+  - output/log:
+    - spec ใหม่ผ่าน `1 passed`
+    - full E2E suite ผ่าน `14 passed`
+- สิ่งที่ยังไม่ได้ทำ:
+  - ไม่ได้แตะ backend, schema, auth, styles, config, dependency หรือ mutation flow
+  - ยังไม่ได้เพิ่ม E2E เฉพาะจุด navigation อื่นที่อาจมีในระบบ
+- next step:
+  - เลือก read-only navigation หรือ operational coverage จุดถัดไปที่ใช้ endpoint ปัจจุบันได้จริง
