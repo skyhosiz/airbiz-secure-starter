@@ -8,6 +8,7 @@
 - `/dashboard` มี metrics แบบ read-only และมี section `งานที่ยังไม่ระบุช่าง` จาก `GET /jobs`
 - `/customers` มี operational summary แบบ read-only จาก `GET /customers`
 - `/jobs` มี operational summary แบบ read-only จาก `GET /jobs`
+- `/jobs` มี link จากชื่อลูกค้าในรายการงานไปยัง `/customers/[customerId]`
 - `/customers/[id]` มี operational summary แบบ read-only จาก `GET /customers/:id`
 - `/customers/[id]` มี link จากรายการงานของลูกค้าไปยัง `/jobs/[jobId]` พร้อม E2E coverage
 - `/jobs/[id]` มี evidence summary และ E2E สำหรับ relation หลักของหน้า detail
@@ -36,6 +37,7 @@
   - `CANCELLED`
   - `ยังไม่ระบุช่าง`
 - E2E สำหรับ `/jobs` operational summary ที่ตรวจจากข้อมูล API จริง
+- `/jobs` customer link ไปหน้า `/customers/[customerId]`
 - `/customers/[id]` operational summary:
   - `ที่อยู่บริการ`
   - `เครื่องแอร์`
@@ -82,6 +84,15 @@
 - เพิ่ม read-only visibility หรือ coverage จุดอื่นที่ยังใช้ endpoint ปัจจุบันได้ โดยยังไม่แตะ auth/schema/backend ถ้าไม่มีอนุมัติเพิ่ม
 
 ## สถานะการพิสูจน์ล่าสุด
+- `/jobs` customer detail link ผ่านในระดับ compile และ HTML/content smoke:
+  - `pnpm --filter web exec tsc --noEmit --incremental false -p tsconfig.json`
+  - `git diff --check`
+  - `Invoke-RestMethod "http://localhost:4000/jobs"`
+  - `Invoke-WebRequest -UseBasicParsing "http://localhost:3000/jobs"`
+  - output: selected `jobId = cmo4wgljr0001k5mst49bzdbl`
+  - output: selected `customerId = cmo1mp00u0000k5g8kiiu2iz8`
+  - output: `/jobs` ได้ `StatusCode 200`
+  - content smoke พบ `/customers/cmo1mp00u0000k5g8kiiu2iz8` และ `fluke`
 - `/customers/[id]` job detail link มี E2E read-only coverage แล้ว:
   - `pnpm --filter web exec playwright test e2e/customer-detail-job-link.spec.ts` ได้ `1 passed`
   - `pnpm --filter web test:e2e` ได้ `14 passed`

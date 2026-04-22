@@ -909,3 +909,32 @@ Notes:
   - ยังไม่ได้เพิ่ม E2E เฉพาะจุด navigation อื่นที่อาจมีในระบบ
 - next step:
   - เลือก read-only navigation หรือ operational coverage จุดถัดไปที่ใช้ endpoint ปัจจุบันได้จริง
+
+### 2026-04-22 07:45
+- งานที่ทำ:
+  - เพิ่ม link จากชื่อลูกค้าใน `/jobs` ไปยังหน้า `/customers/[customerId]`
+- ไฟล์ที่แก้:
+  - `apps/web/app/jobs/page.tsx`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- ผลลัพธ์:
+  - ตาราง jobs ใช้ `customerId` จาก `GET /jobs` เพื่อ link ชื่อลูกค้าไปหน้า customer detail
+  - เป็น read-only navigation change ไม่เปลี่ยน backend, schema, auth, styles, dependency หรือ mutation behavior
+- หลักฐาน:
+  - คำสั่ง:
+    - `pnpm --filter web exec tsc --noEmit --incremental false -p tsconfig.json`
+    - `git diff --check`
+    - `Invoke-RestMethod "http://localhost:4000/jobs"`
+    - `Invoke-WebRequest -UseBasicParsing "http://localhost:3000/jobs"`
+  - output/log:
+    - TypeScript compile exited with code 0
+    - `git diff --check` exited with code 0
+    - selected `jobId = cmo4wgljr0001k5mst49bzdbl`
+    - selected `customerId = cmo1mp00u0000k5g8kiiu2iz8`
+    - `/jobs` ได้ `StatusCode 200`
+    - HTML/content smoke พบ `/customers/cmo1mp00u0000k5g8kiiu2iz8` และ `fluke`
+- สิ่งที่ยังไม่ได้ทำ:
+  - ยังไม่ได้เพิ่ม E2E เฉพาะสำหรับ `/jobs` customer link
+  - ไม่ได้แตะ backend, schema, auth, styles, config, dependency หรือ mutation flow
+- next step:
+  - เพิ่ม E2E read-only สำหรับ `/jobs` customer link ถ้าต้องการปิด regression risk จุด navigation นี้

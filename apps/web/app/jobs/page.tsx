@@ -161,7 +161,11 @@ export default async function JobsPage() {
                   </td>
                   <td style={{ padding: '10px 8px', borderBottom: '1px solid #283352' }}>{formatDate(job.scheduledStart)}</td>
                   <td style={{ padding: '10px 8px', borderBottom: '1px solid #283352' }}>
-                    <div>{job.customer.fullName}</div>
+                    <div>
+                      <Link href={`/customers/${job.customerId}`} style={{ textDecoration: 'underline' }}>
+                        {job.customer.fullName}
+                      </Link>
+                    </div>
                     <div className="muted">{job.serviceLocation.label}</div>
                     <div className="muted">เครื่องแอร์: {formatAirconUnit(job.airconUnit)}</div>
                   </td>
