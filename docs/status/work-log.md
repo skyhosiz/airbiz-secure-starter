@@ -1017,3 +1017,30 @@ Notes:
   - ยังไม่ได้เพิ่ม E2E เฉพาะจุด navigation อื่นที่อาจมีในระบบ
 - next step:
   - เลือก read-only navigation หรือ operational coverage จุดถัดไปที่ใช้ endpoint ปัจจุบันได้จริง
+
+### 2026-04-22
+- งานที่ทำ:
+  - เพิ่ม E2E read-only coverage สำหรับ `/dashboard` job link ไปหน้า job detail
+- ไฟล์ที่แก้:
+  - `apps/web/e2e/dashboard-job-link.spec.ts`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- ผลลัพธ์:
+  - test preflight ผ่าน `GET /jobs` เพื่อเลือก job จริง
+  - test ดึง `GET /jobs/:jobId` เพื่อยืนยันปลายทาง job detail payload จริง
+  - test เปิด `/dashboard`, assert link `/jobs/:jobId`, click link และ assert หน้า `/jobs/:jobId` render ข้อมูลหลัก
+  - ไม่ mock SSR fetch และไม่ mutate data
+- หลักฐาน:
+  - คำสั่ง:
+    - `pnpm --filter web exec playwright test e2e/dashboard-job-link.spec.ts`
+    - `pnpm --filter web test:e2e`
+    - `git status --short`
+  - output/log:
+    - spec ใหม่ผ่าน `1 passed`
+    - full E2E suite ผ่าน `17 passed`
+    - `git status --short` ยังมี untracked `apps/api/tsconfig.tsbuildinfo`
+- สิ่งที่ยังไม่ได้ทำ:
+  - ไม่ได้แตะ backend, schema, auth, styles, config, dependency หรือ mutation flow
+  - ยังไม่ได้ลบหรือ stage `apps/api/tsconfig.tsbuildinfo`
+- next step:
+  - ตรวจ `git diff --check`, stage เฉพาะ spec ใหม่และ status docs, แล้ว commit ก้อน dashboard job link coverage

@@ -6,6 +6,7 @@
 - ระบบหลักฝั่ง customer/jobs/technician เดินได้ในระดับ local runtime ตามหลักฐานก่อนหน้า
 - `docs/status/work-log.md` ถูก mark เป็น UTF-8 with BOM เพื่อให้ Windows tooling อ่านข้อความไทยล่าสุดได้ถูกต้อง
 - `/dashboard` มี metrics แบบ read-only และมี section `งานที่ยังไม่ระบุช่าง` จาก `GET /jobs`
+- `/dashboard` มี link จากรายการงานไปยัง `/jobs/[jobId]` พร้อม E2E coverage
 - `/customers` มี operational summary แบบ read-only จาก `GET /customers`
 - `/jobs` มี operational summary แบบ read-only จาก `GET /jobs`
 - `/jobs` มี link จากชื่อลูกค้าในรายการงานไปยัง `/customers/[customerId]` พร้อม E2E coverage
@@ -24,6 +25,7 @@
 - Dashboard section `งานที่กำลังดำเนินการ` จาก `EN_ROUTE + IN_PROGRESS`
 - Dashboard section `งานที่ยังไม่ระบุช่าง` จาก job ที่ไม่มี `technician`
 - E2E สำหรับ dashboard metrics ที่ตรวจจากข้อมูล API จริง
+- E2E สำหรับ `/dashboard` job link ไปหน้า `/jobs/[jobId]`
 - `/customers` operational summary:
   - `ลูกค้าทั้งหมด`
   - `ที่อยู่บริการทั้งหมด`
@@ -88,6 +90,12 @@
 - เพิ่ม read-only visibility หรือ coverage จุดอื่นที่ยังใช้ endpoint ปัจจุบันได้ โดยยังไม่แตะ auth/schema/backend ถ้าไม่มีอนุมัติเพิ่ม
 
 ## สถานะการพิสูจน์ล่าสุด
+- `/dashboard` job detail link มี E2E read-only coverage แล้ว:
+  - `pnpm --filter web exec playwright test e2e/dashboard-job-link.spec.ts` ได้ `1 passed`
+  - `pnpm --filter web test:e2e` ได้ `17 passed`
+  - test preflight ผ่าน `GET /jobs` และ `GET /jobs/:jobId`
+  - test คลิก link จาก `/dashboard` ไป `/jobs/:jobId`
+  - ไม่ mock SSR fetch และไม่ mutate data
 - `/jobs` technician jobs link มี E2E read-only coverage แล้ว:
   - `pnpm --filter web exec playwright test e2e/jobs-technician-link.spec.ts` ได้ `1 passed`
   - `pnpm --filter web test:e2e` ได้ `16 passed`
