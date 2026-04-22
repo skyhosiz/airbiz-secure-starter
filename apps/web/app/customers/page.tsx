@@ -80,19 +80,19 @@ export default async function CustomersPage() {
           <p className="muted">เมื่อลูกค้าถูกเพิ่มจาก API รายการจะแสดงที่นี่</p>
         </section>
       ) : (
-        <section className="card">
-          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+        <section className="card jobs-table-card">
+          <table className="jobs-table">
             <thead>
               <tr>
-                <th style={{ textAlign: 'left', padding: '10px 8px', borderBottom: '1px solid #283352' }}>ชื่อ</th>
-                <th style={{ textAlign: 'left', padding: '10px 8px', borderBottom: '1px solid #283352' }}>เบอร์โทร</th>
-                <th style={{ textAlign: 'left', padding: '10px 8px', borderBottom: '1px solid #283352' }}>หมายเหตุ</th>
+                <th className="jobs-table__header">ชื่อ</th>
+                <th className="jobs-table__header">เบอร์โทร</th>
+                <th className="jobs-table__header">หมายเหตุ</th>
               </tr>
             </thead>
             <tbody>
               {customers.map((customer) => (
                 <tr key={customer.id}>
-                  <td style={{ padding: '10px 8px', borderBottom: '1px solid #283352' }}>
+                  <td className="jobs-table__cell">
                     <div>
                       <Link href={`/customers/${customer.id}`} style={{ textDecoration: 'underline' }}>
                         {customer.fullName}
@@ -114,8 +114,8 @@ export default async function CustomersPage() {
                       )}
                     </div>
                   </td>
-                  <td style={{ padding: '10px 8px', borderBottom: '1px solid #283352' }}>{maskPhone(customer.phone)}</td>
-                  <td style={{ padding: '10px 8px', borderBottom: '1px solid #283352' }}>{customer.notes ?? '-'}</td>
+                  <td className="jobs-table__cell">{maskPhone(customer.phone)}</td>
+                  <td className="jobs-table__cell">{customer.notes ?? '-'}</td>
                 </tr>
               ))}
             </tbody>

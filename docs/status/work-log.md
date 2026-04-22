@@ -267,3 +267,31 @@
   - ไม่ได้รัน E2E เพราะก้อนนี้เป็น markup/style-only และไม่เปลี่ยน behavior ที่ existing E2E cover
 - next step:
   - ถ้าจะทำ Phase 4 ต่อ ให้ audit `/customers` table pattern เป็นก้อนแยกก่อน implement
+
+### 2026-04-22 19:52
+- งานที่ทำ:
+  - refine `/customers` table pattern แบบ markup/style-only
+- ไฟล์ที่แก้:
+  - `apps/web/app/customers/page.tsx`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- ผลลัพธ์:
+  - เปลี่ยน `/customers` table wrapper และ cells จาก inline table styles เป็น class-based markup โดย reuse `jobs-table*` classes ที่มีอยู่แล้ว
+  - คง customer name, masked phone, notes, service locations, detail links, forms, API usage และ payload shape เดิม
+  - ไม่แก้ `apps/web/app/styles.css`, backend, Prisma, auth, forms หรือ detail pages
+- หลักฐาน:
+  - คำสั่ง:
+    - `git diff --check`
+    - `Invoke-WebRequest -UseBasicParsing http://localhost:3000/customers`
+    - `Invoke-WebRequest -UseBasicParsing http://localhost:3000/jobs`
+  - output/log:
+    - `git diff --check` exited with code 0
+    - `/customers` ได้ `StatusCode 200`
+    - `/jobs` ได้ `StatusCode 200`
+    - `/customers` detail links check returned `HasCustomerDetailLinks = true`
+    - `/customers` and `/jobs` HTML checks returned `HasJobsTableClass = true`
+- สิ่งที่ยังไม่ได้ทำ:
+  - ไม่ได้แก้ responsive/mobile redesign ของ nested service locations
+  - ไม่ได้รัน E2E suite
+- next step:
+  - ถ้าจะทำ Phase 4 ต่อ ให้ audit/approve slice ถัดไปแยกก่อน implement
