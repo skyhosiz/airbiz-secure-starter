@@ -116,8 +116,14 @@ export default async function JobsPage() {
   return (
     <AppShell>
       <section className="page-header">
-        <h1>งาน</h1>
-        <p className="muted">รายการงานจากระบบจริง</p>
+        <div className="page-header__content">
+          <p className="page-header__eyebrow">Dispatch</p>
+          <h1>งาน</h1>
+          <p className="page-header__subtitle">รายการงานจากระบบจริง</p>
+        </div>
+        <div className="page-header__actions">
+          <p className="muted">GET /jobs</p>
+        </div>
       </section>
 
       <section className="grid">
