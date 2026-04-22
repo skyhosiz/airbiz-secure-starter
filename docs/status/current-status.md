@@ -8,7 +8,7 @@
 - `/dashboard` มี metrics แบบ read-only และมี section `งานที่ยังไม่ระบุช่าง` จาก `GET /jobs`
 - `/customers` มี operational summary แบบ read-only จาก `GET /customers`
 - `/jobs` มี operational summary แบบ read-only จาก `GET /jobs`
-- `/jobs` มี link จากชื่อลูกค้าในรายการงานไปยัง `/customers/[customerId]`
+- `/jobs` มี link จากชื่อลูกค้าในรายการงานไปยัง `/customers/[customerId]` พร้อม E2E coverage
 - `/customers/[id]` มี operational summary แบบ read-only จาก `GET /customers/:id`
 - `/customers/[id]` มี link จากรายการงานของลูกค้าไปยัง `/jobs/[jobId]` พร้อม E2E coverage
 - `/jobs/[id]` มี evidence summary และ E2E สำหรับ relation หลักของหน้า detail
@@ -38,6 +38,7 @@
   - `ยังไม่ระบุช่าง`
 - E2E สำหรับ `/jobs` operational summary ที่ตรวจจากข้อมูล API จริง
 - `/jobs` customer link ไปหน้า `/customers/[customerId]`
+- E2E สำหรับ `/jobs` customer link ไปหน้า `/customers/[customerId]`
 - `/customers/[id]` operational summary:
   - `ที่อยู่บริการ`
   - `เครื่องแอร์`
@@ -84,6 +85,12 @@
 - เพิ่ม read-only visibility หรือ coverage จุดอื่นที่ยังใช้ endpoint ปัจจุบันได้ โดยยังไม่แตะ auth/schema/backend ถ้าไม่มีอนุมัติเพิ่ม
 
 ## สถานะการพิสูจน์ล่าสุด
+- `/jobs` customer detail link มี E2E read-only coverage แล้ว:
+  - `pnpm --filter web exec playwright test e2e/jobs-customer-link.spec.ts` ได้ `1 passed`
+  - `pnpm --filter web test:e2e` ได้ `15 passed`
+  - test preflight ผ่าน `GET /jobs` และ `GET /customers/:customerId`
+  - test คลิก link จาก `/jobs` ไป `/customers/:customerId`
+  - ไม่ mock SSR fetch และไม่ mutate data
 - `/jobs` customer detail link ผ่านในระดับ compile และ HTML/content smoke:
   - `pnpm --filter web exec tsc --noEmit --incremental false -p tsconfig.json`
   - `git diff --check`
