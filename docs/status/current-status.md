@@ -34,6 +34,7 @@
   - `งานทั้งหมด`
   - `งานที่กำลังดำเนินการ`
   - `งานยังไม่ระบุช่าง`
+- E2E สำหรับ `/customers/[id]` operational summary ที่ตรวจจากข้อมูล API จริง
 - `/jobs/[id]` evidence summary แบบ read-only
 - E2E สำหรับ `/jobs/[id]` evidence summary
 - E2E สำหรับ `/jobs/[id]` relation หลักแบบ read-only
@@ -71,12 +72,14 @@
 - เพิ่ม read-only visibility หรือ coverage จุดอื่นที่ยังใช้ endpoint ปัจจุบันได้ โดยยังไม่แตะ auth/schema/backend ถ้าไม่มีอนุมัติเพิ่ม
 
 ## สถานะการพิสูจน์ล่าสุด
-- `/customers/[id]` operational summary ผ่านในระดับ compile และ HTML/content smoke:
+- `/customers/[id]` operational summary ผ่านในระดับ compile, HTML/content smoke และ E2E:
   - `pnpm --filter web exec tsc --noEmit --incremental false -p tsconfig.json`
   - `git diff --check`
   - `Invoke-RestMethod "http://localhost:4000/customers"`
   - `Invoke-RestMethod "http://localhost:4000/customers/$($customer.id)"`
   - `Invoke-WebRequest -UseBasicParsing "http://localhost:3000/customers/$($customer.id)"`
+  - `pnpm --filter web exec playwright test e2e/customer-detail-summary.spec.ts` ได้ `1 passed`
+  - `pnpm --filter web test:e2e` ได้ `12 passed`
   - output: selected `customerId = cmo1mp00u0000k5g8kiiu2iz8`
   - output: customer detail page ได้ `StatusCode 200`
   - output: detail API ได้ `locations = 2`, `units = 3`, `jobs = 6`, `activeJobs = 1`, `unassignedJobs = 0`

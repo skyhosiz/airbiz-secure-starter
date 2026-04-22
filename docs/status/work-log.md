@@ -770,3 +770,30 @@ Notes:
   - ไม่ได้เพิ่ม filtering, sorting, overdue, SLA หรือ customer analytics ขั้นสูง
 - next step:
   - เพิ่ม E2E read-only สำหรับ customer detail summary ถ้าต้องการปิด regression risk ของหน้านี้
+
+### 2026-04-22 07:09
+- งานที่ทำ:
+  - เพิ่ม E2E read-only coverage สำหรับ `/customers/[id]` operational summary
+- ไฟล์ที่แก้:
+  - `apps/web/e2e/customer-detail-summary.spec.ts`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- ผลลัพธ์:
+  - test preflight ผ่าน `GET /customers` เพื่อเลือก customer จริง
+  - test ดึง `GET /customers/:id` และคำนวณ expected count จาก response จริง
+  - test ตรวจ metric `ที่อยู่บริการ`, `เครื่องแอร์`, `งานทั้งหมด`, `งานที่กำลังดำเนินการ`, และ `งานยังไม่ระบุช่าง`
+  - ไม่ mock SSR fetch และไม่ mutate data
+- หลักฐาน:
+  - คำสั่ง:
+    - `pnpm --filter web exec playwright test e2e/customer-detail-summary.spec.ts`
+    - `pnpm --filter web test:e2e`
+    - `git diff --check`
+  - output/log:
+    - spec ใหม่ผ่าน `1 passed`
+    - full E2E suite ผ่าน `12 passed`
+    - `git diff --check` exited with code 0
+- สิ่งที่ยังไม่ได้ทำ:
+  - ไม่ได้แตะ backend, auth, schema, styles, config, dependency หรือ mutation flow
+  - ไม่ได้เพิ่ม mock/fixture server สำหรับ SSR
+- next step:
+  - เลือก read-only visibility หรือ coverage จุดถัดไปที่ verify ได้จริงจาก endpoint ปัจจุบัน
