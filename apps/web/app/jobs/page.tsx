@@ -170,7 +170,13 @@ export default async function JobsPage() {
                     <div className="muted">เครื่องแอร์: {formatAirconUnit(job.airconUnit)}</div>
                   </td>
                   <td style={{ padding: '10px 8px', borderBottom: '1px solid #283352' }}>
-                    {job.technician?.fullName ?? 'ยังไม่ระบุช่าง'}
+                    {job.technician && job.technicianId ? (
+                      <Link href={`/technician/jobs/${job.technicianId}`} style={{ textDecoration: 'underline' }}>
+                        {job.technician.fullName}
+                      </Link>
+                    ) : (
+                      'ยังไม่ระบุช่าง'
+                    )}
                   </td>
                   <td style={{ padding: '10px 8px', borderBottom: '1px solid #283352' }}>
                     <UpdateJobStatusForm jobId={job.id} currentStatus={job.status} />
