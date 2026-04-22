@@ -1,257 +1,69 @@
 ﻿# Current Project Status
 
-อัปเดตล่าสุด: 2026-04-22
+Last updated: 2026-04-22
 
-## สถานะล่าสุด
-- ระบบหลักฝั่ง customer/jobs/technician เดินได้ในระดับ local runtime ตามหลักฐานก่อนหน้า
-- `docs/status/work-log.md` ถูก mark เป็น UTF-8 with BOM เพื่อให้ Windows tooling อ่านข้อความไทยล่าสุดได้ถูกต้อง
-- `/dashboard` มี metrics แบบ read-only และมี section `งานที่ยังไม่ระบุช่าง` จาก `GET /jobs`
-- `/dashboard`, `/jobs`, และ `/customers` ใช้ shared AppShell/page container และ page header hierarchy แบบ Phase 1
-- `/dashboard`, `/jobs`, และ `/customers` มี page header pattern แบบ Phase 2 ที่แยก eyebrow, title, subtitle และ action/status area
-- `/dashboard`, `/jobs`, และ `/customers` ใช้ shared summary card pattern แบบ Phase 3 ผ่าน `SummaryCards`
-- `/jobs` table ใช้ class-based operational table pattern แบบ Phase 4 first slice โดยคง links และ status update form เดิม
-- `/dashboard` มี link จากรายการงานไปยัง `/jobs/[jobId]` พร้อม E2E coverage
-- `/customers` มี operational summary แบบ read-only จาก `GET /customers`
-- `/jobs` มี operational summary แบบ read-only จาก `GET /jobs`
-- `/jobs` มี link จากชื่อลูกค้าในรายการงานไปยัง `/customers/[customerId]` พร้อม E2E coverage
-- `/jobs` มี link จากชื่อช่างในรายการงานไปยัง `/technician/jobs/[technicianId]` พร้อม E2E coverage
-- `/technician/jobs/[technicianId]` มี link จากรายการงานไปยัง `/technician/jobs/[technicianId]/[jobId]` พร้อม E2E coverage
-- `/customers/[id]` มี operational summary แบบ read-only จาก `GET /customers/:id`
-- `/customers/[id]` มี link จากรายการงานของลูกค้าไปยัง `/jobs/[jobId]` พร้อม E2E coverage
-- `/jobs/[id]` มี evidence summary และ E2E สำหรับ relation หลักของหน้า detail
-- technician flow มี jobs summary, notes, status, photo upload/view แบบ dev-only และ completion evidence summary
-- มี UI foundation spec สำหรับ web app ที่ `docs/ui/web-ui-foundation.md`
-- policy/docs ถูก partition เป็น module ใต้ `docs/agent/` แล้ว
-- มี docs reference checker ที่ `scripts/check-doc-references.ps1`
-- pre-commit hook มีทั้ง source ที่ `hooks/pre-commit` และ install script ที่ `scripts/install-hooks.sh`
-
-## ทำเสร็จแล้ว
-- Dashboard read-only จาก `GET /jobs`
-- Dashboard advanced metrics: `EN_ROUTE`, `COMPLETED`, `CANCELLED`
-- Dashboard section `งานที่กำลังดำเนินการ` จาก `EN_ROUTE + IN_PROGRESS`
-- Dashboard section `งานที่ยังไม่ระบุช่าง` จาก job ที่ไม่มี `technician`
-- Phase 1 web UI foundation implementation สำหรับ shared AppShell/page container/page header บน `/dashboard`, `/jobs`, `/customers`
-- Phase 2 web UI foundation implementation สำหรับ page header title/subtitle/action-area hierarchy บน `/dashboard`, `/jobs`, `/customers`
-- Phase 3 web UI foundation implementation สำหรับ shared summary card pattern บน `/dashboard`, `/jobs`, `/customers`
-- Phase 4 first slice สำหรับ `/jobs` operational table class pattern
-- E2E สำหรับ dashboard metrics ที่ตรวจจากข้อมูล API จริง
-- E2E สำหรับ `/dashboard` job link ไปหน้า `/jobs/[jobId]`
-- `/customers` operational summary:
-  - `ลูกค้าทั้งหมด`
-  - `ที่อยู่บริการทั้งหมด`
-  - `ลูกค้ายังไม่มีที่อยู่บริการ`
-- E2E สำหรับ `/customers` operational summary ที่ตรวจจากข้อมูล API จริง
-- `/jobs` operational summary:
-  - `งานทั้งหมด`
-  - `SCHEDULED`
-  - `EN_ROUTE`
-  - `IN_PROGRESS`
-  - `COMPLETED`
-  - `CANCELLED`
-  - `ยังไม่ระบุช่าง`
-- E2E สำหรับ `/jobs` operational summary ที่ตรวจจากข้อมูล API จริง
-- `/jobs` customer link ไปหน้า `/customers/[customerId]`
-- E2E สำหรับ `/jobs` customer link ไปหน้า `/customers/[customerId]`
-- `/jobs` technician link ไปหน้า `/technician/jobs/[technicianId]`
-- E2E สำหรับ `/jobs` technician link ไปหน้า `/technician/jobs/[technicianId]`
-- E2E สำหรับ `/technician/jobs/[technicianId]` job link ไปหน้า `/technician/jobs/[technicianId]/[jobId]`
-- `/customers/[id]` operational summary:
-  - `ที่อยู่บริการ`
-  - `เครื่องแอร์`
-  - `งานทั้งหมด`
-  - `งานที่กำลังดำเนินการ`
-  - `งานยังไม่ระบุช่าง`
-- `/customers/[id]` job table link ไปหน้า `/jobs/[jobId]`
-- E2E สำหรับ `/customers/[id]` job table link ไปหน้า `/jobs/[jobId]`
-- E2E สำหรับ `/customers/[id]` operational summary ที่ตรวจจากข้อมูล API จริง
-- `/jobs/[id]` evidence summary แบบ read-only
-- E2E สำหรับ `/jobs/[id]` evidence summary
-- E2E สำหรับ `/jobs/[id]` relation หลักแบบ read-only
-- technician jobs operational summary จาก `GET /jobs/technician/:technicianId`
-- E2E สำหรับ technician jobs operational summary ที่ตรวจจากข้อมูล API จริง
-- technician notes/status/photo upload/photo view flows ในระดับ local/dev-only
-- Web UI foundation spec สำหรับ shared layout, hierarchy, summary cards, table/list/card patterns, CTA hierarchy, state patterns และ mobile guideline
-- persistent status docs:
-  - `docs/status/current-status.md`
+## Current Checkpoint
+- Latest commit before this docs cleanup: `5e90613cd6a17bd522d95b798edcf180352a096e` (`Refine jobs table pattern`).
+- Web UI foundation Phase 1 is complete for the shared app shell and page container on `/dashboard`, `/jobs`, and `/customers`.
+- Web UI foundation Phase 2 is complete for page header hierarchy on `/dashboard`, `/jobs`, and `/customers`.
+- Web UI foundation Phase 3 is complete for shared summary cards on `/dashboard`, `/jobs`, and `/customers`.
+- Web UI foundation Phase 4 first slice is complete for the `/jobs` operational table class pattern.
+- Main customer/jobs/technician flows have local runtime evidence from previous completed work.
+- Status history is split between the active work log and archive files:
   - `docs/status/work-log.md`
-- agent policy partitioning เป็น domain modules
-- lightweight docs reference check
-- distributable pre-commit hook installer
+  - `docs/status/archive/work-log-2026-04-20-to-2026-04-22.md`
 
-## กำลังทำ
-- ยังไม่มีงานค้างใน snapshot นี้
+## Completed Work
+- Dashboard read-only view from `GET /jobs`.
+- Dashboard advanced metrics: `EN_ROUTE`, `COMPLETED`, `CANCELLED`.
+- Dashboard sections for active jobs and unassigned jobs.
+- Operational summaries for `/jobs`, `/customers`, `/customers/[id]`, and `/technician/jobs/[technicianId]`.
+- Read-only navigation coverage for key job/customer/technician links.
+- `/jobs/[id]` evidence summary and read-only relation coverage.
+- Technician notes, status, photo upload, and photo view flows in local/dev-only form.
+- Web UI foundation spec at `docs/ui/web-ui-foundation.md`.
+- Web UI foundation implementation through Phase 4 first slice.
+- Persistent status docs and lightweight documentation reference checker.
+- Distributable pre-commit hook source and installer.
 
-## ยังไม่ทำ
-- auth / authorization / session จริง
-- signed URL จริงสำหรับรูป
-- S3-compatible storage production path
-- production-safe photo flow
-- photo delete
-- persisted checklist
-- signature / invoice / payment
-- CI/server-side enforcement สำหรับ docs checker หรือ pre-commit policy
-- production deployment verification
+## Current Work
+- No product/runtime implementation is currently in progress.
+- Current docs maintenance task: normalize oversized non-agent docs and rotate the active work log.
 
-## ความเสี่ยงค้าง
-- photo upload/view ยังเป็น dev-only และไม่ production-safe
-- ยังไม่มี auth/authorization จริง จึงยังไม่พร้อมเปิดใช้นอก local trusted environment
-- checklist ยังเป็น local-only และต้องไม่สื่อว่าถูกบันทึกลงระบบแล้ว
-- pre-commit enforcement ยังพึ่ง manual install ต่อเครื่อง
+## Not Done Yet
+- Real auth / authorization / session.
+- Production-safe signed URLs.
+- S3-compatible production storage path.
+- Production-safe photo flow.
+- Photo delete.
+- Persisted checklist.
+- Signature, invoice, and payment features.
+- CI/server-side enforcement for docs checker or pre-commit policy.
+- Production deployment verification.
 
-## ขั้นถัดไปที่ปลอดภัยที่สุด
-- ใช้ `docs/ui/web-ui-foundation.md` เป็น baseline แล้วเลือก UI refactor ก้อนเล็กหนึ่งก้อน โดยยังไม่แตะ auth/schema/backend ถ้าไม่มีอนุมัติเพิ่ม
+## Remaining Risks
+- Photo upload/view is still dev-only and not production-safe.
+- The system does not yet have real auth/authorization, so it is not ready for an untrusted production environment.
+- Checklist behavior is still local-only and must not be presented as persisted.
+- Pre-commit enforcement still depends on local hook installation per machine.
 
-## สถานะการพิสูจน์ล่าสุด
-- Web UI foundation Phase 4 first slice ผ่านในระดับ typecheck, smoke และ docs check:
-  - `/jobs` table เปลี่ยนจาก repeated inline table styles เป็น class-based markup เฉพาะ `jobs-table*`
-  - คง column order, links, `UpdateJobStatusForm`, data derivation, summary logic, API usage และ behavior เดิม
-  - `pnpm --filter web exec tsc --noEmit --incremental false -p tsconfig.json` exited with code 0
-  - `Invoke-WebRequest -UseBasicParsing "http://localhost:3000/jobs"` ได้ `StatusCode 200`
-  - `Invoke-WebRequest -UseBasicParsing "http://localhost:3000/dashboard"` ได้ `StatusCode 200`
-  - `Invoke-WebRequest -UseBasicParsing "http://localhost:3000/customers"` ได้ `StatusCode 200`
-  - `git diff --check` exited with code 0
-  - `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/check-doc-references.ps1` ได้ `Documentation references OK: checked 30 files.`
-  - ไม่แตะ `/customers`, `/technician/jobs/[technicianId]`, backend, schema, auth, API contracts หรือ detail pages
-- Web UI foundation Phase 3 ผ่านในระดับ typecheck, smoke และ docs check:
-  - เพิ่ม `apps/web/components/SummaryCards.tsx`
-  - `/dashboard`, `/jobs`, และ `/customers` ใช้ shared summary card markup เดียวกัน
-  - `pnpm --filter web exec tsc --noEmit --incremental false -p tsconfig.json` exited with code 0
-  - `Invoke-WebRequest -UseBasicParsing "http://localhost:3000/dashboard"` ได้ `StatusCode 200`
-  - `Invoke-WebRequest -UseBasicParsing "http://localhost:3000/jobs"` ได้ `StatusCode 200`
-  - `Invoke-WebRequest -UseBasicParsing "http://localhost:3000/customers"` ได้ `StatusCode 200`
-  - `git diff --check` exited with code 0
-  - `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/check-doc-references.ps1` ได้ `Documentation references OK: checked 30 files.`
-  - ไม่แตะ metric calculation logic, links, filters, forms, tables, backend, schema, auth, API contracts หรือ detail pages
-- Web UI foundation Phase 2 ผ่านในระดับ typecheck, smoke และ docs check:
-  - `pnpm --filter web exec tsc --noEmit --incremental false -p tsconfig.json` exited with code 0
-  - smoke รอบแรกเจอ CSS parse error จาก `}` เกินใน `apps/web/app/styles.css` และแก้แล้ว
-  - `Invoke-WebRequest -UseBasicParsing "http://localhost:3000/dashboard"` ได้ `StatusCode 200`
-  - `Invoke-WebRequest -UseBasicParsing "http://localhost:3000/jobs"` ได้ `StatusCode 200`
-  - `Invoke-WebRequest -UseBasicParsing "http://localhost:3000/customers"` ได้ `StatusCode 200`
-  - `git diff --check` exited with code 0
-  - `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/check-doc-references.ps1` ได้ `Documentation references OK: checked 30 files.`
-  - ไม่แตะ backend, schema, auth, API contract, summary cards, forms, tables, links, mutation behavior หรือ detail pages
-- Web UI foundation Phase 1 ผ่านในระดับ typecheck, smoke และ docs check:
-  - `pnpm --filter web exec tsc --noEmit --incremental false -p tsconfig.json` exited with code 0
-  - `Invoke-WebRequest -UseBasicParsing "http://localhost:3000/dashboard"` ได้ `StatusCode 200`
-  - `Invoke-WebRequest -UseBasicParsing "http://localhost:3000/jobs"` ได้ `StatusCode 200`
-  - `Invoke-WebRequest -UseBasicParsing "http://localhost:3000/customers"` ได้ `StatusCode 200`
-  - `git diff --check` exited with code 0
-  - `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/check-doc-references.ps1` ได้ `Documentation references OK: checked 30 files.`
-  - ไม่แตะ backend, schema, auth, API contract, forms, tables, mutation behavior หรือ detail pages
-- Web UI foundation spec เป็น document-only:
-  - เพิ่ม `docs/ui/web-ui-foundation.md`
-  - อัปเดต `docs/status/current-status.md`
-  - append `docs/status/work-log.md`
-  - ไม่แตะ production code, CSS refactor, component refactor หรือ E2E suite
-- `/technician/jobs/[technicianId]` job detail link มี E2E read-only coverage แล้ว:
-  - `pnpm --filter web exec playwright test e2e/technician-job-link.spec.ts` ได้ `1 passed`
-  - `pnpm --filter web test:e2e` ได้ `18 passed`
-  - test preflight ผ่าน `GET /jobs/form-options`, `GET /jobs/technician/:technicianId`, และ `GET /jobs/technician/:technicianId/:jobId`
-  - test คลิก link จาก `/technician/jobs/:technicianId` ไป `/technician/jobs/:technicianId/:jobId`
-  - ไม่ mock SSR fetch และไม่ mutate data
-- `/dashboard` job detail link มี E2E read-only coverage แล้ว:
-  - `pnpm --filter web exec playwright test e2e/dashboard-job-link.spec.ts` ได้ `1 passed`
-  - `pnpm --filter web test:e2e` ได้ `17 passed`
-  - test preflight ผ่าน `GET /jobs` และ `GET /jobs/:jobId`
-  - test คลิก link จาก `/dashboard` ไป `/jobs/:jobId`
-  - ไม่ mock SSR fetch และไม่ mutate data
-- `/jobs` technician jobs link มี E2E read-only coverage แล้ว:
-  - `pnpm --filter web exec playwright test e2e/jobs-technician-link.spec.ts` ได้ `1 passed`
-  - `pnpm --filter web test:e2e` ได้ `16 passed`
-  - test preflight ผ่าน `GET /jobs` และ `GET /jobs/technician/:technicianId`
-  - test คลิก link จาก `/jobs` ไป `/technician/jobs/:technicianId`
-  - ไม่ mock SSR fetch และไม่ mutate data
-- `/jobs` technician jobs link ผ่านในระดับ compile และ HTML/content smoke:
-  - `pnpm --filter web exec tsc --noEmit --incremental false -p tsconfig.json`
-  - `git diff --check`
-  - `Invoke-RestMethod "http://localhost:4000/jobs"`
-  - `Invoke-WebRequest -UseBasicParsing "http://localhost:3000/jobs"`
-  - output: selected `jobId = cmo4wgljr0001k5mst49bzdbl`
-  - output: selected `technicianId = tech-test-001`
-  - output: `/jobs` ได้ `StatusCode 200`
-  - content smoke พบ `/technician/jobs/tech-test-001` และ `ช่างทดสอบ`
-- `/jobs` customer detail link มี E2E read-only coverage แล้ว:
-  - `pnpm --filter web exec playwright test e2e/jobs-customer-link.spec.ts` ได้ `1 passed`
-  - `pnpm --filter web test:e2e` ได้ `15 passed`
-  - test preflight ผ่าน `GET /jobs` และ `GET /customers/:customerId`
-  - test คลิก link จาก `/jobs` ไป `/customers/:customerId`
-  - ไม่ mock SSR fetch และไม่ mutate data
-- `/jobs` customer detail link ผ่านในระดับ compile และ HTML/content smoke:
-  - `pnpm --filter web exec tsc --noEmit --incremental false -p tsconfig.json`
-  - `git diff --check`
-  - `Invoke-RestMethod "http://localhost:4000/jobs"`
-  - `Invoke-WebRequest -UseBasicParsing "http://localhost:3000/jobs"`
-  - output: selected `jobId = cmo4wgljr0001k5mst49bzdbl`
-  - output: selected `customerId = cmo1mp00u0000k5g8kiiu2iz8`
-  - output: `/jobs` ได้ `StatusCode 200`
-  - content smoke พบ `/customers/cmo1mp00u0000k5g8kiiu2iz8` และ `fluke`
-- `/customers/[id]` job detail link มี E2E read-only coverage แล้ว:
-  - `pnpm --filter web exec playwright test e2e/customer-detail-job-link.spec.ts` ได้ `1 passed`
-  - `pnpm --filter web test:e2e` ได้ `14 passed`
-  - test preflight ผ่าน `GET /customers`, `GET /customers/:id`, และ `GET /jobs/:jobId`
-  - test คลิก link จาก `/customers/:id` ไป `/jobs/:jobId`
-  - ไม่ mock SSR fetch และไม่ mutate data
-- `/customers/[id]` job detail link ผ่านในระดับ compile และ HTML/content smoke:
-  - `pnpm --filter web exec tsc --noEmit --incremental false -p tsconfig.json`
-  - `git diff --check`
-  - `Invoke-RestMethod "http://localhost:4000/customers"`
-  - `Invoke-RestMethod "http://localhost:4000/customers/$($customer.id)"`
-  - `Invoke-WebRequest -UseBasicParsing "http://localhost:3000/customers/$($customer.id)"`
-  - output: selected `customerId = cmo1mp00u0000k5g8kiiu2iz8`
-  - output: selected `jobId = cmo4wgljr0001k5mst49bzdbl`
-  - output: customer detail page ได้ `StatusCode 200`
-  - content smoke พบ `/jobs/cmo4wgljr0001k5mst49bzdbl` และ `cleaning`
-- `/customers` operational summary ผ่านในระดับ compile, HTML/content smoke และ E2E:
-  - `pnpm --filter web exec tsc --noEmit --incremental false -p tsconfig.json`
-  - `git diff --check`
-  - `Invoke-RestMethod "http://localhost:4000/customers"`
-  - `Invoke-WebRequest -UseBasicParsing "http://localhost:3000/customers"`
-  - `pnpm --filter web exec playwright test e2e/customers-summary.spec.ts` ได้ `1 passed`
-  - `pnpm --filter web test:e2e` ได้ `13 passed`
-  - output: `/customers` ได้ `StatusCode 200`
-  - output: `GET /customers` ได้ `customers = 5`, `serviceLocations = 3`, `customersWithoutServiceLocation = 3`
-  - content smoke พบ `ลูกค้าทั้งหมด`, `ที่อยู่บริการทั้งหมด`, `ลูกค้ายังไม่มีที่อยู่บริการ`
-- `/customers/[id]` operational summary ผ่านในระดับ compile, HTML/content smoke และ E2E:
-  - `pnpm --filter web exec tsc --noEmit --incremental false -p tsconfig.json`
-  - `git diff --check`
-  - `Invoke-RestMethod "http://localhost:4000/customers"`
-  - `Invoke-RestMethod "http://localhost:4000/customers/$($customer.id)"`
-  - `Invoke-WebRequest -UseBasicParsing "http://localhost:3000/customers/$($customer.id)"`
-  - `pnpm --filter web exec playwright test e2e/customer-detail-summary.spec.ts` ได้ `1 passed`
-  - `pnpm --filter web test:e2e` ได้ `12 passed`
-  - output: selected `customerId = cmo1mp00u0000k5g8kiiu2iz8`
-  - output: customer detail page ได้ `StatusCode 200`
-  - output: detail API ได้ `locations = 2`, `units = 3`, `jobs = 6`, `activeJobs = 1`, `unassignedJobs = 0`
-  - content smoke พบ `ที่อยู่บริการ`, `เครื่องแอร์`, `งานทั้งหมด`, `งานที่กำลังดำเนินการ`, `งานยังไม่ระบุช่าง`
-- technician jobs operational summary ผ่านในระดับ compile, HTML/content smoke และ E2E:
-  - `pnpm --filter web exec tsc --noEmit --incremental false -p tsconfig.json`
-  - `git diff --check`
-  - `Invoke-RestMethod "http://localhost:4000/jobs/form-options"`
-  - `Invoke-RestMethod "http://localhost:4000/jobs/technician/$($technician.id)"`
-  - `Invoke-WebRequest -UseBasicParsing "http://localhost:3000/technician/jobs/$($technician.id)"`
-  - `pnpm --filter web exec playwright test e2e/technician-jobs-summary.spec.ts` ได้ `1 passed`
-  - `pnpm --filter web test:e2e` ได้ `11 passed`
-  - output: selected `technicianId = tech-test-001`
-  - output: technician page ได้ `StatusCode 200`
-  - output: `GET /jobs/technician/tech-test-001` ได้ `total = 12`, `SCHEDULED = 7`, `EN_ROUTE = 3`, `IN_PROGRESS = 2`, `COMPLETED = 0`, `CANCELLED = 0`
-  - content smoke พบ `งานทั้งหมด`, `SCHEDULED`, `EN_ROUTE`, `IN_PROGRESS`, `COMPLETED`, `CANCELLED`
-- `/jobs` operational summary ผ่านในระดับ compile, HTML/content smoke และ E2E:
-  - `pnpm --filter web exec tsc --noEmit --incremental false -p tsconfig.json`
-  - `git diff --check`
-  - `Invoke-RestMethod "http://localhost:4000/jobs"`
-  - `Invoke-WebRequest -UseBasicParsing "http://localhost:3000/jobs"`
-  - `pnpm --filter web exec playwright test e2e/jobs-summary.spec.ts` ได้ `1 passed`
-  - `pnpm --filter web test:e2e` ได้ `10 passed`
-  - output: `/jobs` ได้ `StatusCode 200`
-  - output: `GET /jobs` ได้ `total = 12`, `SCHEDULED = 7`, `EN_ROUTE = 2`, `IN_PROGRESS = 3`, `COMPLETED = 0`, `CANCELLED = 0`, `unassigned = 0`
-  - content smoke พบ `งานทั้งหมด`, `SCHEDULED`, `EN_ROUTE`, `IN_PROGRESS`, `COMPLETED`, `CANCELLED`, `ยังไม่ระบุช่าง`
-- ก่อนหน้านี้ dashboard unassigned jobs section ผ่าน:
-  - `pnpm --filter web exec tsc --noEmit --incremental false -p tsconfig.json`
-  - `git diff --check`
-  - `pnpm --filter web exec playwright test e2e/dashboard-metrics.spec.ts` ได้ `1 passed`
-  - `pnpm --filter web test:e2e` ได้ `9 passed`
-- งาน docs reference check ก่อนหน้าเคยผ่าน:
-  - `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/check-doc-references.ps1`
-  - output: `Documentation references OK: checked 29 files.`
-- งาน localization docs commit แล้วก่อนหน้านี้
+## Safest Next Step
+- Continue Web UI foundation work only in small approved slices.
+- The next Phase 4 candidate should be audited separately before implementation: `/customers` table pattern or `/technician/jobs/[technicianId]` card/list pattern.
+- Do not touch backend/schema/auth/API unless separately approved.
+
+## Latest Verification Snapshot
+- Web UI foundation Phase 4 first slice verification from the latest completed implementation:
+  - `pnpm --filter web exec tsc --noEmit --incremental false -p tsconfig.json` exited with code 0.
+  - `Invoke-WebRequest -UseBasicParsing "http://localhost:3000/jobs"` returned `StatusCode 200`.
+  - `Invoke-WebRequest -UseBasicParsing "http://localhost:3000/dashboard"` returned `StatusCode 200`.
+  - `Invoke-WebRequest -UseBasicParsing "http://localhost:3000/customers"` returned `StatusCode 200`.
+  - `git diff --check` exited with code 0.
+  - `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/check-doc-references.ps1` returned `Documentation references OK: checked 30 files.`
+- Docs cleanup verification for this commit:
+  - Whole dated sections were rotated without splitting a section.
+  - Active `docs/status/work-log.md` keeps the template, the latest five whole dated sections for the current UI foundation checkpoint, and this cleanup entry.
+  - Older whole dated sections are preserved in `docs/status/archive/work-log-2026-04-20-to-2026-04-22.md`.
+  - `docs/status/current-status.md` is now a concise current snapshot with links to active and archived history.
+  - `git diff --check` exited with code 0.
+  - `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/check-doc-references.ps1` returned `Documentation references OK: checked 31 files.`
