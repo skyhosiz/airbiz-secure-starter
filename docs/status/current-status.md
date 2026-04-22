@@ -8,6 +8,7 @@
 - `/customers` มี operational summary แบบ read-only จาก `GET /customers`
 - `/jobs` มี operational summary แบบ read-only จาก `GET /jobs`
 - `/customers/[id]` มี operational summary แบบ read-only จาก `GET /customers/:id`
+- `/customers/[id]` มี link จากรายการงานของลูกค้าไปยัง `/jobs/[jobId]`
 - `/jobs/[id]` มี evidence summary และ E2E สำหรับ relation หลักของหน้า detail
 - technician flow มี jobs summary, notes, status, photo upload/view แบบ dev-only และ completion evidence summary
 - policy/docs ถูก partition เป็น module ใต้ `docs/agent/` แล้ว
@@ -40,6 +41,7 @@
   - `งานทั้งหมด`
   - `งานที่กำลังดำเนินการ`
   - `งานยังไม่ระบุช่าง`
+- `/customers/[id]` job table link ไปหน้า `/jobs/[jobId]`
 - E2E สำหรับ `/customers/[id]` operational summary ที่ตรวจจากข้อมูล API จริง
 - `/jobs/[id]` evidence summary แบบ read-only
 - E2E สำหรับ `/jobs/[id]` evidence summary
@@ -78,6 +80,16 @@
 - เพิ่ม read-only visibility หรือ coverage จุดอื่นที่ยังใช้ endpoint ปัจจุบันได้ โดยยังไม่แตะ auth/schema/backend ถ้าไม่มีอนุมัติเพิ่ม
 
 ## สถานะการพิสูจน์ล่าสุด
+- `/customers/[id]` job detail link ผ่านในระดับ compile และ HTML/content smoke:
+  - `pnpm --filter web exec tsc --noEmit --incremental false -p tsconfig.json`
+  - `git diff --check`
+  - `Invoke-RestMethod "http://localhost:4000/customers"`
+  - `Invoke-RestMethod "http://localhost:4000/customers/$($customer.id)"`
+  - `Invoke-WebRequest -UseBasicParsing "http://localhost:3000/customers/$($customer.id)"`
+  - output: selected `customerId = cmo1mp00u0000k5g8kiiu2iz8`
+  - output: selected `jobId = cmo4wgljr0001k5mst49bzdbl`
+  - output: customer detail page ได้ `StatusCode 200`
+  - content smoke พบ `/jobs/cmo4wgljr0001k5mst49bzdbl` และ `cleaning`
 - `/customers` operational summary ผ่านในระดับ compile, HTML/content smoke และ E2E:
   - `pnpm --filter web exec tsc --noEmit --incremental false -p tsconfig.json`
   - `git diff --check`
