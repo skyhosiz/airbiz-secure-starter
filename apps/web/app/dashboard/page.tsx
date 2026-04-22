@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Nav } from '../../components/Nav';
+import { AppShell } from '../../components/AppShell';
 
 type DashboardJob = {
   id: string;
@@ -69,10 +69,8 @@ export default async function DashboardPage() {
     const recentJobs = jobs.slice(0, 5);
 
     return (
-      <main className="container">
-        <Nav />
-
-        <section className="card">
+      <AppShell>
+        <section className="page-header">
           <h1>Dashboard</h1>
           <p className="muted">สรุปภาพรวมงานแบบ read-only จากข้อมูลจริงของระบบ</p>
           <p className="muted">หน้านี้ใช้ข้อมูลจาก GET /jobs เท่านั้น</p>
@@ -163,16 +161,14 @@ export default async function DashboardPage() {
             </p>
           </section>
         )}
-      </main>
+      </AppShell>
     );
   } catch (error) {
     const message = error instanceof Error ? error.message : 'เกิดข้อผิดพลาดที่ไม่ทราบสาเหตุ';
 
     return (
-      <main className="container">
-        <Nav />
-
-        <section className="card">
+      <AppShell>
+        <section className="page-header">
           <h1>Dashboard</h1>
           <p className="muted">สรุปภาพรวมงานแบบ read-only จากข้อมูลจริงของระบบ</p>
           <p className="muted">หน้านี้ใช้ข้อมูลจาก GET /jobs เท่านั้น</p>
@@ -186,7 +182,7 @@ export default async function DashboardPage() {
             <Link href="/jobs">ไปที่หน้ารายการงาน</Link>
           </p>
         </section>
-      </main>
+      </AppShell>
     );
   }
 }

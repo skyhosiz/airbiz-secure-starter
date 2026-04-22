@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Nav } from '../../components/Nav';
+import { AppShell } from '../../components/AppShell';
 import { CreateJobForm } from './CreateJobForm';
 import { UpdateJobStatusForm } from './UpdateJobStatusForm';
 
@@ -114,9 +114,8 @@ export default async function JobsPage() {
   const metrics = buildJobMetrics(jobs);
 
   return (
-    <main className="container">
-      <Nav />
-      <section className="card">
+    <AppShell>
+      <section className="page-header">
         <h1>งาน</h1>
         <p className="muted">รายการงานจากระบบจริง</p>
       </section>
@@ -187,6 +186,6 @@ export default async function JobsPage() {
           </table>
         </section>
       )}
-    </main>
+    </AppShell>
   );
 }

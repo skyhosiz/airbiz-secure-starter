@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Nav } from '../../components/Nav';
+import { AppShell } from '../../components/AppShell';
 import { CreateCustomerForm } from './CreateCustomerForm';
 import { CreateServiceLocationForm } from './CreateServiceLocationForm';
 
@@ -56,9 +56,8 @@ export default async function CustomersPage() {
   const metrics = buildCustomerMetrics(customers);
 
   return (
-    <main className="container">
-      <Nav />
-      <section className="card">
+    <AppShell>
+      <section className="page-header">
         <h1>ลูกค้า</h1>
         <p className="muted">รายชื่อลูกค้าจากระบบจริง</p>
       </section>
@@ -123,6 +122,6 @@ export default async function CustomersPage() {
           </table>
         </section>
       )}
-    </main>
+    </AppShell>
   );
 }

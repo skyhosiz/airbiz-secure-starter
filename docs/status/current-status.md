@@ -6,6 +6,7 @@
 - ระบบหลักฝั่ง customer/jobs/technician เดินได้ในระดับ local runtime ตามหลักฐานก่อนหน้า
 - `docs/status/work-log.md` ถูก mark เป็น UTF-8 with BOM เพื่อให้ Windows tooling อ่านข้อความไทยล่าสุดได้ถูกต้อง
 - `/dashboard` มี metrics แบบ read-only และมี section `งานที่ยังไม่ระบุช่าง` จาก `GET /jobs`
+- `/dashboard`, `/jobs`, และ `/customers` ใช้ shared AppShell/page container และ page header hierarchy แบบ Phase 1
 - `/dashboard` มี link จากรายการงานไปยัง `/jobs/[jobId]` พร้อม E2E coverage
 - `/customers` มี operational summary แบบ read-only จาก `GET /customers`
 - `/jobs` มี operational summary แบบ read-only จาก `GET /jobs`
@@ -26,6 +27,7 @@
 - Dashboard advanced metrics: `EN_ROUTE`, `COMPLETED`, `CANCELLED`
 - Dashboard section `งานที่กำลังดำเนินการ` จาก `EN_ROUTE + IN_PROGRESS`
 - Dashboard section `งานที่ยังไม่ระบุช่าง` จาก job ที่ไม่มี `technician`
+- Phase 1 web UI foundation implementation สำหรับ shared AppShell/page container/page header บน `/dashboard`, `/jobs`, `/customers`
 - E2E สำหรับ dashboard metrics ที่ตรวจจากข้อมูล API จริง
 - E2E สำหรับ `/dashboard` job link ไปหน้า `/jobs/[jobId]`
 - `/customers` operational summary:
@@ -94,6 +96,14 @@
 - ใช้ `docs/ui/web-ui-foundation.md` เป็น baseline แล้วเลือก UI refactor ก้อนเล็กหนึ่งก้อน โดยยังไม่แตะ auth/schema/backend ถ้าไม่มีอนุมัติเพิ่ม
 
 ## สถานะการพิสูจน์ล่าสุด
+- Web UI foundation Phase 1 ผ่านในระดับ typecheck, smoke และ docs check:
+  - `pnpm --filter web exec tsc --noEmit --incremental false -p tsconfig.json` exited with code 0
+  - `Invoke-WebRequest -UseBasicParsing "http://localhost:3000/dashboard"` ได้ `StatusCode 200`
+  - `Invoke-WebRequest -UseBasicParsing "http://localhost:3000/jobs"` ได้ `StatusCode 200`
+  - `Invoke-WebRequest -UseBasicParsing "http://localhost:3000/customers"` ได้ `StatusCode 200`
+  - `git diff --check` exited with code 0
+  - `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/check-doc-references.ps1` ได้ `Documentation references OK: checked 30 files.`
+  - ไม่แตะ backend, schema, auth, API contract, forms, tables, mutation behavior หรือ detail pages
 - Web UI foundation spec เป็น document-only:
   - เพิ่ม `docs/ui/web-ui-foundation.md`
   - อัปเดต `docs/status/current-status.md`
