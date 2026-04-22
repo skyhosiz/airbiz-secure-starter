@@ -111,7 +111,15 @@ function buildJobMetrics(jobs: Job[]) {
 }
 
 export default async function JobsPage() {
-  const [jobs, formOptions] = await Promise.all([getJobs(), getJobFormOptions()]);
+  const jobs = await getJobs();
+  let formOptions: JobFormOptions | null = null;
+
+  try {
+    formOptions = await getJobFormOptions();
+  } catch {
+    formOptions = null;
+  }
+
   const metrics = buildJobMetrics(jobs);
 
   return (
@@ -129,7 +137,14 @@ export default async function JobsPage() {
 
       <SummaryCards items={metrics} />
 
-      <CreateJobForm options={formOptions} />
+      {formOptions ? (
+        <CreateJobForm options={formOptions} />
+      ) : (
+        <section className="card">
+          <h2>ยังสร้างงานใหม่ไม่ได้ชั่วคราว</h2>
+          <p className="muted">ข้อมูลรายการงานยังแสดงได้ตามปกติ แต่ข้อมูลสำหรับฟอร์มสร้างงานยังไม่พร้อม</p>
+        </section>
+      )}
 
       {jobs.length === 0 ? (
         <section className="card">

@@ -295,3 +295,34 @@
   - ไม่ได้รัน E2E suite
 - next step:
   - ถ้าจะทำ Phase 4 ต่อ ให้ audit/approve slice ถัดไปแยกก่อน implement
+
+### 2026-04-22 20:03
+- งานที่ทำ:
+  - เพิ่ม degraded state สำหรับ `/jobs` เมื่อข้อมูลฟอร์มสร้างงานโหลดไม่สำเร็จแต่รายการงานยังโหลดสำเร็จ
+- ไฟล์ที่แก้:
+  - `apps/web/app/jobs/page.tsx`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- ผลลัพธ์:
+  - `GET /jobs` ยังเป็น primary page data source และถ้าล้มยังใช้ error behavior เดิม
+  - `GET /jobs/form-options` ถูกแยกเป็น auxiliary data สำหรับ `CreateJobForm`
+  - ถ้า form options ล้มหลังจาก jobs โหลดสำเร็จ หน้า `/jobs` ยังแสดง summary และ jobs table แต่แทน `CreateJobForm` ด้วย degraded-state card
+  - ไม่เปลี่ยน API contract, payload shape, links, table markup, summary logic, `UpdateJobStatusForm`, backend, schema, auth หรือ Prisma
+- หลักฐาน:
+  - คำสั่ง:
+    - `git diff --check`
+    - `Invoke-WebRequest -UseBasicParsing http://localhost:3000/jobs`
+    - `Invoke-WebRequest -UseBasicParsing http://localhost:3000/dashboard`
+    - `Invoke-RestMethod http://localhost:4000/jobs`
+    - `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/check-doc-references.ps1`
+  - output/log:
+    - `git diff --check` exited with code 0
+    - `/jobs` ได้ `StatusCode 200` และ `HasJobsTableClass = true`
+    - `/dashboard` ได้ `StatusCode 200`
+    - `GET /jobs` API preflight สำเร็จและคืน job data จริง
+    - docs reference checker ได้ `Documentation references OK: checked 31 files.`
+- สิ่งที่ยังไม่ได้ทำ:
+  - ยังไม่ได้ direct verify degraded path เพราะยังไม่มี clean existing way ใน scope นี้ที่จะทำให้เฉพาะ `GET /jobs/form-options` fail โดย `GET /jobs` ยังสำเร็จ
+  - ไม่ได้รัน E2E suite
+- next step:
+  - ถ้าต้องพิสูจน์ degraded path โดยตรง ให้ตกลงวิธีจำลอง failure เฉพาะ auxiliary endpoint แยกก่อน implement/verify

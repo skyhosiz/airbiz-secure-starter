@@ -10,6 +10,7 @@
 - Web UI foundation Phase 4 first slice เสร็จแล้วสำหรับ `/jobs` operational table class pattern.
 - Web UI foundation Phase 4 next slice เสร็จแล้วสำหรับ `/technician/jobs/[technicianId]` card/list class pattern.
 - Web UI foundation Phase 4 next slice เสร็จแล้วสำหรับ `/customers` table class pattern.
+- Web UI foundation Phase 5 first slice เสร็จแล้วสำหรับ `/jobs` degraded state เมื่อ `GET /jobs/form-options` ล้มแต่ `GET /jobs` สำเร็จ.
 - flow หลักฝั่ง customer/jobs/technician มีหลักฐาน local runtime จากงานที่ทำเสร็จก่อนหน้า.
 - ประวัติสถานะถูกแยกไว้ระหว่าง active work log และ archive files:
   - `docs/status/work-log.md`
@@ -27,6 +28,7 @@
 - Web UI foundation implementation ถึง Phase 4 first slice.
 - Technician job card/list pattern ใช้ class-based structure เฉพาะหน้า โดยคง link และ fields เดิม.
 - `/customers` table ใช้ class-based `jobs-table*` pattern ที่มีอยู่แล้ว โดยคง customer fields, service locations และ detail links เดิม.
+- `/jobs` แยก `GET /jobs` เป็น primary data และ `GET /jobs/form-options` เป็น auxiliary data สำหรับฟอร์มสร้างงาน พร้อม degraded-state card เมื่อ auxiliary data ไม่พร้อม.
 - Persistent status docs และ lightweight documentation reference checker.
 - Distributable pre-commit hook source และ installer.
 
@@ -53,7 +55,7 @@
 
 ## ขั้นถัดไปที่ปลอดภัยที่สุด
 - ทำ Web UI foundation ต่อเฉพาะก้อนเล็กที่ได้รับอนุมัติแล้วเท่านั้น.
-- Phase 4 candidate ถัดไปควร audit แยกก่อน implement และไม่ควรขยาย scope จาก markup/style-only โดยไม่มีอนุมัติ.
+- Phase 5 candidate ถัดไปควร audit empty/error/degraded state แยกก่อน implement และไม่ควรขยาย scope โดยไม่มีอนุมัติ.
 - ห้ามแตะ backend/schema/auth/API ถ้ายังไม่ได้รับอนุมัติแยก.
 
 ## สถานะการพิสูจน์ล่าสุด
@@ -83,3 +85,10 @@
   - `Invoke-WebRequest -UseBasicParsing "http://localhost:3000/jobs"` returned `StatusCode 200`.
   - `/customers` detail links check returned `HasCustomerDetailLinks = true`.
   - `/customers` and `/jobs` HTML checks returned `HasJobsTableClass = true`.
+- Verification ของ Web UI foundation Phase 5 `/jobs` degraded-state slice:
+  - `git diff --check` exited with code 0.
+  - `Invoke-WebRequest -UseBasicParsing "http://localhost:3000/jobs"` returned `StatusCode 200` and `HasJobsTableClass = true`.
+  - `Invoke-WebRequest -UseBasicParsing "http://localhost:3000/dashboard"` returned `StatusCode 200`.
+  - `Invoke-RestMethod http://localhost:4000/jobs` succeeded and returned real job data.
+  - `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/check-doc-references.ps1` returned `Documentation references OK: checked 31 files.`
+  - degraded path was implemented but not directly verified because this slice did not include a clean way to fail only `GET /jobs/form-options` while keeping `GET /jobs` successful.
