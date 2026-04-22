@@ -1,4 +1,4 @@
-# Work Log
+﻿# Work Log
 
 กติกา:
 - ไฟล์นี้เป็น append-only log
@@ -855,17 +855,17 @@ Notes:
   - เลือก read-only visibility หรือ coverage จุดถัดไปที่ verify ได้จริงจาก endpoint ปัจจุบัน
 
 ### 2026-04-22 07:25
-- �ҹ����:
-  - ���� link �ҡ��¡�çҹ�ͧ�١���� `/customers/[id]` ��ѧ˹�� `/jobs/[jobId]`
-- �������:
+- งานที่ทำ:
+  - เพิ่ม link จากรายการงานของลูกค้าใน `/customers/[id]` ไปยังหน้า `/jobs/[jobId]`
+- ไฟล์ที่แก้:
   - `apps/web/app/customers/[id]/page.tsx`
   - `docs/status/current-status.md`
   - `docs/status/work-log.md`
-- ���Ѿ��:
-  - ���ҧ�ҹ�ͧ�١����� `job.id` �ҡ `GET /customers/:id` ���� link �˹�� job detail
-  - �� read-only navigation change �������¹ backend, schema, auth, styles, dependency ���� mutation behavior
-- ��ѡ�ҹ:
-  - �����:
+- ผลลัพธ์:
+  - ตารางงานของลูกค้าใช้ `job.id` จาก `GET /customers/:id` เพื่อ link ไปหน้า job detail
+  - เป็น read-only navigation change ไม่เปลี่ยน backend, schema, auth, styles, dependency หรือ mutation behavior
+- หลักฐาน:
+  - คำสั่ง:
     - `pnpm --filter web exec tsc --noEmit --incremental false -p tsconfig.json`
     - `git diff --check`
     - `Invoke-RestMethod "http://localhost:4000/customers"`
@@ -876,10 +876,10 @@ Notes:
     - `git diff --check` exited with code 0
     - selected `customerId = cmo1mp00u0000k5g8kiiu2iz8`
     - selected `jobId = cmo4wgljr0001k5mst49bzdbl`
-    - customer detail page �� `StatusCode 200`
-    - HTML/content smoke �� `/jobs/cmo4wgljr0001k5mst49bzdbl` ��� `cleaning`
-- ��觷���ѧ������:
-  - �ѧ��������� E2E ੾������Ѻ customer detail job link
-  - �ѧ������� mojibake ������������㹢�ͤ��� UI �ҧ��ǹ
+    - customer detail page ได้ `StatusCode 200`
+    - HTML/content smoke พบ `/jobs/cmo4wgljr0001k5mst49bzdbl` และ `cleaning`
+- สิ่งที่ยังไม่ได้ทำ:
+  - ยังไม่ได้เพิ่ม E2E เฉพาะสำหรับ customer detail job link
+  - ยังไม่ได้แก้ mojibake ที่มีอยู่เดิมในข้อความ UI บางส่วน
 - next step:
-  - ���� E2E read-only ����Ѻ customer detail job link ��ҵ�ͧ��ûԴ regression risk �ش navigation ���
+  - เพิ่ม E2E read-only สำหรับ customer detail job link ถ้าต้องการปิด regression risk จุด navigation นี้

@@ -4,6 +4,7 @@
 
 ## สถานะล่าสุด
 - ระบบหลักฝั่ง customer/jobs/technician เดินได้ในระดับ local runtime ตามหลักฐานก่อนหน้า
+- `docs/status/work-log.md` ถูก mark เป็น UTF-8 with BOM เพื่อให้ Windows tooling อ่านข้อความไทยล่าสุดได้ถูกต้อง
 - `/dashboard` มี metrics แบบ read-only และมี section `งานที่ยังไม่ระบุช่าง` จาก `GET /jobs`
 - `/customers` มี operational summary แบบ read-only จาก `GET /customers`
 - `/jobs` มี operational summary แบบ read-only จาก `GET /jobs`
