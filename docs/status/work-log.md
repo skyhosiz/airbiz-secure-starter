@@ -738,3 +738,35 @@ Notes:
   - ไม่ได้เพิ่ม mock/fixture server สำหรับ SSR
 - next step:
   - เลือก read-only visibility หรือ coverage จุดถัดไปที่ verify ได้จริงจาก endpoint ปัจจุบัน
+
+### 2026-04-22 07:04
+- งานที่ทำ:
+  - เพิ่ม operational summary แบบ read-only บนหน้า `/customers/[id]`
+- ไฟล์ที่แก้:
+  - `apps/web/app/customers/[id]/page.tsx`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- ผลลัพธ์:
+  - customer detail แสดง summary จาก `GET /customers/:id`
+  - แสดง metric `ที่อยู่บริการ`, `เครื่องแอร์`, `งานทั้งหมด`, `งานที่กำลังดำเนินการ`, และ `งานยังไม่ระบุช่าง`
+  - `งานที่กำลังดำเนินการ` derive จาก `EN_ROUTE + IN_PROGRESS`
+  - ไม่แตะ backend, schema, auth, styles, dependency, endpoint หรือ mutation behavior เดิม
+- หลักฐาน:
+  - คำสั่ง:
+    - `pnpm --filter web exec tsc --noEmit --incremental false -p tsconfig.json`
+    - `git diff --check`
+    - `Invoke-RestMethod "http://localhost:4000/customers"`
+    - `Invoke-RestMethod "http://localhost:4000/customers/$($customer.id)"`
+    - `Invoke-WebRequest -UseBasicParsing "http://localhost:3000/customers/$($customer.id)"`
+  - output/log:
+    - TypeScript compile exited with code 0
+    - `git diff --check` exited with code 0
+    - selected `customerId = cmo1mp00u0000k5g8kiiu2iz8`
+    - customer detail page ได้ `StatusCode 200`
+    - detail API ได้ `locations = 2`, `units = 3`, `jobs = 6`, `activeJobs = 1`, `unassignedJobs = 0`
+    - HTML/content smoke พบข้อความ metric ครบ
+- สิ่งที่ยังไม่ได้ทำ:
+  - ไม่ได้เพิ่ม E2E เฉพาะ customer detail summary
+  - ไม่ได้เพิ่ม filtering, sorting, overdue, SLA หรือ customer analytics ขั้นสูง
+- next step:
+  - เพิ่ม E2E read-only สำหรับ customer detail summary ถ้าต้องการปิด regression risk ของหน้านี้

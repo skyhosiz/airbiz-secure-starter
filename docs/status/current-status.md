@@ -6,6 +6,7 @@
 - ระบบหลักฝั่ง customer/jobs/technician เดินได้ในระดับ local runtime ตามหลักฐานก่อนหน้า
 - `/dashboard` มี metrics แบบ read-only และมี section `งานที่ยังไม่ระบุช่าง` จาก `GET /jobs`
 - `/jobs` มี operational summary แบบ read-only จาก `GET /jobs`
+- `/customers/[id]` มี operational summary แบบ read-only จาก `GET /customers/:id`
 - `/jobs/[id]` มี evidence summary และ E2E สำหรับ relation หลักของหน้า detail
 - technician flow มี jobs summary, notes, status, photo upload/view แบบ dev-only และ completion evidence summary
 - policy/docs ถูก partition เป็น module ใต้ `docs/agent/` แล้ว
@@ -27,6 +28,12 @@
   - `CANCELLED`
   - `ยังไม่ระบุช่าง`
 - E2E สำหรับ `/jobs` operational summary ที่ตรวจจากข้อมูล API จริง
+- `/customers/[id]` operational summary:
+  - `ที่อยู่บริการ`
+  - `เครื่องแอร์`
+  - `งานทั้งหมด`
+  - `งานที่กำลังดำเนินการ`
+  - `งานยังไม่ระบุช่าง`
 - `/jobs/[id]` evidence summary แบบ read-only
 - E2E สำหรับ `/jobs/[id]` evidence summary
 - E2E สำหรับ `/jobs/[id]` relation หลักแบบ read-only
@@ -64,6 +71,16 @@
 - เพิ่ม read-only visibility หรือ coverage จุดอื่นที่ยังใช้ endpoint ปัจจุบันได้ โดยยังไม่แตะ auth/schema/backend ถ้าไม่มีอนุมัติเพิ่ม
 
 ## สถานะการพิสูจน์ล่าสุด
+- `/customers/[id]` operational summary ผ่านในระดับ compile และ HTML/content smoke:
+  - `pnpm --filter web exec tsc --noEmit --incremental false -p tsconfig.json`
+  - `git diff --check`
+  - `Invoke-RestMethod "http://localhost:4000/customers"`
+  - `Invoke-RestMethod "http://localhost:4000/customers/$($customer.id)"`
+  - `Invoke-WebRequest -UseBasicParsing "http://localhost:3000/customers/$($customer.id)"`
+  - output: selected `customerId = cmo1mp00u0000k5g8kiiu2iz8`
+  - output: customer detail page ได้ `StatusCode 200`
+  - output: detail API ได้ `locations = 2`, `units = 3`, `jobs = 6`, `activeJobs = 1`, `unassignedJobs = 0`
+  - content smoke พบ `ที่อยู่บริการ`, `เครื่องแอร์`, `งานทั้งหมด`, `งานที่กำลังดำเนินการ`, `งานยังไม่ระบุช่าง`
 - technician jobs operational summary ผ่านในระดับ compile, HTML/content smoke และ E2E:
   - `pnpm --filter web exec tsc --noEmit --incremental false -p tsconfig.json`
   - `git diff --check`

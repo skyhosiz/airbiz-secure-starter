@@ -57,6 +57,8 @@ type CustomerDetail = {
   units: AirconUnit[];
 };
 
+const ACTIVE_JOB_STATUSES = ['EN_ROUTE', 'IN_PROGRESS'] as const;
+
 async function getCustomerDetail(id: string): Promise<CustomerDetail | null> {
   const apiUrl = process.env.API_URL ?? 'http://localhost:4000';
   const response = await fetch(`${apiUrl}/customers/${id}`, { cache: 'no-store' });
@@ -80,6 +82,19 @@ function formatDate(value: string) {
   }).format(new Date(value));
 }
 
+function buildCustomerMetrics(customer: CustomerDetail) {
+  const activeJobCount = customer.jobs.filter((job) => ACTIVE_JOB_STATUSES.includes(job.status as (typeof ACTIVE_JOB_STATUSES)[number])).length;
+  const unassignedJobCount = customer.jobs.filter((job) => !job.technician).length;
+
+  return [
+    { title: 'ที่อยู่บริการ', value: customer.locations.length },
+    { title: 'เครื่องแอร์', value: customer.units.length },
+    { title: 'งานทั้งหมด', value: customer.jobs.length },
+    { title: 'งานที่กำลังดำเนินการ', value: activeJobCount },
+    { title: 'งานยังไม่ระบุช่าง', value: unassignedJobCount },
+  ];
+}
+
 export default async function CustomerDetailPage({ params }: CustomerDetailPageProps) {
   const { id } = await params;
   const customer = await getCustomerDetail(id);
@@ -87,6 +102,8 @@ export default async function CustomerDetailPage({ params }: CustomerDetailPageP
   if (!customer) {
     notFound();
   }
+
+  const metrics = buildCustomerMetrics(customer);
 
   return (
     <main className="container">
@@ -111,6 +128,15 @@ export default async function CustomerDetailPage({ params }: CustomerDetailPageP
             <dd style={{ margin: 0 }}>{customer.notes?.trim() ? customer.notes : '-'}</dd>
           </div>
         </dl>
+      </section>
+
+      <section className="grid">
+        {metrics.map((item) => (
+          <div className="card" key={item.title}>
+            <p className="muted">{item.title}</p>
+            <h2>{item.value}</h2>
+          </div>
+        ))}
       </section>
 
       <section className="card">
