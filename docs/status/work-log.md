@@ -1044,3 +1044,30 @@ Notes:
   - ยังไม่ได้ลบหรือ stage `apps/api/tsconfig.tsbuildinfo`
 - next step:
   - ตรวจ `git diff --check`, stage เฉพาะ spec ใหม่และ status docs, แล้ว commit ก้อน dashboard job link coverage
+
+### 2026-04-22
+- งานที่ทำ:
+  - เพิ่ม E2E read-only coverage สำหรับ `/technician/jobs/[technicianId]` job link ไปหน้า technician job detail
+- ไฟล์ที่แก้:
+  - `apps/web/e2e/technician-job-link.spec.ts`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- ผลลัพธ์:
+  - test preflight ผ่าน `GET /jobs/form-options` เพื่อเลือก technician จริง
+  - test ดึง `GET /jobs/technician/:technicianId` เพื่อเลือก job จริงของช่าง
+  - test ดึง `GET /jobs/technician/:technicianId/:jobId` เพื่อยืนยันปลายทาง technician job detail payload จริง
+  - test เปิด `/technician/jobs/:technicianId`, assert link `/technician/jobs/:technicianId/:jobId`, click link และ assert หน้า detail render ข้อมูลหลัก
+  - ไม่ mock SSR fetch และไม่ mutate data
+- หลักฐาน:
+  - คำสั่ง:
+    - `pnpm --filter web exec playwright test e2e/technician-job-link.spec.ts`
+    - `pnpm --filter web test:e2e`
+    - `git diff --check`
+  - output/log:
+    - spec ใหม่ผ่าน `1 passed`
+    - full E2E suite ผ่าน `18 passed`
+    - `git diff --check` exited with code 0
+- สิ่งที่ยังไม่ได้ทำ:
+  - ไม่ได้แตะ backend, schema, auth, styles, config, dependency, UI production code หรือ mutation flow
+- next step:
+  - ตรวจ `git status --short`, stage เฉพาะ spec ใหม่และ status docs, แล้ว commit ก้อน technician job link coverage
