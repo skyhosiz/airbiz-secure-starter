@@ -31,6 +31,7 @@
 - E2E สำหรับ `/jobs/[id]` evidence summary
 - E2E สำหรับ `/jobs/[id]` relation หลักแบบ read-only
 - technician jobs operational summary จาก `GET /jobs/technician/:technicianId`
+- E2E สำหรับ technician jobs operational summary ที่ตรวจจากข้อมูล API จริง
 - technician notes/status/photo upload/photo view flows ในระดับ local/dev-only
 - persistent status docs:
   - `docs/status/current-status.md`
@@ -63,12 +64,14 @@
 - เพิ่ม read-only visibility หรือ coverage จุดอื่นที่ยังใช้ endpoint ปัจจุบันได้ โดยยังไม่แตะ auth/schema/backend ถ้าไม่มีอนุมัติเพิ่ม
 
 ## สถานะการพิสูจน์ล่าสุด
-- technician jobs operational summary ผ่านในระดับ compile และ HTML/content smoke:
+- technician jobs operational summary ผ่านในระดับ compile, HTML/content smoke และ E2E:
   - `pnpm --filter web exec tsc --noEmit --incremental false -p tsconfig.json`
   - `git diff --check`
   - `Invoke-RestMethod "http://localhost:4000/jobs/form-options"`
   - `Invoke-RestMethod "http://localhost:4000/jobs/technician/$($technician.id)"`
   - `Invoke-WebRequest -UseBasicParsing "http://localhost:3000/technician/jobs/$($technician.id)"`
+  - `pnpm --filter web exec playwright test e2e/technician-jobs-summary.spec.ts` ได้ `1 passed`
+  - `pnpm --filter web test:e2e` ได้ `11 passed`
   - output: selected `technicianId = tech-test-001`
   - output: technician page ได้ `StatusCode 200`
   - output: `GET /jobs/technician/tech-test-001` ได้ `total = 12`, `SCHEDULED = 7`, `EN_ROUTE = 3`, `IN_PROGRESS = 2`, `COMPLETED = 0`, `CANCELLED = 0`
