@@ -8,6 +8,7 @@
 - Web UI foundation Phase 2 เสร็จแล้วสำหรับ page header hierarchy บน `/dashboard`, `/jobs`, และ `/customers`.
 - Web UI foundation Phase 3 เสร็จแล้วสำหรับ shared summary cards บน `/dashboard`, `/jobs`, และ `/customers`.
 - Web UI foundation Phase 4 first slice เสร็จแล้วสำหรับ `/jobs` operational table class pattern.
+- Web UI foundation Phase 4 next slice เสร็จแล้วสำหรับ `/technician/jobs/[technicianId]` card/list class pattern.
 - flow หลักฝั่ง customer/jobs/technician มีหลักฐาน local runtime จากงานที่ทำเสร็จก่อนหน้า.
 - ประวัติสถานะถูกแยกไว้ระหว่าง active work log และ archive files:
   - `docs/status/work-log.md`
@@ -23,6 +24,7 @@
 - Technician notes, status, photo upload, และ photo view flows ในรูปแบบ local/dev-only.
 - Web UI foundation spec ที่ `docs/ui/web-ui-foundation.md`.
 - Web UI foundation implementation ถึง Phase 4 first slice.
+- Technician job card/list pattern ใช้ class-based structure เฉพาะหน้า โดยคง link และ fields เดิม.
 - Persistent status docs และ lightweight documentation reference checker.
 - Distributable pre-commit hook source และ installer.
 
@@ -65,5 +67,11 @@
   - active `docs/status/work-log.md` เก็บ template, whole dated sections ล่าสุด 5 sections สำหรับ current UI foundation checkpoint, และ cleanup entry.
   - whole dated sections เก่าถูกเก็บไว้ใน `docs/status/archive/work-log-2026-04-20-to-2026-04-22.md`.
   - `docs/status/current-status.md` ถูกปรับให้เป็น current snapshot แบบกระชับ พร้อม link ไป active และ archived history.
+  - `git diff --check` exited with code 0.
+  - `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/check-doc-references.ps1` returned `Documentation references OK: checked 31 files.`
+- Verification ของ Web UI foundation Phase 4 technician card/list slice:
+  - `pnpm --filter web exec tsc --noEmit --incremental false -p tsconfig.json` exited with code 0.
+  - `Invoke-WebRequest -UseBasicParsing "http://localhost:3000/technician/jobs/tech-test-001"` returned `StatusCode 200`.
+  - `Invoke-WebRequest -UseBasicParsing "http://localhost:3000/jobs"` returned `StatusCode 200`.
   - `git diff --check` exited with code 0.
   - `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/check-doc-references.ps1` returned `Documentation references OK: checked 31 files.`

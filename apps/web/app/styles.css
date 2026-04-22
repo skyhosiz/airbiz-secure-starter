@@ -143,6 +143,36 @@ a { color: inherit; text-decoration: none; }
   color: #b9c5ea;
 }
 
+.technician-job-list {
+  display: grid;
+  gap: 12px;
+}
+
+.technician-job-card {
+  display: grid;
+  gap: 12px;
+}
+
+.technician-job-card__time,
+.technician-job-card__label {
+  color: #b9c5ea;
+}
+
+.technician-job-card__title {
+  margin: 0;
+}
+
+.technician-job-card__details {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  margin: 0;
+}
+
+.technician-job-card__value {
+  margin: 0;
+}
+
 .button {
   display: inline-block;
   padding: 12px 16px;

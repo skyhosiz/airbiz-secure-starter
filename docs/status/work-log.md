@@ -234,3 +234,36 @@
   - ไม่ได้ trim หรือ split UI/governance reference docs เพราะ audit ไม่พบ value ที่ชัดเจน.
 - next step:
   - ทำ future work-log entries ให้กระชับ และ rotate อีกครั้งเฉพาะเมื่อ active log เริ่มใช้งานยาก.
+
+### 2026-04-22
+- งานที่ทำ:
+  - refine `/technician/jobs/[technicianId]` card/list pattern แบบ markup/style-only
+- ไฟล์ที่แก้:
+  - `apps/web/app/technician/jobs/[technicianId]/page.tsx`
+  - `apps/web/app/styles.css`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- ผลลัพธ์:
+  - เปลี่ยน technician job list จาก inline style เป็น class-based structure เฉพาะหน้า
+  - เพิ่ม `technician-job-list`, `technician-job-card`, `technician-job-card__time`, `technician-job-card__title`, `technician-job-card__details`, `technician-job-card__label`, และ `technician-job-card__value`
+  - คง link `/technician/jobs/${technicianId}/${job.id}` และ fields เดิม: `scheduledStart`, `serviceType`, `status`, `customer`, `serviceLocation`, `airconUnit`
+  - ไม่แตะ AppShell, page header, summary pattern, backend, schema, auth, API หรือ endpoint contract
+- หลักฐาน:
+  - คำสั่ง:
+    - `pnpm --filter web exec tsc --noEmit --incremental false -p tsconfig.json`
+    - `Invoke-WebRequest -UseBasicParsing "http://localhost:3000/technician/jobs/tech-test-001"`
+    - `Invoke-WebRequest -UseBasicParsing "http://localhost:3000/jobs"`
+    - `git diff --check`
+    - `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/check-doc-references.ps1`
+  - output/log:
+    - TypeScript exited with code 0
+    - `/technician/jobs/tech-test-001` ได้ `StatusCode 200`
+    - `/jobs` ได้ `StatusCode 200`
+    - `git diff --check` exited with code 0
+    - docs reference checker ได้ `Documentation references OK: checked 31 files.`
+- สิ่งที่ยังไม่ได้ทำ:
+  - ไม่ได้ refactor `/customers` table
+  - ไม่ได้เปลี่ยน AppShell/page header/summary pattern ของ technician page
+  - ไม่ได้รัน E2E เพราะก้อนนี้เป็น markup/style-only และไม่เปลี่ยน behavior ที่ existing E2E cover
+- next step:
+  - ถ้าจะทำ Phase 4 ต่อ ให้ audit `/customers` table pattern เป็นก้อนแยกก่อน implement

@@ -110,31 +110,31 @@ export default async function TechnicianJobsPage({ params }: TechnicianJobsPageP
           <p className="muted">เมื่อมีงานที่มอบหมายให้ช่างคนนี้ รายการจะแสดงที่หน้านี้</p>
         </section>
       ) : (
-        <section style={{ display: 'grid', gap: '12px' }}>
+        <section className="technician-job-list">
           {jobs.map((job) => (
-            <article key={job.id} className="card">
-              <div className="muted">{formatDate(job.scheduledStart)}</div>
-              <h2 style={{ marginBottom: '8px' }}>
+            <article key={job.id} className="card technician-job-card">
+              <div className="technician-job-card__time">{formatDate(job.scheduledStart)}</div>
+              <h2 className="technician-job-card__title">
                 <Link href={`/technician/jobs/${technicianId}/${job.id}`} style={{ textDecoration: 'underline' }}>
                   {job.serviceType}
                 </Link>
               </h2>
-              <dl className="grid">
+              <dl className="technician-job-card__details">
                 <div>
-                  <dt className="muted">สถานะ</dt>
-                  <dd style={{ margin: 0 }}>{job.status}</dd>
+                  <dt className="technician-job-card__label">สถานะ</dt>
+                  <dd className="technician-job-card__value">{job.status}</dd>
                 </div>
                 <div>
-                  <dt className="muted">ลูกค้า</dt>
-                  <dd style={{ margin: 0 }}>{job.customer.fullName}</dd>
+                  <dt className="technician-job-card__label">ลูกค้า</dt>
+                  <dd className="technician-job-card__value">{job.customer.fullName}</dd>
                 </div>
                 <div>
-                  <dt className="muted">ที่อยู่บริการ</dt>
-                  <dd style={{ margin: 0 }}>{job.serviceLocation.label}</dd>
+                  <dt className="technician-job-card__label">ที่อยู่บริการ</dt>
+                  <dd className="technician-job-card__value">{job.serviceLocation.label}</dd>
                 </div>
                 <div>
-                  <dt className="muted">เครื่องแอร์</dt>
-                  <dd style={{ margin: 0 }}>{formatAirconUnit(job.airconUnit)}</dd>
+                  <dt className="technician-job-card__label">เครื่องแอร์</dt>
+                  <dd className="technician-job-card__value">{formatAirconUnit(job.airconUnit)}</dd>
                 </div>
               </dl>
             </article>
