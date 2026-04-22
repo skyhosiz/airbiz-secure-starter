@@ -992,3 +992,28 @@ Notes:
   - ไม่ได้แตะ backend, schema, auth, styles, config, dependency หรือ mutation flow
 - next step:
   - เพิ่ม E2E read-only สำหรับ `/jobs` technician link ถ้าต้องการปิด regression risk จุด navigation นี้
+
+### 2026-04-22 08:15
+- งานที่ทำ:
+  - เพิ่ม E2E read-only coverage สำหรับ `/jobs` technician link ไปหน้า technician jobs
+- ไฟล์ที่แก้:
+  - `apps/web/e2e/jobs-technician-link.spec.ts`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- ผลลัพธ์:
+  - test preflight ผ่าน `GET /jobs` เพื่อเลือก job ที่มี technician จริง
+  - test ดึง `GET /jobs/technician/:technicianId` เพื่อยืนยันปลายทาง technician jobs payload จริง
+  - test เปิด `/jobs`, assert link `/technician/jobs/:technicianId`, click link และ assert หน้า `/technician/jobs/:technicianId` render ข้อมูลหลัก
+  - ไม่ mock SSR fetch และไม่ mutate data
+- หลักฐาน:
+  - คำสั่ง:
+    - `pnpm --filter web exec playwright test e2e/jobs-technician-link.spec.ts`
+    - `pnpm --filter web test:e2e`
+  - output/log:
+    - spec ใหม่ผ่าน `1 passed`
+    - full E2E suite ผ่าน `16 passed`
+- สิ่งที่ยังไม่ได้ทำ:
+  - ไม่ได้แตะ backend, schema, auth, styles, config, dependency หรือ mutation flow
+  - ยังไม่ได้เพิ่ม E2E เฉพาะจุด navigation อื่นที่อาจมีในระบบ
+- next step:
+  - เลือก read-only navigation หรือ operational coverage จุดถัดไปที่ใช้ endpoint ปัจจุบันได้จริง
