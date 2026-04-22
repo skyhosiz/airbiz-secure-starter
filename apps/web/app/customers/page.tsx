@@ -40,8 +40,20 @@ function formatServiceLocationArea(location: ServiceLocation) {
   return [location.district, location.province, location.postalCode].filter(Boolean).join(' ') || '-';
 }
 
+function buildCustomerMetrics(customers: Customer[]) {
+  const serviceLocationCount = customers.reduce((total, customer) => total + customer.locations.length, 0);
+  const customersWithoutServiceLocation = customers.filter((customer) => customer.locations.length === 0).length;
+
+  return [
+    { title: 'ลูกค้าทั้งหมด', value: customers.length },
+    { title: 'ที่อยู่บริการทั้งหมด', value: serviceLocationCount },
+    { title: 'ลูกค้ายังไม่มีที่อยู่บริการ', value: customersWithoutServiceLocation },
+  ];
+}
+
 export default async function CustomersPage() {
   const customers = await getCustomers();
+  const metrics = buildCustomerMetrics(customers);
 
   return (
     <main className="container">
@@ -49,6 +61,15 @@ export default async function CustomersPage() {
       <section className="card">
         <h1>ลูกค้า</h1>
         <p className="muted">รายชื่อลูกค้าจากระบบจริง</p>
+      </section>
+
+      <section className="grid">
+        {metrics.map((item) => (
+          <div className="card" key={item.title}>
+            <p className="muted">{item.title}</p>
+            <h2>{item.value}</h2>
+          </div>
+        ))}
       </section>
 
       <CreateCustomerForm />

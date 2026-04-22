@@ -5,6 +5,7 @@
 ## สถานะล่าสุด
 - ระบบหลักฝั่ง customer/jobs/technician เดินได้ในระดับ local runtime ตามหลักฐานก่อนหน้า
 - `/dashboard` มี metrics แบบ read-only และมี section `งานที่ยังไม่ระบุช่าง` จาก `GET /jobs`
+- `/customers` มี operational summary แบบ read-only จาก `GET /customers`
 - `/jobs` มี operational summary แบบ read-only จาก `GET /jobs`
 - `/customers/[id]` มี operational summary แบบ read-only จาก `GET /customers/:id`
 - `/jobs/[id]` มี evidence summary และ E2E สำหรับ relation หลักของหน้า detail
@@ -19,6 +20,10 @@
 - Dashboard section `งานที่กำลังดำเนินการ` จาก `EN_ROUTE + IN_PROGRESS`
 - Dashboard section `งานที่ยังไม่ระบุช่าง` จาก job ที่ไม่มี `technician`
 - E2E สำหรับ dashboard metrics ที่ตรวจจากข้อมูล API จริง
+- `/customers` operational summary:
+  - `ลูกค้าทั้งหมด`
+  - `ที่อยู่บริการทั้งหมด`
+  - `ลูกค้ายังไม่มีที่อยู่บริการ`
 - `/jobs` operational summary:
   - `งานทั้งหมด`
   - `SCHEDULED`
@@ -72,6 +77,14 @@
 - เพิ่ม read-only visibility หรือ coverage จุดอื่นที่ยังใช้ endpoint ปัจจุบันได้ โดยยังไม่แตะ auth/schema/backend ถ้าไม่มีอนุมัติเพิ่ม
 
 ## สถานะการพิสูจน์ล่าสุด
+- `/customers` operational summary ผ่านในระดับ compile และ HTML/content smoke:
+  - `pnpm --filter web exec tsc --noEmit --incremental false -p tsconfig.json`
+  - `git diff --check`
+  - `Invoke-RestMethod "http://localhost:4000/customers"`
+  - `Invoke-WebRequest -UseBasicParsing "http://localhost:3000/customers"`
+  - output: `/customers` ได้ `StatusCode 200`
+  - output: `GET /customers` ได้ `customers = 5`, `serviceLocations = 3`, `customersWithoutServiceLocation = 3`
+  - content smoke พบ `ลูกค้าทั้งหมด`, `ที่อยู่บริการทั้งหมด`, `ลูกค้ายังไม่มีที่อยู่บริการ`
 - `/customers/[id]` operational summary ผ่านในระดับ compile, HTML/content smoke และ E2E:
   - `pnpm --filter web exec tsc --noEmit --incremental false -p tsconfig.json`
   - `git diff --check`

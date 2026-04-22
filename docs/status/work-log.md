@@ -797,3 +797,32 @@ Notes:
   - ไม่ได้เพิ่ม mock/fixture server สำหรับ SSR
 - next step:
   - เลือก read-only visibility หรือ coverage จุดถัดไปที่ verify ได้จริงจาก endpoint ปัจจุบัน
+
+### 2026-04-22 07:12
+- งานที่ทำ:
+  - เพิ่ม operational summary แบบ read-only บนหน้า `/customers`
+- ไฟล์ที่แก้:
+  - `apps/web/app/customers/page.tsx`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- ผลลัพธ์:
+  - customer list แสดง summary จาก `GET /customers`
+  - แสดง metric `ลูกค้าทั้งหมด`, `ที่อยู่บริการทั้งหมด`, และ `ลูกค้ายังไม่มีที่อยู่บริการ`
+  - ไม่แตะ backend, schema, auth, styles, dependency, endpoint หรือ mutation behavior เดิม
+- หลักฐาน:
+  - คำสั่ง:
+    - `pnpm --filter web exec tsc --noEmit --incremental false -p tsconfig.json`
+    - `git diff --check`
+    - `Invoke-RestMethod "http://localhost:4000/customers"`
+    - `Invoke-WebRequest -UseBasicParsing "http://localhost:3000/customers"`
+  - output/log:
+    - TypeScript compile exited with code 0
+    - `git diff --check` exited with code 0
+    - `/customers` ได้ `StatusCode 200`
+    - `GET /customers` ได้ `customers = 5`, `serviceLocations = 3`, `customersWithoutServiceLocation = 3`
+    - HTML/content smoke พบข้อความ metric ครบ
+- สิ่งที่ยังไม่ได้ทำ:
+  - ไม่ได้เพิ่ม E2E เฉพาะ customer list summary
+  - ไม่ได้เพิ่ม filtering, sorting หรือ customer analytics ขั้นสูง
+- next step:
+  - เพิ่ม E2E read-only สำหรับ customer list summary ถ้าต้องการปิด regression risk ของหน้านี้
