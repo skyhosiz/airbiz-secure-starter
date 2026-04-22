@@ -16,6 +16,7 @@
 - `/customers/[id]` มี link จากรายการงานของลูกค้าไปยัง `/jobs/[jobId]` พร้อม E2E coverage
 - `/jobs/[id]` มี evidence summary และ E2E สำหรับ relation หลักของหน้า detail
 - technician flow มี jobs summary, notes, status, photo upload/view แบบ dev-only และ completion evidence summary
+- มี UI foundation spec สำหรับ web app ที่ `docs/ui/web-ui-foundation.md`
 - policy/docs ถูก partition เป็น module ใต้ `docs/agent/` แล้ว
 - มี docs reference checker ที่ `scripts/check-doc-references.ps1`
 - pre-commit hook มีทั้ง source ที่ `hooks/pre-commit` และ install script ที่ `scripts/install-hooks.sh`
@@ -61,6 +62,7 @@
 - technician jobs operational summary จาก `GET /jobs/technician/:technicianId`
 - E2E สำหรับ technician jobs operational summary ที่ตรวจจากข้อมูล API จริง
 - technician notes/status/photo upload/photo view flows ในระดับ local/dev-only
+- Web UI foundation spec สำหรับ shared layout, hierarchy, summary cards, table/list/card patterns, CTA hierarchy, state patterns และ mobile guideline
 - persistent status docs:
   - `docs/status/current-status.md`
   - `docs/status/work-log.md`
@@ -89,9 +91,14 @@
 - pre-commit enforcement ยังพึ่ง manual install ต่อเครื่อง
 
 ## ขั้นถัดไปที่ปลอดภัยที่สุด
-- เพิ่ม read-only visibility หรือ coverage จุดอื่นที่ยังใช้ endpoint ปัจจุบันได้ โดยยังไม่แตะ auth/schema/backend ถ้าไม่มีอนุมัติเพิ่ม
+- ใช้ `docs/ui/web-ui-foundation.md` เป็น baseline แล้วเลือก UI refactor ก้อนเล็กหนึ่งก้อน โดยยังไม่แตะ auth/schema/backend ถ้าไม่มีอนุมัติเพิ่ม
 
 ## สถานะการพิสูจน์ล่าสุด
+- Web UI foundation spec เป็น document-only:
+  - เพิ่ม `docs/ui/web-ui-foundation.md`
+  - อัปเดต `docs/status/current-status.md`
+  - append `docs/status/work-log.md`
+  - ไม่แตะ production code, CSS refactor, component refactor หรือ E2E suite
 - `/technician/jobs/[technicianId]` job detail link มี E2E read-only coverage แล้ว:
   - `pnpm --filter web exec playwright test e2e/technician-job-link.spec.ts` ได้ `1 passed`
   - `pnpm --filter web test:e2e` ได้ `18 passed`

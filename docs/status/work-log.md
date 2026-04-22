@@ -1071,3 +1071,28 @@ Notes:
   - ไม่ได้แตะ backend, schema, auth, styles, config, dependency, UI production code หรือ mutation flow
 - next step:
   - ตรวจ `git status --short`, stage เฉพาะ spec ใหม่และ status docs, แล้ว commit ก้อน technician job link coverage
+
+### 2026-04-22
+- งานที่ทำ:
+  - เพิ่ม Web UI foundation spec แบบ document-only
+- ไฟล์ที่แก้:
+  - `docs/ui/web-ui-foundation.md`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- ผลลัพธ์:
+  - มี baseline สำหรับ UI/UX refactor รอบถัดไป
+  - spec ครอบคลุม shared app shell, nav, page container, page header hierarchy, summary cards, table/list/card patterns, spacing density, CTA hierarchy, empty/error/degraded states และ mobile guideline
+  - ระบุ design principles, explicit non-goals, page mapping และ implementation sequencing
+  - ระบุชัดว่าห้ามอ้าง field/data ใหม่ที่ยังไม่มีในระบบ
+  - ไม่แตะ production code, CSS refactor, component refactor หรือ E2E suite
+- หลักฐาน:
+  - ไฟล์:
+    - `docs/ui/web-ui-foundation.md`
+    - `docs/status/current-status.md`
+    - `docs/status/work-log.md`
+- สิ่งที่ยังไม่ได้ทำ:
+  - ยังไม่ได้ implement UI refactor
+  - ยังไม่ได้แก้ shared component, CSS หรือ production page
+  - ยังไม่ได้เพิ่มหรือแก้ E2E suite
+- next step:
+  - ตรวจ `git diff --check` และเลือก UI refactor เฟสแรกจาก foundation spec ในก้อนถัดไป
