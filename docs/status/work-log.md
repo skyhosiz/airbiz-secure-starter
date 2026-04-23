@@ -326,3 +326,35 @@
   - ไม่ได้รัน E2E suite
 - next step:
   - ถ้าต้องพิสูจน์ degraded path โดยตรง ให้ตกลงวิธีจำลอง failure เฉพาะ auxiliary endpoint แยกก่อน implement/verify
+
+### 2026-04-23 19:01
+- Work completed:
+  - Add a degraded state for `/jobs` when `GET /jobs` fails
+- Files changed:
+  - `apps/web/app/jobs/page.tsx`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- Result:
+  - `/jobs` now renders a single degraded-state card when `GET /jobs` is unavailable
+  - `/jobs` does not render summary metrics, the jobs table, or `CreateJobForm` when jobs data is unavailable
+  - raw backend error payloads are not exposed
+  - the existing `GET /jobs/form-options` degraded state still applies only when jobs data loads successfully
+- Evidence:
+  - Commands:
+    - `pnpm --filter web exec tsc --noEmit --incremental false -p tsconfig.json`
+    - `Invoke-WebRequest -UseBasicParsing "http://localhost:3000/jobs"`
+    - `Invoke-RestMethod "http://localhost:4000/jobs" | ConvertTo-Json -Depth 4`
+    - `git diff --check`
+    - `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/check-doc-references.ps1`
+    - `git status --short`
+  - Output/log:
+    - TypeScript exited with code 0
+    - `/jobs` returned `StatusCode 200` in the normal path
+    - `GET /jobs` API preflight returned real job data
+    - `git diff --check` exited with code 0
+    - docs reference checker must be rerun after the status-doc update
+- Not done:
+  - the degraded path for `GET /jobs` is implemented-only and has not been directly verified
+  - E2E was not run
+- Next step:
+  - if direct proof is needed, agree on a clean way to simulate `GET /jobs` failure without broadening this slice

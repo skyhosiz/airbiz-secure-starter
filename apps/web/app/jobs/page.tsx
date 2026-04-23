@@ -59,12 +59,12 @@ type Job = {
 
 const JOB_STATUSES = ['SCHEDULED', 'EN_ROUTE', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED'] as const;
 
-async function getJobs(): Promise<Job[]> {
+async function getJobs(): Promise<Job[] | null> {
   const apiUrl = process.env.API_URL ?? 'http://localhost:4000';
   const response = await fetch(`${apiUrl}/jobs`, { cache: 'no-store' });
 
   if (!response.ok) {
-    throw new Error('โหลดรายการงานไม่สำเร็จ');
+    return null;
   }
 
   return response.json();
@@ -112,15 +112,18 @@ function buildJobMetrics(jobs: Job[]) {
 
 export default async function JobsPage() {
   const jobs = await getJobs();
+  const isJobsUnavailable = !jobs;
   let formOptions: JobFormOptions | null = null;
 
-  try {
-    formOptions = await getJobFormOptions();
-  } catch {
-    formOptions = null;
+  if (!isJobsUnavailable) {
+    try {
+      formOptions = await getJobFormOptions();
+    } catch {
+      formOptions = null;
+    }
   }
 
-  const metrics = buildJobMetrics(jobs);
+  const metrics = jobs ? buildJobMetrics(jobs) : [];
 
   return (
     <AppShell>
@@ -135,71 +138,80 @@ export default async function JobsPage() {
         </div>
       </section>
 
-      <SummaryCards items={metrics} />
-
-      {formOptions ? (
-        <CreateJobForm options={formOptions} />
-      ) : (
+      {isJobsUnavailable ? (
         <section className="card">
-          <h2>ยังสร้างงานใหม่ไม่ได้ชั่วคราว</h2>
-          <p className="muted">ข้อมูลรายการงานยังแสดงได้ตามปกติ แต่ข้อมูลสำหรับฟอร์มสร้างงานยังไม่พร้อม</p>
-        </section>
-      )}
-
-      {jobs.length === 0 ? (
-        <section className="card">
-          <h2>ยังไม่มีงาน</h2>
-          <p className="muted">เมื่องานถูกเพิ่มจาก API รายการจะแสดงที่นี่</p>
+          <h2>ข้อมูลงานใช้งานไม่ได้ชั่วคราว</h2>
+          <p className="muted">หน้าตอนนี้ยังแสดงรายการงานไม่ได้ โปรดลองใหม่อีกครั้งเมื่อข้อมูลพร้อม</p>
         </section>
       ) : (
-        <section className="card jobs-table-card">
-          <table className="jobs-table">
-            <thead>
-              <tr>
-                <th className="jobs-table__header">สถานะ</th>
-                <th className="jobs-table__header">ประเภทงาน</th>
-                <th className="jobs-table__header">เวลานัด</th>
-                <th className="jobs-table__header">ลูกค้า</th>
-                <th className="jobs-table__header">ช่าง</th>
-                <th className="jobs-table__header">เปลี่ยนสถานะ</th>
-              </tr>
-            </thead>
-            <tbody>
-              {jobs.map((job) => (
-                <tr key={job.id}>
-                  <td className="jobs-table__cell">{job.status}</td>
-                  <td className="jobs-table__cell">
-                    <Link href={`/jobs/${job.id}`} style={{ textDecoration: 'underline' }}>
-                      {job.serviceType}
-                    </Link>
-                  </td>
-                  <td className="jobs-table__cell">{formatDate(job.scheduledStart)}</td>
-                  <td className="jobs-table__cell">
-                    <div>
-                      <Link href={`/customers/${job.customerId}`} style={{ textDecoration: 'underline' }}>
-                        {job.customer.fullName}
-                      </Link>
-                    </div>
-                    <div className="jobs-table__secondary">{job.serviceLocation.label}</div>
-                    <div className="jobs-table__secondary">เครื่องแอร์: {formatAirconUnit(job.airconUnit)}</div>
-                  </td>
-                  <td className="jobs-table__cell">
-                    {job.technician && job.technicianId ? (
-                      <Link href={`/technician/jobs/${job.technicianId}`} style={{ textDecoration: 'underline' }}>
-                        {job.technician.fullName}
-                      </Link>
-                    ) : (
-                      'ยังไม่ระบุช่าง'
-                    )}
-                  </td>
-                  <td className="jobs-table__cell">
-                    <UpdateJobStatusForm jobId={job.id} currentStatus={job.status} />
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </section>
+        <>
+          <SummaryCards items={metrics} />
+
+          {formOptions ? (
+            <CreateJobForm options={formOptions} />
+          ) : (
+            <section className="card">
+              <h2>ยังสร้างงานใหม่ไม่ได้ชั่วคราว</h2>
+              <p className="muted">ข้อมูลรายการงานยังแสดงได้ตามปกติ แต่ข้อมูลสำหรับฟอร์มสร้างงานยังไม่พร้อม</p>
+            </section>
+          )}
+
+          {jobs.length === 0 ? (
+            <section className="card">
+              <h2>ยังไม่มีงาน</h2>
+              <p className="muted">เมื่องานถูกเพิ่มจาก API รายการจะแสดงที่นี่</p>
+            </section>
+          ) : (
+            <section className="card jobs-table-card">
+              <table className="jobs-table">
+                <thead>
+                  <tr>
+                    <th className="jobs-table__header">สถานะ</th>
+                    <th className="jobs-table__header">ประเภทงาน</th>
+                    <th className="jobs-table__header">เวลานัด</th>
+                    <th className="jobs-table__header">ลูกค้า</th>
+                    <th className="jobs-table__header">ช่าง</th>
+                    <th className="jobs-table__header">เปลี่ยนสถานะ</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {jobs.map((job) => (
+                    <tr key={job.id}>
+                      <td className="jobs-table__cell">{job.status}</td>
+                      <td className="jobs-table__cell">
+                        <Link href={`/jobs/${job.id}`} style={{ textDecoration: 'underline' }}>
+                          {job.serviceType}
+                        </Link>
+                      </td>
+                      <td className="jobs-table__cell">{formatDate(job.scheduledStart)}</td>
+                      <td className="jobs-table__cell">
+                        <div>
+                          <Link href={`/customers/${job.customerId}`} style={{ textDecoration: 'underline' }}>
+                            {job.customer.fullName}
+                          </Link>
+                        </div>
+                        <div className="jobs-table__secondary">{job.serviceLocation.label}</div>
+                        <div className="jobs-table__secondary">เครื่องแอร์: {formatAirconUnit(job.airconUnit)}</div>
+                      </td>
+                      <td className="jobs-table__cell">
+                        {job.technician && job.technicianId ? (
+                          <Link href={`/technician/jobs/${job.technicianId}`} style={{ textDecoration: 'underline' }}>
+                            {job.technician.fullName}
+                          </Link>
+                        ) : (
+                          'ยังไม่ระบุช่าง'
+                        )}
+                      </td>
+                      <td className="jobs-table__cell">
+                        <UpdateJobStatusForm jobId={job.id} currentStatus={job.status} />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </section>
+          )}
+        </>
       )}
     </AppShell>
   );
