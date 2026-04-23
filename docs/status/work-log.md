@@ -358,3 +358,35 @@
   - E2E was not run
 - Next step:
   - if direct proof is needed, agree on a clean way to simulate `GET /jobs` failure without broadening this slice
+
+### 2026-04-23 19:10
+- Work completed:
+  - Add a degraded state for `/jobs/[id]` when `GET /jobs/:id` fails with a non-404 error
+- Files changed:
+  - `apps/web/app/jobs/[id]/page.tsx`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- Result:
+  - `/jobs/[id]` keeps `404 -> notFound()` unchanged
+  - `/jobs/[id]` now renders a single degraded-state card when job detail data is temporarily unavailable
+  - `/jobs/[id]` does not render partial job detail content or evidence/read-only sections when `GET /jobs/:id` fails with a non-404 error
+  - raw backend error payloads are not exposed
+- Evidence:
+  - Commands:
+    - `pnpm --filter web exec tsc --noEmit --incremental false -p tsconfig.json`
+    - `Invoke-RestMethod "http://localhost:4000/jobs" | Select-Object -First 1`
+    - `Invoke-WebRequest -UseBasicParsing ("http://localhost:3000/jobs/{0}" -f $job.id)`
+    - `git diff --check`
+    - `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/check-doc-references.ps1`
+    - `git status --short`
+  - Output/log:
+    - TypeScript exited with code 0
+    - API preflight returned a real job id
+    - `/jobs/[id]` returned `StatusCode 200` in the normal path
+    - `git diff --check` exited with code 0
+    - docs reference checker must be rerun after the status-doc update
+- Not done:
+  - the degraded path for `GET /jobs/:id` is implemented-only and has not been directly verified
+  - E2E was not run
+- Next step:
+  - if direct proof is needed, agree on a clean way to simulate only `GET /jobs/:id` failure without broadening this slice

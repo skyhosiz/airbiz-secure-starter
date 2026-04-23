@@ -35,7 +35,7 @@ type JobDetail = {
   };
 };
 
-async function getJobDetail(id: string): Promise<JobDetail | null> {
+async function getJobDetail(id: string): Promise<JobDetail | null | 'unavailable'> {
   const apiUrl = process.env.API_URL ?? 'http://localhost:4000';
   const response = await fetch(`${apiUrl}/jobs/${id}`, { cache: 'no-store' });
 
@@ -44,7 +44,7 @@ async function getJobDetail(id: string): Promise<JobDetail | null> {
   }
 
   if (!response.ok) {
-    throw new Error('โหลดข้อมูลงานไม่สำเร็จ');
+    return 'unavailable';
   }
 
   return response.json();
@@ -73,6 +73,21 @@ export default async function JobDetailPage({ params }: JobDetailPageProps) {
 
   if (!job) {
     notFound();
+  }
+
+  if (job === 'unavailable') {
+    return (
+      <main className="container">
+        <Nav />
+        <section className="card">
+          <Link href="/jobs" className="muted">
+            กลับไปหน้างาน
+          </Link>
+          <h1>ข้อมูลงานนี้ใช้งานไม่ได้ชั่วคราว</h1>
+          <p className="muted">หน้าตอนนี้ยังแสดงรายละเอียดงานไม่ได้ โปรดลองใหม่อีกครั้งเมื่อข้อมูลพร้อม</p>
+        </section>
+      </main>
+    );
   }
 
   const hasTechnicianNotes = Boolean(job.technicianNotes?.trim());
