@@ -422,3 +422,35 @@
   - E2E was not run
 - Next step:
   - if direct proof is needed, agree on a clean way to simulate only `GET /jobs/technician/:technicianId` failure without broadening this slice
+
+### 2026-04-23 19:23
+- Work completed:
+  - Add a degraded state for `/technician/jobs/[technicianId]/[jobId]` when `GET /jobs/technician/:technicianId/:jobId` fails with a non-404 error
+- Files changed:
+  - `apps/web/app/technician/jobs/[technicianId]/[jobId]/page.tsx`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- Result:
+  - `/technician/jobs/[technicianId]/[jobId]` keeps `404 -> notFound()` unchanged
+  - `/technician/jobs/[technicianId]/[jobId]` now renders a single degraded-state card when technician job detail data is temporarily unavailable
+  - `/technician/jobs/[technicianId]/[jobId]` does not render detail content, status form, notes form, photo upload, photo list, or evidence/checklist sections when `GET /jobs/technician/:technicianId/:jobId` fails with a non-404 error
+  - raw backend error payloads are not exposed
+- Evidence:
+  - Commands:
+    - `pnpm --filter web exec tsc --noEmit --incremental false -p tsconfig.json`
+    - `Invoke-RestMethod "http://localhost:4000/jobs" | Select-Object -First 1`
+    - `Invoke-WebRequest -UseBasicParsing "http://localhost:3000/technician/jobs/tech-test-001/cmo4wgljr0001k5mst49bzdbl"`
+    - `git diff --check`
+    - `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/check-doc-references.ps1`
+    - `git status --short`
+  - Output/log:
+    - TypeScript exited with code 0
+    - API preflight returned real job and technician ids, but the first selected pair from `GET /jobs` was not valid for the technician detail endpoint
+    - `http://localhost:3000/technician/jobs/tech-test-001/cmo4wgljr0001k5mst49bzdbl` returned `StatusCode 200` in the normal path
+    - `git diff --check` exited with code 0
+    - docs reference checker must be rerun after the status-doc update
+- Not done:
+  - the degraded path for `GET /jobs/technician/:technicianId/:jobId` is implemented-only and has not been directly verified
+  - E2E was not run
+- Next step:
+  - if direct proof is needed, agree on a clean way to simulate only `GET /jobs/technician/:technicianId/:jobId` failure without broadening this slice

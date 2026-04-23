@@ -43,7 +43,10 @@ type TechnicianJobDetail = {
   }>;
 };
 
-async function getTechnicianJobDetail(technicianId: string, jobId: string): Promise<TechnicianJobDetail | null> {
+async function getTechnicianJobDetail(
+  technicianId: string,
+  jobId: string,
+): Promise<TechnicianJobDetail | null | 'unavailable'> {
   const apiUrl = process.env.API_URL ?? 'http://localhost:4000';
   const response = await fetch(`${apiUrl}/jobs/technician/${technicianId}/${jobId}`, { cache: 'no-store' });
 
@@ -52,7 +55,7 @@ async function getTechnicianJobDetail(technicianId: string, jobId: string): Prom
   }
 
   if (!response.ok) {
-    throw new Error('โหลดรายละเอียดงานของช่างไม่สำเร็จ');
+    return 'unavailable';
   }
 
   return response.json();
@@ -81,6 +84,21 @@ export default async function TechnicianJobDetailPage({ params }: TechnicianJobD
 
   if (!job) {
     notFound();
+  }
+
+  if (job === 'unavailable') {
+    return (
+      <main className="container">
+        <Nav />
+        <section className="card">
+          <Link href={`/technician/jobs/${technicianId}`} className="muted">
+            กลับไปหน้างานของช่าง
+          </Link>
+          <h1>ข้อมูลงานนี้ใช้งานไม่ได้ชั่วคราว</h1>
+          <p className="muted">หน้าตอนนี้ยังแสดงรายละเอียดงานนี้ไม่ได้ โปรดลองใหม่อีกครั้งเมื่อข้อมูลพร้อม</p>
+        </section>
+      </main>
+    );
   }
 
   const photos = job.photos ?? [];
@@ -142,9 +160,7 @@ export default async function TechnicianJobDetailPage({ params }: TechnicianJobD
 
       <section className="card">
         <h2>รายการตรวจงาน (ยังไม่บันทึก)</h2>
-        <p className="muted">
-          ใช้เป็นตัวช่วยตรวจงานหน้างานเท่านั้น ระบบยังไม่บันทึกรายการนี้
-        </p>
+        <p className="muted">ใช้เป็นตัวช่วยตรวจงานหน้างานเท่านั้น ระบบยังไม่บันทึกรายการนี้</p>
         <ul style={{ marginBottom: 0, paddingLeft: '20px' }}>
           <li>ตรวจสภาพพื้นที่และแจ้งลูกค้าก่อนเริ่มงาน</li>
           <li>ตรวจไฟเข้าเครื่องและอุปกรณ์ควบคุม</li>
