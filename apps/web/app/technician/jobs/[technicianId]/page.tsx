@@ -33,7 +33,7 @@ type TechnicianJob = {
 
 const JOB_STATUSES = ['SCHEDULED', 'EN_ROUTE', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED'] as const;
 
-async function getTechnicianJobs(technicianId: string): Promise<TechnicianJob[] | null> {
+async function getTechnicianJobs(technicianId: string): Promise<TechnicianJob[] | null | 'unavailable'> {
   const apiUrl = process.env.API_URL ?? 'http://localhost:4000';
   const response = await fetch(`${apiUrl}/jobs/technician/${technicianId}`, { cache: 'no-store' });
 
@@ -42,7 +42,7 @@ async function getTechnicianJobs(technicianId: string): Promise<TechnicianJob[] 
   }
 
   if (!response.ok) {
-    throw new Error('โหลดรายการงานของช่างไม่สำเร็จ');
+    return 'unavailable';
   }
 
   return response.json();
@@ -82,6 +82,21 @@ export default async function TechnicianJobsPage({ params }: TechnicianJobsPageP
 
   if (!jobs) {
     notFound();
+  }
+
+  if (jobs === 'unavailable') {
+    return (
+      <main className="container">
+        <Nav />
+        <section className="card">
+          <Link href="/jobs" className="muted">
+            กลับไปหน้างาน
+          </Link>
+          <h1>ข้อมูลงานของช่างใช้งานไม่ได้ชั่วคราว</h1>
+          <p className="muted">หน้าตอนนี้ยังแสดงรายการงานของช่างคนนี้ไม่ได้ โปรดลองใหม่อีกครั้งเมื่อข้อมูลพร้อม</p>
+        </section>
+      </main>
+    );
   }
 
   const technicianName = jobs[0]?.technician.fullName ?? 'ช่าง';
