@@ -61,13 +61,17 @@ const JOB_STATUSES = ['SCHEDULED', 'EN_ROUTE', 'IN_PROGRESS', 'COMPLETED', 'CANC
 
 async function getJobs(): Promise<Job[] | null> {
   const apiUrl = process.env.API_URL ?? 'http://localhost:4000';
-  const response = await fetch(`${apiUrl}/jobs`, { cache: 'no-store' });
+  try {
+    const response = await fetch(`${apiUrl}/jobs`, { cache: 'no-store' });
 
-  if (!response.ok) {
+    if (!response.ok) {
+      return null;
+    }
+
+    return response.json();
+  } catch {
     return null;
   }
-
-  return response.json();
 }
 
 async function getJobFormOptions(): Promise<JobFormOptions> {

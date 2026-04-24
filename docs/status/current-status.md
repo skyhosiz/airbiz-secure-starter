@@ -1,63 +1,56 @@
 # Current Project Status
 
-Updated: 2026-04-23
+Updated: 2026-04-25
 
 ## Current Checkpoint
 - Latest verified checkpoint before this slice: `c62b3db23c9309fbbfc49b6ff58304b36374a9c3` (`Add jobs form degraded state`).
-- Web UI foundation Phase 5 next slice is implemented for `/jobs` degraded state when `GET /jobs` fails.
-- Web UI foundation Phase 5 next slice is implemented for `/jobs/[id]` degraded state when `GET /jobs/:id` fails with a non-404 error.
-- Web UI foundation Phase 5 next slice is implemented for `/technician/jobs/[technicianId]` degraded state when `GET /jobs/technician/:technicianId` fails with a non-404 error.
-- Web UI foundation Phase 5 next slice is implemented for `/technician/jobs/[technicianId]/[jobId]` degraded state when `GET /jobs/technician/:technicianId/:jobId` fails with a non-404 error.
+- The four primary SSR degraded routes now map both non-OK HTTP responses and `fetch()` network failures into the existing degraded-state UI path.
+- `/jobs` still keeps `/jobs/form-options` as implemented-only degraded behavior outside this slice.
+- `404 -> notFound()` remains unchanged for `/jobs/[id]`, `/technician/jobs/[technicianId]`, and `/technician/jobs/[technicianId]/[jobId]`.
 
 ## Completed Work
 - `/jobs` keeps the existing degraded state for `GET /jobs/form-options` only when jobs data loads successfully.
 - `/jobs` now renders a single honest degraded-state card when `GET /jobs` fails.
 - When `GET /jobs` fails, `/jobs` does not render summary metrics, the jobs table, or `CreateJobForm`.
 - Raw backend error payloads are not exposed in the `/jobs` degraded UI.
+- `/jobs` now maps primary SSR `fetch()` throw / unreachable API failures to the same degraded-state path instead of crashing the route.
 - `/jobs/[id]` keeps `404 -> notFound()` unchanged.
 - `/jobs/[id]` now renders a single honest degraded-state card when `GET /jobs/:id` fails with a non-404 error.
 - When `GET /jobs/:id` fails with a non-404 error, `/jobs/[id]` does not render partial job detail content or evidence/read-only sections.
+- `/jobs/[id]` now maps primary SSR `fetch()` throw / unreachable API failures to the same degraded-state path instead of crashing the route.
 - `/technician/jobs/[technicianId]` keeps `404 -> notFound()` unchanged.
 - `/technician/jobs/[technicianId]` now renders a single honest degraded-state card when `GET /jobs/technician/:technicianId` fails with a non-404 error.
 - When `GET /jobs/technician/:technicianId` fails with a non-404 error, `/technician/jobs/[technicianId]` does not render summary metrics, the empty state, or technician job cards.
+- `/technician/jobs/[technicianId]` now maps primary SSR `fetch()` throw / unreachable API failures to the same degraded-state path instead of crashing the route.
 - `/technician/jobs/[technicianId]/[jobId]` keeps `404 -> notFound()` unchanged.
 - `/technician/jobs/[technicianId]/[jobId]` now renders a single honest degraded-state card when `GET /jobs/technician/:technicianId/:jobId` fails with a non-404 error.
 - When `GET /jobs/technician/:technicianId/:jobId` fails with a non-404 error, `/technician/jobs/[technicianId]/[jobId]` does not render detail content, status form, notes form, photo upload, photo list, or evidence/checklist sections.
+- `/technician/jobs/[technicianId]/[jobId]` now maps primary SSR `fetch()` throw / unreachable API failures to the same degraded-state path instead of crashing the route.
 
 ## In Progress
 - No active product implementation is currently in progress.
 
 ## Not Done
-- Direct verification of the `/jobs` degraded path for `GET /jobs` failure.
-- Direct verification of the `/jobs/[id]` degraded path for `GET /jobs/:id` non-404 failure.
-- Direct verification of the `/technician/jobs/[technicianId]` degraded path for `GET /jobs/technician/:technicianId` non-404 failure.
-- Direct verification of the `/technician/jobs/[technicianId]/[jobId]` degraded path for `GET /jobs/technician/:technicianId/:jobId` non-404 failure.
+- Re-run normal-path web smoke for `/jobs`, `/jobs/[id]`, `/technician/jobs/[technicianId]`, and `/technician/jobs/[technicianId]/[jobId]` after this fetch-throw fix with the standard web runtime.
 - Auth, authorization, and session.
 - Production-safe media flow and signed URLs.
 
 ## Remaining Risks
-- The `/jobs` degraded path for `GET /jobs` is implemented-only and has not been directly verified.
-- The `/jobs/[id]` degraded path for `GET /jobs/:id` non-404 failure is implemented-only and has not been directly verified.
-- The `/technician/jobs/[technicianId]` degraded path for `GET /jobs/technician/:technicianId` non-404 failure is implemented-only and has not been directly verified.
-- The `/technician/jobs/[technicianId]/[jobId]` degraded path for `GET /jobs/technician/:technicianId/:jobId` non-404 failure is implemented-only and has not been directly verified.
+- This round did not re-run the normal-path web smoke because the standard web runtime on port `3000` was not running.
 - The system still has no real auth or authorization.
 - Photo upload and view flows remain dev-only.
 
 ## Safest Next Step
-- If any degraded path needs direct proof, agree on a clean way to simulate only the target `GET /jobs`, `GET /jobs/:id`, `GET /jobs/technician/:technicianId`, or `GET /jobs/technician/:technicianId/:jobId` failure without broadening scope.
+- Re-run the four normal-path web smokes against the standard web runtime, then commit this fetch-throw degraded fix as a small isolated slice.
 
 ## Latest Verification
-- `pnpm --filter web exec tsc --noEmit --incremental false -p tsconfig.json` exited with code 0.
-- `Invoke-WebRequest -UseBasicParsing "http://localhost:3000/jobs"` returned `StatusCode 200` in the normal path.
-- `Invoke-RestMethod "http://localhost:4000/jobs" | ConvertTo-Json -Depth 4` returned real job data.
-- `Invoke-RestMethod "http://localhost:4000/jobs" | Select-Object -First 1` returned a real job id for detail-page smoke selection.
-- `Invoke-WebRequest -UseBasicParsing ("http://localhost:3000/jobs/{0}" -f $job.id)` returned `StatusCode 200` in the normal detail path.
-- `Invoke-RestMethod "http://localhost:4000/jobs" | Select-Object -First 1` returned a real technician id for technician-page smoke selection.
-- `Invoke-WebRequest -UseBasicParsing ("http://localhost:3000/technician/jobs/{0}" -f $job.technicianId)` returned `StatusCode 200` in the normal technician list path.
-- `Invoke-WebRequest -UseBasicParsing "http://localhost:3000/technician/jobs/tech-test-001/cmo4wgljr0001k5mst49bzdbl"` returned `StatusCode 200` in the normal technician detail path.
+- `pnpm exec tsc --noEmit` in `apps/web` exited with code 0.
+- `Test-NetConnection 127.0.0.1 -Port 3000` returned `TcpTestSucceeded = False`.
+- `Test-NetConnection 127.0.0.1 -Port 3001` returned `TcpTestSucceeded = True`.
+- `Test-NetConnection 127.0.0.1 -Port 4000` returned `TcpTestSucceeded = True`.
+- `Invoke-WebRequest -UseBasicParsing http://localhost:3001/jobs` returned `StatusCode 200` and HTML containing the degraded copy.
+- `Invoke-WebRequest -UseBasicParsing http://localhost:3001/jobs/job-unreachable` returned `StatusCode 200` and HTML containing the degraded copy.
+- `Invoke-WebRequest -UseBasicParsing http://localhost:3001/technician/jobs/tech-unreachable` returned `StatusCode 200` and HTML containing the degraded copy.
+- `Invoke-WebRequest -UseBasicParsing http://localhost:3001/technician/jobs/tech-unreachable/job-unreachable` returned `StatusCode 200` and HTML containing the degraded copy.
 - `git diff --check` exited with code 0.
-- `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/check-doc-references.ps1` must be rerun after this status-doc update.
-- The degraded path for `GET /jobs` is implemented-only and has not been directly verified.
-- The degraded path for `GET /jobs/:id` is implemented-only and has not been directly verified.
-- The degraded path for `GET /jobs/technician/:technicianId` is implemented-only and has not been directly verified.
-- The degraded path for `GET /jobs/technician/:technicianId/:jobId` is implemented-only and has not been directly verified.
+- `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/check-doc-references.ps1` exited with code 0 before this status-doc update and must be rerun after staging the final status-doc diff.

@@ -48,17 +48,21 @@ async function getTechnicianJobDetail(
   jobId: string,
 ): Promise<TechnicianJobDetail | null | 'unavailable'> {
   const apiUrl = process.env.API_URL ?? 'http://localhost:4000';
-  const response = await fetch(`${apiUrl}/jobs/technician/${technicianId}/${jobId}`, { cache: 'no-store' });
+  try {
+    const response = await fetch(`${apiUrl}/jobs/technician/${technicianId}/${jobId}`, { cache: 'no-store' });
 
-  if (response.status === 404) {
-    return null;
-  }
+    if (response.status === 404) {
+      return null;
+    }
 
-  if (!response.ok) {
+    if (!response.ok) {
+      return 'unavailable';
+    }
+
+    return response.json();
+  } catch {
     return 'unavailable';
   }
-
-  return response.json();
 }
 
 function formatDate(value: string) {

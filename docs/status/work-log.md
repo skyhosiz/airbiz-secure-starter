@@ -454,3 +454,41 @@
   - E2E was not run
 - Next step:
   - if direct proof is needed, agree on a clean way to simulate only `GET /jobs/technician/:technicianId/:jobId` failure without broadening this slice
+
+### 2026-04-25 04:39
+- งานที่ทำ:
+  - แก้ smallest safe fix ให้ 4 primary SSR fetch routes map network failure / unreachable API ไปยัง degraded state เดิมแทนการปล่อย route crash
+- ไฟล์ที่แก้:
+  - `apps/web/app/jobs/page.tsx`
+  - `apps/web/app/jobs/[id]/page.tsx`
+  - `apps/web/app/technician/jobs/[technicianId]/page.tsx`
+  - `apps/web/app/technician/jobs/[technicianId]/[jobId]/page.tsx`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- ผลลัพธ์:
+  - `/jobs` map both non-OK response และ primary fetch throw ไปที่ degraded card เดิม
+  - `/jobs/[id]`, `/technician/jobs/[technicianId]`, และ `/technician/jobs/[technicianId]/[jobId]` คง `404 -> notFound()` เดิม และ map both non-OK response กับ fetch throw ไปที่ degraded UI เดิม
+  - ไม่แตะ backend, schema, auth, API contract, links, forms, JSX intent หรือ `/jobs/form-options`
+- หลักฐาน:
+  - คำสั่ง:
+    - `pnpm exec tsc --noEmit`
+    - `Test-NetConnection 127.0.0.1 -Port 3000`
+    - `Test-NetConnection 127.0.0.1 -Port 3001`
+    - `Test-NetConnection 127.0.0.1 -Port 4000`
+    - `Invoke-WebRequest -UseBasicParsing http://localhost:3001/jobs`
+    - `Invoke-WebRequest -UseBasicParsing http://localhost:3001/jobs/job-unreachable`
+    - `Invoke-WebRequest -UseBasicParsing http://localhost:3001/technician/jobs/tech-unreachable`
+    - `Invoke-WebRequest -UseBasicParsing http://localhost:3001/technician/jobs/tech-unreachable/job-unreachable`
+    - `git diff --check`
+    - `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/check-doc-references.ps1`
+  - output/log:
+    - TypeScript exited with code 0
+    - port `3000` ไม่ได้เปิดอยู่ในรอบนี้, port `3001` และ `4000` เปิดอยู่
+    - ทั้ง 4 degraded routes บน `3001` ได้ `StatusCode 200` และ HTML มี degraded copy
+    - `git diff --check` exited with code 0
+    - docs reference checker returned `Documentation references OK: checked 31 files.` ก่อนอัปเดต status docs รอบสุดท้าย
+- สิ่งที่ยังไม่ได้ทำ:
+  - ยังไม่ได้ re-run normal-path web smoke บน standard web runtime หลัง patch นี้ เพราะ port `3000` ไม่ได้เปิดอยู่ในรอบนี้
+  - ยังไม่ได้รัน E2E suite
+- next step:
+  - เปิด standard web runtime แล้ว re-run normal-path smoke 4 routes ก่อนหรือหลัง commit ตาม workflow ที่ต้องการ

@@ -35,17 +35,21 @@ const JOB_STATUSES = ['SCHEDULED', 'EN_ROUTE', 'IN_PROGRESS', 'COMPLETED', 'CANC
 
 async function getTechnicianJobs(technicianId: string): Promise<TechnicianJob[] | null | 'unavailable'> {
   const apiUrl = process.env.API_URL ?? 'http://localhost:4000';
-  const response = await fetch(`${apiUrl}/jobs/technician/${technicianId}`, { cache: 'no-store' });
+  try {
+    const response = await fetch(`${apiUrl}/jobs/technician/${technicianId}`, { cache: 'no-store' });
 
-  if (response.status === 404) {
-    return null;
-  }
+    if (response.status === 404) {
+      return null;
+    }
 
-  if (!response.ok) {
+    if (!response.ok) {
+      return 'unavailable';
+    }
+
+    return response.json();
+  } catch {
     return 'unavailable';
   }
-
-  return response.json();
 }
 
 function formatDate(value: string) {
