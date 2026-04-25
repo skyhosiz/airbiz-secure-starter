@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { Nav } from '../../../components/Nav';
+import { AppShell } from '../../../components/AppShell';
+import { SummaryCards } from '../../../components/SummaryCards';
 import { CreateAirconUnitForm } from './CreateAirconUnitForm';
 import { EditAirconUnitForm } from './EditAirconUnitForm';
 
@@ -106,14 +107,21 @@ export default async function CustomerDetailPage({ params }: CustomerDetailPageP
   const metrics = buildCustomerMetrics(customer);
 
   return (
-    <main className="container">
-      <Nav />
+    <AppShell>
+      <section className="page-header">
+        <div className="page-header__content">
+          <p className="page-header__eyebrow">CRM</p>
+          <h1>{customer.fullName}</h1>
+          <p className="page-header__subtitle">ข้อมูลลูกค้าจากระบบจริง</p>
+        </div>
+        <div className="page-header__actions">
+          <Link href="/customers" className="muted">
+            กลับไปหน้าลูกค้า
+          </Link>
+        </div>
+      </section>
+
       <section className="card">
-        <Link href="/customers" className="muted">
-          กลับไปหน้าลูกค้า
-        </Link>
-        <h1>{customer.fullName}</h1>
-        <p className="muted">ข้อมูลลูกค้าจากระบบจริง</p>
         <dl className="grid">
           <div>
             <dt className="muted">ชื่อ</dt>
@@ -130,14 +138,7 @@ export default async function CustomerDetailPage({ params }: CustomerDetailPageP
         </dl>
       </section>
 
-      <section className="grid">
-        {metrics.map((item) => (
-          <div className="card" key={item.title}>
-            <p className="muted">{item.title}</p>
-            <h2>{item.value}</h2>
-          </div>
-        ))}
-      </section>
+      <SummaryCards items={metrics} />
 
       <section className="card">
         <h2>ที่อยู่บริการ</h2>
@@ -184,38 +185,40 @@ export default async function CustomerDetailPage({ params }: CustomerDetailPageP
         {customer.jobs.length === 0 ? (
           <p className="muted">ลูกค้าคนนี้ยังไม่มีงานในระบบ</p>
         ) : (
-          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-            <thead>
-              <tr>
-                <th style={{ textAlign: 'left', padding: '10px 8px', borderBottom: '1px solid #283352' }}>สถานะ</th>
-                <th style={{ textAlign: 'left', padding: '10px 8px', borderBottom: '1px solid #283352' }}>ประเภทงาน</th>
-                <th style={{ textAlign: 'left', padding: '10px 8px', borderBottom: '1px solid #283352' }}>เวลานัด</th>
-                <th style={{ textAlign: 'left', padding: '10px 8px', borderBottom: '1px solid #283352' }}>ที่อยู่บริการ</th>
-                <th style={{ textAlign: 'left', padding: '10px 8px', borderBottom: '1px solid #283352' }}>ช่าง</th>
-              </tr>
-            </thead>
-            <tbody>
-              {customer.jobs.map((job) => (
-                <tr key={job.id}>
-                  <td style={{ padding: '10px 8px', borderBottom: '1px solid #283352' }}>{job.status}</td>
-                  <td style={{ padding: '10px 8px', borderBottom: '1px solid #283352' }}>
-                    <Link href={`/jobs/${job.id}`} style={{ textDecoration: 'underline' }}>
-                      {job.serviceType}
-                    </Link>
-                  </td>
-                  <td style={{ padding: '10px 8px', borderBottom: '1px solid #283352' }}>{formatDate(job.scheduledStart)}</td>
-                  <td style={{ padding: '10px 8px', borderBottom: '1px solid #283352' }}>
-                    {job.serviceLocation.label}
-                  </td>
-                  <td style={{ padding: '10px 8px', borderBottom: '1px solid #283352' }}>
-                    {job.technician?.fullName ?? 'ยังไม่ระบุช่าง'}
-                  </td>
+          <div className="jobs-table-card">
+            <table className="jobs-table">
+              <thead>
+                <tr>
+                  <th className="jobs-table__header">สถานะ</th>
+                  <th className="jobs-table__header">ประเภทงาน</th>
+                  <th className="jobs-table__header">เวลานัด</th>
+                  <th className="jobs-table__header">ที่อยู่บริการ</th>
+                  <th className="jobs-table__header">ช่าง</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {customer.jobs.map((job) => (
+                  <tr key={job.id}>
+                    <td className="jobs-table__cell">{job.status}</td>
+                    <td className="jobs-table__cell">
+                      <Link href={`/jobs/${job.id}`} style={{ textDecoration: 'underline' }}>
+                        {job.serviceType}
+                      </Link>
+                    </td>
+                    <td className="jobs-table__cell">{formatDate(job.scheduledStart)}</td>
+                    <td className="jobs-table__cell">
+                      {job.serviceLocation.label}
+                    </td>
+                    <td className="jobs-table__cell">
+                      {job.technician?.fullName ?? 'ยังไม่ระบุช่าง'}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </section>
-    </main>
+    </AppShell>
   );
 }

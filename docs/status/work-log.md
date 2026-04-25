@@ -526,3 +526,37 @@
   - ยังไม่ได้รัน E2E suite เพราะ slice นี้เป็น page-level markup/layout reorder เท่านั้น และไม่ได้เปลี่ยน form behavior หรือ test-facing behavior
 - next step:
   - เปิด API และ web runtime มาตรฐาน แล้ว re-run normal-path smoke ของ technician job detail ด้วย ids จาก real `GET /jobs`
+
+### 2026-04-26 01:55
+- Work completed:
+  - Refine `/customers/[id]` page-level UI to align with `docs/ui/web-ui-foundation.md`
+- Files changed:
+  - `apps/web/app/customers/[id]/page.tsx`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- Result:
+  - `/customers/[id]` now uses `AppShell` instead of local `main.container` + `Nav`
+  - `/customers/[id]` now uses the shared `page-header` pattern for customer identity and the back link
+  - customer relation metrics now render through `SummaryCards`
+  - customer jobs table now uses the existing `jobs-table-card`, `jobs-table`, `jobs-table__header`, and `jobs-table__cell` classes where safe
+  - form components, props, endpoints, field names, submit behavior, API/data shape, backend, schema, auth, customer creation, service-location behavior, and aircon unit behavior were not changed
+- Evidence:
+  - Commands:
+    - `pnpm --filter web exec tsc --noEmit --incremental false -p tsconfig.json`
+    - PowerShell preflight from `GET http://localhost:4000/customers`
+    - `GET http://localhost:4000/customers/cmo1mp00u0000k5g8kiiu2iz8`
+    - `Invoke-WebRequest -UseBasicParsing http://localhost:3000/customers/cmo1mp00u0000k5g8kiiu2iz8`
+    - `git diff --check`
+  - Output/log:
+    - TypeScript exited with code 0
+    - preflight selected `CUSTOMER_ID=cmo1mp00u0000k5g8kiiu2iz8`
+    - customer detail API returned the matching id
+    - `/customers/cmo1mp00u0000k5g8kiiu2iz8` returned `PAGE_STATUS_CODE=200`
+    - smoke confirmed customer name, phone, service locations section, aircon units section, jobs section, create aircon unit form marker, and edit aircon unit bound unit id in the rendered HTML
+    - `git diff --check` exited with code 0
+- Not done:
+  - browser interaction with customer detail forms was not tested
+  - E2E suite was not run
+  - no degraded-state work was added
+- Next step:
+  - continue with another small web UI foundation slice after approval, likely `/technician/jobs/[technicianId]` shell/header/summary alignment
