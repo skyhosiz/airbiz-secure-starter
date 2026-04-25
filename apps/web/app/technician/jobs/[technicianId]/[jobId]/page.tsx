@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { Nav } from '../../../../../components/Nav';
+import { AppShell } from '../../../../../components/AppShell';
 import { TechnicianJobNotesForm } from './TechnicianJobNotesForm';
 import { TechnicianJobPhotoUploadForm } from './TechnicianJobPhotoUploadForm';
 import { TechnicianJobStatusForm } from './TechnicianJobStatusForm';
@@ -92,8 +92,7 @@ export default async function TechnicianJobDetailPage({ params }: TechnicianJobD
 
   if (job === 'unavailable') {
     return (
-      <main className="container">
-        <Nav />
+      <AppShell>
         <section className="card">
           <Link href={`/technician/jobs/${technicianId}`} className="muted">
             กลับไปหน้างานของช่าง
@@ -101,7 +100,7 @@ export default async function TechnicianJobDetailPage({ params }: TechnicianJobD
           <h1>ข้อมูลงานนี้ใช้งานไม่ได้ชั่วคราว</h1>
           <p className="muted">หน้าตอนนี้ยังแสดงรายละเอียดงานนี้ไม่ได้ โปรดลองใหม่อีกครั้งเมื่อข้อมูลพร้อม</p>
         </section>
-      </main>
+      </AppShell>
     );
   }
 
@@ -111,14 +110,21 @@ export default async function TechnicianJobDetailPage({ params }: TechnicianJobD
   const hasJobPhotos = photos.length > 0;
 
   return (
-    <main className="container">
-      <Nav />
+    <AppShell>
+      <section className="page-header">
+        <div className="page-header__content">
+          <p className="page-header__eyebrow">Technician</p>
+          <h1>รายละเอียดงาน</h1>
+          <p className="page-header__subtitle">งานของ {job.technician.fullName}</p>
+        </div>
+        <div className="page-header__actions">
+          <Link href={`/technician/jobs/${technicianId}`} className="muted">
+            กลับไปหน้างานของช่าง
+          </Link>
+        </div>
+      </section>
+
       <section className="card">
-        <Link href={`/technician/jobs/${technicianId}`} className="muted">
-          กลับไปหน้างานของช่าง
-        </Link>
-        <h1>รายละเอียดงาน</h1>
-        <p className="muted">งานของ {job.technician.fullName}</p>
         <dl className="grid">
           <div>
             <dt className="muted">สถานะ</dt>
@@ -212,6 +218,6 @@ export default async function TechnicianJobDetailPage({ params }: TechnicianJobD
           <li>เก็บพื้นที่ทำงานและแจ้งผลให้ลูกค้าทราบ</li>
         </ul>
       </section>
-    </main>
+    </AppShell>
   );
 }

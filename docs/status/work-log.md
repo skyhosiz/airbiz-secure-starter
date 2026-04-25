@@ -595,3 +595,39 @@
   - no degraded-state work was added
 - Next step:
   - continue with another small web UI foundation slice after approval, likely `/technician/jobs/[technicianId]/[jobId]` shell/header alignment
+
+### 2026-04-26 02:08
+- Work completed:
+  - Refine `/technician/jobs/[technicianId]/[jobId]` page-level UI foundation
+- Files changed:
+  - `apps/web/app/technician/jobs/[technicianId]/[jobId]/page.tsx`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- Result:
+  - `/technician/jobs/[technicianId]/[jobId]` now uses `AppShell` instead of local `main.container` + `Nav`
+  - normal path now uses the shared `page-header` pattern for job identity and the back link
+  - verified detail hierarchy remains intact: job detail context, status action, problem summary, latest notes, notes form, photo section, photo upload, evidence summary, and checklist sections
+  - existing status, notes, and photo form order and behavior were preserved
+  - existing `404 -> notFound()` behavior and existing degraded-state behavior were preserved
+  - form components, props, endpoints, field names, submit behavior, API/data shape, backend, schema, auth, and dev-only/local-only photo/checklist messaging were not changed
+- Evidence:
+  - Commands:
+    - `pnpm --filter web exec tsc --noEmit --incremental false -p tsconfig.json`
+    - PowerShell preflight from `GET http://localhost:4000/jobs/form-options`
+    - `GET http://localhost:4000/jobs/technician/tech-test-001`
+    - `GET http://localhost:4000/jobs/technician/tech-test-001/cmnzwwkoz0002k5pwmzc3eotg`
+    - `Invoke-WebRequest -UseBasicParsing http://localhost:3000/technician/jobs/tech-test-001/cmnzwwkoz0002k5pwmzc3eotg`
+    - `git diff --check`
+  - Output/log:
+    - TypeScript exited with code 0
+    - preflight selected `TECHNICIAN_ID=tech-test-001`
+    - preflight selected `JOB_ID=cmnzwwkoz0002k5pwmzc3eotg`
+    - `/technician/jobs/tech-test-001/cmnzwwkoz0002k5pwmzc3eotg` returned `PAGE_STATUS_CODE=200`
+    - smoke confirmed technician name, service type, status, customer, service location, status form marker, notes form marker, photo form marker, problem section, latest notes section, photo section, evidence summary section, and checklist section in the rendered HTML
+    - `git diff --check` exited with code 0
+- Not done:
+  - browser form interaction was not tested
+  - E2E suite was not run
+  - no degraded-state work was added
+- Next step:
+  - continue with another small main-path UI foundation slice after approval, likely a scan/readability pass on `/dashboard` or `/jobs`
