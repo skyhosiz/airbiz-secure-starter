@@ -492,3 +492,37 @@
   - ยังไม่ได้รัน E2E suite
 - next step:
   - เปิด standard web runtime แล้ว re-run normal-path smoke 4 routes ก่อนหรือหลัง commit ตาม workflow ที่ต้องการ
+
+### 2026-04-25 17:26
+- งานที่ทำ:
+  - ปรับ page-level execution hierarchy ของ `/technician/jobs/[technicianId]/[jobId]`
+- ไฟล์ที่แก้:
+  - `apps/web/app/technician/jobs/[technicianId]/[jobId]/page.tsx`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- ผลลัพธ์:
+  - หน้า technician job detail normal path เรียงเป็น job identity/status context, existing primary status action, notes, photo/evidence, และ checklist/limitation notes
+  - ย้ายเฉพาะ section JSX เดิมใน page-level markup
+  - ไม่แตะ `TechnicianJobStatusForm.tsx`, `TechnicianJobNotesForm.tsx`, หรือ `TechnicianJobPhotoUploadForm.tsx`
+  - ไม่เปลี่ยน props, endpoints, actions, field names, test ids, submit behavior, backend, schema, auth, API, storage, `404 -> notFound()`, หรือ degraded-state behavior
+- หลักฐาน:
+  - คำสั่ง:
+    - `pnpm --filter web exec tsc --noEmit --incremental false -p tsconfig.json`
+    - `Test-NetConnection 127.0.0.1 -Port 4000`
+    - `Test-NetConnection 127.0.0.1 -Port 3000`
+    - `Invoke-RestMethod "http://localhost:4000/jobs" | Select-Object -First 1 | ConvertTo-Json -Depth 6`
+    - `git diff --check`
+    - `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/check-doc-references.ps1`
+  - output/log:
+    - TypeScript exited with code 0
+    - port `3000` returned `TcpTestSucceeded = True`
+    - port `4000` returned `TcpTestSucceeded = False`
+    - `Invoke-RestMethod "http://localhost:4000/jobs"` failed with `Unable to connect to the remote server`
+    - valid technician/job id selection and normal-path smoke were blocked because API runtime was not available
+    - `git diff --check` exited with code 0
+    - docs reference checker returned `Documentation references OK: checked 31 files.` after this status-doc update
+- สิ่งที่ยังไม่ได้ทำ:
+  - ยังไม่ได้ smoke normal path ของ `/technician/jobs/[technicianId]/[jobId]` ด้วย real technician/job ids เพราะ API port `4000` ไม่ได้เปิดอยู่
+  - ยังไม่ได้รัน E2E suite เพราะ slice นี้เป็น page-level markup/layout reorder เท่านั้น และไม่ได้เปลี่ยน form behavior หรือ test-facing behavior
+- next step:
+  - เปิด API และ web runtime มาตรฐาน แล้ว re-run normal-path smoke ของ technician job detail ด้วย ids จาก real `GET /jobs`
