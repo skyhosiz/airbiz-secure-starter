@@ -83,6 +83,10 @@ function formatDate(value: string) {
   }).format(new Date(value));
 }
 
+function getStatusBadgeClass(status: string) {
+  return `status-badge status-badge--${status.toLowerCase().replace(/_/g, '-')}`;
+}
+
 function buildCustomerMetrics(customer: CustomerDetail) {
   const activeJobCount = customer.jobs.filter((job) => ACTIVE_JOB_STATUSES.includes(job.status as (typeof ACTIVE_JOB_STATUSES)[number])).length;
   const unassignedJobCount = customer.jobs.filter((job) => !job.technician).length;
@@ -121,19 +125,19 @@ export default async function CustomerDetailPage({ params }: CustomerDetailPageP
         </div>
       </section>
 
-      <section className="card">
-        <dl className="grid">
-          <div>
+      <section className="card customer-info-card">
+        <dl className="customer-info-grid">
+          <div className="customer-info-item">
             <dt className="muted">ชื่อ</dt>
-            <dd style={{ margin: 0 }}>{customer.fullName}</dd>
+            <dd className="customer-info-value">{customer.fullName}</dd>
           </div>
-          <div>
+          <div className="customer-info-item">
             <dt className="muted">เบอร์โทร</dt>
-            <dd style={{ margin: 0 }}>{customer.phone}</dd>
+            <dd className="customer-info-value">{customer.phone}</dd>
           </div>
-          <div>
+          <div className="customer-info-item">
             <dt className="muted">หมายเหตุ</dt>
-            <dd style={{ margin: 0 }}>{customer.notes?.trim() ? customer.notes : '-'}</dd>
+            <dd className="customer-info-value">{customer.notes?.trim() ? customer.notes : '-'}</dd>
           </div>
         </dl>
       </section>
@@ -145,10 +149,10 @@ export default async function CustomerDetailPage({ params }: CustomerDetailPageP
         {customer.locations.length === 0 ? (
           <p className="muted">ลูกค้าคนนี้ยังไม่มีที่อยู่บริการ</p>
         ) : (
-          <ul style={{ margin: 0, paddingLeft: '18px' }}>
+          <ul className="relationship-list">
             {customer.locations.map((location) => (
-              <li key={location.id} style={{ marginBottom: '12px' }}>
-                <strong>{location.label}</strong>
+              <li key={location.id} className="relationship-list__item">
+                <strong className="relationship-list__title">{location.label}</strong>
                 <div>{location.addressLine1}</div>
                 {location.addressLine2 ? <div>{location.addressLine2}</div> : null}
                 <div className="muted">{formatServiceLocationArea(location)}</div>
@@ -165,10 +169,12 @@ export default async function CustomerDetailPage({ params }: CustomerDetailPageP
         {customer.units.length === 0 ? (
           <p className="muted">ลูกค้าคนนี้ยังไม่มีเครื่องแอร์ในระบบ</p>
         ) : (
-          <ul style={{ margin: 0, paddingLeft: '18px' }}>
+          <ul className="relationship-list">
             {customer.units.map((unit) => (
-              <li key={unit.id} style={{ marginBottom: '12px' }}>
-                <strong>{[unit.brand, unit.model].filter(Boolean).join(' ') || 'ยังไม่ระบุรุ่น'}</strong>
+              <li key={unit.id} className="relationship-list__item">
+                <strong className="relationship-list__title">
+                  {[unit.brand, unit.model].filter(Boolean).join(' ') || 'ยังไม่ระบุรุ่น'}
+                </strong>
                 <div className="muted">ที่อยู่บริการ: {unit.serviceLocation.label}</div>
                 {unit.serialNumber ? <div>Serial: {unit.serialNumber}</div> : null}
                 {unit.btu ? <div>BTU: {unit.btu}</div> : null}
@@ -199,7 +205,9 @@ export default async function CustomerDetailPage({ params }: CustomerDetailPageP
               <tbody>
                 {customer.jobs.map((job) => (
                   <tr key={job.id}>
-                    <td className="jobs-table__cell">{job.status}</td>
+                    <td className="jobs-table__cell">
+                      <span className={getStatusBadgeClass(job.status)}>{job.status}</span>
+                    </td>
                     <td className="jobs-table__cell">
                       <Link href={`/jobs/${job.id}`} style={{ textDecoration: 'underline' }}>
                         {job.serviceType}

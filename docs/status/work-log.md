@@ -738,3 +738,40 @@
   - E2E suite was not run
 - Next step:
   - continue with another proposal-only visual polish slice after approval
+
+### 2026-04-26 02:41
+- Work completed:
+  - `/customers/[id]` visual polish for customer detail relationship sections and customer jobs table
+- Files changed:
+  - `apps/web/app/styles.css`
+  - `apps/web/app/customers/[id]/page.tsx`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- Result:
+  - customer info block now uses polished detail-card fields
+  - service location and aircon unit lists now use relationship list presentation instead of inline list spacing
+  - customer jobs table now uses presentation-only status badge wrappers while preserving original status text values
+  - existing detail hierarchy, `notFound()` behavior, `/jobs/{id}` links, form components, props, endpoints, field names, submit behavior, API/data shape, backend, schema, and auth behavior were not changed
+- Evidence:
+  - Commands:
+    - `pnpm --filter web exec tsc --noEmit --incremental false -p tsconfig.json`
+    - `GET http://localhost:4000/customers`
+    - `GET http://localhost:4000/customers/cmo1mp00u0000k5g8kiiu2iz8`
+    - `Invoke-WebRequest -UseBasicParsing http://localhost:3000/customers/cmo1mp00u0000k5g8kiiu2iz8`
+    - `git diff --check`
+  - Output/log:
+    - TypeScript exited with code 0
+    - PowerShell runtime preflight read `CUSTOMERS_COUNT=5`
+    - preflight selected `CUSTOMER_ID=cmo1mp00u0000k5g8kiiu2iz8`
+    - `/customers/cmo1mp00u0000k5g8kiiu2iz8` returned `PAGE_STATUS_CODE=200`
+    - smoke confirmed customer name, phone, service location label, aircon unit identity, job service type, create aircon unit form markers, edit aircon unit form marker, relationship list marker, jobs table marker, sampled `/jobs/{id}` links, and original job status values
+    - sampled job links included `/jobs/cmo4wgljr0001k5mst49bzdbl`, `/jobs/cmo4wnm2s0002k5msn9qmiq47`, and `/jobs/cmo4vepmf0001k5740jhmtuqb`
+    - original job status values confirmed: `SCHEDULED`, `EN_ROUTE`
+    - `git diff --check` exited with code 0
+- Not done:
+  - create/edit aircon unit form interaction was not tested
+  - screenshot/manual browser check was attempted but not completed because Playwright screenshot escalation was blocked by the environment usage limit
+  - full responsive screenshot coverage was not run
+  - E2E suite was not run
+- Next step:
+  - continue with another proposal-only visual polish slice after approval
