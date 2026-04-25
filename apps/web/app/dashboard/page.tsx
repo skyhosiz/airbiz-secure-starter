@@ -49,6 +49,10 @@ function getStatusLabel(status: string) {
   return STATUS_LABELS[status] ?? status;
 }
 
+function getStatusBadgeClass(status: string) {
+  return `status-badge status-badge--${status.toLowerCase().replace(/_/g, '-')}`;
+}
+
 function buildMetrics(jobs: DashboardJob[]) {
   return [
     { title: 'งานทั้งหมด', value: jobs.length },
@@ -96,7 +100,9 @@ export default async function DashboardPage() {
                   <h3 className="technician-job-card__title">
                     <Link href={`/jobs/${job.id}`}>{job.serviceType}</Link>
                   </h3>
-                  <p className="muted">สถานะ: {getStatusLabel(job.status)}</p>
+                  <p className="muted">
+                    สถานะ: <span className={getStatusBadgeClass(job.status)}>{getStatusLabel(job.status)}</span>
+                  </p>
                   <p className="muted">เวลานัด: {formatDate(job.scheduledStart)}</p>
                   <p className="muted">ลูกค้า: {job.customer.fullName}</p>
                   <p className="muted">สถานที่: {job.serviceLocation.label}</p>
@@ -119,7 +125,9 @@ export default async function DashboardPage() {
                   <h3 className="technician-job-card__title">
                     <Link href={`/jobs/${job.id}`}>{job.serviceType}</Link>
                   </h3>
-                  <p className="muted">สถานะ: {getStatusLabel(job.status)}</p>
+                  <p className="muted">
+                    สถานะ: <span className={getStatusBadgeClass(job.status)}>{getStatusLabel(job.status)}</span>
+                  </p>
                   <p className="muted">เวลานัด: {formatDate(job.scheduledStart)}</p>
                   <p className="muted">ลูกค้า: {job.customer.fullName}</p>
                   <p className="muted">สถานที่: {job.serviceLocation.label}</p>
@@ -147,7 +155,9 @@ export default async function DashboardPage() {
                   <h3 className="technician-job-card__title">
                     <Link href={`/jobs/${job.id}`}>{job.serviceType}</Link>
                   </h3>
-                  <p className="muted">สถานะ: {getStatusLabel(job.status)}</p>
+                  <p className="muted">
+                    สถานะ: <span className={getStatusBadgeClass(job.status)}>{getStatusLabel(job.status)}</span>
+                  </p>
                   <p className="muted">เวลานัด: {formatDate(job.scheduledStart)}</p>
                   <p className="muted">ลูกค้า: {job.customer.fullName}</p>
                   <p className="muted">สถานที่: {job.serviceLocation.label}</p>

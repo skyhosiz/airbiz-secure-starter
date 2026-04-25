@@ -664,3 +664,38 @@
   - no degraded-state work was added
 - Next step:
   - continue with another small main-path UI foundation slice after approval, likely a scan/readability pass on `/jobs` or `/customers`
+
+### 2026-04-26 02:26
+- Work completed:
+  - Dashboard-first visual polish using the existing UI foundation
+- Files changed:
+  - `apps/web/app/styles.css`
+  - `apps/web/app/dashboard/page.tsx`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- Result:
+  - global web styles now use layered operational dark surfaces, consistent borders, compact radius, subtle shadows, and clearer focus/hover states
+  - summary cards now have stronger scan hierarchy and card depth
+  - dashboard job cards now have polished surfaces, borders, hover state, and tighter spacing
+  - dashboard status text now renders inside presentation-only badge wrappers while preserving the existing status text values
+  - `/dashboard` keeps the existing `GET /jobs` data source, metrics, empty states, links, filters, routes, and workflow behavior
+  - no API, schema, auth, backend, endpoint, or data-shape behavior was changed
+- Evidence:
+  - Commands:
+    - `pnpm --filter web exec tsc --noEmit --incremental false -p tsconfig.json`
+    - `Invoke-WebRequest -UseBasicParsing http://localhost:3000/dashboard`
+    - `pnpm --filter web exec playwright screenshot --wait-for-timeout=1000 http://localhost:3000/dashboard C:\Users\Admin\AppData\Local\Temp\dashboard-polish-smoke.png`
+    - `git diff --check`
+  - Output/log:
+    - TypeScript exited with code 0
+    - `/dashboard` returned `PAGE_STATUS_CODE=200`
+    - smoke confirmed summary metric text, active jobs section, unassigned jobs section, recent jobs/list section, sampled `/jobs/{id}` detail links, and original status text values in the rendered HTML
+    - sampled links included `/jobs/cmo1t1q4d0002k5k8jjms06ii`, `/jobs/cmo1g6oy80001k58w9wqm5mn1`, and `/jobs/cmo15m3av0000k58w403nf0t4`
+    - Playwright screenshot output was non-empty at `131272` bytes
+    - `git diff --check` exited with code 0
+- Not done:
+  - browser interaction was not tested
+  - full responsive screenshot coverage was not run
+  - E2E suite was not run
+- Next step:
+  - continue with another proposal-only visual polish slice after approval
