@@ -90,20 +90,20 @@ export default async function DashboardPage() {
           {activeJobs.length === 0 ? (
             <p className="muted">ยังไม่มีงานสถานะ EN_ROUTE หรือ IN_PROGRESS</p>
           ) : (
-            <ul>
+            <div className="technician-job-list">
               {activeJobs.map((job) => (
-                <li key={job.id}>
-                  <p>
+                <article key={job.id} className="technician-job-card">
+                  <h3 className="technician-job-card__title">
                     <Link href={`/jobs/${job.id}`}>{job.serviceType}</Link>
-                  </p>
+                  </h3>
                   <p className="muted">สถานะ: {getStatusLabel(job.status)}</p>
                   <p className="muted">เวลานัด: {formatDate(job.scheduledStart)}</p>
                   <p className="muted">ลูกค้า: {job.customer.fullName}</p>
                   <p className="muted">สถานที่: {job.serviceLocation.label}</p>
                   <p className="muted">ช่าง: {job.technician?.fullName ?? 'ยังไม่ระบุช่าง'}</p>
-                </li>
+                </article>
               ))}
-            </ul>
+            </div>
           )}
         </section>
 
@@ -113,19 +113,19 @@ export default async function DashboardPage() {
           {unassignedJobs.length === 0 ? (
             <p className="muted">งานทั้งหมดมีช่างแล้ว</p>
           ) : (
-            <ul>
+            <div className="technician-job-list">
               {unassignedJobs.map((job) => (
-                <li key={job.id}>
-                  <p>
+                <article key={job.id} className="technician-job-card">
+                  <h3 className="technician-job-card__title">
                     <Link href={`/jobs/${job.id}`}>{job.serviceType}</Link>
-                  </p>
+                  </h3>
                   <p className="muted">สถานะ: {getStatusLabel(job.status)}</p>
                   <p className="muted">เวลานัด: {formatDate(job.scheduledStart)}</p>
                   <p className="muted">ลูกค้า: {job.customer.fullName}</p>
                   <p className="muted">สถานที่: {job.serviceLocation.label}</p>
-                </li>
+                </article>
               ))}
-            </ul>
+            </div>
           )}
         </section>
 
@@ -141,20 +141,20 @@ export default async function DashboardPage() {
           <section className="card">
             <h2>รายการงาน</h2>
             <p className="muted">แสดงตัวอย่าง 5 งานจากระบบ</p>
-            <ul>
+            <div className="technician-job-list">
               {recentJobs.map((job) => (
-                <li key={job.id}>
-                  <p>
+                <article key={job.id} className="technician-job-card">
+                  <h3 className="technician-job-card__title">
                     <Link href={`/jobs/${job.id}`}>{job.serviceType}</Link>
-                  </p>
+                  </h3>
                   <p className="muted">สถานะ: {getStatusLabel(job.status)}</p>
                   <p className="muted">เวลานัด: {formatDate(job.scheduledStart)}</p>
                   <p className="muted">ลูกค้า: {job.customer.fullName}</p>
                   <p className="muted">สถานที่: {job.serviceLocation.label}</p>
                   <p className="muted">ช่าง: {job.technician?.fullName ?? 'ยังไม่ระบุช่าง'}</p>
-                </li>
+                </article>
               ))}
-            </ul>
+            </div>
             <p>
               <Link href="/jobs">ดูรายการงานทั้งหมด</Link>
             </p>

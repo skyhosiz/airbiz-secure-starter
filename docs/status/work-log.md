@@ -631,3 +631,36 @@
   - no degraded-state work was added
 - Next step:
   - continue with another small main-path UI foundation slice after approval, likely a scan/readability pass on `/dashboard` or `/jobs`
+
+### 2026-04-26 02:15
+- Work completed:
+  - Refine `/dashboard` active, unassigned, and recent job sections into existing scan-card/list structure
+- Files changed:
+  - `apps/web/app/dashboard/page.tsx`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- Result:
+  - `/dashboard` keeps the existing `GET /jobs` data source
+  - `/dashboard` keeps existing metrics, empty states, and links
+  - active jobs, unassigned jobs, and recent jobs sections now render job items as `technician-job-list` / `technician-job-card` scan structures instead of plain list items
+  - service type links remain linked to `/jobs/{id}`
+  - no degraded-state work was added
+  - no API, schema, auth, backend, endpoint, or data-shape behavior was changed
+- Evidence:
+  - Commands:
+    - `pnpm --filter web exec tsc --noEmit --incremental false -p tsconfig.json`
+    - `GET http://localhost:4000/jobs`
+    - `Invoke-WebRequest -UseBasicParsing http://localhost:3000/dashboard`
+    - `git diff --check`
+  - Output/log:
+    - TypeScript exited with code 0
+    - PowerShell runtime smoke read `JOBS_COUNT=12`
+    - `/dashboard` returned `PAGE_STATUS_CODE=200`
+    - smoke confirmed dashboard title, summary total metric, active jobs section, unassigned jobs section, recent jobs section, and sampled `/jobs/{id}` detail links in the rendered HTML
+    - `git diff --check` exited with code 0
+- Not done:
+  - browser interaction was not tested
+  - E2E suite was not run
+  - no degraded-state work was added
+- Next step:
+  - continue with another small main-path UI foundation slice after approval, likely a scan/readability pass on `/jobs` or `/customers`
