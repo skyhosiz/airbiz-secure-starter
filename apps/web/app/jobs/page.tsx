@@ -106,6 +106,10 @@ function countJobsByStatus(jobs: Job[], status: string) {
   return jobs.filter((job) => job.status === status).length;
 }
 
+function getStatusBadgeClass(status: string) {
+  return `status-badge status-badge--${status.toLowerCase().replace(/_/g, '-')}`;
+}
+
 function buildJobMetrics(jobs: Job[]) {
   return [
     { title: 'งานทั้งหมด', value: jobs.length },
@@ -181,7 +185,9 @@ export default async function JobsPage() {
                 <tbody>
                   {jobs.map((job) => (
                     <tr key={job.id}>
-                      <td className="jobs-table__cell">{job.status}</td>
+                      <td className="jobs-table__cell">
+                        <span className={getStatusBadgeClass(job.status)}>{job.status}</span>
+                      </td>
                       <td className="jobs-table__cell">
                         <Link href={`/jobs/${job.id}`} style={{ textDecoration: 'underline' }}>
                           {job.serviceType}

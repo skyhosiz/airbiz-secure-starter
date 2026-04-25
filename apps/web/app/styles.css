@@ -164,29 +164,75 @@ textarea:focus-visible {
 }
 
 .jobs-table-card {
+  padding: 0;
   overflow-x: auto;
 }
 
 .jobs-table {
   width: 100%;
   border-collapse: collapse;
+  min-width: 920px;
+  background: rgba(255, 255, 255, 0.012);
 }
 
 .jobs-table__header,
 .jobs-table__cell {
-  padding: 10px 8px;
+  padding: 14px 16px;
   border-bottom: 1px solid var(--color-border);
   text-align: left;
   vertical-align: top;
 }
 
 .jobs-table__header {
+  background: rgba(255, 255, 255, 0.025);
   color: var(--color-muted);
-  font-size: 0.9rem;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.jobs-table tbody tr {
+  transition:
+    background 120ms ease,
+    box-shadow 120ms ease;
+}
+
+.jobs-table tbody tr:hover {
+  background: rgba(255, 255, 255, 0.035);
+  box-shadow: inset 3px 0 0 var(--color-accent);
+}
+
+.jobs-table tbody tr:last-child .jobs-table__cell {
+  border-bottom: 0;
+}
+
+.jobs-table__cell:first-child {
+  width: 1%;
+  white-space: nowrap;
+}
+
+.jobs-table__cell:last-child {
+  min-width: 170px;
+}
+
+.jobs-table a {
+  color: #ffffff;
+  font-weight: 700;
+  text-decoration-color: rgba(102, 230, 196, 0.5);
+}
+
+.jobs-table a:hover {
+  color: var(--color-accent);
+  text-decoration-color: currentColor;
 }
 
 .jobs-table__secondary {
   color: var(--color-muted);
+  font-size: 0.9rem;
+  line-height: 1.45;
+  margin-top: 4px;
 }
 
 .technician-job-list {

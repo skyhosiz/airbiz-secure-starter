@@ -699,3 +699,42 @@
   - E2E suite was not run
 - Next step:
   - continue with another proposal-only visual polish slice after approval
+
+### 2026-04-26 02:33
+- Work completed:
+  - `/jobs` visual polish using the dashboard visual language
+- Files changed:
+  - `apps/web/app/styles.css`
+  - `apps/web/app/jobs/page.tsx`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- Result:
+  - `/jobs` table card now has stronger depth, header hierarchy, row hover, roomier cells, clearer secondary text, and more readable links
+  - `/jobs` status text now renders inside presentation-only badge wrappers while preserving the original status text values
+  - changes were scoped to `.jobs-table*` styles and presentation-only status wrapping
+  - create job form behavior and update status form behavior were not changed
+  - `/jobs` keeps existing API/data shape, metrics, filters, links, routes, backend, schema, and auth behavior
+- Evidence:
+  - Commands:
+    - `pnpm --filter web exec tsc --noEmit --incremental false -p tsconfig.json`
+    - `GET http://localhost:4000/jobs`
+    - `Invoke-WebRequest -UseBasicParsing http://localhost:3000/jobs`
+    - `pnpm --filter web exec playwright screenshot --full-page --wait-for-timeout=1000 http://localhost:3000/jobs C:\Users\Admin\AppData\Local\Temp\jobs-polish-fullpage.png`
+    - `git diff --check`
+  - Output/log:
+    - TypeScript exited with code 0
+    - PowerShell runtime preflight read `JOBS_COUNT=12`
+    - `/jobs` returned `PAGE_STATUS_CODE=200`
+    - smoke confirmed summary metrics, create form markers, jobs table markers, original status text values, sampled `/jobs/{id}` links, sampled `/customers/{id}` links, and technician links where present
+    - sampled job links included `/jobs/cmo4wgljr0001k5mst49bzdbl`, `/jobs/cmo4wnm2s0002k5msn9qmiq47`, and `/jobs/cmo4vepmf0001k5740jhmtuqb`
+    - sampled customer links included `/customers/cmo1mp00u0000k5g8kiiu2iz8`
+    - sampled technician links included `/technician/jobs/tech-test-001`
+    - Playwright full-page screenshot output was non-empty at `351144` bytes
+    - `git diff --check` exited with code 0
+- Not done:
+  - create job form submission was not tested
+  - update status form interaction was not tested
+  - full responsive screenshot coverage was not run
+  - E2E suite was not run
+- Next step:
+  - continue with another proposal-only visual polish slice after approval
