@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { Nav } from '../../../../components/Nav';
+import { AppShell } from '../../../../components/AppShell';
+import { SummaryCards } from '../../../../components/SummaryCards';
 
 type TechnicianJobsPageProps = {
   params: Promise<{
@@ -90,8 +91,7 @@ export default async function TechnicianJobsPage({ params }: TechnicianJobsPageP
 
   if (jobs === 'unavailable') {
     return (
-      <main className="container">
-        <Nav />
+      <AppShell>
         <section className="card">
           <Link href="/jobs" className="muted">
             กลับไปหน้างาน
@@ -99,7 +99,7 @@ export default async function TechnicianJobsPage({ params }: TechnicianJobsPageP
           <h1>ข้อมูลงานของช่างใช้งานไม่ได้ชั่วคราว</h1>
           <p className="muted">หน้าตอนนี้ยังแสดงรายการงานของช่างคนนี้ไม่ได้ โปรดลองใหม่อีกครั้งเมื่อข้อมูลพร้อม</p>
         </section>
-      </main>
+      </AppShell>
     );
   }
 
@@ -107,21 +107,21 @@ export default async function TechnicianJobsPage({ params }: TechnicianJobsPageP
   const metrics = buildTechnicianJobMetrics(jobs);
 
   return (
-    <main className="container">
-      <Nav />
-      <section className="card">
-        <h1>งานของ{technicianName}</h1>
-        <p className="muted">รายการงานสำหรับช่างแบบอ่านอย่างเดียว</p>
+    <AppShell>
+      <section className="page-header">
+        <div className="page-header__content">
+          <p className="page-header__eyebrow">Technician</p>
+          <h1>งานของ{technicianName}</h1>
+          <p className="page-header__subtitle">รายการงานสำหรับช่างแบบอ่านอย่างเดียว</p>
+        </div>
+        <div className="page-header__actions">
+          <Link href="/jobs" className="muted">
+            กลับไปหน้างาน
+          </Link>
+        </div>
       </section>
 
-      <section className="grid">
-        {metrics.map((item) => (
-          <div className="card" key={item.title}>
-            <p className="muted">{item.title}</p>
-            <h2>{item.value}</h2>
-          </div>
-        ))}
-      </section>
+      <SummaryCards items={metrics} />
 
       {jobs.length === 0 ? (
         <section className="card">
@@ -160,6 +160,6 @@ export default async function TechnicianJobsPage({ params }: TechnicianJobsPageP
           ))}
         </section>
       )}
-    </main>
+    </AppShell>
   );
 }

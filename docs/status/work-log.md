@@ -560,3 +560,38 @@
   - no degraded-state work was added
 - Next step:
   - continue with another small web UI foundation slice after approval, likely `/technician/jobs/[technicianId]` shell/header/summary alignment
+
+### 2026-04-26 02:03
+- Work completed:
+  - Refine `/technician/jobs/[technicianId]` page-level UI foundation
+- Files changed:
+  - `apps/web/app/technician/jobs/[technicianId]/page.tsx`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- Result:
+  - `/technician/jobs/[technicianId]` now uses `AppShell` instead of local `main.container` + `Nav`
+  - normal path now uses the shared `page-header` pattern for technician identity and the back link
+  - technician job metrics now render through `SummaryCards`
+  - existing technician job card/list workflow remains in place
+  - existing `404 -> notFound()` behavior and existing degraded-state behavior were preserved
+  - detail page, forms, props, endpoints, field names, submit behavior, API/data shape, backend, schema, and auth behavior were not changed
+- Evidence:
+  - Commands:
+    - `pnpm --filter web exec tsc --noEmit --incremental false -p tsconfig.json`
+    - PowerShell preflight from `GET http://localhost:4000/jobs/form-options`
+    - `GET http://localhost:4000/jobs/technician/tech-test-001`
+    - `Invoke-WebRequest -UseBasicParsing http://localhost:3000/technician/jobs/tech-test-001`
+    - `git diff --check`
+  - Output/log:
+    - TypeScript exited with code 0
+    - preflight selected `TECHNICIAN_ID=tech-test-001`
+    - preflight selected `JOB_ID=cmnzwwkoz0002k5pwmzc3eotg`
+    - `/technician/jobs/tech-test-001` returned `PAGE_STATUS_CODE=200`
+    - smoke confirmed technician name, summary total metric, job card service type, customer, service location, and job detail link in the rendered HTML
+    - `git diff --check` exited with code 0
+- Not done:
+  - browser interaction was not tested
+  - E2E suite was not run
+  - no degraded-state work was added
+- Next step:
+  - continue with another small web UI foundation slice after approval, likely `/technician/jobs/[technicianId]/[jobId]` shell/header alignment
