@@ -877,3 +877,38 @@
   - E2E suite was not run
 - Next step:
   - continue with another proposal-only visual polish slice after approval
+
+### 2026-04-26 19:40
+- Work completed:
+  - `/jobs` table/action readability after light theme
+- Files changed:
+  - `apps/web/app/jobs/page.tsx`
+  - `apps/web/app/styles.css`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- Result:
+  - `/jobs` table now uses jobs-page-only presentation classes for table, rows, service link, customer block, technician column, and update-status action cell
+  - service type links, customer links, and technician links have clearer jobs-page-only link treatment while preserving original href values
+  - customer/service-location/aircon details have tighter scan rhythm
+  - update status select spacing is tuned from the jobs page action cell without editing `UpdateJobStatusForm`
+  - shared `.jobs-table*` CSS was not changed, so `/customers` and `/customers/[id]` table styles were not intentionally touched
+  - table column order, text values, status values, `/jobs/{id}` links, `/customers/{id}` links, technician links, create job form behavior, update status form behavior, metrics, data flow, API, backend, schema, and auth behavior were not changed
+- Evidence:
+  - Commands:
+    - `pnpm --filter web exec tsc --noEmit --incremental false -p tsconfig.json`
+    - `Invoke-WebRequest -UseBasicParsing http://localhost:3000/jobs`
+    - `pnpm --filter web exec playwright screenshot --full-page --wait-for-timeout=1000 http://localhost:3000/jobs C:\Users\Admin\AppData\Local\Temp\jobs-table-readability.png`
+    - `git diff --check`
+  - Output/log:
+    - TypeScript exited with code 0
+    - `/jobs` returned `StatusCode=200`
+    - smoke confirmed summary metrics, create job form markers, jobs table, status text values, sampled `/jobs/{id}` links, sampled `/customers/{id}` links, technician links where present, and update status form markers
+    - Playwright screenshot wrote `C:\Users\Admin\AppData\Local\Temp\jobs-table-readability.png` with non-zero length `310698`
+    - `git diff --check` exited with code 0
+- Not done:
+  - create job form submission was not tested
+  - update status form interaction was not tested
+  - full responsive screenshot coverage was not run
+  - E2E suite was not run
+- Next step:
+  - continue with another proposal-only visual polish slice after approval

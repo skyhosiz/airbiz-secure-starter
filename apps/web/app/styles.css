@@ -364,6 +364,81 @@ textarea:focus-visible {
   margin-top: 4px;
 }
 
+.jobs-page-table {
+  table-layout: auto;
+}
+
+.jobs-page-table__row .jobs-table__cell {
+  padding-top: 16px;
+  padding-bottom: 16px;
+}
+
+.jobs-page-table__status {
+  width: 1%;
+}
+
+.jobs-page-table__service {
+  min-width: 180px;
+}
+
+.jobs-page-table__job-link,
+.jobs-page-table__customer-link,
+.jobs-page-table__technician-link {
+  color: #0f3d70;
+  font-weight: 800;
+  text-decoration: underline;
+  text-decoration-color: rgba(31, 95, 168, 0.42);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+.jobs-page-table__job-link {
+  display: inline-flex;
+  max-width: 100%;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.jobs-page-table__customer {
+  min-width: 220px;
+}
+
+.jobs-page-table__customer .jobs-table__secondary {
+  margin-top: 6px;
+}
+
+.jobs-page-table__customer .jobs-table__secondary:first-of-type {
+  color: #34495e;
+  font-weight: 700;
+}
+
+.jobs-page-table__technician {
+  min-width: 150px;
+  color: #4f6274;
+  font-weight: 700;
+}
+
+.jobs-page-table__action {
+  min-width: 190px;
+}
+
+.jobs-page-table__action > div {
+  display: grid;
+  gap: 7px;
+}
+
+.jobs-page-table__action select {
+  min-width: 165px;
+  padding-top: 10px;
+  padding-bottom: 10px;
+  font-weight: 700;
+}
+
+.jobs-page-table__action .muted {
+  font-size: 0.85rem;
+  line-height: 1.35;
+}
+
 .technician-job-list {
   display: grid;
   gap: 12px;
