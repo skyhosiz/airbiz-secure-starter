@@ -808,3 +808,38 @@
   - E2E suite was not run
 - Next step:
   - continue with another proposal-only visual polish slice after approval
+
+### 2026-04-26 17:40
+- Work completed:
+  - Shift shared web visual foundation to AirBiz light premium operational style
+- Files changed:
+  - `apps/web/app/styles.css`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- Result:
+  - shared CSS tokens now use light gray, white, soft blue surfaces, deep blue accents, subtle borders, and softer shadows
+  - page headers, cards, summary cards, tables, relationship lists, customer table details, technician job cards, status badges, buttons, and form controls now use the light AirBiz operational visual direction
+  - product UI changes were CSS-only; no JSX was changed
+  - existing class names, API/data shape, backend, schema, auth, forms, submit behavior, routes, links, status text values, metrics logic, and phone masking behavior were not changed
+  - no Carrier logo, images, assets, layout, colors, branding, or trademarked identity were copied
+- Evidence:
+  - Commands:
+    - `pnpm --filter web exec tsc --noEmit --incremental false -p tsconfig.json`
+    - `Invoke-WebRequest -UseBasicParsing http://localhost:3000/dashboard`
+    - `Invoke-WebRequest -UseBasicParsing http://localhost:3000/jobs`
+    - `Invoke-WebRequest -UseBasicParsing http://localhost:3000/customers`
+    - `pnpm --filter web exec playwright screenshot --full-page --wait-for-timeout=1000 http://localhost:3000/customers C:\Users\Admin\AppData\Local\Temp\airbiz-light-customers.png`
+    - `git diff --check`
+  - Output/log:
+    - TypeScript exited with code 0
+    - `/dashboard`, `/jobs`, and `/customers` each returned `StatusCode=200`
+    - smoke confirmed forms, tables, sampled links, original status text values, and masked phone text still render
+    - rendered status values confirmed: `SCHEDULED`, `EN_ROUTE`, `IN_PROGRESS`, `COMPLETED`, `CANCELLED`
+    - Playwright screenshot wrote `C:\Users\Admin\AppData\Local\Temp\airbiz-light-customers.png` with non-zero length `243621`
+    - `git diff --check` exited with code 0
+- Not done:
+  - form submission behavior was not tested
+  - full responsive screenshot coverage was not run
+  - E2E suite was not run
+- Next step:
+  - continue with another proposal-only visual polish slice after approval

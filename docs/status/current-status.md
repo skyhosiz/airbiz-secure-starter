@@ -3,11 +3,11 @@
 Updated: 2026-04-26
 
 ## Current Checkpoint
-- Latest verified checkpoint: `/customers` customer list/table and embedded service-location summaries now use improved presentation-only hierarchy while preserving existing list behavior.
-- Previous checkpoint: `/customers/[id]` customer detail relationship sections and customer jobs table now use the dashboard/jobs visual language while preserving existing detail behavior.
+- Latest verified checkpoint: shared web visual foundation has shifted from dark operational styling to an AirBiz light premium operational style through CSS-only changes.
+- Previous checkpoint: `/customers` customer list/table and embedded service-location summaries now use improved presentation-only hierarchy while preserving existing list behavior.
 
 ## Completed Work
-- Global web styles now use a more polished operational dark surface system with consistent borders, radius, shadow, spacing, and focus/hover states.
+- Global web styles now use an AirBiz light premium operational surface system with light gray/white/soft blue backgrounds, deep blue accent, subtle borders, radius, shadows, and focus/hover states.
 - Summary cards and dashboard job cards now have clearer visual hierarchy and depth while keeping existing markup patterns.
 - `/dashboard` status values now render inside presentation-only badge wrappers using the existing status text values.
 - `/dashboard` keeps the existing `GET /jobs` data source, metrics, empty states, links, filters, routes, and section workflow.
@@ -19,6 +19,7 @@ Updated: 2026-04-26
 - `/customers/[id]` keeps existing hierarchy, `notFound()` behavior, `CreateAirconUnitForm`, `EditAirconUnitForm`, links, routes, props, endpoints, field names, and submit behavior.
 - `/customers` customer table rows now have clearer row rhythm, customer detail link hierarchy, masked phone scan styling, and embedded service-location summary styling.
 - `/customers` keeps existing create customer form behavior, create service-location form behavior, `/customers/{id}` links, masked phone output, API/data shape, backend, schema, auth, props, endpoints, field names, and submit behavior.
+- The shared CSS foundation keeps existing class names and behavior while updating page headers, cards, summary cards, tables, relationship lists, customer table details, technician job cards, status badges, buttons, and form controls to the light AirBiz visual direction.
 - No degraded-state work was added.
 - No API, schema, auth, backend, endpoint, or data-shape behavior was changed.
 
@@ -28,11 +29,11 @@ Updated: 2026-04-26
 ## Not Done
 - Auth, authorization, and session.
 - Production-safe media flow and signed URLs.
-- E2E suite was not run for this page-level UI slice.
+- E2E suite was not run for this CSS-only visual foundation slice.
 
 ## Remaining Risks
-- `/customers` smoke verified server-rendered HTML/content and sampled links, not form submission behavior.
-- Browser screenshot/manual check was not completed for this slice.
+- `/dashboard`, `/jobs`, and `/customers` smoke verified server-rendered HTML/content and sampled links, not form submission behavior.
+- Browser screenshot check completed for `/customers` only.
 - The system still has no real auth or authorization.
 - Photo upload and view flows remain dev-only.
 
@@ -41,8 +42,8 @@ Updated: 2026-04-26
 
 ## Latest Verification
 - `pnpm --filter web exec tsc --noEmit --incremental false -p tsconfig.json` exited with code 0.
-- `Invoke-WebRequest -UseBasicParsing http://localhost:4000/customers` returned API `StatusCode=200` and `CustomerCount=5`.
-- `Invoke-WebRequest -UseBasicParsing http://localhost:3000/customers` returned web `StatusCode=200`.
-- Smoke confirmed summary metrics, create customer form markers, create service-location form markers, customer table, masked phone text, service-location summaries, and sampled `/customers/{id}` links in rendered HTML.
+- Smoke for `http://localhost:3000/dashboard`, `http://localhost:3000/jobs`, and `http://localhost:3000/customers` returned `StatusCode=200`.
+- Smoke confirmed forms, tables, sampled links, original status text values, and masked phone text still render.
+- Rendered status values confirmed: `SCHEDULED`, `EN_ROUTE`, `IN_PROGRESS`, `COMPLETED`, `CANCELLED`.
 - `git diff --check` exited with code 0.
-- Screenshot/manual browser check was not completed.
+- Playwright screenshot check for `http://localhost:3000/customers` wrote `C:\Users\Admin\AppData\Local\Temp\airbiz-light-customers.png` with non-zero length `243621`.
