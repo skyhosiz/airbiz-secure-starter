@@ -7,11 +7,25 @@ import { CustomersController } from './customers/customers.controller';
 import { JobsController } from './jobs/jobs.controller';
 import { PrismaService } from './prisma/prisma.service';
 import { CustomersService } from './customers/customers.service';
+import { JobPhotosService } from './jobs/job-photos.service';
+import { JobsReadService } from './jobs/jobs-read.service';
 import { JobsService } from './jobs/jobs.service';
+import { JobsWriteService } from './jobs/jobs-write.service';
+import { TechnicianAccessService } from './jobs/technician-access.service';
+import { TechnicianJobsService } from './jobs/technician-jobs.service';
 
 @Module({
   imports: [ConfigModule.forRoot({ isGlobal: true, envFilePath: ['.env', '../../.env'] })],
   controllers: [HealthController, AuthController, LineController, CustomersController, JobsController],
-  providers: [PrismaService, CustomersService, JobsService],
+  providers: [
+    PrismaService,
+    CustomersService,
+    JobsService,
+    JobsReadService,
+    JobsWriteService,
+    TechnicianAccessService,
+    TechnicianJobsService,
+    JobPhotosService,
+  ],
 })
 export class AppModule {}

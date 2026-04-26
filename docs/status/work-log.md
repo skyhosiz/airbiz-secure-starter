@@ -1100,3 +1100,48 @@
   - E2E suite was not run
 - Next step:
   - use the new modular CSS structure for future UI slices
+
+### 2026-04-27
+- Work completed:
+  - modularized `JobsService` using a facade plus focused backend job domain services
+- Files changed:
+  - `apps/api/src/app.module.ts`
+  - `apps/api/src/jobs/jobs.service.ts`
+  - `apps/api/src/jobs/job-photo.rules.ts`
+  - `apps/api/src/jobs/job-photos.service.ts`
+  - `apps/api/src/jobs/job-query-shapes.ts`
+  - `apps/api/src/jobs/jobs-read.service.ts`
+  - `apps/api/src/jobs/jobs-write.service.ts`
+  - `apps/api/src/jobs/technician-access.service.ts`
+  - `apps/api/src/jobs/technician-jobs.service.ts`
+- Result:
+  - `JobsService` now preserves the controller-facing public method contract as a facade
+  - dispatcher read/form option logic moved into `JobsReadService`
+  - create/status write and relation consistency logic moved into `JobsWriteService`
+  - technician validation and assigned-job lookup moved into `TechnicianAccessService`
+  - technician list/detail/notes/status workflows moved into `TechnicianJobsService`
+  - local-dev photo upload/file lookup logic moved into `JobPhotosService`
+  - photo rules and shared Prisma query shapes moved into focused files
+  - `AppModule` registers the new job services for Nest dependency injection
+  - `jobs.controller.ts`, DTOs, route paths, Prisma schema, endpoint contract, and payload shape were not intentionally changed
+- Evidence:
+  - Commands:
+    - `pnpm --filter api build`
+    - `git diff --check`
+    - `Invoke-RestMethod "http://localhost:4000/jobs/technician/tech-test-001"`
+    - `Invoke-RestMethod "http://localhost:4000/jobs/technician/tech-test-001/cmnzwwkoz0002k5pwmzc3eotg"`
+    - `Invoke-RestMethod "http://localhost:4000/jobs"`
+    - `Invoke-RestMethod "http://localhost:4000/jobs/cmo4wgljr0001k5mst49bzdbl"`
+  - Output/log:
+    - API build exited with code 0
+    - `git diff --check` exited with code 0
+    - technician jobs list returned 12 jobs for `tech-test-001`
+    - technician job detail returned `id`, `status`, `serviceType`, relations, `technicianNotes`, and `photos[]`
+    - dispatcher jobs list returned jobs
+    - dispatcher job detail returned customer, service location, aircon unit, technician, and `_count.photos`
+- Not done:
+  - photo upload mutation was not re-smoked
+  - photo file endpoint was not re-smoked
+  - E2E suite was not run
+- Next step:
+  - audit `apps/web/app/jobs/CreateJobForm.tsx` as Target #2 and present a blueprint before editing
