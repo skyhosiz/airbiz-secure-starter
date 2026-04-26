@@ -3,8 +3,8 @@
 Updated: 2026-04-27
 
 ## Current Checkpoint
-- Latest checkpoint: `/customers/[id]` relationship/detail readability has been tuned with customer-detail-only presentation classes after the light theme shift.
-- Previous verified checkpoint: `/jobs` table/action readability has been tuned with jobs-page-only presentation classes after the light theme shift.
+- Latest verified checkpoint: shared form controls have been tuned for readability after the light theme shift.
+- Previous verified checkpoint: `/customers/[id]` relationship/detail readability has been tuned with customer-detail-only presentation classes after the light theme shift.
 
 ## Completed Work
 - Global web styles now use an AirBiz light premium operational surface system with light gray/white/soft blue backgrounds, deep blue accent, subtle borders, radius, shadows, and focus/hover states.
@@ -18,6 +18,8 @@ Updated: 2026-04-27
 - `/customers/[id]` customer info block, service location list, aircon unit list, and customer jobs table now use polished read/detail presentation classes.
 - `/customers/[id]` customer jobs status values now render inside presentation-only badge wrappers using the existing status text values.
 - `/customers/[id]` keeps existing hierarchy, `notFound()` behavior, `CreateAirconUnitForm`, `EditAirconUnitForm`, links, routes, props, endpoints, field names, and submit behavior.
+- Shared form controls now have clearer label hierarchy, soft white/blue input surfaces, stronger borders, focus/hover states, disabled states, helper text rhythm, and button spacing/readability.
+- Shared form polish keeps existing JSX, component logic, props, endpoints, field names, submit behavior, routes, links, status values, masked phone output, API/data shape, backend, schema, and auth unchanged.
 - `/customers` customer table rows now have clearer row rhythm, customer detail link hierarchy, masked phone scan styling, and embedded service-location summary styling.
 - `/customers` keeps existing create customer form behavior, create service-location form behavior, `/customers/{id}` links, masked phone output, API/data shape, backend, schema, auth, props, endpoints, field names, and submit behavior.
 - The shared CSS foundation keeps existing class names and behavior while updating page headers, cards, summary cards, tables, relationship lists, customer table details, technician job cards, status badges, buttons, and form controls to the light AirBiz visual direction.
@@ -30,12 +32,11 @@ Updated: 2026-04-27
 ## Not Done
 - Auth, authorization, and session.
 - Production-safe media flow and signed URLs.
-- Runtime API preflight and web smoke for the `/customers/[id]` readability slice were blocked because local ports `4000` and `3000` were not accepting connections.
-- E2E suite was not run for this `/customers/[id]` relationship/detail readability slice.
+- E2E suite was not run for this shared form readability slice.
 
 ## Remaining Risks
-- `/customers/[id]` static validation completed, but runtime content confirmation, screenshot/manual browser check, and form marker confirmation were not completed because local runtime was unavailable.
-- Create/edit aircon form submission behavior was not tested.
+- Smoke verified server-rendered HTML/content, sampled links, status text, masked phone marker, and form markers, not form submission behavior.
+- Full responsive screenshot coverage was not run.
 - The system still has no real auth or authorization.
 - Photo upload and view flows remain dev-only.
 
@@ -44,8 +45,9 @@ Updated: 2026-04-27
 
 ## Latest Verification
 - `pnpm --filter web exec tsc --noEmit --incremental false -p tsconfig.json` exited with code 0.
+- `GET http://localhost:4000/customers` returned `StatusCode=200`.
+- Smoke for `http://localhost:3000/customers`, `http://localhost:3000/customers/cmo1mp00u0000k5g8kiiu2iz8`, and `http://localhost:3000/jobs` returned `StatusCode=200`.
+- Smoke confirmed create customer, create service-location, create job, create aircon, and edit aircon form markers.
+- Smoke confirmed sampled customer/job links, status values, and masked phone marker still render.
 - `git diff --check` exited with code 0.
-- Documentation references check exited with code 0: `Documentation references OK: checked 31 files.`
-- `Test-NetConnection -ComputerName localhost -Port 4000` returned `TcpTestSucceeded: False`.
-- `Test-NetConnection -ComputerName localhost -Port 3000` returned `TcpTestSucceeded: False`.
-- API preflight `GET http://localhost:4000/customers`, smoke `http://localhost:3000/customers/{id}`, and screenshot/manual browser check were not completed because local runtime was unavailable.
+- Playwright screenshot check for `http://localhost:3000/customers` wrote `C:\Users\Admin\AppData\Local\Temp\form-readability-customers.png` with non-zero length `249939`.

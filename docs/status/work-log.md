@@ -943,3 +943,37 @@
   - E2E suite was not run
 - Next step:
   - rerun runtime preflight and smoke after local API and web servers are started
+
+### 2026-04-27
+- Work completed:
+  - shared forms/card form readability after light theme
+- Files changed:
+  - `apps/web/app/styles.css`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- Result:
+  - shared form labels, inputs, selects, textarea, helper/status text, buttons, hover states, focus states, and disabled states now have clearer light-theme readability
+  - form controls use soft white/blue surfaces, stronger borders, and more consistent spacing while keeping the operational UI compact
+  - CSS-only change; JSX, component logic, props, endpoints, field names, submit behavior, API/data shape, backend, schema, auth, routes/links, status values, and masked phone output were not changed
+- Evidence:
+  - Commands:
+    - `pnpm --filter web exec tsc --noEmit --incremental false -p tsconfig.json`
+    - `Invoke-WebRequest -Uri 'http://localhost:4000/customers' -UseBasicParsing`
+    - `Invoke-WebRequest -Uri 'http://localhost:3000/customers' -UseBasicParsing`
+    - `Invoke-WebRequest -Uri 'http://localhost:3000/customers/cmo1mp00u0000k5g8kiiu2iz8' -UseBasicParsing`
+    - `Invoke-WebRequest -Uri 'http://localhost:3000/jobs' -UseBasicParsing`
+    - `pnpm --filter web exec playwright screenshot --full-page --wait-for-timeout=1000 http://localhost:3000/customers C:\Users\Admin\AppData\Local\Temp\form-readability-customers.png`
+    - `git diff --check`
+  - Output/log:
+    - TypeScript exited with code 0
+    - `/customers`, `/customers/cmo1mp00u0000k5g8kiiu2iz8`, and `/jobs` returned `StatusCode=200`
+    - smoke confirmed create customer, create service-location, create job, create aircon, and edit aircon form markers
+    - smoke confirmed sampled customer/job links, status values, and masked phone marker still render
+    - Playwright screenshot wrote `C:\Users\Admin\AppData\Local\Temp\form-readability-customers.png` with non-zero length `249939`
+    - `git diff --check` exited with code 0
+- Not done:
+  - form submission behavior was not tested
+  - full responsive screenshot coverage was not run
+  - E2E suite was not run
+- Next step:
+  - continue with another proposal-only visual polish slice after approval
