@@ -91,22 +91,22 @@ export default async function CustomersPage() {
             </thead>
             <tbody>
               {customers.map((customer) => (
-                <tr key={customer.id}>
+                <tr key={customer.id} className="customer-table__row">
                   <td className="jobs-table__cell">
-                    <div>
-                      <Link href={`/customers/${customer.id}`} style={{ textDecoration: 'underline' }}>
+                    <div className="customer-table__identity">
+                      <Link href={`/customers/${customer.id}`} className="customer-table__link">
                         {customer.fullName}
                       </Link>
                     </div>
-                    <div style={{ marginTop: '8px' }}>
+                    <div className="customer-table__locations">
                       {customer.locations.length === 0 ? (
                         <span className="muted">ยังไม่มีที่อยู่บริการ</span>
                       ) : (
-                        <ul style={{ margin: 0, paddingLeft: '18px' }}>
+                        <ul className="customer-service-location-list">
                           {customer.locations.map((location) => (
-                            <li key={location.id} style={{ marginBottom: '8px' }}>
-                              <strong>{location.label}</strong>
-                              <div>{location.addressLine1}</div>
+                            <li key={location.id} className="customer-service-location-list__item">
+                              <strong className="customer-service-location-list__label">{location.label}</strong>
+                              <div className="customer-service-location-list__address">{location.addressLine1}</div>
                               <div className="muted">{formatServiceLocationArea(location)}</div>
                             </li>
                           ))}
@@ -114,8 +114,10 @@ export default async function CustomersPage() {
                       )}
                     </div>
                   </td>
-                  <td className="jobs-table__cell">{maskPhone(customer.phone)}</td>
-                  <td className="jobs-table__cell">{customer.notes ?? '-'}</td>
+                  <td className="jobs-table__cell">
+                    <span className="customer-table__phone">{maskPhone(customer.phone)}</span>
+                  </td>
+                  <td className="jobs-table__cell customer-table__notes">{customer.notes ?? '-'}</td>
                 </tr>
               ))}
             </tbody>

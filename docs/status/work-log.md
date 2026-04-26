@@ -775,3 +775,36 @@
   - E2E suite was not run
 - Next step:
   - continue with another proposal-only visual polish slice after approval
+
+### 2026-04-26 17:12
+- Work completed:
+  - `/customers` visual polish for customer list/table and service-location summaries
+- Files changed:
+  - `apps/web/app/customers/page.tsx`
+  - `apps/web/app/styles.css`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- Result:
+  - customer table rows now have roomier presentation-only rhythm
+  - customer detail links now use a dedicated readable link class while preserving `/customers/{id}` href values
+  - masked phone output now renders inside a presentation-only scan badge while preserving the existing `maskPhone(customer.phone)` output
+  - embedded service-location summaries now use class-based list/item/label/address styling while preserving content and order
+  - create customer and create service-location form components, props, endpoints, field names, submit behavior, API/data shape, backend, schema, auth, routes, and phone masking logic were not changed
+- Evidence:
+  - Commands:
+    - `pnpm --filter web exec tsc --noEmit --incremental false -p tsconfig.json`
+    - `Invoke-WebRequest -UseBasicParsing http://localhost:4000/customers`
+    - `Invoke-WebRequest -UseBasicParsing http://localhost:3000/customers`
+    - `git diff --check`
+  - Output/log:
+    - TypeScript exited with code 0
+    - API preflight returned `ApiStatusCode=200` and `CustomerCount=5`
+    - `/customers` returned `WebStatusCode=200`
+    - smoke confirmed summary metrics, create customer form markers, create service-location form markers, customer table, masked phone text, service-location summaries, and sampled `/customers/{id}` links in rendered HTML
+    - `git diff --check` exited with code 0
+- Not done:
+  - form submission behavior was not tested
+  - screenshot/manual browser check was not completed
+  - E2E suite was not run
+- Next step:
+  - continue with another proposal-only visual polish slice after approval
