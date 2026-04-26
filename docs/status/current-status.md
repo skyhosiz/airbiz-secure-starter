@@ -3,14 +3,15 @@
 Updated: 2026-04-26
 
 ## Current Checkpoint
-- Latest verified checkpoint: shared web visual foundation has shifted from dark operational styling to an AirBiz light premium operational style through CSS-only changes.
-- Previous checkpoint: `/customers` customer list/table and embedded service-location summaries now use improved presentation-only hierarchy while preserving existing list behavior.
+- Latest verified checkpoint: `/dashboard` active, unassigned, and recent job cards now have dashboard-only readability styling after the light theme shift.
+- Previous checkpoint: shared web visual foundation has shifted from dark operational styling to an AirBiz light premium operational style through CSS-only changes.
 
 ## Completed Work
 - Global web styles now use an AirBiz light premium operational surface system with light gray/white/soft blue backgrounds, deep blue accent, subtle borders, radius, shadows, and focus/hover states.
 - Summary cards and dashboard job cards now have clearer visual hierarchy and depth while keeping existing markup patterns.
 - `/dashboard` status values now render inside presentation-only badge wrappers using the existing status text values.
 - `/dashboard` keeps the existing `GET /jobs` data source, metrics, empty states, links, filters, routes, and section workflow.
+- `/dashboard` active, unassigned, and recent job cards now use dashboard-only presentation classes for clearer job link treatment, tighter metadata rhythm, and subtle status/context grouping.
 - `/jobs` table card now has stronger table depth, header/row hierarchy, row hover, cell spacing, secondary text rhythm, and link readability.
 - `/jobs` status values now render inside presentation-only badge wrappers using the existing status text values.
 - `/jobs` keeps the existing `GET /jobs` data source, metrics, create job form, update status form, links, routes, filters, and workflow behavior.
@@ -29,11 +30,12 @@ Updated: 2026-04-26
 ## Not Done
 - Auth, authorization, and session.
 - Production-safe media flow and signed URLs.
-- E2E suite was not run for this CSS-only visual foundation slice.
+- E2E suite was not run for this dashboard visual readability slice.
 
 ## Remaining Risks
-- `/dashboard`, `/jobs`, and `/customers` smoke verified server-rendered HTML/content and sampled links, not form submission behavior.
-- Browser screenshot check completed for `/customers` only.
+- `/dashboard` smoke verified server-rendered HTML/content and sampled links, not form submission behavior.
+- `/technician/jobs/tech-test-001` was spot-checked because dashboard job cards still compose with shared technician card classes.
+- Browser screenshot check completed for `/dashboard`.
 - The system still has no real auth or authorization.
 - Photo upload and view flows remain dev-only.
 
@@ -42,8 +44,8 @@ Updated: 2026-04-26
 
 ## Latest Verification
 - `pnpm --filter web exec tsc --noEmit --incremental false -p tsconfig.json` exited with code 0.
-- Smoke for `http://localhost:3000/dashboard`, `http://localhost:3000/jobs`, and `http://localhost:3000/customers` returned `StatusCode=200`.
-- Smoke confirmed forms, tables, sampled links, original status text values, and masked phone text still render.
-- Rendered status values confirmed: `SCHEDULED`, `EN_ROUTE`, `IN_PROGRESS`, `COMPLETED`, `CANCELLED`.
+- Smoke for `http://localhost:3000/dashboard` returned `StatusCode=200`.
+- Spot-check for `http://localhost:3000/technician/jobs/tech-test-001` returned `StatusCode=200`.
+- Smoke confirmed dashboard summary metrics, active/unassigned/recent sections, original status text values, sampled `/jobs/{id}` links, active sample links, and unassigned sample links.
 - `git diff --check` exited with code 0.
-- Playwright screenshot check for `http://localhost:3000/customers` wrote `C:\Users\Admin\AppData\Local\Temp\airbiz-light-customers.png` with non-zero length `243621`.
+- Playwright screenshot check for `http://localhost:3000/dashboard` wrote `C:\Users\Admin\AppData\Local\Temp\dashboard-card-readability.png` with non-zero length `385258`.

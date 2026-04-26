@@ -843,3 +843,37 @@
   - E2E suite was not run
 - Next step:
   - continue with another proposal-only visual polish slice after approval
+
+### 2026-04-26 19:27
+- Work completed:
+  - `/dashboard` operational job card readability after light theme
+- Files changed:
+  - `apps/web/app/dashboard/page.tsx`
+  - `apps/web/app/styles.css`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- Result:
+  - active, unassigned, and recent dashboard job card lists now include dashboard-only presentation classes
+  - dashboard job cards now have clearer job link treatment, tighter metadata rhythm, and subtle status/context grouping in the light UI
+  - shared `.technician-job-card*` CSS was not changed; dashboard-specific styling is scoped to `.dashboard-job-*`
+  - existing text values, `/jobs/{id}` links, status values, metrics logic, API/data flow, technician pages, backend, schema, and auth behavior were not changed
+- Evidence:
+  - Commands:
+    - `pnpm --filter web exec tsc --noEmit --incremental false -p tsconfig.json`
+    - `Invoke-WebRequest -UseBasicParsing http://localhost:3000/dashboard`
+    - `Invoke-WebRequest -UseBasicParsing http://localhost:3000/technician/jobs/tech-test-001`
+    - `pnpm --filter web exec playwright screenshot --full-page --wait-for-timeout=1000 http://localhost:3000/dashboard C:\Users\Admin\AppData\Local\Temp\dashboard-card-readability.png`
+    - `git diff --check`
+  - Output/log:
+    - TypeScript exited with code 0
+    - `/dashboard` returned `StatusCode=200`
+    - `/technician/jobs/tech-test-001` returned `StatusCode=200`
+    - smoke confirmed dashboard summary metrics, active/unassigned/recent sections, original status text values, sampled `/jobs/{id}` links, active sample links, unassigned sample links, and technician page card/link markers
+    - Playwright screenshot wrote `C:\Users\Admin\AppData\Local\Temp\dashboard-card-readability.png` with non-zero length `385258`
+    - `git diff --check` exited with code 0
+- Not done:
+  - form submission behavior was not tested
+  - full responsive screenshot coverage was not run
+  - E2E suite was not run
+- Next step:
+  - continue with another proposal-only visual polish slice after approval

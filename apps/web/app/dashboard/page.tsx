@@ -94,11 +94,11 @@ export default async function DashboardPage() {
           {activeJobs.length === 0 ? (
             <p className="muted">ยังไม่มีงานสถานะ EN_ROUTE หรือ IN_PROGRESS</p>
           ) : (
-            <div className="technician-job-list">
+            <div className="technician-job-list dashboard-job-list">
               {activeJobs.map((job) => (
-                <article key={job.id} className="technician-job-card">
+                <article key={job.id} className="technician-job-card dashboard-job-card">
                   <h3 className="technician-job-card__title">
-                    <Link href={`/jobs/${job.id}`}>{job.serviceType}</Link>
+                    <Link href={`/jobs/${job.id}`} className="dashboard-job-card__link">{job.serviceType}</Link>
                   </h3>
                   <p className="muted">
                     สถานะ: <span className={getStatusBadgeClass(job.status)}>{getStatusLabel(job.status)}</span>
@@ -119,11 +119,11 @@ export default async function DashboardPage() {
           {unassignedJobs.length === 0 ? (
             <p className="muted">งานทั้งหมดมีช่างแล้ว</p>
           ) : (
-            <div className="technician-job-list">
+            <div className="technician-job-list dashboard-job-list">
               {unassignedJobs.map((job) => (
-                <article key={job.id} className="technician-job-card">
+                <article key={job.id} className="technician-job-card dashboard-job-card">
                   <h3 className="technician-job-card__title">
-                    <Link href={`/jobs/${job.id}`}>{job.serviceType}</Link>
+                    <Link href={`/jobs/${job.id}`} className="dashboard-job-card__link">{job.serviceType}</Link>
                   </h3>
                   <p className="muted">
                     สถานะ: <span className={getStatusBadgeClass(job.status)}>{getStatusLabel(job.status)}</span>
@@ -149,11 +149,11 @@ export default async function DashboardPage() {
           <section className="card">
             <h2>รายการงาน</h2>
             <p className="muted">แสดงตัวอย่าง 5 งานจากระบบ</p>
-            <div className="technician-job-list">
+            <div className="technician-job-list dashboard-job-list">
               {recentJobs.map((job) => (
-                <article key={job.id} className="technician-job-card">
+                <article key={job.id} className="technician-job-card dashboard-job-card">
                   <h3 className="technician-job-card__title">
-                    <Link href={`/jobs/${job.id}`}>{job.serviceType}</Link>
+                    <Link href={`/jobs/${job.id}`} className="dashboard-job-card__link">{job.serviceType}</Link>
                   </h3>
                   <p className="muted">
                     สถานะ: <span className={getStatusBadgeClass(job.status)}>{getStatusLabel(job.status)}</span>
