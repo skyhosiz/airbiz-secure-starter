@@ -1183,3 +1183,44 @@
   - E2E suite was not run
 - Next step:
   - audit `apps/web/app/jobs/page.tsx` as Target #3 and present a blueprint before editing
+
+### 2026-04-27
+- Work completed:
+  - modularized `apps/web/app/jobs/page.tsx` into server page orchestration, jobs-page helpers, server presentation components, and shared job utilities
+- Files changed:
+  - `apps/web/app/jobs/page.tsx`
+  - `apps/web/app/jobs/JobsPageStates.tsx`
+  - `apps/web/app/jobs/JobsTable.tsx`
+  - `apps/web/app/jobs/jobs-page.api.ts`
+  - `apps/web/app/jobs/jobs-page.metrics.ts`
+  - `apps/web/app/jobs/jobs-page.types.ts`
+  - `apps/web/app/shared/job-formatters.ts`
+  - `apps/web/app/shared/job-status.ts`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- Result:
+  - `/jobs` page now keeps only server component orchestration in `page.tsx`
+  - `GET /jobs` and `GET /jobs/form-options` fetch helpers moved into `jobs-page.api`
+  - jobs page metrics moved into `jobs-page.metrics`
+  - jobs page data shape moved into `jobs-page.types`
+  - jobs table rendering moved into `JobsTable`
+  - jobs unavailable, form-options unavailable, and empty jobs states moved into `JobsPageStates`
+  - shared `formatDate`, `formatAirconUnit`, `JOB_STATUSES`, and `getStatusBadgeClass` moved under `apps/web/app/shared/`
+  - server/client boundary preserved: new server presentation/helper/shared files do not use `'use client'`
+  - route, endpoint usage, table column order, class names, links, status text, `CreateJobForm`, and `UpdateJobStatusForm` were not intentionally changed
+- Evidence:
+  - Commands:
+    - `pnpm --filter web exec tsc --noEmit --incremental false -p tsconfig.json`
+    - `git diff --check`
+    - `Invoke-WebRequest -UseBasicParsing "http://localhost:3000/jobs"`
+  - Output/log:
+    - TypeScript exited with code 0
+    - `git diff --check` exited with code 0
+    - `/jobs` returned `StatusCode=200`
+    - HTML smoke confirmed `input#jobServiceType` with default `cleaning` and `input#jobScheduledStart` type `datetime-local`
+- Not done:
+  - update status interaction was not tested
+  - create job submission was not tested
+  - E2E suite was not run
+- Next step:
+  - audit `e2e` coverage for jobs list, create-job form markers, update-status controls, route/content assertions, and API-backed smoke assumptions
