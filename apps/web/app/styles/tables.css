@@ -1,0 +1,108 @@
+/* RTE: Defines the shared table surface used by operational list/detail pages.
+   Boundary: table shell, shared cells, table links, and table-wide responsive containment only. */
+.jobs-table-card {
+  padding: 0;
+  overflow-x: auto;
+}
+
+.jobs-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 920px;
+  background: #ffffff;
+}
+
+.jobs-table__header,
+.jobs-table__cell {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.jobs-table__header {
+  background: #f0f6fb;
+  color: #38546e;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.jobs-table tbody tr {
+  transition:
+    background 120ms ease,
+    box-shadow 120ms ease;
+}
+
+.jobs-table tbody tr:hover {
+  background: #f6fbff;
+  box-shadow: inset 3px 0 0 var(--color-accent);
+}
+
+.jobs-table tbody tr:last-child .jobs-table__cell {
+  border-bottom: 0;
+}
+
+.jobs-table__cell:first-child {
+  width: 1%;
+  white-space: nowrap;
+}
+
+.jobs-table__cell:last-child {
+  min-width: 170px;
+}
+
+.jobs-table a {
+  color: #103f75;
+  font-weight: 700;
+  text-decoration-color: rgba(31, 95, 168, 0.45);
+}
+
+.jobs-table a:hover {
+  color: var(--color-accent);
+  text-decoration-color: currentColor;
+}
+
+.jobs-table__secondary {
+  color: var(--color-muted);
+  font-size: 0.9rem;
+  line-height: 1.45;
+  margin-top: 4px;
+}
+
+@media (max-width: 720px) {
+  .jobs-table-card {
+    margin-right: -16px;
+    margin-left: -16px;
+    border-right: 0;
+    border-left: 0;
+    border-radius: 0;
+  }
+
+  .jobs-table {
+    min-width: 760px;
+  }
+
+  .jobs-table__header,
+  .jobs-table__cell {
+    padding: 12px;
+  }
+}
+
+@media (max-width: 480px) {
+  .jobs-table-card {
+    margin-right: -14px;
+    margin-left: -14px;
+  }
+
+  .jobs-table {
+    min-width: 700px;
+  }
+
+  .jobs-table__header,
+  .jobs-table__cell {
+    padding: 10px;
+  }
+}

@@ -1,0 +1,105 @@
+/* RTE: Styles the customer list page, including customer table hierarchy and service-location summaries.
+   Boundary: `/customers` list/table presentation only; no customer-detail relationship styling. */
+.customer-table__row .jobs-table__cell {
+  padding-top: 18px;
+  padding-bottom: 18px;
+}
+
+.customer-table__identity {
+  min-width: 0;
+}
+
+.customer-table__link {
+  display: inline-flex;
+  max-width: 100%;
+  align-items: center;
+  color: #0f3d70;
+  font-size: 1.02rem;
+  font-weight: 800;
+  line-height: 1.25;
+  text-decoration: underline;
+  text-decoration-color: rgba(31, 95, 168, 0.45);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.customer-table__locations {
+  margin-top: 10px;
+}
+
+.customer-table__phone {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  border: 1px solid #cadbea;
+  border-radius: var(--radius-control);
+  background: #f8fbfe;
+  color: #12345a;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  line-height: 1;
+  padding: 5px 9px;
+  white-space: nowrap;
+}
+
+.customer-table__notes {
+  color: #34495e;
+  line-height: 1.55;
+}
+
+.customer-service-location-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-left: 0;
+  list-style: none;
+}
+
+.customer-service-location-list__item {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  border-left: 2px solid rgba(31, 95, 168, 0.42);
+  background: #f8fbfe;
+  border-radius: 0 var(--radius-control) var(--radius-control) 0;
+  padding: 8px 10px;
+}
+
+.customer-service-location-list__label {
+  color: #14365f;
+  font-size: 0.92rem;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.customer-service-location-list__address {
+  color: #34495e;
+  font-size: 0.92rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 720px) {
+  .customer-table__row .jobs-table__cell {
+    padding-top: 14px;
+    padding-bottom: 14px;
+  }
+
+  .customer-table__link {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  .customer-table__phone {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  .customer-service-location-list__item {
+    padding: 12px;
+  }
+}

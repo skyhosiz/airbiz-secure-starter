@@ -1043,3 +1043,60 @@
   - E2E suite was not run
 - Next step:
   - continue with another proposal-only visual polish slice after approval
+
+### 2026-04-27
+- Work completed:
+  - strict modularization rulebook update and legacy CSS refactor
+- Files changed:
+  - `AGENTS.md`
+  - `apps/web/app/styles.css`
+  - `apps/web/app/styles/foundation.css`
+  - `apps/web/app/styles/layout.css`
+  - `apps/web/app/styles/components.css`
+  - `apps/web/app/styles/tables.css`
+  - `apps/web/app/styles/forms.css`
+  - `apps/web/app/styles/features/customers.css`
+  - `apps/web/app/styles/features/jobs.css`
+  - `apps/web/app/styles/features/customer-detail.css`
+  - `apps/web/app/styles/features/technician.css`
+  - `apps/web/app/styles/features/dashboard.css`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- Result:
+  - appended the approved Strict Modularization & Safe Refactoring section to `AGENTS.md`
+  - split the 977-line global `styles.css` into modular CSS files grouped by foundation, layout, shared primitives, tables, forms, and feature-owned styles
+  - kept `apps/web/app/styles.css` as the single global import entrypoint used by `apps/web/app/layout.tsx`
+  - added RTE comments to every newly created CSS file
+  - colocated responsive rules with their owning shared/feature selectors; no standalone `responsive.css` was created
+  - preserved existing selectors, class names, JSX, behavior, links/routes, submit behavior, API/data shape, status values, masked phone output, table column order, backend, schema, and auth
+- Structural audit:
+  - `components.css`: 195 lines
+  - `customer-detail.css`: 183 lines
+  - `layout.css`: 113 lines
+  - `tables.css`: 108 lines
+  - `customers.css`: 105 lines
+  - `jobs.css`: 98 lines
+  - `forms.css`: 80 lines
+  - `dashboard.css`: 56 lines
+  - `technician.css`: 53 lines
+  - `foundation.css`: 50 lines
+  - no feature file became a new monolith
+- Evidence:
+  - Commands:
+    - `git diff --check`
+    - `pnpm --filter web exec tsc --noEmit --incremental false -p tsconfig.json`
+    - `Invoke-WebRequest -Uri 'http://localhost:4000/customers' -UseBasicParsing`
+    - `Invoke-WebRequest -Uri 'http://localhost:3000/dashboard' -UseBasicParsing`
+    - `Invoke-WebRequest -Uri 'http://localhost:3000/jobs' -UseBasicParsing`
+    - `Invoke-WebRequest -Uri 'http://localhost:3000/customers' -UseBasicParsing`
+    - `Invoke-WebRequest -Uri 'http://localhost:3000/customers/cmo1mp00u0000k5g8kiiu2iz8' -UseBasicParsing`
+  - Output/log:
+    - `git diff --check` exited with code 0
+    - TypeScript exited with code 0
+    - `/dashboard`, `/jobs`, `/customers`, and `/customers/cmo1mp00u0000k5g8kiiu2iz8` returned `StatusCode=200`
+    - smoke confirmed dashboard, jobs, customer list, customer detail, sampled links, status values, and masked phone markers still render
+- Not done:
+  - full visual screenshot parity after the CSS split was not run
+  - E2E suite was not run
+- Next step:
+  - use the new modular CSS structure for future UI slices

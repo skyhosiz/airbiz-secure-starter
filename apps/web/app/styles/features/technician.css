@@ -1,0 +1,53 @@
+/* RTE: Styles technician-facing job list cards and compact job detail metadata.
+   Boundary: technician route presentation only; no owner dashboard or customer styling. */
+.technician-job-list {
+  display: grid;
+  gap: 12px;
+}
+
+.technician-job-card {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  background: #f8fbfe;
+  border: 1px solid #dce8f2;
+  border-radius: var(--radius-panel);
+  padding: 16px;
+}
+
+.technician-job-card:hover {
+  border-color: var(--color-border-strong);
+  background: #f3f8fc;
+}
+
+.technician-job-card__time,
+.technician-job-card__label {
+  color: var(--color-muted);
+}
+
+.technician-job-card__title {
+  margin: 0;
+  color: #14365f;
+  font-size: 1.05rem;
+}
+
+.technician-job-card__details {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  margin: 0;
+}
+
+.technician-job-card__value {
+  margin: 0;
+}
+
+@media (max-width: 720px) {
+  .technician-job-card__details {
+    grid-template-columns: 1fr;
+  }
+
+  .technician-job-card {
+    padding: 12px;
+  }
+}

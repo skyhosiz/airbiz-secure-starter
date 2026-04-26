@@ -1,0 +1,183 @@
+/* RTE: Styles customer detail data blocks and relationship/job summaries.
+   Boundary: `/customers/[id]` presentation only; must not style the customer list page. */
+.customer-info-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+  margin: 0;
+}
+
+.customer-info-item {
+  min-width: 0;
+  background: #f8fbfe;
+  border: 1px solid #dde8f1;
+  border-radius: var(--radius-panel);
+  padding: 14px;
+}
+
+.customer-info-value {
+  margin: 4px 0 0;
+  color: #12263a;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.relationship-list {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.relationship-list__item {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  background: #f8fbfe;
+  border: 1px solid #dde8f1;
+  border-radius: var(--radius-panel);
+  padding: 14px;
+}
+
+.relationship-list__title {
+  color: #12345a;
+  font-size: 1rem;
+}
+
+.customer-detail-info-card {
+  padding: 18px;
+}
+
+.customer-detail-info-grid {
+  gap: 10px;
+}
+
+.customer-detail-info-item {
+  background: linear-gradient(180deg, #ffffff, #f7fbff);
+  border-color: #d4e3ef;
+  box-shadow: inset 3px 0 0 rgba(31, 95, 168, 0.14);
+}
+
+.customer-detail-info-value {
+  color: #0f2d52;
+  line-height: 1.35;
+}
+
+.customer-detail-section > h2 {
+  margin-bottom: 12px;
+}
+
+.customer-detail-relationship-list {
+  gap: 10px;
+}
+
+.customer-detail-relationship-item {
+  gap: 5px;
+  background: #ffffff;
+  border-color: #d4e3ef;
+  box-shadow: inset 3px 0 0 rgba(31, 95, 168, 0.14);
+}
+
+.customer-detail-relationship-item--unit {
+  gap: 8px;
+  padding-bottom: 16px;
+}
+
+.customer-detail-relationship-title {
+  color: #0f3d70;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.customer-detail-relationship-item > div {
+  color: #34495e;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.customer-detail-relationship-item > .muted {
+  color: #5d6f80;
+  font-size: 0.92rem;
+  line-height: 1.4;
+}
+
+.customer-detail-jobs-table-card {
+  border-color: #d4e3ef;
+}
+
+.customer-detail-jobs-table {
+  table-layout: auto;
+}
+
+.customer-detail-jobs-table__row .jobs-table__cell {
+  padding-top: 16px;
+  padding-bottom: 16px;
+}
+
+.customer-detail-jobs-table__status {
+  width: 1%;
+}
+
+.customer-detail-jobs-table__service {
+  min-width: 180px;
+}
+
+.customer-detail-jobs-table__link {
+  display: inline-flex;
+  max-width: 100%;
+  color: #0f3d70;
+  font-weight: 800;
+  line-height: 1.25;
+  text-decoration: underline;
+  text-decoration-color: rgba(31, 95, 168, 0.42);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  overflow-wrap: anywhere;
+}
+
+.customer-detail-jobs-table__schedule {
+  color: #34495e;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.customer-detail-jobs-table__location {
+  min-width: 180px;
+  color: #34495e;
+  font-weight: 700;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.customer-detail-jobs-table__technician {
+  min-width: 150px;
+  color: #4f6274;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+@media (max-width: 720px) {
+  .customer-info-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .relationship-list__item,
+  .customer-detail-relationship-item {
+    padding: 12px;
+  }
+
+  .customer-detail-info-card {
+    padding: 16px;
+  }
+
+  .customer-detail-jobs-table__row .jobs-table__cell {
+    padding-top: 14px;
+    padding-bottom: 14px;
+  }
+
+  .customer-detail-jobs-table__link {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+}

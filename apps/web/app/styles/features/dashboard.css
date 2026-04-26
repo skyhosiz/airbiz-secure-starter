@@ -1,0 +1,56 @@
+/* RTE: Styles dashboard-only job card readability and metadata grouping.
+   Boundary: `/dashboard` presentation only; shared technician job card base remains in technician.css. */
+.dashboard-job-list {
+  gap: 10px;
+}
+
+.dashboard-job-card {
+  gap: 7px;
+  border-color: #cfe0ee;
+  background: linear-gradient(180deg, #ffffff, #f7fbff);
+  box-shadow: inset 3px 0 0 rgba(31, 95, 168, 0.18);
+}
+
+.dashboard-job-card:hover {
+  border-color: #a9c5dc;
+  background: #f4f9fd;
+  box-shadow:
+    inset 3px 0 0 var(--color-accent),
+    0 8px 18px rgba(31, 83, 125, 0.08);
+}
+
+.dashboard-job-card__link {
+  color: #0f3d70;
+  text-decoration: underline;
+  text-decoration-color: rgba(31, 95, 168, 0.42);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+.dashboard-job-card__link:hover {
+  color: var(--color-accent);
+  text-decoration-color: currentColor;
+}
+
+.dashboard-job-card > .muted {
+  margin: 0;
+  color: #4f6274;
+  font-size: 0.92rem;
+  line-height: 1.35;
+}
+
+.dashboard-job-card > .muted:first-of-type {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  border-top: 1px solid #e3edf5;
+  margin-top: 2px;
+  padding-top: 9px;
+}
+
+@media (max-width: 720px) {
+  .dashboard-job-card {
+    padding: 12px;
+  }
+}

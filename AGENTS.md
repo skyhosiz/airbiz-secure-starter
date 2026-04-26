@@ -131,3 +131,68 @@
 6. ตรวจ `git status --short` ก่อน commit
 
 ห้ามรัน dev server แบบ long-running เองโดยอัตโนมัติ ค่าเริ่มต้นคือผู้ใช้เป็นคนรัน local runtime และ agent มีหน้าที่ให้คำสั่งกับตีความผลลัพธ์
+
+## Strict Modularization & Safe Refactoring
+
+ใช้กฎนี้เมื่อทำงานกับไฟล์ที่เริ่มใหญ่ อ่านยาก มีหลายหน้าที่ในไฟล์เดียว หรือมีแนวโน้มว่าการแก้จุดหนึ่งจะทำให้ behavior อื่นเสียโดยไม่ตั้งใจ
+
+### Rule 1: Separation of Concerns (SoC)
+
+แยก UI, business logic, data access, validation, formatting, types และ styling ออกจากกันเมื่อการแยกช่วยให้โค้ดอ่านง่ายขึ้นหรือทดสอบ/แก้ไขได้ปลอดภัยขึ้น
+
+- UI component ควรรับข้อมูลและ callbacks ที่ชัดเจน ไม่ควรซ่อน API call หรือ business rule หนัก ๆ ไว้ข้างในโดยไม่จำเป็น
+- business logic, formatting, mapping, filtering และ derived state ที่ใช้ซ้ำหรือยาวควรถูกย้ายไป helper/hook/service ที่มี boundary ชัดเจน
+- styling ควรอยู่ใน CSS/class pattern ที่สอดคล้องกับระบบเดิม ไม่กระจาย inline style เว้นแต่มีเหตุผลเฉพาะจุด
+
+### Rule 2: The "When to Split" Heuristic
+
+ต้องเสนอการ split ไฟล์เมื่อพบอย่างน้อยหนึ่งข้อเหล่านี้:
+
+- ไฟล์มีหลาย responsibility ชัดเจน เช่น fetch data, transform data, render table, render form และ handle mutation รวมกัน
+- ไฟล์ยาวจนแก้เฉพาะจุดได้ยาก หรือ developer ต้อง scroll ไปมาหลายส่วนเพื่อเข้าใจ flow เดียว
+- มี component/helper/type ภายในไฟล์ที่มี boundary ชัดและสามารถตั้งชื่อได้ตรง
+- มี logic ซ้ำหรือ pattern ซ้ำในหลายหน้า/หลาย feature
+- การแก้หนึ่ง behavior ต้องแตะส่วนที่ไม่เกี่ยวข้องเพราะโค้ดพันกัน
+- test/verification ทำยากเพราะไม่มีจุดแยกของ input/output ที่ชัดเจน
+
+### Rule 3: The "Leave It Alone" Heuristic
+
+ห้าม split เพียงเพื่อความสวยงาม ถ้าไฟล์ยัง cohesive และการแยกจะเพิ่ม indirection โดยไม่ลดความเสี่ยงจริง
+
+ไม่ควร split เมื่อ:
+
+- ไฟล์สั้น อ่านจากบนลงล่างแล้วเข้าใจ flow ได้ทันที
+- logic ใช้เฉพาะที่เดียวและยังไม่มีชื่อ boundary ที่ชัด
+- การแยกจะทำให้ต้องเปิดหลายไฟล์เพื่อเข้าใจ behavior ง่าย ๆ
+- scope งานเป็น bug fix หรือ UI polish เล็ก และการ split จะเพิ่ม blast radius
+- ยังไม่มีหลักฐานว่า pattern นั้นจะถูกใช้ซ้ำ
+
+### Rule 4: Feature-Driven Colocation
+
+จัดกลุ่มไฟล์ตาม feature หรือ route เป็นหลัก ก่อนจัดตาม type
+
+- ไฟล์ที่ใช้เฉพาะ `/customers` ควรอยู่ใกล้ customer feature
+- ไฟล์ที่ใช้เฉพาะ `/jobs` ควรอยู่ใกล้ jobs feature
+- shared utilities/components ใช้ได้เมื่อมีผู้ใช้จริงมากกว่าหนึ่ง feature หรือมีเหตุผลชัดว่าช่วยลด coupling
+- ห้ามย้ายทุกอย่างเข้า shared folder เพียงเพราะเป็น component/helper ถ้ายังเป็น feature-specific
+
+### Rule 5: Reason to Exist (RTE) Declaration
+
+ไฟล์ใหม่ทุกไฟล์ที่สร้างโดย agent ต้องเริ่มด้วย header comment 1-2 ประโยค อธิบายว่าไฟล์นี้ทำอะไร ทำไมต้องมี และ boundary คืออะไร
+
+ตัวอย่าง:
+
+```ts
+// RTE: Renders the customer job history table for the customer detail route.
+// Boundary: presentation-only; receives already-loaded jobs and must not fetch or mutate data.
+```
+
+สำหรับไฟล์เดิม ให้เพิ่ม RTE เฉพาะเมื่อกำลัง refactor หรือแตะไฟล์นั้นอย่างมีนัยสำคัญ และต้องไม่ทำให้ diff บานโดยไม่จำเป็น
+
+### Rule 6: Proactive Architecture Proposal
+
+ถ้าระหว่างอ่านโค้ดพบ missing architectural piece ที่จะทำให้ระบบสะอาดและปลอดภัยขึ้น เช่น shared type, formatter, mapper, hook, feature component หรือ utility ให้เสนอทันทีพร้อมเหตุผลและ file tree ที่ชัดเจน
+
+- ถ้าอยู่ใน scope ที่ผู้ใช้อนุมัติแล้วและเป็นการเปลี่ยนแปลงเล็ก ปลอดภัย และจำเป็นต่อ task สามารถดำเนินการได้
+- ถ้าเป็น refactor ใหม่ เพิ่มไฟล์หลายไฟล์ หรือเปลี่ยน boundary สำคัญ ต้องหยุดและขออนุมัติก่อน
+- ทุก proposal ต้องระบุ zero-breakage plan, files to change, risks และ validation

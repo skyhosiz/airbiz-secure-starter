@@ -1,0 +1,113 @@
+/* RTE: Provides shared page frame, stack, and header layout for operational pages.
+   Boundary: app/page containers and page-header structure; no feature-specific styling. */
+.container,
+.app-shell {
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 28px;
+}
+
+.page-stack {
+  display: grid;
+  gap: 18px;
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 20px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.98), rgba(242, 248, 253, 0.98));
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--shadow-soft), inset 0 1px 0 rgba(255, 255, 255, 0.82);
+  padding: 22px;
+}
+
+.page-header h1 {
+  margin: 4px 0 8px;
+  color: #0f2d52;
+  font-size: 2rem;
+  line-height: 1.1;
+}
+
+.page-header__content {
+  min-width: 0;
+}
+
+.page-header__eyebrow {
+  margin: 0;
+  color: var(--color-accent);
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.page-header__subtitle {
+  margin: 0;
+  color: var(--color-muted);
+}
+
+.page-header__actions {
+  flex-shrink: 0;
+  text-align: right;
+}
+
+.page-stack > .card,
+.page-stack > .page-header {
+  margin-bottom: 0;
+}
+
+@media (max-width: 720px) {
+  .container,
+  .app-shell {
+    padding: 18px;
+  }
+
+  .page-stack {
+    gap: 14px;
+  }
+
+  .page-header {
+    display: grid;
+    gap: 14px;
+    padding: 18px;
+  }
+
+  .page-header h1 {
+    font-size: 1.65rem;
+  }
+
+  .page-header__subtitle {
+    overflow-wrap: anywhere;
+  }
+
+  .page-header__actions {
+    text-align: left;
+  }
+
+  .page-header__actions,
+  .page-header__actions .button,
+  .page-header__actions button {
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .container,
+  .app-shell {
+    padding: 14px;
+  }
+
+  .page-stack {
+    gap: 12px;
+  }
+
+  .page-header {
+    padding: 14px;
+  }
+
+  .page-header h1 {
+    font-size: 1.45rem;
+  }
+}
