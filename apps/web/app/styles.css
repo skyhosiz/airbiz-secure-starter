@@ -808,11 +808,170 @@ label {
     padding: 18px;
   }
 
+  .page-stack {
+    gap: 14px;
+  }
+
   .page-header {
     display: grid;
+    gap: 14px;
+    padding: 18px;
+  }
+
+  .page-header h1 {
+    font-size: 1.65rem;
+  }
+
+  .page-header__subtitle {
+    overflow-wrap: anywhere;
   }
 
   .page-header__actions {
     text-align: left;
+  }
+
+  .page-header__actions,
+  .page-header__actions .button,
+  .page-header__actions button {
+    width: 100%;
+  }
+
+  .card {
+    padding: 16px;
+  }
+
+  .grid,
+  .summary-grid,
+  .customer-info-grid,
+  .technician-job-card__details {
+    grid-template-columns: 1fr;
+  }
+
+  .summary-card {
+    padding: 16px;
+  }
+
+  .summary-card__value {
+    font-size: 1.85rem;
+  }
+
+  .jobs-table-card {
+    margin-right: -16px;
+    margin-left: -16px;
+    border-right: 0;
+    border-left: 0;
+    border-radius: 0;
+  }
+
+  .jobs-table {
+    min-width: 760px;
+  }
+
+  .jobs-table__header,
+  .jobs-table__cell {
+    padding: 12px;
+  }
+
+  .customer-table__row .jobs-table__cell,
+  .jobs-page-table__row .jobs-table__cell,
+  .customer-detail-jobs-table__row .jobs-table__cell {
+    padding-top: 14px;
+    padding-bottom: 14px;
+  }
+
+  .customer-table__link,
+  .jobs-page-table__job-link,
+  .jobs-page-table__customer-link,
+  .jobs-page-table__technician-link,
+  .customer-detail-jobs-table__link {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  .customer-table__phone {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  .customer-service-location-list__item,
+  .relationship-list__item,
+  .customer-detail-relationship-item,
+  .technician-job-card,
+  .dashboard-job-card {
+    padding: 12px;
+  }
+
+  .customer-detail-info-card {
+    padding: 16px;
+  }
+
+  form {
+    gap: 12px;
+  }
+
+  input,
+  select,
+  textarea,
+  .button,
+  button {
+    max-width: 100%;
+  }
+
+  .button,
+  button {
+    width: 100%;
+    min-height: 46px;
+    white-space: normal;
+    text-align: center;
+  }
+
+  .jobs-page-table__action {
+    min-width: 170px;
+  }
+
+  .jobs-page-table__action select {
+    min-width: 150px;
+  }
+}
+
+@media (max-width: 480px) {
+  .container,
+  .app-shell {
+    padding: 14px;
+  }
+
+  .page-stack {
+    gap: 12px;
+  }
+
+  .page-header,
+  .card {
+    padding: 14px;
+  }
+
+  .page-header h1 {
+    font-size: 1.45rem;
+  }
+
+  .card h2 {
+    font-size: 1.05rem;
+  }
+
+  .jobs-table-card {
+    margin-right: -14px;
+    margin-left: -14px;
+  }
+
+  .jobs-table {
+    min-width: 700px;
+  }
+
+  .jobs-table__header,
+  .jobs-table__cell {
+    padding: 10px;
+  }
+
+  .status-badge {
+    min-height: 26px;
   }
 }

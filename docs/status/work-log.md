@@ -1003,3 +1003,43 @@
   - no runtime smoke was run because this was docs-only
 - Next step:
   - use the updated UI foundation status as the reference for future proposal-only visual polish slices
+
+### 2026-04-27
+- Work completed:
+  - Phase 6 first mobile pass for main operational pages
+- Files changed:
+  - `apps/web/app/styles.css`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- Result:
+  - added conservative responsive CSS for `/dashboard`, `/jobs`, `/customers`, and `/customers/[id]`
+  - reduced page/card spacing on small screens
+  - improved page header stacking and action width on small screens
+  - kept tables as tables while improving horizontal containment and reducing mobile table spacing/min-width
+  - improved form/button touch targets, text/button overflow handling, card/list wrapping, and mobile grid columns
+  - desktop layout CSS outside media queries was not changed
+  - JSX, behavior, links/routes, submit behavior, API/data shape, status values, masked phone output, table column order, backend, schema, and auth were not changed
+- Evidence:
+  - Commands:
+    - `pnpm --filter web exec tsc --noEmit --incremental false -p tsconfig.json`
+    - `Invoke-WebRequest -Uri 'http://localhost:4000/customers' -UseBasicParsing`
+    - `Invoke-WebRequest -Uri 'http://localhost:3000/dashboard' -UseBasicParsing`
+    - `Invoke-WebRequest -Uri 'http://localhost:3000/jobs' -UseBasicParsing`
+    - `Invoke-WebRequest -Uri 'http://localhost:3000/customers' -UseBasicParsing`
+    - `Invoke-WebRequest -Uri 'http://localhost:3000/customers/cmo1mp00u0000k5g8kiiu2iz8' -UseBasicParsing`
+    - `pnpm --filter web exec playwright screenshot --full-page --wait-for-timeout=1000 http://localhost:3000/jobs C:\Users\Admin\AppData\Local\Temp\mobile-pass-jobs-desktop.png`
+    - `pnpm --filter web exec playwright screenshot --full-page --wait-for-timeout=1000 --viewport-size="390,844" http://localhost:3000/jobs C:\Users\Admin\AppData\Local\Temp\mobile-pass-jobs-mobile.png`
+    - `pnpm --filter web exec playwright screenshot --full-page --wait-for-timeout=1000 --viewport-size="390,844" http://localhost:3000/customers/cmo1mp00u0000k5g8kiiu2iz8 C:\Users\Admin\AppData\Local\Temp\mobile-pass-customer-detail-mobile.png`
+    - `git diff --check`
+  - Output/log:
+    - TypeScript exited with code 0
+    - `/dashboard`, `/jobs`, `/customers`, and `/customers/cmo1mp00u0000k5g8kiiu2iz8` returned `StatusCode=200`
+    - smoke confirmed forms, tables, cards, sampled links, status values, and masked phone marker still render
+    - Playwright screenshots wrote non-zero files with lengths `330964`, `192676`, and `352894`
+    - `git diff --check` exited with code 0
+- Not done:
+  - form submission behavior was not tested
+  - screenshot coverage did not include every page at every viewport
+  - E2E suite was not run
+- Next step:
+  - continue with another proposal-only visual polish slice after approval
