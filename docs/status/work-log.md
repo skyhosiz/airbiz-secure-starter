@@ -912,3 +912,34 @@
   - E2E suite was not run
 - Next step:
   - continue with another proposal-only visual polish slice after approval
+
+### 2026-04-27
+- Work completed:
+  - `/customers/[id]` relationship/detail readability after light theme
+- Files changed:
+  - `apps/web/app/customers/[id]/page.tsx`
+  - `apps/web/app/styles.css`
+  - `docs/status/work-log.md`
+- Result:
+  - customer detail info, service-location relationships, aircon-unit relationships, and embedded customer jobs table now use customer-detail-only presentation classes
+  - customer jobs links have clearer detail-page link treatment while preserving original `/jobs/{id}` href values
+  - service-location and aircon-unit relationship list rhythm was tuned without changing relationship content or order
+  - existing content, section order, metrics, forms, form props, links/routes, status values, API/data flow, backend, schema, auth, and `EditAirconUnitForm` behavior were not changed
+- Evidence:
+  - Commands:
+    - `pnpm --filter web exec tsc --noEmit --incremental false -p tsconfig.json`
+    - `Invoke-WebRequest -Uri 'http://localhost:4000/customers' -UseBasicParsing`
+    - `Test-NetConnection -ComputerName localhost -Port 4000`
+    - `Test-NetConnection -ComputerName localhost -Port 3000`
+    - `git diff --check`
+  - Output/log:
+    - TypeScript exited with code 0
+    - `git diff --check` exited with code 0
+    - `localhost:4000` TCP check returned `TcpTestSucceeded: False`
+    - `localhost:3000` TCP check returned `TcpTestSucceeded: False`
+- Not done:
+  - API preflight, `/customers/{id}` smoke, runtime content confirmation, and screenshot/manual browser check were blocked because local runtime ports `4000` and `3000` were not accepting connections
+  - create/edit aircon form submission behavior was not tested
+  - E2E suite was not run
+- Next step:
+  - rerun runtime preflight and smoke after local API and web servers are started

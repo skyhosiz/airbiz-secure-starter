@@ -125,34 +125,34 @@ export default async function CustomerDetailPage({ params }: CustomerDetailPageP
         </div>
       </section>
 
-      <section className="card customer-info-card">
-        <dl className="customer-info-grid">
-          <div className="customer-info-item">
+      <section className="card customer-info-card customer-detail-info-card">
+        <dl className="customer-info-grid customer-detail-info-grid">
+          <div className="customer-info-item customer-detail-info-item">
             <dt className="muted">ชื่อ</dt>
-            <dd className="customer-info-value">{customer.fullName}</dd>
+            <dd className="customer-info-value customer-detail-info-value">{customer.fullName}</dd>
           </div>
-          <div className="customer-info-item">
+          <div className="customer-info-item customer-detail-info-item">
             <dt className="muted">เบอร์โทร</dt>
-            <dd className="customer-info-value">{customer.phone}</dd>
+            <dd className="customer-info-value customer-detail-info-value">{customer.phone}</dd>
           </div>
-          <div className="customer-info-item">
+          <div className="customer-info-item customer-detail-info-item">
             <dt className="muted">หมายเหตุ</dt>
-            <dd className="customer-info-value">{customer.notes?.trim() ? customer.notes : '-'}</dd>
+            <dd className="customer-info-value customer-detail-info-value">{customer.notes?.trim() ? customer.notes : '-'}</dd>
           </div>
         </dl>
       </section>
 
       <SummaryCards items={metrics} />
 
-      <section className="card">
+      <section className="card customer-detail-section">
         <h2>ที่อยู่บริการ</h2>
         {customer.locations.length === 0 ? (
           <p className="muted">ลูกค้าคนนี้ยังไม่มีที่อยู่บริการ</p>
         ) : (
-          <ul className="relationship-list">
+          <ul className="relationship-list customer-detail-relationship-list">
             {customer.locations.map((location) => (
-              <li key={location.id} className="relationship-list__item">
-                <strong className="relationship-list__title">{location.label}</strong>
+              <li key={location.id} className="relationship-list__item customer-detail-relationship-item">
+                <strong className="relationship-list__title customer-detail-relationship-title">{location.label}</strong>
                 <div>{location.addressLine1}</div>
                 {location.addressLine2 ? <div>{location.addressLine2}</div> : null}
                 <div className="muted">{formatServiceLocationArea(location)}</div>
@@ -164,15 +164,15 @@ export default async function CustomerDetailPage({ params }: CustomerDetailPageP
 
       <CreateAirconUnitForm customerId={customer.id} serviceLocations={customer.locations} />
 
-      <section className="card">
+      <section className="card customer-detail-section">
         <h2>เครื่องแอร์</h2>
         {customer.units.length === 0 ? (
           <p className="muted">ลูกค้าคนนี้ยังไม่มีเครื่องแอร์ในระบบ</p>
         ) : (
-          <ul className="relationship-list">
+          <ul className="relationship-list customer-detail-relationship-list">
             {customer.units.map((unit) => (
-              <li key={unit.id} className="relationship-list__item">
-                <strong className="relationship-list__title">
+              <li key={unit.id} className="relationship-list__item customer-detail-relationship-item customer-detail-relationship-item--unit">
+                <strong className="relationship-list__title customer-detail-relationship-title">
                   {[unit.brand, unit.model].filter(Boolean).join(' ') || 'ยังไม่ระบุรุ่น'}
                 </strong>
                 <div className="muted">ที่อยู่บริการ: {unit.serviceLocation.label}</div>
@@ -186,13 +186,13 @@ export default async function CustomerDetailPage({ params }: CustomerDetailPageP
         )}
       </section>
 
-      <section className="card">
+      <section className="card customer-detail-section">
         <h2>งานของลูกค้า</h2>
         {customer.jobs.length === 0 ? (
           <p className="muted">ลูกค้าคนนี้ยังไม่มีงานในระบบ</p>
         ) : (
-          <div className="jobs-table-card">
-            <table className="jobs-table">
+          <div className="jobs-table-card customer-detail-jobs-table-card">
+            <table className="jobs-table customer-detail-jobs-table">
               <thead>
                 <tr>
                   <th className="jobs-table__header">สถานะ</th>
@@ -204,20 +204,20 @@ export default async function CustomerDetailPage({ params }: CustomerDetailPageP
               </thead>
               <tbody>
                 {customer.jobs.map((job) => (
-                  <tr key={job.id}>
-                    <td className="jobs-table__cell">
+                  <tr key={job.id} className="customer-detail-jobs-table__row">
+                    <td className="jobs-table__cell customer-detail-jobs-table__status">
                       <span className={getStatusBadgeClass(job.status)}>{job.status}</span>
                     </td>
-                    <td className="jobs-table__cell">
-                      <Link href={`/jobs/${job.id}`} style={{ textDecoration: 'underline' }}>
+                    <td className="jobs-table__cell customer-detail-jobs-table__service">
+                      <Link href={`/jobs/${job.id}`} className="customer-detail-jobs-table__link">
                         {job.serviceType}
                       </Link>
                     </td>
-                    <td className="jobs-table__cell">{formatDate(job.scheduledStart)}</td>
-                    <td className="jobs-table__cell">
+                    <td className="jobs-table__cell customer-detail-jobs-table__schedule">{formatDate(job.scheduledStart)}</td>
+                    <td className="jobs-table__cell customer-detail-jobs-table__location">
                       {job.serviceLocation.label}
                     </td>
-                    <td className="jobs-table__cell">
+                    <td className="jobs-table__cell customer-detail-jobs-table__technician">
                       {job.technician?.fullName ?? 'ยังไม่ระบุช่าง'}
                     </td>
                   </tr>

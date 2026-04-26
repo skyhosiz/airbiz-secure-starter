@@ -1,10 +1,10 @@
 # Current Project Status
 
-Updated: 2026-04-26
+Updated: 2026-04-27
 
 ## Current Checkpoint
-- Latest verified checkpoint: `/jobs` table/action readability has been tuned with jobs-page-only presentation classes after the light theme shift.
-- Previous checkpoint: `/dashboard` active, unassigned, and recent job cards now have dashboard-only readability styling after the light theme shift.
+- Latest checkpoint: `/customers/[id]` relationship/detail readability has been tuned with customer-detail-only presentation classes after the light theme shift.
+- Previous verified checkpoint: `/jobs` table/action readability has been tuned with jobs-page-only presentation classes after the light theme shift.
 
 ## Completed Work
 - Global web styles now use an AirBiz light premium operational surface system with light gray/white/soft blue backgrounds, deep blue accent, subtle borders, radius, shadows, and focus/hover states.
@@ -30,11 +30,12 @@ Updated: 2026-04-26
 ## Not Done
 - Auth, authorization, and session.
 - Production-safe media flow and signed URLs.
-- E2E suite was not run for this `/jobs` table/action readability slice.
+- Runtime API preflight and web smoke for the `/customers/[id]` readability slice were blocked because local ports `4000` and `3000` were not accepting connections.
+- E2E suite was not run for this `/customers/[id]` relationship/detail readability slice.
 
 ## Remaining Risks
-- `/jobs` smoke verified server-rendered HTML/content, sampled links, and form markers, not form submission behavior.
-- Browser screenshot check completed for `/jobs`.
+- `/customers/[id]` static validation completed, but runtime content confirmation, screenshot/manual browser check, and form marker confirmation were not completed because local runtime was unavailable.
+- Create/edit aircon form submission behavior was not tested.
 - The system still has no real auth or authorization.
 - Photo upload and view flows remain dev-only.
 
@@ -43,7 +44,8 @@ Updated: 2026-04-26
 
 ## Latest Verification
 - `pnpm --filter web exec tsc --noEmit --incremental false -p tsconfig.json` exited with code 0.
-- Smoke for `http://localhost:3000/jobs` returned `StatusCode=200`.
-- Smoke confirmed `/jobs` summary metrics, create job form markers, jobs table, status text values, sampled `/jobs/{id}` links, sampled `/customers/{id}` links, technician links where present, and update status form markers.
 - `git diff --check` exited with code 0.
-- Playwright screenshot check for `http://localhost:3000/jobs` wrote `C:\Users\Admin\AppData\Local\Temp\jobs-table-readability.png` with non-zero length `310698`.
+- Documentation references check exited with code 0: `Documentation references OK: checked 31 files.`
+- `Test-NetConnection -ComputerName localhost -Port 4000` returned `TcpTestSucceeded: False`.
+- `Test-NetConnection -ComputerName localhost -Port 3000` returned `TcpTestSucceeded: False`.
+- API preflight `GET http://localhost:4000/customers`, smoke `http://localhost:3000/customers/{id}`, and screenshot/manual browser check were not completed because local runtime was unavailable.
