@@ -3,6 +3,22 @@
 เอกสารนี้เป็น baseline สำหรับ UI/UX refactor ของ web app ในรอบถัดไป
 เป้าหมายคือทำให้การปรับ layout, hierarchy, spacing และ component pattern แบ่งเป็นก้อนเล็ก ตรวจง่าย และย้อนกลับง่าย
 
+## Implementation Status
+
+This document remains the baseline roadmap. Actual implementation has progressed beyond the original dark operational polish direction and has pivoted toward AirBiz light premium service UI: light gray/white/soft blue surfaces, deep blue accents, cleaner hierarchy, and an operational data-first feel.
+
+Carrier screenshots used during review are mood/reference only. Do not copy Carrier branding, logo, exact colors, layout, images, assets, or trademarked visual identity.
+
+Current verified status:
+
+- Phase 1 AppShell/page container: done
+- Phase 2 Page header: done
+- Phase 3 SummaryCards: done
+- Phase 4 Table/list/card patterns: mostly done
+- Phase 5 Empty/error/degraded states: partial
+- Phase 6 Mobile pass: not started
+- Visual polish / AirBiz light premium service UI: in progress; key pages already polished (`/dashboard`, `/jobs`, `/customers`, `/customers/[id]`, shared forms)
+
 ## Design Principles
 
 1. Operational first

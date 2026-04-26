@@ -977,3 +977,29 @@
   - E2E suite was not run
 - Next step:
   - continue with another proposal-only visual polish slice after approval
+
+### 2026-04-27
+- Work completed:
+  - UI foundation documentation sync
+- Files changed:
+  - `docs/ui/web-ui-foundation.md`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- Result:
+  - added a concise `Implementation Status` section near the top of `docs/ui/web-ui-foundation.md`
+  - documented current phase status for AppShell/page container, page header, SummaryCards, table/list/card patterns, empty/error/degraded states, and mobile pass
+  - documented the pivot from dark operational polish to AirBiz light premium service UI
+  - documented that Carrier screenshots are mood/reference only and must not be copied as branding, assets, exact colors, or layout
+  - preserved the original roadmap and design principles
+  - no product code, CSS, runtime behavior, `AGENTS.md`, or `docs/agent/**` files were changed
+- Evidence:
+  - Commands:
+    - `git diff --check`
+    - `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/check-doc-references.ps1`
+  - Output/log:
+    - `git diff --check` exited with code 0
+    - docs reference check exited with code 0: `Documentation references OK: checked 31 files.`
+- Not done:
+  - no runtime smoke was run because this was docs-only
+- Next step:
+  - use the updated UI foundation status as the reference for future proposal-only visual polish slices
