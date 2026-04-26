@@ -1145,3 +1145,41 @@
   - E2E suite was not run
 - Next step:
   - audit `apps/web/app/jobs/CreateJobForm.tsx` as Target #2 and present a blueprint before editing
+
+### 2026-04-27
+- Work completed:
+  - extracted `CreateJobForm` logic into modular hooks, pure helpers, API helper, field component, and shared types
+- Files changed:
+  - `apps/web/app/jobs/CreateJobForm.tsx`
+  - `apps/web/app/jobs/CreateJobFormFields.tsx`
+  - `apps/web/app/jobs/create-job-api.ts`
+  - `apps/web/app/jobs/create-job-options.ts`
+  - `apps/web/app/jobs/create-job.types.ts`
+  - `apps/web/app/jobs/useCreateJobForm.ts`
+  - `apps/web/app/jobs/page.tsx`
+- Result:
+  - `CreateJobForm` now keeps the same `options` prop while acting as a small container
+  - field rendering moved into `CreateJobFormFields`
+  - form state, dependent reset behavior, submit flow, success/error state, and `router.refresh()` moved into `useCreateJobForm`
+  - `POST /jobs` mutation and response parsing moved into `create-job-api`
+  - selected customer lookup, service-location filtering, aircon-unit filtering, disabled flags, and form completion logic moved into pure helpers
+  - shared create-job option/result/state/payload types moved into `create-job.types`
+  - `jobs/page.tsx` now imports `JobFormOptions` instead of duplicating it
+  - success/error feedback intentionally remains in `CreateJobForm`
+  - form ids, endpoint, payload shape, default `serviceType`, reset behavior, CSS classes, and `CreateJobForm` props were not intentionally changed
+- Evidence:
+  - Commands:
+    - `pnpm --filter web exec tsc --noEmit --incremental false -p tsconfig.json`
+    - `git diff --check`
+    - `Invoke-WebRequest -UseBasicParsing "http://localhost:3000/jobs"`
+  - Output/log:
+    - TypeScript exited with code 0
+    - `git diff --check` exited with code 0
+    - `/jobs` returned `StatusCode=200`
+    - HTML smoke confirmed `input#jobServiceType` with default `cleaning` and `input#jobScheduledStart` type `datetime-local`
+- Not done:
+  - create job form submission was not tested
+  - browser interaction for dependent selects was not tested
+  - E2E suite was not run
+- Next step:
+  - audit `apps/web/app/jobs/page.tsx` as Target #3 and present a blueprint before editing

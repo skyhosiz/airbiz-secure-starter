@@ -3,34 +3,7 @@ import { AppShell } from '../../components/AppShell';
 import { SummaryCards } from '../../components/SummaryCards';
 import { CreateJobForm } from './CreateJobForm';
 import { UpdateJobStatusForm } from './UpdateJobStatusForm';
-
-type JobFormOptions = {
-  customers: Array<{
-    id: string;
-    branchId: string;
-    fullName: string;
-    phone: string;
-  }>;
-  serviceLocations: Array<{
-    id: string;
-    customerId: string;
-    label: string;
-    addressLine1: string;
-  }>;
-  airconUnits: Array<{
-    id: string;
-    customerId: string;
-    serviceLocationId: string;
-    brand: string | null;
-    model: string | null;
-    serialNumber: string | null;
-    btu: number | null;
-  }>;
-  technicians: Array<{
-    id: string;
-    fullName: string;
-  }>;
-};
+import type { JobFormOptions } from './create-job.types';
 
 type Job = {
   id: string;
