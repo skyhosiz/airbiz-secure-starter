@@ -2,10 +2,7 @@
 
 import { ChangeEvent, useState } from 'react';
 import { useRouter } from 'next/navigation';
-
-const JOB_STATUSES = ['SCHEDULED', 'EN_ROUTE', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED'] as const;
-
-type JobStatus = (typeof JOB_STATUSES)[number];
+import { JOB_STATUSES, type JobStatusText } from '../shared/job-status';
 
 type UpdateJobStatusFormProps = {
   jobId: string;
@@ -20,7 +17,7 @@ export function UpdateJobStatusForm({ jobId, currentStatus }: UpdateJobStatusFor
   const [error, setError] = useState<string | null>(null);
 
   async function handleChange(event: ChangeEvent<HTMLSelectElement>) {
-    const nextStatus = event.target.value as JobStatus;
+    const nextStatus = event.target.value as JobStatusText;
     setStatus(nextStatus);
     setIsSubmitting(true);
     setMessage(null);

@@ -2,10 +2,7 @@
 
 import { FormEvent, useState } from 'react';
 import { useRouter } from 'next/navigation';
-
-const JOB_STATUSES = ['SCHEDULED', 'EN_ROUTE', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED'] as const;
-
-type JobStatus = (typeof JOB_STATUSES)[number];
+import { JOB_STATUSES, type JobStatusText } from '../../../../shared/job-status';
 
 type TechnicianJobStatusFormProps = {
   technicianId: string;
@@ -15,7 +12,7 @@ type TechnicianJobStatusFormProps = {
 
 export function TechnicianJobStatusForm({ technicianId, jobId, currentStatus }: TechnicianJobStatusFormProps) {
   const router = useRouter();
-  const [status, setStatus] = useState(currentStatus as JobStatus);
+  const [status, setStatus] = useState(currentStatus as JobStatusText);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -58,7 +55,7 @@ export function TechnicianJobStatusForm({ technicianId, jobId, currentStatus }: 
         เปลี่ยนสถานะ
         <select
           value={status}
-          onChange={(event) => setStatus(event.target.value as JobStatus)}
+          onChange={(event) => setStatus(event.target.value as JobStatusText)}
           disabled={isSubmitting}
           data-testid="technician-status-select"
         >

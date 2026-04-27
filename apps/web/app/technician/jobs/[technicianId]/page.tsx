@@ -2,6 +2,8 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { AppShell } from '../../../../components/AppShell';
 import { SummaryCards } from '../../../../components/SummaryCards';
+import { formatAirconUnit, formatDate } from '../../../shared/job-formatters';
+import { JOB_STATUSES } from '../../../shared/job-status';
 
 type TechnicianJobsPageProps = {
   params: Promise<{
@@ -32,8 +34,6 @@ type TechnicianJob = {
   };
 };
 
-const JOB_STATUSES = ['SCHEDULED', 'EN_ROUTE', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED'] as const;
-
 async function getTechnicianJobs(technicianId: string): Promise<TechnicianJob[] | null | 'unavailable'> {
   const apiUrl = process.env.API_URL ?? 'http://localhost:4000';
   try {
@@ -51,23 +51,6 @@ async function getTechnicianJobs(technicianId: string): Promise<TechnicianJob[] 
   } catch {
     return 'unavailable';
   }
-}
-
-function formatDate(value: string) {
-  return new Intl.DateTimeFormat('th-TH', {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-    timeZone: 'Asia/Bangkok',
-  }).format(new Date(value));
-}
-
-function formatAirconUnit(unit: TechnicianJob['airconUnit']) {
-  if (!unit) {
-    return 'ยังไม่ระบุเครื่องแอร์';
-  }
-
-  const name = [unit.brand, unit.model].filter(Boolean).join(' ') || unit.serialNumber || 'ไม่ระบุรุ่น';
-  return unit.btu ? `${name} (${unit.btu} BTU)` : name;
 }
 
 function countJobsByStatus(jobs: TechnicianJob[], status: string) {

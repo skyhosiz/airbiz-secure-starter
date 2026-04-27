@@ -1251,3 +1251,33 @@
   - generated local artifact `apps/api/tsconfig.tsbuildinfo` was not staged and must remain excluded
 - Next step:
   - stage only the five E2E spec files and status docs, run `git diff --cached --check`, then commit the E2E selector fix
+
+### 2026-04-27
+- Work completed:
+  - migrated duplicated web job display/status helpers to the existing shared utilities
+- Files changed:
+  - `apps/web/app/dashboard/page.tsx`
+  - `apps/web/app/jobs/UpdateJobStatusForm.tsx`
+  - `apps/web/app/jobs/[id]/page.tsx`
+  - `apps/web/app/technician/jobs/[technicianId]/page.tsx`
+  - `apps/web/app/technician/jobs/[technicianId]/[jobId]/page.tsx`
+  - `apps/web/app/technician/jobs/[technicianId]/[jobId]/TechnicianJobStatusForm.tsx`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- Result:
+  - dashboard imports shared `formatDate` and `getStatusBadgeClass`
+  - dispatcher job detail imports shared `formatDate` and `formatAirconUnit`
+  - technician job list and technician job detail import shared `formatDate`, `formatAirconUnit`, and `JOB_STATUSES` where applicable
+  - dispatcher and technician status forms import shared `JOB_STATUSES` and `JobStatusText`
+  - `CreateJobFormFields` was intentionally left unchanged because its aircon option fallback differs from `formatAirconUnit`
+  - no API, schema, route, payload, CSS, or form mutation behavior was intentionally changed
+- Evidence:
+  - Commands:
+    - `pnpm --filter web exec tsc --noEmit --incremental false -p tsconfig.json`
+  - Output/log:
+    - TypeScript exited with code 0
+- Not done:
+  - runtime smoke and E2E were not rerun for this utility migration
+  - generated local artifact `apps/api/tsconfig.tsbuildinfo` was not staged and must remain excluded
+- Next step:
+  - execute Target #4 customer detail modularization while preserving existing UI copy and route behavior

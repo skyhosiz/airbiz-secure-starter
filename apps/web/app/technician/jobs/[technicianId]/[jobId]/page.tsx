@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { AppShell } from '../../../../../components/AppShell';
+import { formatAirconUnit, formatDate } from '../../../../shared/job-formatters';
 import { TechnicianJobNotesForm } from './TechnicianJobNotesForm';
 import { TechnicianJobPhotoUploadForm } from './TechnicianJobPhotoUploadForm';
 import { TechnicianJobStatusForm } from './TechnicianJobStatusForm';
@@ -63,23 +64,6 @@ async function getTechnicianJobDetail(
   } catch {
     return 'unavailable';
   }
-}
-
-function formatDate(value: string) {
-  return new Intl.DateTimeFormat('th-TH', {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-    timeZone: 'Asia/Bangkok',
-  }).format(new Date(value));
-}
-
-function formatAirconUnit(unit: TechnicianJobDetail['airconUnit']) {
-  if (!unit) {
-    return 'ยังไม่ระบุเครื่องแอร์';
-  }
-
-  const name = [unit.brand, unit.model].filter(Boolean).join(' ') || unit.serialNumber || 'ไม่ระบุรุ่น';
-  return unit.btu ? `${name} (${unit.btu} BTU)` : name;
 }
 
 export default async function TechnicianJobDetailPage({ params }: TechnicianJobDetailPageProps) {

@@ -3,29 +3,28 @@
 Updated: 2026-04-27
 
 ## Current Checkpoint
-- Latest verified checkpoint: E2E summary metric specs were updated to match the new summary card DOM/CSS structure after the frontend CSS/component modularization.
-- Previous verified checkpoint: `apps/web/app/jobs/page.tsx` has been modularized into server page orchestration, server fetch helpers, metrics helpers, server presentation components, and shared job formatting/status utilities.
+- Latest verified checkpoint: duplicated web job date/status/aircon display helpers were migrated to the existing shared utilities.
+- Previous verified checkpoint: E2E summary metric specs were updated to match the new summary card DOM/CSS structure after the frontend CSS/component modularization.
 
 ## Completed Work
-- Updated summary metric E2E selectors from `.grid .card` to `.summary-grid .summary-card`.
-- Updated summary metric value assertions to read `.summary-card__value`.
-- Covered dashboard, customers, customer detail, jobs, and technician jobs summary metric specs.
-- No feature code, CSS, API, schema, route, payload, or runtime behavior was intentionally changed.
+- Dashboard, job detail, technician job list, technician job detail, dispatcher status form, and technician status form now use shared job utilities where applicable.
+- Removed duplicated local `formatDate`, `formatAirconUnit`, `getStatusBadgeClass`, and `JOB_STATUSES` definitions from the migrated files.
+- Kept `CreateJobFormFields` out of this sweep because its aircon fallback includes `unit.id`, which differs from the shared formatter fallback.
+- No API, schema, route, payload, CSS, or form mutation behavior was intentionally changed.
 
 ## In Progress
-- No active product implementation is currently in progress.
+- Target #4 customer detail modularization is approved as the next phase but has not been edited yet.
 
 ## Not Done
-- No commit has been created yet.
+- Runtime smoke and E2E were not rerun for this utility migration.
 - Generated local artifact `apps/api/tsconfig.tsbuildinfo` remains untracked and must not be staged.
 
 ## Remaining Risks
+- The customer detail page still has local `formatDate` and `getStatusBadgeClass` until Target #4 is executed.
 - The system still has no real auth or authorization.
-- Full E2E passed in local runtime, but this does not prove production deployment readiness.
 
 ## Safest Next Step
-- Stage only the five E2E spec files plus status docs, explicitly excluding `apps/api/tsconfig.tsbuildinfo`, then commit the E2E selector fix.
+- Execute Target #4 by splitting `apps/web/app/customers/[id]/page.tsx` into focused customer-detail modules while preserving existing UI copy and route behavior.
 
 ## Latest Verification
-- `pnpm --filter web test:e2e -- e2e/customer-detail-summary.spec.ts e2e/customers-summary.spec.ts e2e/dashboard-metrics.spec.ts e2e/jobs-summary.spec.ts e2e/technician-jobs-summary.spec.ts` completed with `5 passed (2.1s)`.
-- `pnpm --filter web test:e2e` completed with `18 passed (5.9s)`.
+- `pnpm --filter web exec tsc --noEmit --incremental false -p tsconfig.json` exited with code 0.

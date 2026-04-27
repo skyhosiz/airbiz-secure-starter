@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import { AppShell } from '../../components/AppShell';
 import { SummaryCards } from '../../components/SummaryCards';
+import { formatDate } from '../shared/job-formatters';
+import { getStatusBadgeClass } from '../shared/job-status';
 
 type DashboardJob = {
   id: string;
@@ -37,20 +39,8 @@ async function getJobs(): Promise<DashboardJob[]> {
   return response.json();
 }
 
-function formatDate(value: string) {
-  return new Intl.DateTimeFormat('th-TH', {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-    timeZone: 'Asia/Bangkok',
-  }).format(new Date(value));
-}
-
 function getStatusLabel(status: string) {
   return STATUS_LABELS[status] ?? status;
-}
-
-function getStatusBadgeClass(status: string) {
-  return `status-badge status-badge--${status.toLowerCase().replace(/_/g, '-')}`;
 }
 
 function buildMetrics(jobs: DashboardJob[]) {
