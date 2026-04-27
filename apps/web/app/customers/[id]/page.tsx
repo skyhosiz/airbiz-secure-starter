@@ -32,11 +32,11 @@ export default async function CustomerDetailPage({ params }: CustomerDetailPageP
         <div className="page-header__content">
           <p className="page-header__eyebrow">CRM</p>
           <h1>{customer.fullName}</h1>
-          <p className="page-header__subtitle">เธเนเธญเธกเธนเธฅเธฅเธนเธเธเนเธฒเธเธฒเธเธฃเธฐเธเธเธเธฃเธดเธ</p>
+          <p className="page-header__subtitle">ข้อมูลลูกค้าจากระบบจริง</p>
         </div>
         <div className="page-header__actions">
           <Link href="/customers" className="muted">
-            เธเธฅเธฑเธเนเธเธซเธเนเธฒเธฅเธนเธเธเนเธฒ
+            กลับไปหน้าลูกค้า
           </Link>
         </div>
       </section>

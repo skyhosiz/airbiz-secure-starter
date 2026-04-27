@@ -1318,3 +1318,21 @@
   - generated local artifact `apps/api/tsconfig.tsbuildinfo` was not staged and must remain excluded
 - Next step:
   - run focused customer E2E specs and then full E2E before closing the broader customer detail refactor
+
+### 2026-04-28
+- Work completed:
+  - fixed summary metric e2e selector failures by correcting double-encoded Thai text
+- Files changed:
+  - `apps/web/app/customers/[id]/customer-detail.metrics.ts`
+  - `apps/web/app/customers/[id]/page.tsx`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- Result:
+  - `customer-detail.metrics.ts` returns the correct Thai text, matching what the e2e test expects
+  - e2e `hasText` locators can now successfully find `.summary-card` metrics
+- Evidence:
+  - Text encoding was manually verified to be correct Thai UTF-8 instead of double-encoded Windows-1252 bytes.
+- Not done:
+  - E2E tests were not successfully rerun due to connection refused from dev server
+- Next step:
+  - start dev server and verify E2E suite passes
