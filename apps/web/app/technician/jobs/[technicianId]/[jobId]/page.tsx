@@ -1,10 +1,16 @@
+// RTE: Orchestrates server data fetching and layout for the technician job detail route.
+// Boundary: server component route handler; orchestrates fetch and layout but delegates rendering.
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { AppShell } from '../../../../../components/AppShell';
-import { formatAirconUnit, formatDate } from '../../../../shared/job-formatters';
+import { TechnicianJobDegradedState } from './TechnicianJobDegradedState';
+import { TechnicianJobEvidenceChecklist } from './TechnicianJobEvidenceChecklist';
+import { TechnicianJobInfoCard } from './TechnicianJobInfoCard';
 import { TechnicianJobNotesForm } from './TechnicianJobNotesForm';
 import { TechnicianJobPhotoUploadForm } from './TechnicianJobPhotoUploadForm';
+import { TechnicianJobPhotosSection } from './TechnicianJobPhotosSection';
 import { TechnicianJobStatusForm } from './TechnicianJobStatusForm';
+import { getTechnicianJobDetail } from './technician-job-detail.api';
 
 type TechnicianJobDetailPageProps = {
   params: Promise<{
@@ -12,59 +18,6 @@ type TechnicianJobDetailPageProps = {
     jobId: string;
   }>;
 };
-
-type TechnicianJobDetail = {
-  id: string;
-  status: string;
-  serviceType: string;
-  scheduledStart: string;
-  scheduledEnd: string | null;
-  problemSummary: string | null;
-  technicianNotes: string | null;
-  customer: {
-    fullName: string;
-  };
-  serviceLocation: {
-    label: string;
-  };
-  airconUnit: {
-    brand: string | null;
-    model: string | null;
-    serialNumber: string | null;
-    btu: number | null;
-  } | null;
-  technician: {
-    fullName: string;
-  };
-  photos?: Array<{
-    id: string;
-    objectKey: string;
-    photoType: string;
-    createdAt: string;
-  }>;
-};
-
-async function getTechnicianJobDetail(
-  technicianId: string,
-  jobId: string,
-): Promise<TechnicianJobDetail | null | 'unavailable'> {
-  const apiUrl = process.env.API_URL ?? 'http://localhost:4000';
-  try {
-    const response = await fetch(`${apiUrl}/jobs/technician/${technicianId}/${jobId}`, { cache: 'no-store' });
-
-    if (response.status === 404) {
-      return null;
-    }
-
-    if (!response.ok) {
-      return 'unavailable';
-    }
-
-    return response.json();
-  } catch {
-    return 'unavailable';
-  }
-}
 
 export default async function TechnicianJobDetailPage({ params }: TechnicianJobDetailPageProps) {
   const { technicianId, jobId } = await params;
@@ -77,19 +30,12 @@ export default async function TechnicianJobDetailPage({ params }: TechnicianJobD
   if (job === 'unavailable') {
     return (
       <AppShell>
-        <section className="card">
-          <Link href={`/technician/jobs/${technicianId}`} className="muted">
-            กลับไปหน้างานของช่าง
-          </Link>
-          <h1>ข้อมูลงานนี้ใช้งานไม่ได้ชั่วคราว</h1>
-          <p className="muted">หน้าตอนนี้ยังแสดงรายละเอียดงานนี้ไม่ได้ โปรดลองใหม่อีกครั้งเมื่อข้อมูลพร้อม</p>
-        </section>
+        <TechnicianJobDegradedState technicianId={technicianId} />
       </AppShell>
     );
   }
 
   const photos = job.photos ?? [];
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? process.env.API_URL ?? 'http://localhost:4000';
   const hasTechnicianNotes = Boolean(job.technicianNotes?.trim());
   const hasJobPhotos = photos.length > 0;
 
@@ -108,38 +54,7 @@ export default async function TechnicianJobDetailPage({ params }: TechnicianJobD
         </div>
       </section>
 
-      <section className="card">
-        <dl className="grid">
-          <div>
-            <dt className="muted">สถานะ</dt>
-            <dd style={{ margin: 0 }}>{job.status}</dd>
-          </div>
-          <div>
-            <dt className="muted">ประเภทงาน</dt>
-            <dd style={{ margin: 0 }}>{job.serviceType}</dd>
-          </div>
-          <div>
-            <dt className="muted">เวลาเริ่ม</dt>
-            <dd style={{ margin: 0 }}>{formatDate(job.scheduledStart)}</dd>
-          </div>
-          <div>
-            <dt className="muted">เวลาสิ้นสุด</dt>
-            <dd style={{ margin: 0 }}>{job.scheduledEnd ? formatDate(job.scheduledEnd) : 'ยังไม่ระบุ'}</dd>
-          </div>
-          <div>
-            <dt className="muted">ลูกค้า</dt>
-            <dd style={{ margin: 0 }}>{job.customer.fullName}</dd>
-          </div>
-          <div>
-            <dt className="muted">ที่อยู่บริการ</dt>
-            <dd style={{ margin: 0 }}>{job.serviceLocation.label}</dd>
-          </div>
-          <div>
-            <dt className="muted">เครื่องแอร์</dt>
-            <dd style={{ margin: 0 }}>{formatAirconUnit(job.airconUnit)}</dd>
-          </div>
-        </dl>
-      </section>
+      <TechnicianJobInfoCard job={job} />
 
       <TechnicianJobStatusForm technicianId={technicianId} jobId={job.id} currentStatus={job.status} />
 
@@ -155,53 +70,11 @@ export default async function TechnicianJobDetailPage({ params }: TechnicianJobD
 
       <TechnicianJobNotesForm technicianId={technicianId} jobId={job.id} initialNotes={job.technicianNotes} />
 
-      <section className="card">
-        <h2>รูปหน้างาน</h2>
-        {photos.length === 0 ? (
-          <p className="muted">ยังไม่มีรูปหน้างาน</p>
-        ) : (
-          <ul style={{ marginBottom: 0, paddingLeft: '20px' }}>
-            {photos.map((photo) => (
-              <li key={photo.id}>
-                <strong>{photo.photoType}</strong>
-                <div style={{ marginTop: '8px' }}>
-                  <img
-                    src={`${apiUrl}/jobs/technician/${technicianId}/${job.id}/photos/${photo.id}/file`}
-                    alt={`รูปหน้างาน ${photo.photoType}`}
-                    style={{ borderRadius: '8px', maxWidth: '100%', width: '100%' }}
-                  />
-                </div>
-                <div className="muted">รหัสไฟล์: {photo.objectKey}</div>
-                <div className="muted">บันทึกเมื่อ: {formatDate(photo.createdAt)}</div>
-                <div className="muted">ถ้าเปิดรูปไม่ได้ ให้ใช้รหัสไฟล์นี้ตรวจสอบใน dev storage</div>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+      <TechnicianJobPhotosSection technicianId={technicianId} jobId={job.id} photos={photos} />
 
       <TechnicianJobPhotoUploadForm technicianId={technicianId} jobId={job.id} />
 
-      <section className="card">
-        <h2>สรุปหลักฐานก่อนปิดงาน</h2>
-        <ul style={{ marginBottom: 0, paddingLeft: '20px' }}>
-          <li>{hasTechnicianNotes ? 'มีโน้ตช่างแล้ว' : 'ยังไม่มีโน้ตช่าง'}</li>
-          <li>{hasJobPhotos ? 'มีรูปหน้างานแล้ว' : 'ยังไม่มีรูปหน้างาน'}</li>
-          <li>รายการตรวจงานตอนนี้เป็นตัวช่วยบนหน้านี้เท่านั้น และยังไม่ถูกบันทึกลงระบบ</li>
-        </ul>
-      </section>
-
-      <section className="card">
-        <h2>รายการตรวจงาน (ยังไม่บันทึก)</h2>
-        <p className="muted">ใช้เป็นตัวช่วยตรวจงานหน้างานเท่านั้น ระบบยังไม่บันทึกรายการนี้</p>
-        <ul style={{ marginBottom: 0, paddingLeft: '20px' }}>
-          <li>ตรวจสภาพพื้นที่และแจ้งลูกค้าก่อนเริ่มงาน</li>
-          <li>ตรวจไฟเข้าเครื่องและอุปกรณ์ควบคุม</li>
-          <li>ตรวจแผ่นกรอง คอยล์เย็น และทางน้ำทิ้ง</li>
-          <li>ทดสอบความเย็น เสียง และการทำงานหลังบริการ</li>
-          <li>เก็บพื้นที่ทำงานและแจ้งผลให้ลูกค้าทราบ</li>
-        </ul>
-      </section>
+      <TechnicianJobEvidenceChecklist hasTechnicianNotes={hasTechnicianNotes} hasJobPhotos={hasJobPhotos} />
     </AppShell>
   );
 }

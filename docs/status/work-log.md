@@ -1336,3 +1336,38 @@
   - E2E tests were not successfully rerun due to connection refused from dev server
 - Next step:
   - start dev server and verify E2E suite passes
+
+### 2026-04-28
+- Work completed:
+  - modularized `apps/web/app/technician/jobs/[technicianId]/[jobId]/page.tsx` into route orchestration, server fetch helper, route-local types, and focused presentation sections
+- Files changed:
+  - `apps/web/app/technician/jobs/[technicianId]/[jobId]/page.tsx`
+  - `apps/web/app/technician/jobs/[technicianId]/[jobId]/technician-job-detail.api.ts`
+  - `apps/web/app/technician/jobs/[technicianId]/[jobId]/technician-job-detail.types.ts`
+  - `apps/web/app/technician/jobs/[technicianId]/[jobId]/TechnicianJobInfoCard.tsx`
+  - `apps/web/app/technician/jobs/[technicianId]/[jobId]/TechnicianJobPhotosSection.tsx`
+  - `apps/web/app/technician/jobs/[technicianId]/[jobId]/TechnicianJobEvidenceChecklist.tsx`
+  - `apps/web/app/technician/jobs/[technicianId]/[jobId]/TechnicianJobDegradedState.tsx`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- Result:
+  - technician job detail page now keeps server component orchestration in `page.tsx`
+  - server fetch logic moved into `technician-job-detail.api.ts`
+  - route-local data shape moved into `technician-job-detail.types.ts`
+  - job info, photos, and evidence checklist rendering moved into focused presentation components
+  - unreachable state rendering moved into `TechnicianJobDegradedState.tsx`
+  - `page.tsx` length reduced from 208 lines to 80 lines
+  - existing mutation forms, endpoints, routing behavior, shared utilities usage, and data shapes were safely preserved
+- Evidence:
+  - Commands:
+    - `pnpm --filter web exec tsc --noEmit --incremental false -p tsconfig.json`
+    - `pnpm --filter web test:e2e -- e2e/technician-job-link.spec.ts e2e/technician-jobs-summary.spec.ts e2e/technician-notes.spec.ts e2e/technician-photo-upload.spec.ts e2e/technician-photo-view.spec.ts e2e/technician-status.spec.ts`
+    - `pnpm --filter web test:e2e`
+  - Output/log:
+    - TypeScript exited with code 0
+    - focused E2E run completed with `6 passed (3.8s)`
+    - full E2E run completed with `18 passed (7.0s)`
+- Not done:
+  - generated local artifact `apps/api/tsconfig.tsbuildinfo` was not staged and must remain excluded
+- Next step:
+  - proceed with the next target or feature implementation
