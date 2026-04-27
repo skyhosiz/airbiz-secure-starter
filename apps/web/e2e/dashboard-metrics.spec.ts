@@ -32,10 +32,10 @@ test('dashboard renders advanced operational metrics', async ({ page, request })
 
   for (const status of TRACKED_STATUSES) {
     const expectedCount = countJobsByStatus(jobs, status).toString();
-    const metricCard = page.locator('.grid .card').filter({ hasText: status });
+    const metricCard = page.locator('.summary-grid .summary-card').filter({ hasText: status });
 
     await expect(metricCard).toBeVisible();
-    await expect(metricCard.getByRole('heading', { name: expectedCount })).toBeVisible();
+    await expect(metricCard.locator('.summary-card__value')).toHaveText(expectedCount);
   }
 
   await expect(page.getByRole('heading', { name: 'งานที่กำลังดำเนินการ' })).toBeVisible();

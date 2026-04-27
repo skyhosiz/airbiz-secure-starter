@@ -61,9 +61,9 @@ test('customer detail renders readonly operational summary metrics', async ({ pa
   await page.goto(`/customers/${customer.id}`);
 
   for (const metric of expectedMetrics) {
-    const metricCard = page.locator('.grid .card').filter({ hasText: metric.title });
+    const metricCard = page.locator('.summary-grid .summary-card').filter({ hasText: metric.title });
 
     await expect(metricCard).toBeVisible();
-    await expect(metricCard.getByRole('heading', { name: metric.value.toString() })).toBeVisible();
+    await expect(metricCard.locator('.summary-card__value')).toHaveText(metric.value.toString());
   }
 });

@@ -1224,3 +1224,30 @@
   - E2E suite was not run
 - Next step:
   - audit `e2e` coverage for jobs list, create-job form markers, update-status controls, route/content assertions, and API-backed smoke assumptions
+
+### 2026-04-27
+- Work completed:
+  - fixed summary metric E2E selectors to match the current `.summary-grid .summary-card` DOM/CSS structure
+- Files changed:
+  - `apps/web/e2e/customer-detail-summary.spec.ts`
+  - `apps/web/e2e/customers-summary.spec.ts`
+  - `apps/web/e2e/dashboard-metrics.spec.ts`
+  - `apps/web/e2e/jobs-summary.spec.ts`
+  - `apps/web/e2e/technician-jobs-summary.spec.ts`
+- Result:
+  - summary metric specs now locate metric cards through `.summary-grid .summary-card`
+  - summary metric value assertions now check `.summary-card__value`
+  - dashboard, customers, customer detail, jobs, and technician jobs summary metric E2E coverage is aligned with the refactored UI structure
+  - no feature code, CSS, API, schema, route, payload, or runtime behavior was intentionally changed
+- Evidence:
+  - Commands:
+    - `pnpm --filter web test:e2e -- e2e/customer-detail-summary.spec.ts e2e/customers-summary.spec.ts e2e/dashboard-metrics.spec.ts e2e/jobs-summary.spec.ts e2e/technician-jobs-summary.spec.ts`
+    - `pnpm --filter web test:e2e`
+  - Output/log:
+    - focused summary E2E run completed with `5 passed (2.1s)`
+    - full E2E run completed with `18 passed (5.9s)`
+- Not done:
+  - commit has not been created yet
+  - generated local artifact `apps/api/tsconfig.tsbuildinfo` was not staged and must remain excluded
+- Next step:
+  - stage only the five E2E spec files and status docs, run `git diff --cached --check`, then commit the E2E selector fix
