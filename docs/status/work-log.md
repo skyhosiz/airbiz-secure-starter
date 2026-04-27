@@ -1281,3 +1281,40 @@
   - generated local artifact `apps/api/tsconfig.tsbuildinfo` was not staged and must remain excluded
 - Next step:
   - execute Target #4 customer detail modularization while preserving existing UI copy and route behavior
+
+### 2026-04-27
+- Work completed:
+  - modularized `apps/web/app/customers/[id]/page.tsx` into route orchestration, server fetch helper, route-local types, metrics, formatter, and focused presentation sections
+- Files changed:
+  - `apps/web/app/customers/[id]/page.tsx`
+  - `apps/web/app/customers/[id]/customer-detail.api.ts`
+  - `apps/web/app/customers/[id]/customer-detail.types.ts`
+  - `apps/web/app/customers/[id]/customer-detail.metrics.ts`
+  - `apps/web/app/customers/[id]/customer-detail-formatters.ts`
+  - `apps/web/app/customers/[id]/CustomerInfoCard.tsx`
+  - `apps/web/app/customers/[id]/CustomerServiceLocationsSection.tsx`
+  - `apps/web/app/customers/[id]/CustomerAirconUnitsSection.tsx`
+  - `apps/web/app/customers/[id]/CustomerJobsTable.tsx`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- Result:
+  - customer detail page now keeps server component orchestration in `page.tsx`
+  - server fetch logic moved into `customer-detail.api`
+  - route-local customer detail data shape moved into `customer-detail.types`
+  - summary metric derivation moved into `customer-detail.metrics`
+  - service location area formatting moved into `customer-detail-formatters`
+  - customer info, service locations, aircon units, and jobs table rendering moved into focused presentation components
+  - customer jobs table now imports shared `formatDate` and `getStatusBadgeClass`
+  - new Target #4 files include RTE headers
+  - existing route, API endpoint, child create/edit aircon forms, class names, links, table columns, and UI copy were not intentionally changed
+- Evidence:
+  - Commands:
+    - `pnpm --filter web exec tsc --noEmit --incremental false -p tsconfig.json`
+  - Output/log:
+    - TypeScript exited with code 0
+- Not done:
+  - runtime smoke and E2E were not rerun after Target #4
+  - browser interaction for create/edit aircon forms was not re-smoked
+  - generated local artifact `apps/api/tsconfig.tsbuildinfo` was not staged and must remain excluded
+- Next step:
+  - run focused customer E2E specs and then full E2E before closing the broader customer detail refactor
