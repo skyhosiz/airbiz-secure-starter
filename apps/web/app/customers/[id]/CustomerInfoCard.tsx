@@ -11,15 +11,15 @@ export function CustomerInfoCard({ customer }: CustomerInfoCardProps) {
     <section className="card customer-info-card customer-detail-info-card">
       <dl className="customer-info-grid customer-detail-info-grid">
         <div className="customer-info-item customer-detail-info-item">
-          <dt className="muted">เธเธทเนเธญ</dt>
+          <dt className="muted">ชื่อ</dt>
           <dd className="customer-info-value customer-detail-info-value">{customer.fullName}</dd>
         </div>
         <div className="customer-info-item customer-detail-info-item">
-          <dt className="muted">เน€เธเธญเธฃเนเนเธ—เธฃ</dt>
+          <dt className="muted">เบอร์โทร</dt>
           <dd className="customer-info-value customer-detail-info-value">{customer.phone}</dd>
         </div>
         <div className="customer-info-item customer-detail-info-item">
-          <dt className="muted">เธซเธกเธฒเธขเน€เธซเธ•เธธ</dt>
+          <dt className="muted">หมายเหตุ</dt>
           <dd className="customer-info-value customer-detail-info-value">{customer.notes?.trim() ? customer.notes : '-'}</dd>
         </div>
       </dl>

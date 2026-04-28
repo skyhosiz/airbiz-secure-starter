@@ -7,7 +7,7 @@ export async function getCustomerDetail(id: string): Promise<CustomerDetail | nu
   const response = await fetch(`${apiUrl}/customers/${id}`, { cache: 'no-store' });
 
   if (!response.ok) {
-    throw new Error('เนเธซเธฅเธ”เธเนเธญเธกเธนเธฅเธฅเธนเธเธเนเธฒเนเธกเนเธชเธณเน€เธฃเนเธ');
+    throw new Error('โหลดข้อมูลลูกค้าไม่สำเร็จ');
   }
 
   return response.json();

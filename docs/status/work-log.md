@@ -1371,3 +1371,42 @@
   - generated local artifact `apps/api/tsconfig.tsbuildinfo` was not staged and must remain excluded
 - Next step:
   - proceed with the next target or feature implementation
+
+### 2026-04-28
+- Work completed:
+  - fixed remaining Thai mojibake in customer detail presentation and API error text
+- Files changed:
+  - `apps/web/app/customers/[id]/CustomerInfoCard.tsx`
+  - `apps/web/app/customers/[id]/CustomerJobsTable.tsx`
+  - `apps/web/app/customers/[id]/CustomerServiceLocationsSection.tsx`
+  - `apps/web/app/customers/[id]/CustomerAirconUnitsSection.tsx`
+  - `apps/web/app/customers/[id]/customer-detail.api.ts`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- Result:
+  - corrected customer detail labels, headings, empty text, table headers, fallback text, and API error text to readable UTF-8 Thai
+  - preserved customer detail route behavior, props, API/data shape, forms, backend, schema, auth, and UI structure
+  - generated `apps/api/tsconfig.tsbuildinfo` and `apps/web/tsconfig.tsbuildinfo` artifacts were removed before editing and were not staged
+- Evidence:
+  - Commands:
+    - `git status --short`
+    - `pnpm --filter web exec tsc --noEmit --incremental false -p tsconfig.json`
+    - `pnpm --filter web test:e2e -- e2e/customer-detail-summary.spec.ts e2e/customer-detail-job-link.spec.ts e2e/customers.spec.ts`
+    - `pnpm --filter web test:e2e`
+    - `Invoke-WebRequest -UseBasicParsing 'http://localhost:3000/customers'`
+    - `Invoke-WebRequest -UseBasicParsing 'http://localhost:3000/customers/cmo1mp00u0000k5g8kiiu2iz8'`
+    - customer detail HTML text marker check
+    - `git diff --check`
+  - Output/log:
+    - initial `git status --short` was empty after removing generated artifacts
+    - TypeScript exited with code 0
+    - focused customer E2E run completed with `4 passed (2.1s)`
+    - full E2E run completed with `18 passed (6.1s)`
+    - `/customers` returned `StatusCode=200`
+    - `/customers/cmo1mp00u0000k5g8kiiu2iz8` returned `StatusCode=200`
+    - customer detail HTML check found expected Thai text and no old mojibake markers
+    - `git diff --check` exited with code 0
+- Not done:
+  - no route, form, API contract, backend, schema, auth, or UI polish changes were made
+- Next step:
+  - proceed with the next approved narrow task

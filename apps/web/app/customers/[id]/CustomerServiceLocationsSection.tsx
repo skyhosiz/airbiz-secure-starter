@@ -10,9 +10,9 @@ type CustomerServiceLocationsSectionProps = {
 export function CustomerServiceLocationsSection({ locations }: CustomerServiceLocationsSectionProps) {
   return (
     <section className="card customer-detail-section">
-      <h2>เธ—เธตเนเธญเธขเธนเนเธเธฃเธดเธเธฒเธฃ</h2>
+      <h2>ที่อยู่บริการ</h2>
       {locations.length === 0 ? (
-        <p className="muted">เธฅเธนเธเธเนเธฒเธเธเธเธตเนเธขเธฑเธเนเธกเนเธกเธตเธ—เธตเนเธญเธขเธนเนเธเธฃเธดเธเธฒเธฃ</p>
+        <p className="muted">ลูกค้าคนนี้ยังไม่มีที่อยู่บริการ</p>
       ) : (
         <ul className="relationship-list customer-detail-relationship-list">
           {locations.map((location) => (

@@ -12,19 +12,19 @@ type CustomerJobsTableProps = {
 export function CustomerJobsTable({ jobs }: CustomerJobsTableProps) {
   return (
     <section className="card customer-detail-section">
-      <h2>เธเธฒเธเธเธญเธเธฅเธนเธเธเนเธฒ</h2>
+      <h2>งานของลูกค้า</h2>
       {jobs.length === 0 ? (
-        <p className="muted">เธฅเธนเธเธเนเธฒเธเธเธเธตเนเธขเธฑเธเนเธกเนเธกเธตเธเธฒเธเนเธเธฃเธฐเธเธ</p>
+        <p className="muted">ลูกค้าคนนี้ยังไม่มีงานในระบบ</p>
       ) : (
         <div className="jobs-table-card customer-detail-jobs-table-card">
           <table className="jobs-table customer-detail-jobs-table">
             <thead>
               <tr>
-                <th className="jobs-table__header">เธชเธ–เธฒเธเธฐ</th>
-                <th className="jobs-table__header">เธเธฃเธฐเน€เธ เธ—เธเธฒเธ</th>
-                <th className="jobs-table__header">เน€เธงเธฅเธฒเธเธฑเธ”</th>
-                <th className="jobs-table__header">เธ—เธตเนเธญเธขเธนเนเธเธฃเธดเธเธฒเธฃ</th>
-                <th className="jobs-table__header">เธเนเธฒเธ</th>
+                <th className="jobs-table__header">สถานะ</th>
+                <th className="jobs-table__header">ประเภทงาน</th>
+                <th className="jobs-table__header">เวลานัด</th>
+                <th className="jobs-table__header">ที่อยู่บริการ</th>
+                <th className="jobs-table__header">ช่าง</th>
               </tr>
             </thead>
             <tbody>
@@ -43,7 +43,7 @@ export function CustomerJobsTable({ jobs }: CustomerJobsTableProps) {
                     {job.serviceLocation.label}
                   </td>
                   <td className="jobs-table__cell customer-detail-jobs-table__technician">
-                    {job.technician?.fullName ?? 'เธขเธฑเธเนเธกเนเธฃเธฐเธเธธเธเนเธฒเธ'}
+                    {job.technician?.fullName ?? 'ยังไม่ระบุช่าง'}
                   </td>
                 </tr>
               ))}
