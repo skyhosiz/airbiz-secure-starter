@@ -3,10 +3,19 @@
 Updated: 2026-04-29
 
 ## Current Checkpoint
-- Latest verified checkpoint: [COMPLETED] Customer UI routes are guarded by server-side auth session and role verification.
-- Previous verified checkpoint: [COMPLETED] `/jobs` index is guarded by server-side auth session and role verification.
+- Latest verified checkpoint: [COMPLETED] Customer API endpoints are guarded by NestJS session and role guards.
+- Previous verified checkpoint: [COMPLETED] Customer UI routes are guarded by server-side auth session and role verification.
 
 ## Completed Work
+- Added NestJS `SessionAuthGuard`, `Roles` decorator, and `RolesGuard`.
+- Guarded the customer API family with `@UseGuards(SessionAuthGuard, RolesGuard)` in the required order.
+- Customer API now returns `401` for unauthenticated/invalid session requests.
+- Customer API allows `OWNER`, `ADMIN`, and `DISPATCHER` roles.
+- Customer API returns `403` for disallowed roles such as `TECHNICIAN` and `ACCOUNTANT`.
+- Web customer server fetches now forward current request cookies to the guarded customer API.
+- Customer browser mutation forms now include credentials so guarded API calls receive the session cookie.
+- Added customer API auth E2E coverage and updated customer E2E helpers/specs to authenticate API request contexts.
+- Preserved customer response/data shape for allowed roles; no customer service contract or schema was changed.
 - Guarded `/customers` and `/customers/[id]` before fetching customer data.
 - Allowed customer UI access for `OWNER`, `ADMIN`, and `DISPATCHER` roles.
 - Added server-rendered access-denied state for disallowed authenticated roles such as `TECHNICIAN` and `ACCOUNTANT`.
@@ -40,7 +49,7 @@ Updated: 2026-04-29
 
 ## Not Done
 - Route guards for `/jobs/[id]`, technician routes, and other product routes are not implemented in this slice.
-- Customer API endpoints remain public and still need a separate backend/API authorization slice.
+- Branch-level customer row scoping is not implemented in this slice.
 - Logout UI is not implemented in this slice.
 - Production user bootstrap, password reset, MFA, refresh tokens, and audit middleware are not implemented.
 
@@ -48,23 +57,25 @@ Updated: 2026-04-29
 - Product routes other than `/dashboard`, `/jobs` index, and customer UI routes remain public because broader route guards are intentionally out of scope for this slice.
 - API outage or `/auth/me` failure is treated as unauthenticated for guarded web routes in these first guarded slices.
 - `/jobs/[id]` remains intentionally public until a separate approved slice guards job detail routes.
-- Direct customer API access remains an IDOR/data leak risk until backend/API auth is added.
+- Cross-branch customer IDOR remains possible until branch-level row scoping is designed and implemented.
 - Dev/test seed users are local/dev DB records and must not be treated as production accounts.
 - Stateless signed cookie logout clears the browser cookie but does not provide server-side session revocation.
 - Isolated E2E fixtures intentionally accumulate records in the dev database for now.
 
 ## Safest Next Step
-- Propose the next auth slice separately, likely backend/API authorization for customer or job detail data after UI guard behavior is reviewed.
+- Propose the next auth slice separately, likely branch-level row scoping or job detail/API protection after customer API guard behavior is reviewed.
 
 ## Latest Verification
+- `pnpm --filter api build` exited with code 0.
 - `pnpm --filter web exec tsc --noEmit` exited with code 0.
-- Auth preflight login/me returned dispatcher identity and confirmed `/auth/me` same id.
-- Unauthenticated `/customers` returned `307` with `Location=/login?redirectTo=/customers`.
-- Unauthenticated `/customers/customer-auth-check` returned `307` with `Location=/login?redirectTo=%2Fcustomers%2Fcustomer-auth-check`.
+- Customer API smoke returned `401` for unauthenticated `GET /customers`.
+- Customer API smoke returned `401` for unauthenticated `POST /customers`.
+- Customer API smoke returned `200` for dispatcher `GET /customers`.
+- Customer API smoke returned `403` for technician `GET /customers`.
+- Customer API smoke returned `403` for technician `POST /customers`.
 - Dispatcher `/customers` returned `StatusCode=200` and rendered customer summary markup.
 - Dispatcher `/customers/{id}` returned `StatusCode=200` and rendered customer detail content.
 - Technician `/customers` and `/customers/{id}` returned access-denied content.
-- Public route smoke checks returned `StatusCode=200` for `/jobs/[id]` and a technician jobs route.
-- Focused customer E2E completed with `9 passed`.
-- `pnpm --filter web test:e2e` completed with `25 passed (6.8s)`.
+- Focused customer/API E2E completed with `13 passed`.
+- `pnpm --filter web test:e2e` completed with `28 passed (7.2s)`.
 - `git diff --check` exited with code 0.

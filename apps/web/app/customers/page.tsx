@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { getCurrentAuthIdentity } from '../auth/session';
 import { AppShell } from '../../components/AppShell';
@@ -30,9 +31,22 @@ function canAccessCustomers(role: string) {
   return CUSTOMERS_ALLOWED_ROLES.has(role);
 }
 
+async function getCookieHeader() {
+  const cookieStore = await cookies();
+  return cookieStore
+    .getAll()
+    .map((cookie) => `${cookie.name}=${cookie.value}`)
+    .join('; ');
+}
+
 async function getCustomers(): Promise<Customer[]> {
   const apiUrl = process.env.API_URL ?? 'http://localhost:4000';
-  const response = await fetch(`${apiUrl}/customers`, { cache: 'no-store' });
+  const response = await fetch(`${apiUrl}/customers`, {
+    cache: 'no-store',
+    headers: {
+      Cookie: await getCookieHeader(),
+    },
+  });
 
   if (!response.ok) {
     throw new Error('โหลดรายชื่อลูกค้าไม่สำเร็จ');

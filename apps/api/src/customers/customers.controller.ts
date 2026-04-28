@@ -1,5 +1,9 @@
-import { Body, Controller, Get, Param, Patch, Post } from '@nestjs/common';
+import { Body, Controller, Get, Param, Patch, Post, UseGuards } from '@nestjs/common';
 import { IsOptional, IsPhoneNumber, IsString, MinLength } from 'class-validator';
+import { UserRole } from '@prisma/client';
+import { Roles } from '../auth/roles.decorator';
+import { RolesGuard } from '../auth/roles.guard';
+import { SessionAuthGuard } from '../auth/session-auth.guard';
 import { CustomersService } from './customers.service';
 
 class CreateCustomerDto {
@@ -101,6 +105,8 @@ class UpdateAirconUnitDto {
 }
 
 @Controller('customers')
+@UseGuards(SessionAuthGuard, RolesGuard)
+@Roles(UserRole.OWNER, UserRole.ADMIN, UserRole.DISPATCHER)
 export class CustomersController {
   constructor(private readonly customers: CustomersService) {}
 

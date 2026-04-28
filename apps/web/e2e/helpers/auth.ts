@@ -43,6 +43,30 @@ export function getTechnicianAuthCredentials(): AuthCredentials {
   };
 }
 
+async function loginApiRequest(request: APIRequestContext, credentials: AuthCredentials) {
+  const apiURL = getApiURL();
+  const loginResponse = await request.post(`${apiURL}/auth/login`, {
+    data: credentials,
+  });
+  expect(loginResponse.ok(), `POST ${apiURL}/auth/login should authenticate E2E user`).toBeTruthy();
+
+  const meResponse = await request.get(`${apiURL}/auth/me`);
+  expect(meResponse.ok(), `GET ${apiURL}/auth/me should confirm E2E session`).toBeTruthy();
+
+  const setCookieHeaders = loginResponse
+    .headersArray()
+    .filter((header) => header.name.toLowerCase() === 'set-cookie')
+    .map((header) => header.value);
+
+  expect(setCookieHeaders.length, 'POST /auth/login should return an auth session cookie').toBeGreaterThan(0);
+
+  return setCookieHeaders;
+}
+
+export async function authenticateApiRequest(request: APIRequestContext, credentials = getAuthCredentials()) {
+  await loginApiRequest(request, credentials);
+}
+
 function parseSetCookieHeader(header: string, webURL: string): LoginCookie {
   const [cookiePair, ...attributes] = header.split(';').map((part) => part.trim());
   const separatorIndex = cookiePair.indexOf('=');
@@ -77,22 +101,7 @@ export async function authenticateBrowserContext(
   context: BrowserContext,
   credentials = getAuthCredentials(),
 ) {
-  const apiURL = getApiURL();
-
-  const loginResponse = await request.post(`${apiURL}/auth/login`, {
-    data: credentials,
-  });
-  expect(loginResponse.ok(), `POST ${apiURL}/auth/login should authenticate dashboard E2E user`).toBeTruthy();
-
-  const meResponse = await request.get(`${apiURL}/auth/me`);
-  expect(meResponse.ok(), `GET ${apiURL}/auth/me should confirm dashboard E2E session`).toBeTruthy();
-
-  const setCookieHeaders = loginResponse
-    .headersArray()
-    .filter((header) => header.name.toLowerCase() === 'set-cookie')
-    .map((header) => header.value);
-
-  expect(setCookieHeaders.length, 'POST /auth/login should return an auth session cookie').toBeGreaterThan(0);
+  const setCookieHeaders = await loginApiRequest(request, credentials);
 
   await context.addCookies(setCookieHeaders.map((header) => parseSetCookieHeader(header, getWebURL())));
 }

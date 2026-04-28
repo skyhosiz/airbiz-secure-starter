@@ -7,6 +7,8 @@ type CustomerListItem = {
 
 test('customers page renders readonly operational summary metrics', async ({ context, page, request }) => {
   const apiURL = process.env.PLAYWRIGHT_API_URL ?? 'http://localhost:4000';
+  await authenticateBrowserContext(request, context);
+
   const customersResponse = await request.get(`${apiURL}/customers`);
   expect(customersResponse.ok(), `GET ${apiURL}/customers should succeed`).toBeTruthy();
 
@@ -23,7 +25,6 @@ test('customers page renders readonly operational summary metrics', async ({ con
     { title: 'ลูกค้ายังไม่มีที่อยู่บริการ', value: customers.filter((customer) => (customer.locations?.length ?? 0) === 0).length },
   ];
 
-  await authenticateBrowserContext(request, context);
   await page.goto('/customers');
 
   for (const metric of expectedMetrics) {

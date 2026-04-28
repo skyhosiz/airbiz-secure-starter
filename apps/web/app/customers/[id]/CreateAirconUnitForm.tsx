@@ -57,6 +57,7 @@ export function CreateAirconUnitForm({ customerId, serviceLocations }: CreateAir
       const response = await fetch(`${apiUrl}/customers/${customerId}/aircon-units`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
         body: JSON.stringify({
           serviceLocationId,
           brand: optionalText(brand),

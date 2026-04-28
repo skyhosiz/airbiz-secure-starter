@@ -1806,3 +1806,70 @@
   - no client-side guard, middleware, logout UI, API auth endpoint change, backend/schema change, refresh tokens, MFA, or audit middleware was added
 - Next step:
   - review customer UI guard behavior, then propose backend/API authorization for customer or job detail data separately
+
+### 2026-04-29 06:27
+- Work completed:
+  - implemented the customer API guard slice with NestJS session and role guards
+- Files changed:
+  - `apps/api/src/auth/session-auth.guard.ts`
+  - `apps/api/src/auth/roles.decorator.ts`
+  - `apps/api/src/auth/roles.guard.ts`
+  - `apps/api/src/customers/customers.controller.ts`
+  - `apps/api/src/app.module.ts`
+  - `apps/web/app/customers/page.tsx`
+  - `apps/web/app/customers/CreateCustomerForm.tsx`
+  - `apps/web/app/customers/CreateServiceLocationForm.tsx`
+  - `apps/web/app/customers/[id]/customer-detail.api.ts`
+  - `apps/web/app/customers/[id]/CreateAirconUnitForm.tsx`
+  - `apps/web/app/customers/[id]/EditAirconUnitForm.tsx`
+  - `apps/web/e2e/customers-api-auth.spec.ts`
+  - `apps/web/e2e/customers-summary.spec.ts`
+  - `apps/web/e2e/customer-detail-summary.spec.ts`
+  - `apps/web/e2e/customer-detail-job-link.spec.ts`
+  - `apps/web/e2e/jobs-customer-link.spec.ts`
+  - `apps/web/e2e/helpers/auth.ts`
+  - `apps/web/e2e/helpers/test-fixtures.ts`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- Result:
+  - added `SessionAuthGuard` that reads the existing signed `airbiz_session` cookie, verifies the session, loads active minimal identity through `AuthService`, and attaches it to `request.user`
+  - added `Roles` decorator and `RolesGuard`; `RolesGuard` reads metadata and `request.user.role` only, and fails closed when `request.user` is missing
+  - guarded `CustomersController` with `@UseGuards(SessionAuthGuard, RolesGuard)` followed by `@Roles(OWNER, ADMIN, DISPATCHER)`
+  - customer API now returns `401` for unauthenticated/invalid sessions, `403` for disallowed roles, and preserves response/data shape for allowed roles
+  - web customer server fetches forward current request cookies to the guarded API
+  - customer browser mutation forms include credentials so guarded API calls receive the session cookie
+  - customer/API E2E helpers and affected specs authenticate API request contexts before calling customer endpoints
+  - no schema, auth endpoint, customer service data contract, unrelated jobs/technician API guard, owner/admin seed, middleware, or branch-level row scoping was added
+- Evidence:
+  - Commands:
+    - `pnpm --filter api build`
+    - `pnpm --filter web exec tsc --noEmit`
+    - unauthenticated `GET /customers` smoke
+    - unauthenticated `POST /customers` smoke
+    - dispatcher `POST /auth/login`, `GET /auth/me`, and `GET /customers` smoke
+    - technician `POST /auth/login`, `GET /customers`, and `POST /customers` smoke
+    - dispatcher `/customers` and `/customers/{id}` web UI smoke
+    - technician `/customers` web UI smoke
+    - `pnpm --filter web exec playwright test e2e/customers-api-auth.spec.ts e2e/customers-auth.spec.ts e2e/customers.spec.ts e2e/customers-summary.spec.ts e2e/customer-detail-summary.spec.ts e2e/customer-detail-job-link.spec.ts e2e/jobs-customer-link.spec.ts`
+    - `pnpm --filter web test:e2e`
+    - `git diff --check`
+  - Output/log:
+    - API build exited with code 0
+    - web TypeScript exited with code 0
+    - unauthenticated `GET /customers` returned `401`
+    - unauthenticated `POST /customers` returned `401`
+    - dispatcher `GET /customers` returned `200`
+    - technician `GET /customers` returned `403`
+    - technician `POST /customers` returned `403`
+    - dispatcher `/customers` returned `StatusCode=200` and rendered summary markup
+    - dispatcher `/customers/{id}` returned `StatusCode=200` and rendered the customer name
+    - technician `/customers` returned `StatusCode=200` and access-denied content
+    - focused customer/API E2E completed with `13 passed (3.9s)` after rerunning outside sandbox for Playwright worker spawn
+    - full E2E completed with `28 passed (7.2s)`
+    - `git diff --check` exited with code 0
+- Not done:
+  - no branch-level row scoping was added
+  - no guard was added for jobs or technician APIs
+  - no owner/admin seed, schema change, auth endpoint change, middleware, refresh tokens, MFA, or audit middleware was added
+- Next step:
+  - review customer API guard behavior, then propose branch-level row scoping or job detail/API protection separately

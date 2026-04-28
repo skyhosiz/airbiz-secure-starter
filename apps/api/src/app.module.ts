@@ -3,6 +3,8 @@ import { ConfigModule } from '@nestjs/config';
 import { HealthController } from './health/health.controller';
 import { AuthController } from './auth/auth.controller';
 import { AuthService } from './auth/auth.service';
+import { RolesGuard } from './auth/roles.guard';
+import { SessionAuthGuard } from './auth/session-auth.guard';
 import { LineController } from './line/line.controller';
 import { CustomersController } from './customers/customers.controller';
 import { JobsController } from './jobs/jobs.controller';
@@ -21,6 +23,8 @@ import { TechnicianJobsService } from './jobs/technician-jobs.service';
   providers: [
     PrismaService,
     AuthService,
+    SessionAuthGuard,
+    RolesGuard,
     CustomersService,
     JobsService,
     JobsReadService,

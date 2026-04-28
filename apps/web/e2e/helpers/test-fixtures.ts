@@ -1,6 +1,7 @@
 // RTE: Creates isolated E2E records through existing public APIs so mutation specs do not race on shared seed data.
 // Boundary: Playwright test helper only; must not add backend endpoints, bypass validation, or mutate production UI logic.
 import { expect, type APIRequestContext } from '@playwright/test';
+import { authenticateApiRequest } from './auth';
 
 export const JOB_STATUSES = ['SCHEDULED', 'EN_ROUTE', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED'] as const;
 
@@ -93,6 +94,8 @@ async function getRequiredTechnicianId(request: APIRequestContext, apiURL = getA
 }
 
 export async function createIsolatedCustomerFixture(request: APIRequestContext): Promise<IsolatedCustomerFixture> {
+  await authenticateApiRequest(request);
+
   const apiURL = getApiURL();
   const suffix = uniqueSuffix();
   const branchId = await getRequiredBranchId(request, apiURL);

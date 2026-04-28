@@ -52,6 +52,7 @@ export function EditAirconUnitForm({ customerId, unit }: EditAirconUnitFormProps
       const response = await fetch(`${apiUrl}/customers/${customerId}/aircon-units/${unit.id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
         body: JSON.stringify({
           brand: optionalText(brand),
           model: optionalText(model),

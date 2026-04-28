@@ -30,6 +30,7 @@ test('jobs page customer link opens readonly customer detail', async ({ context,
     return;
   }
 
+  await authenticateBrowserContext(request, context);
   const customerResponse = await request.get(`${apiURL}/customers/${job.customerId}`);
   expect(customerResponse.ok(), `GET ${apiURL}/customers/${job.customerId} should succeed`).toBeTruthy();
 
@@ -40,7 +41,6 @@ test('jobs page customer link opens readonly customer detail', async ({ context,
   expect(Array.isArray(customer.locations), 'customer detail should include locations array').toBeTruthy();
   expect(Array.isArray(customer.jobs), 'customer detail should include jobs array').toBeTruthy();
 
-  await authenticateBrowserContext(request, context);
   await page.goto('/jobs');
 
   const customerLink = page.locator(`a[href="/customers/${job.customerId}"]`, { hasText: job.customer.fullName }).first();

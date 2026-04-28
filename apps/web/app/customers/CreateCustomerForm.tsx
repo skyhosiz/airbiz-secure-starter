@@ -29,6 +29,7 @@ export function CreateCustomerForm() {
       const response = await fetch(`${apiUrl}/customers`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
         body: JSON.stringify({
           branchId,
           fullName,

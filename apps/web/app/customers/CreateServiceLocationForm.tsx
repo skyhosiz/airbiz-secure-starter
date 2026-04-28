@@ -54,6 +54,7 @@ export function CreateServiceLocationForm({ customers }: CreateServiceLocationFo
       const response = await fetch(`${apiUrl}/customers/${customerId}/service-locations`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
         body: JSON.stringify({
           label,
           addressLine1,
