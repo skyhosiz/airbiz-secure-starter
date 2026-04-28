@@ -6,6 +6,7 @@ import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
 import { AppModule } from './app.module';
+import { getSessionSecret } from './auth/session-cookie';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -13,7 +14,7 @@ async function bootstrap() {
   app.use('/line/webhook', raw({ type: '*/*' }));
   app.use(json({ limit: '1mb' }));
   app.use(urlencoded({ extended: true, limit: '1mb' }));
-  app.use(cookieParser(process.env.SESSION_SECRET));
+  app.use(cookieParser(getSessionSecret()));
   app.use(helmet());
   app.enableCors({
     origin: ['http://localhost:3000'],

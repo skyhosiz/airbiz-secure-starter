@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { HealthController } from './health/health.controller';
 import { AuthController } from './auth/auth.controller';
+import { AuthService } from './auth/auth.service';
 import { LineController } from './line/line.controller';
 import { CustomersController } from './customers/customers.controller';
 import { JobsController } from './jobs/jobs.controller';
@@ -19,6 +20,7 @@ import { TechnicianJobsService } from './jobs/technician-jobs.service';
   controllers: [HealthController, AuthController, LineController, CustomersController, JobsController],
   providers: [
     PrismaService,
+    AuthService,
     CustomersService,
     JobsService,
     JobsReadService,

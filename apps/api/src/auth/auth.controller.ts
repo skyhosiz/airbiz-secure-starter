@@ -1,24 +1,55 @@
-import { Body, Controller, HttpCode, Post } from '@nestjs/common';
-import { IsEmail, IsString, MinLength } from 'class-validator';
+import { Body, Controller, Get, HttpCode, Post, Req, Res, UnauthorizedException } from '@nestjs/common';
+import { IsEmail, IsString } from 'class-validator';
+import type { Request, Response } from 'express';
+import { AuthService } from './auth.service';
+import { clearAuthSessionCookie, readAuthSessionCookie, setAuthSessionCookie } from './session-cookie';
 
 class LoginDto {
   @IsEmail()
   email!: string;
 
   @IsString()
-  @MinLength(12)
   password!: string;
 }
 
 @Controller('auth')
 export class AuthController {
+  constructor(private readonly auth: AuthService) {}
+
   @Post('login')
   @HttpCode(200)
-  login(@Body() dto: LoginDto) {
-    return {
-      message: 'Replace this with real auth provider or secure auth service',
-      received: { email: dto.email },
-      nextSteps: ['MFA', 'session cookie', 'refresh token rotation', 'account lockout'],
-    };
+  async login(@Body() dto: LoginDto, @Res({ passthrough: true }) response: Response) {
+    const identity = await this.auth.validateLogin(dto.email, dto.password);
+
+    if (!identity) {
+      throw new UnauthorizedException('invalid credentials');
+    }
+
+    setAuthSessionCookie(response, identity.id);
+    return identity;
+  }
+
+  @Get('me')
+  async me(@Req() request: Request) {
+    const session = readAuthSessionCookie(request);
+
+    if (!session) {
+      throw new UnauthorizedException('authentication required');
+    }
+
+    const identity = await this.auth.findActiveIdentity(session.userId);
+
+    if (!identity) {
+      throw new UnauthorizedException('authentication required');
+    }
+
+    return identity;
+  }
+
+  @Post('logout')
+  @HttpCode(200)
+  logout(@Res({ passthrough: true }) response: Response) {
+    clearAuthSessionCookie(response);
+    return { ok: true };
   }
 }

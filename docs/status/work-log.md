@@ -1526,3 +1526,51 @@
   - no login/session routes, route guards, product routes, web UI, schema, or migration changes were made
 - Next step:
   - implement API login/session endpoints in a separate approved auth slice
+
+### 2026-04-28
+- Work completed:
+  - added API-only login/session foundation with signed HttpOnly session cookies
+- Files changed:
+  - `apps/api/src/auth/auth.controller.ts`
+  - `apps/api/src/auth/auth.service.ts`
+  - `apps/api/src/auth/session-cookie.ts`
+  - `apps/api/src/app.module.ts`
+  - `apps/api/src/main.ts`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- Result:
+  - replaced the auth login stub with `POST /auth/login`, `GET /auth/me`, and `POST /auth/logout`
+  - added normalized-email lookup, active-user checks, and Argon2id password verification through the existing password hash helper
+  - added signed `airbiz_session` cookie handling with HttpOnly, SameSite=Lax, production-only Secure flag, and session expiry
+  - auth responses return only minimal identity fields: `id`, `email`, `fullName`, `role`, and `branchId`
+  - preserved product route guards, product route behavior, web login UI, schema, migrations, refresh tokens, MFA, and audit middleware
+- Evidence:
+  - Commands:
+    - `pnpm --filter api build`
+    - `pnpm --filter web exec tsc --noEmit`
+    - `Invoke-WebRequest -UseBasicParsing 'http://localhost:4000/health'`
+    - active Argon2id user DB preflight without printing password hashes
+    - negative `POST /auth/login` smoke with unknown email
+    - missing-session `GET /auth/me` smoke
+    - `POST /auth/logout` smoke
+    - public route smoke checks for `/customers`, `/jobs`, `/dashboard`, and a technician jobs page
+    - `pnpm --filter web test:e2e`
+    - `git diff --check`
+  - Output/log:
+    - API build exited with code 0
+    - web TypeScript check exited with code 0
+    - `/health` returned `StatusCode=200`
+    - active Argon2id user preflight returned `count=0`
+    - positive login smoke was blocked because no active seeded `$argon2id$` user existed locally
+    - unknown-user login returned `401`
+    - missing-session `/auth/me` returned `401`
+    - logout returned `{ "ok": true }`
+    - `/auth/me` after logout returned `401`
+    - `/customers`, `/jobs`, `/dashboard`, and a technician jobs page returned `StatusCode=200`
+    - full E2E completed with `18 passed (7.1s)`
+    - `git diff --check` exited with code 0
+- Not done:
+  - no route guards, web login UI, schema, migrations, refresh tokens, MFA, audit middleware, or seed helper were added
+  - unsupported/malformed hash login smoke was not testable without creating or modifying a user record
+- Next step:
+  - add an approved dev/test user seed helper or seed an Argon2id user, then run positive login smoke before implementing route guards
