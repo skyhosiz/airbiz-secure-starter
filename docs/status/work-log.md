@@ -1455,3 +1455,38 @@
   - no API/data, backend, schema, auth, route/link, form logic, field name, submit behavior, status text, dev-only photo messaging, local-only checklist messaging, or E2E test id changes were made
 - Next step:
   - address E2E shared-data race separately if stable parallel focused runs are required
+
+### 2026-04-28
+- Work completed:
+  - fixed E2E shared-data mutation flakiness by introducing isolated API-created fixtures for affected mutation specs
+- Files changed:
+  - `apps/web/e2e/helpers/test-fixtures.ts`
+  - `apps/web/e2e/technician-status.spec.ts`
+  - `apps/web/e2e/technician-notes.spec.ts`
+  - `apps/web/e2e/technician-photo-upload.spec.ts`
+  - `apps/web/e2e/customers.spec.ts`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- Result:
+  - added a Playwright fixture helper that creates isolated customers, service locations, aircon units, and technician jobs through existing API endpoints only
+  - replaced shared-record selection logic in 4 mutation specs with isolated fixtures
+  - removed the shared-record note reset path from `technician-notes.spec.ts`
+  - preserved production UI, backend, schema, API contracts, and Playwright configuration
+- Evidence:
+  - Commands:
+    - `git status --short`
+    - `pnpm --filter web exec tsc --noEmit`
+    - `git diff --check`
+    - `pnpm --filter web test:e2e -- --list`
+  - Output/log:
+    - `git status --short` showed only the intended E2E spec/helper changes before status-doc updates
+    - TypeScript exited with code 0
+    - `git diff --check` exited with code 0
+    - Playwright listed all 18 tests successfully
+    - user-reported runtime verification confirmed the focused mutation specs passed 3 repeated runs with no race condition reproduced
+    - user-reported runtime verification confirmed full E2E passed with `18/18`
+- Not done:
+  - no production UI, backend, schema, API contract, or test-config changes were made
+  - no cleanup flow was added for dev database fixture accumulation
+- Next step:
+  - commit the isolated fixture fix and proceed to the next approved task
