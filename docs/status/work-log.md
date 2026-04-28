@@ -1750,3 +1750,59 @@
   - no client-side guard, middleware, logout UI, API auth endpoint change, backend/schema change, refresh tokens, MFA, or audit middleware was added
 - Next step:
   - review `/jobs` guarded route behavior, then propose the next narrow auth slice separately
+
+### 2026-04-29 06:06
+- Work completed:
+  - implemented the customer UI guard slice for `/customers` and `/customers/[id]`
+- Files changed:
+  - `apps/web/app/customers/page.tsx`
+  - `apps/web/app/customers/[id]/page.tsx`
+  - `apps/web/e2e/customers-auth.spec.ts`
+  - `apps/web/e2e/customers.spec.ts`
+  - `apps/web/e2e/customers-summary.spec.ts`
+  - `apps/web/e2e/customer-detail-summary.spec.ts`
+  - `apps/web/e2e/customer-detail-job-link.spec.ts`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- Result:
+  - `/customers` and `/customers/[id]` now check the existing server-side auth session before fetching customer data
+  - unauthenticated, invalid session, or `/auth/me` failure redirects to safe `/login?redirectTo=...` paths
+  - `OWNER`, `ADMIN`, and `DISPATCHER` roles can render customer pages normally
+  - disallowed authenticated roles such as `TECHNICIAN` and `ACCOUNTANT` receive a server-rendered access-denied card
+  - customer E2E specs authenticate through the existing API login helper using dispatcher credentials
+  - customer auth E2E covers unauthenticated redirects and technician access-denied behavior
+  - `/jobs/[id]`, `/jobs`, dashboard, and technician routes remain intentionally unchanged in this slice
+  - customer API endpoints remain public; API IDOR/data leak risk is documented as remaining backend work
+  - no customer API endpoint, backend contract, schema, form submit behavior, data shape, links, masked phone output, middleware, or global auth state was changed
+- Evidence:
+  - Commands:
+    - `pnpm --filter web exec tsc --noEmit`
+    - auth preflight `POST /auth/login` and `GET /auth/me` with seeded dispatcher
+    - unauthenticated `/customers` smoke with `MaximumRedirection 0`
+    - unauthenticated `/customers/customer-auth-check` smoke with `MaximumRedirection 0`
+    - dispatcher `/customers` and `/customers/{id}` smoke using the same PowerShell web session
+    - technician `/customers` and `/customers/customer-auth-check` smoke using seeded technician credentials
+    - public technician jobs route smoke using a technician id from `/jobs/form-options`
+    - public `/jobs/{id}` smoke using a job id from `GET /jobs`
+    - `pnpm --filter web exec playwright test e2e/customers-auth.spec.ts e2e/customers.spec.ts e2e/customers-summary.spec.ts e2e/customer-detail-summary.spec.ts e2e/customer-detail-job-link.spec.ts`
+    - `pnpm --filter web test:e2e`
+    - `git diff --check`
+  - Output/log:
+    - TypeScript exited with code 0
+    - auth preflight returned dispatcher identity and `/auth/me` same id
+    - unauthenticated `/customers` returned `StatusCode=307` and `Location=/login?redirectTo=/customers`
+    - unauthenticated `/customers/customer-auth-check` returned `StatusCode=307` and `Location=/login?redirectTo=%2Fcustomers%2Fcustomer-auth-check`
+    - dispatcher `/customers` returned `StatusCode=200` and rendered summary markup
+    - dispatcher `/customers/{id}` returned `StatusCode=200` and rendered the customer name
+    - technician customer routes returned `StatusCode=200` and access-denied content
+    - technician jobs route returned `StatusCode=200`
+    - `/jobs/{id}` returned `StatusCode=200`
+    - focused customer E2E completed with `9 passed (3.7s)` after rerunning outside sandbox for Playwright worker spawn
+    - full E2E completed with `25 passed (6.8s)`
+    - `git diff --check` exited with code 0
+- Not done:
+  - no API/backend customer authorization guard was added
+  - no guard was added for `/jobs/[id]`, technician routes, or other product routes
+  - no client-side guard, middleware, logout UI, API auth endpoint change, backend/schema change, refresh tokens, MFA, or audit middleware was added
+- Next step:
+  - review customer UI guard behavior, then propose backend/API authorization for customer or job detail data separately

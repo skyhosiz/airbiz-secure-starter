@@ -1,5 +1,6 @@
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
+import { getCurrentAuthIdentity } from '../../auth/session';
 import { AppShell } from '../../../components/AppShell';
 import { SummaryCards } from '../../../components/SummaryCards';
 import { CreateAirconUnitForm } from './CreateAirconUnitForm';
@@ -16,8 +17,44 @@ type CustomerDetailPageProps = {
   }>;
 };
 
+const CUSTOMERS_ALLOWED_ROLES = new Set(['OWNER', 'ADMIN', 'DISPATCHER']);
+
+function canAccessCustomers(role: string) {
+  return CUSTOMERS_ALLOWED_ROLES.has(role);
+}
+
 export default async function CustomerDetailPage({ params }: CustomerDetailPageProps) {
   const { id } = await params;
+  const identity = await getCurrentAuthIdentity();
+
+  if (!identity) {
+    redirect(`/login?redirectTo=${encodeURIComponent(`/customers/${id}`)}`);
+  }
+
+  if (!canAccessCustomers(identity.role)) {
+    return (
+      <AppShell>
+        <section className="page-header">
+          <div className="page-header__content">
+            <p className="page-header__eyebrow">CRM</p>
+            <h1>ข้อมูลลูกค้า</h1>
+            <p className="page-header__subtitle">ข้อมูลลูกค้าจากระบบจริง</p>
+          </div>
+          <div className="page-header__actions">
+            <Link href="/customers" className="muted">
+              กลับไปหน้าลูกค้า
+            </Link>
+          </div>
+        </section>
+
+        <section className="card">
+          <h2>ไม่มีสิทธิ์เข้าถึงหน้าลูกค้า</h2>
+          <p className="muted">บัญชีนี้ยังไม่มีสิทธิ์ดูและจัดการข้อมูลลูกค้า</p>
+        </section>
+      </AppShell>
+    );
+  }
+
   const customer = await getCustomerDetail(id);
 
   if (!customer) {

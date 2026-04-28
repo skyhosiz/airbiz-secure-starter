@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { authenticateBrowserContext } from './helpers/auth';
 
 type CustomerListItem = {
   id: string;
@@ -20,7 +21,7 @@ type CustomerDetail = {
 
 const ACTIVE_JOB_STATUSES = ['EN_ROUTE', 'IN_PROGRESS'] as const;
 
-test('customer detail renders readonly operational summary metrics', async ({ page, request }) => {
+test('customer detail renders readonly operational summary metrics', async ({ context, page, request }) => {
   const apiURL = process.env.PLAYWRIGHT_API_URL ?? 'http://localhost:4000';
   const customersResponse = await request.get(`${apiURL}/customers`);
   expect(customersResponse.ok(), `GET ${apiURL}/customers should succeed`).toBeTruthy();
@@ -58,6 +59,7 @@ test('customer detail renders readonly operational summary metrics', async ({ pa
     { title: 'งานยังไม่ระบุช่าง', value: detail.jobs.filter((job) => !job.technician).length },
   ];
 
+  await authenticateBrowserContext(request, context);
   await page.goto(`/customers/${customer.id}`);
 
   for (const metric of expectedMetrics) {
