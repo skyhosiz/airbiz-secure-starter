@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { authenticateBrowserContext } from './helpers/auth';
 
 type DashboardJobListItem = {
   id: string;
@@ -17,7 +18,7 @@ type JobDetail = {
   };
 };
 
-test('dashboard job link opens readonly job detail', async ({ page, request }) => {
+test('dashboard job link opens readonly job detail', async ({ context, page, request }) => {
   const apiURL = process.env.PLAYWRIGHT_API_URL ?? 'http://localhost:4000';
   const jobsResponse = await request.get(`${apiURL}/jobs`);
   expect(jobsResponse.ok(), `GET ${apiURL}/jobs should succeed`).toBeTruthy();
@@ -42,6 +43,7 @@ test('dashboard job link opens readonly job detail', async ({ page, request }) =
   expect(detail.customer.fullName).toBeTruthy();
   expect(detail.serviceLocation.label).toBeTruthy();
 
+  await authenticateBrowserContext(request, context);
   await page.goto('/dashboard');
 
   const jobLink = page.locator(`a[href="/jobs/${job.id}"]`, { hasText: job.serviceType }).first();

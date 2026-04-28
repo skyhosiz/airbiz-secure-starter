@@ -1,4 +1,6 @@
 import Link from 'next/link';
+import { redirect } from 'next/navigation';
+import { getCurrentAuthIdentity } from '../auth/session';
 import { AppShell } from '../../components/AppShell';
 import { SummaryCards } from '../../components/SummaryCards';
 import { formatDate } from '../shared/job-formatters';
@@ -56,6 +58,12 @@ function buildMetrics(jobs: DashboardJob[]) {
 }
 
 export default async function DashboardPage() {
+  const identity = await getCurrentAuthIdentity();
+
+  if (!identity) {
+    redirect('/login?redirectTo=/dashboard');
+  }
+
   try {
     const jobs = await getJobs();
     const metrics = buildMetrics(jobs);

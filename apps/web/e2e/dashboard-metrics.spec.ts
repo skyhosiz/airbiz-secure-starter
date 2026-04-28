@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { authenticateBrowserContext } from './helpers/auth';
 
 type DashboardJob = {
   status?: string;
@@ -13,7 +14,7 @@ function countJobsByStatus(jobs: DashboardJob[], status: string) {
   return jobs.filter((job) => job.status === status).length;
 }
 
-test('dashboard renders advanced operational metrics', async ({ page, request }) => {
+test('dashboard renders advanced operational metrics', async ({ context, page, request }) => {
   const apiURL = process.env.PLAYWRIGHT_API_URL ?? 'http://localhost:4000';
   const jobsResponse = await request.get(`${apiURL}/jobs`);
   expect(jobsResponse.ok(), `GET ${apiURL}/jobs should succeed`).toBeTruthy();
@@ -28,6 +29,7 @@ test('dashboard renders advanced operational metrics', async ({ page, request })
   const activeJobCount = jobs.filter((job) => job.status === 'EN_ROUTE' || job.status === 'IN_PROGRESS').length;
   const unassignedJobCount = jobs.filter((job) => !job.technician).length;
 
+  await authenticateBrowserContext(request, context);
   await page.goto('/dashboard');
 
   for (const status of TRACKED_STATUSES) {

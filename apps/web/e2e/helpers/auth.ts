@@ -1,0 +1,80 @@
+// RTE: Authenticates Playwright browser contexts through the existing API login endpoint.
+// Boundary: E2E setup only; does not bypass API auth, expose session data, or alter production route behavior.
+import { expect, type APIRequestContext, type BrowserContext } from '@playwright/test';
+
+type LoginCookie = {
+  name: string;
+  value: string;
+  domain: string;
+  path: string;
+  httpOnly: boolean;
+  secure: boolean;
+  sameSite: 'Lax' | 'Strict' | 'None';
+};
+
+export function getApiURL() {
+  return process.env.PLAYWRIGHT_API_URL ?? 'http://localhost:4000';
+}
+
+function getWebURL() {
+  return process.env.PLAYWRIGHT_BASE_URL ?? 'http://localhost:3000';
+}
+
+function getAuthCredentials() {
+  return {
+    email: process.env.PLAYWRIGHT_AUTH_EMAIL ?? process.env.AUTH_SEED_DISPATCHER_EMAIL ?? 'dispatcher@example.com',
+    password:
+      process.env.PLAYWRIGHT_AUTH_PASSWORD ?? process.env.AUTH_SEED_DISPATCHER_TEMP_PASSWORD ?? 'DevDispatcherPass123!',
+  };
+}
+
+function parseSetCookieHeader(header: string, webURL: string): LoginCookie {
+  const [cookiePair, ...attributes] = header.split(';').map((part) => part.trim());
+  const separatorIndex = cookiePair.indexOf('=');
+
+  if (separatorIndex <= 0) {
+    throw new Error('login response returned an invalid Set-Cookie header');
+  }
+
+  const attributeMap = new Map(
+    attributes.map((attribute) => {
+      const [name, ...valueParts] = attribute.split('=');
+      return [name.toLowerCase(), valueParts.join('=')];
+    }),
+  );
+
+  const sameSite = attributeMap.get('samesite')?.toLowerCase();
+  const parsedWebURL = new URL(webURL);
+
+  return {
+    name: cookiePair.slice(0, separatorIndex),
+    value: decodeURIComponent(cookiePair.slice(separatorIndex + 1)),
+    domain: parsedWebURL.hostname,
+    path: attributeMap.get('path') || '/',
+    httpOnly: attributeMap.has('httponly'),
+    secure: attributeMap.has('secure'),
+    sameSite: sameSite === 'strict' ? 'Strict' : sameSite === 'none' ? 'None' : 'Lax',
+  };
+}
+
+export async function authenticateBrowserContext(request: APIRequestContext, context: BrowserContext) {
+  const apiURL = getApiURL();
+  const credentials = getAuthCredentials();
+
+  const loginResponse = await request.post(`${apiURL}/auth/login`, {
+    data: credentials,
+  });
+  expect(loginResponse.ok(), `POST ${apiURL}/auth/login should authenticate dashboard E2E user`).toBeTruthy();
+
+  const meResponse = await request.get(`${apiURL}/auth/me`);
+  expect(meResponse.ok(), `GET ${apiURL}/auth/me should confirm dashboard E2E session`).toBeTruthy();
+
+  const setCookieHeaders = loginResponse
+    .headersArray()
+    .filter((header) => header.name.toLowerCase() === 'set-cookie')
+    .map((header) => header.value);
+
+  expect(setCookieHeaders.length, 'POST /auth/login should return an auth session cookie').toBeGreaterThan(0);
+
+  await context.addCookies(setCookieHeaders.map((header) => parseSetCookieHeader(header, getWebURL())));
+}

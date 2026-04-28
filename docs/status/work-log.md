@@ -1655,3 +1655,48 @@
   - no product route guards, middleware, dashboard/jobs/customers/technician access enforcement, logout UI, or global auth state were added
 - Next step:
   - decide the next approved auth slice separately, likely route-guard design after SSR/client session behavior is agreed
+
+### 2026-04-29 05:42
+- Work completed:
+  - implemented the first guarded route slice for `/dashboard` only
+- Files changed:
+  - `apps/web/app/auth/session.ts`
+  - `apps/web/app/dashboard/page.tsx`
+  - `apps/web/e2e/helpers/auth.ts`
+  - `apps/web/e2e/dashboard-auth.spec.ts`
+  - `apps/web/e2e/dashboard-metrics.spec.ts`
+  - `apps/web/e2e/dashboard-job-link.spec.ts`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- Result:
+  - added a server-only auth session helper that forwards Next request cookies to API `GET /auth/me`
+  - guarded `/dashboard` so unauthenticated requests redirect to `/login?redirectTo=/dashboard`
+  - treated `/auth/me` 401/failure as unauthenticated for this slice
+  - updated dashboard E2E specs to authenticate browser contexts through real API login cookies
+  - added dashboard auth E2E coverage for unauthenticated redirect behavior
+  - preserved public `/jobs`, `/customers`, and technician route access
+  - no API auth endpoint, backend contract, schema, middleware, global auth state, or non-dashboard route guard was changed
+- Evidence:
+  - Commands:
+    - `pnpm --filter web exec tsc --noEmit`
+    - auth preflight `POST /auth/login` and `GET /auth/me` with seeded dispatcher
+    - unauthenticated `/dashboard` smoke with `MaximumRedirection 0`
+    - authenticated `/dashboard` smoke using the same PowerShell web session
+    - public `/jobs` and `/customers` smoke checks
+    - `pnpm --filter web exec playwright test e2e/dashboard-auth.spec.ts e2e/dashboard-metrics.spec.ts e2e/dashboard-job-link.spec.ts`
+    - `pnpm --filter web test:e2e`
+    - `git diff --check`
+  - Output/log:
+    - TypeScript exited with code 0
+    - auth preflight returned dispatcher identity and `/auth/me` same id
+    - unauthenticated `/dashboard` returned `StatusCode=307` and `Location=/login?redirectTo=/dashboard`
+    - authenticated `/dashboard` returned `StatusCode=200`, `HasDashboard=True`, and `HasSummaryGrid=True`
+    - `/jobs` and `/customers` returned `StatusCode=200`
+    - focused dashboard E2E completed with `3 passed (1.5s)` after rerunning outside sandbox for Playwright worker spawn
+    - full E2E completed with `19 passed (5.6s)`
+    - `git diff --check` exited with code 0
+- Not done:
+  - no guards were added for `/jobs`, `/customers`, technician routes, or other product routes
+  - no global auth state, middleware, logout UI, API auth endpoint change, backend/schema change, refresh tokens, MFA, or audit middleware was added
+- Next step:
+  - review `/dashboard` guarded route behavior, then propose the next narrow auth slice separately
