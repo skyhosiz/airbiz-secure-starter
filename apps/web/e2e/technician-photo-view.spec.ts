@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { authenticateApiRequest } from './helpers/auth';
 
 const IMAGE_CONTENT_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
@@ -22,6 +23,8 @@ type JobDetail = {
 
 test('technician job detail renders protected photo view route', async ({ page, request }) => {
   const apiURL = process.env.PLAYWRIGHT_API_URL ?? 'http://localhost:4000';
+  await authenticateApiRequest(request);
+
   const optionsResponse = await request.get(`${apiURL}/jobs/form-options`);
   expect(optionsResponse.ok(), `GET ${apiURL}/jobs/form-options should succeed`).toBeTruthy();
 

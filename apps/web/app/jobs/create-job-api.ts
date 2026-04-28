@@ -6,6 +6,7 @@ export async function createJob(payload: CreateJobPayload): Promise<CreateJobRes
   const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000';
   const response = await fetch(`${apiUrl}/jobs`, {
     method: 'POST',
+    credentials: 'include',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
   });

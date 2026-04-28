@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { authenticateBrowserContext } from './helpers/auth';
 
 type JobListItem = {
   id: string;
@@ -23,8 +24,10 @@ type JobDetail = {
   };
 };
 
-test('job detail renders readonly relation data', async ({ page, request }) => {
+test('job detail renders readonly relation data', async ({ context, page, request }) => {
   const apiURL = process.env.PLAYWRIGHT_API_URL ?? 'http://localhost:4000';
+  await authenticateBrowserContext(request, context);
+
   const jobsResponse = await request.get(`${apiURL}/jobs`);
   expect(jobsResponse.ok(), `GET ${apiURL}/jobs should succeed`).toBeTruthy();
 

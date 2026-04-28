@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { getCurrentAuthIdentity } from '../auth/session';
 import { AppShell } from '../../components/AppShell';
@@ -30,9 +31,22 @@ const STATUS_LABELS: Record<string, string> = {
   CANCELLED: 'CANCELLED',
 };
 
+async function getCookieHeader() {
+  const cookieStore = await cookies();
+  return cookieStore
+    .getAll()
+    .map((cookie) => `${cookie.name}=${cookie.value}`)
+    .join('; ');
+}
+
 async function getJobs(): Promise<DashboardJob[]> {
   const apiUrl = process.env.API_URL ?? 'http://localhost:4000';
-  const response = await fetch(`${apiUrl}/jobs`, { cache: 'no-store' });
+  const response = await fetch(`${apiUrl}/jobs`, {
+    cache: 'no-store',
+    headers: {
+      Cookie: await getCookieHeader(),
+    },
+  });
 
   if (!response.ok) {
     throw new Error('โหลดรายการงานสำหรับ dashboard ไม่สำเร็จ');

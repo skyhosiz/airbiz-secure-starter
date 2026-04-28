@@ -16,6 +16,8 @@ function countJobsByStatus(jobs: DashboardJob[], status: string) {
 
 test('dashboard renders advanced operational metrics', async ({ context, page, request }) => {
   const apiURL = process.env.PLAYWRIGHT_API_URL ?? 'http://localhost:4000';
+  await authenticateBrowserContext(request, context);
+
   const jobsResponse = await request.get(`${apiURL}/jobs`);
   expect(jobsResponse.ok(), `GET ${apiURL}/jobs should succeed`).toBeTruthy();
 
@@ -29,7 +31,6 @@ test('dashboard renders advanced operational metrics', async ({ context, page, r
   const activeJobCount = jobs.filter((job) => job.status === 'EN_ROUTE' || job.status === 'IN_PROGRESS').length;
   const unassignedJobCount = jobs.filter((job) => !job.technician).length;
 
-  await authenticateBrowserContext(request, context);
   await page.goto('/dashboard');
 
   for (const status of TRACKED_STATUSES) {

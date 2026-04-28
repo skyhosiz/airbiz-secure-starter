@@ -19,6 +19,8 @@ type CustomerDetail = {
 
 test('jobs page customer link opens readonly customer detail', async ({ context, page, request }) => {
   const apiURL = process.env.PLAYWRIGHT_API_URL ?? 'http://localhost:4000';
+  await authenticateBrowserContext(request, context);
+
   const jobsResponse = await request.get(`${apiURL}/jobs`);
   expect(jobsResponse.ok(), `GET ${apiURL}/jobs should succeed`).toBeTruthy();
 
@@ -30,7 +32,6 @@ test('jobs page customer link opens readonly customer detail', async ({ context,
     return;
   }
 
-  await authenticateBrowserContext(request, context);
   const customerResponse = await request.get(`${apiURL}/customers/${job.customerId}`);
   expect(customerResponse.ok(), `GET ${apiURL}/customers/${job.customerId} should succeed`).toBeTruthy();
 

@@ -1,15 +1,19 @@
-import { Body, Controller, Get, Param, Patch, Post, Res, UploadedFile, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Get, Param, Patch, Post, Res, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { IsEnum, IsISO8601, IsOptional, IsString, MinLength } from 'class-validator';
-import { JobStatus } from '@prisma/client';
+import { JobStatus, UserRole } from '@prisma/client';
 import { createReadStream } from 'fs';
 import type { Response } from 'express';
+import { Roles } from '../auth/roles.decorator';
+import { RolesGuard } from '../auth/roles.guard';
+import { SessionAuthGuard } from '../auth/session-auth.guard';
 import { JobsService } from './jobs.service';
 
 const JOB_STATUS = ['SCHEDULED', 'EN_ROUTE', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED'] as const;
 type JobStatusInput = (typeof JOB_STATUS)[number];
 const JOB_PHOTO_TYPES = ['BEFORE', 'AFTER', 'ISSUE', 'OTHER'] as const;
 type JobPhotoTypeInput = (typeof JOB_PHOTO_TYPES)[number];
+const DISPATCHER_JOB_ROLES = [UserRole.OWNER, UserRole.ADMIN, UserRole.DISPATCHER];
 
 type UploadedPhoto = {
   buffer?: Buffer;
@@ -73,11 +77,15 @@ export class JobsController {
   constructor(private readonly jobs: JobsService) {}
 
   @Get()
+  @UseGuards(SessionAuthGuard, RolesGuard)
+  @Roles(...DISPATCHER_JOB_ROLES)
   findAll() {
     return this.jobs.findAll();
   }
 
   @Get('form-options')
+  @UseGuards(SessionAuthGuard, RolesGuard)
+  @Roles(...DISPATCHER_JOB_ROLES)
   getFormOptions() {
     return this.jobs.getFormOptions();
   }
@@ -107,11 +115,15 @@ export class JobsController {
   }
 
   @Get(':id')
+  @UseGuards(SessionAuthGuard, RolesGuard)
+  @Roles(...DISPATCHER_JOB_ROLES)
   findOne(@Param('id') id: string) {
     return this.jobs.findOne(id);
   }
 
   @Post()
+  @UseGuards(SessionAuthGuard, RolesGuard)
+  @Roles(...DISPATCHER_JOB_ROLES)
   create(@Body() dto: CreateJobDto) {
     return this.jobs.create({
       branch: { connect: { id: dto.branchId } },
@@ -127,6 +139,8 @@ export class JobsController {
   }
 
   @Patch(':id/status')
+  @UseGuards(SessionAuthGuard, RolesGuard)
+  @Roles(...DISPATCHER_JOB_ROLES)
   updateStatus(@Param('id') id: string, @Body() dto: UpdateStatusDto) {
     return this.jobs.updateStatus(id, dto.status as JobStatus);
   }

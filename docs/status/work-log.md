@@ -1873,3 +1873,61 @@
   - no owner/admin seed, schema change, auth endpoint change, middleware, refresh tokens, MFA, or audit middleware was added
 - Next step:
   - review customer API guard behavior, then propose branch-level row scoping or job detail/API protection separately
+
+### 2026-04-29 06:55
+- Work completed:
+  - implemented the dispatcher jobs API guard slice with matching web cookie forwarding
+- Files changed:
+  - `apps/api/src/jobs/jobs.controller.ts`
+  - `apps/web/app/dashboard/page.tsx`
+  - `apps/web/app/jobs/jobs-page.api.ts`
+  - `apps/web/app/jobs/[id]/page.tsx`
+  - `apps/web/app/jobs/create-job-api.ts`
+  - `apps/web/app/jobs/UpdateJobStatusForm.tsx`
+  - `apps/web/e2e/jobs-api-auth.spec.ts`
+  - affected jobs/dashboard E2E specs that call guarded dispatcher jobs API endpoints
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- Result:
+  - added `SessionAuthGuard` then `RolesGuard` to dispatcher jobs API endpoints only
+  - allowed `OWNER`, `ADMIN`, and `DISPATCHER` on `GET /jobs`, `GET /jobs/form-options`, `GET /jobs/:id`, `POST /jobs`, and `PATCH /jobs/:id/status`
+  - preserved existing `/jobs/technician/*`, customer, and unrelated API behavior
+  - forwarded current request cookies from `/jobs`, `/jobs/[id]`, and `/dashboard` SSR fetches to guarded jobs API endpoints
+  - guarded `/jobs/[id]` before fetching job detail data; unauthenticated users redirect to `/login?redirectTo=/jobs/{id}`
+  - added `/jobs/[id]` access-denied rendering for disallowed authenticated roles
+  - added `credentials: 'include'` to browser create-job and update-status calls
+  - updated affected jobs/dashboard E2E specs to authenticate as dispatcher before direct guarded jobs API reads
+  - added jobs API auth E2E coverage for unauthenticated, technician, and dispatcher reads
+  - no schema, auth endpoint, branch-level filtering, technician ownership auth, or unrelated API guard was added
+- Evidence:
+  - Commands:
+    - `pnpm --filter api build`
+    - `pnpm --filter web exec tsc --noEmit`
+    - unauthenticated `GET /jobs` smoke
+    - dispatcher `POST /auth/login`, `GET /jobs`, and `GET /jobs/{id}` smoke
+    - technician `POST /auth/login` and `GET /jobs` smoke
+    - unauthenticated `/jobs` and `/jobs/not-a-real-job-id` web smoke
+    - dispatcher `/jobs`, `/jobs/{id}`, and `/dashboard` web smoke
+    - focused jobs/dashboard E2E command attempted
+    - `git diff --check`
+  - Output/log:
+    - API build exited with code 0
+    - web TypeScript exited with code 0
+    - unauthenticated `GET /jobs` returned `401`
+    - dispatcher `GET /jobs` returned `200` with 60 jobs
+    - dispatcher `GET /jobs/{id}` returned `200` using job `cmoj99q90000hk59gqt5lmxo7`
+    - technician `GET /jobs` returned `403`
+    - unauthenticated `/jobs` returned `307` to `/login?redirectTo=/jobs`
+    - unauthenticated `/jobs/not-a-real-job-id` returned `307` to `/login?redirectTo=/jobs/not-a-real-job-id`
+    - dispatcher `/jobs` returned `StatusCode=200`
+    - dispatcher `/jobs/{id}` returned `StatusCode=200`
+    - dispatcher `/dashboard` returned `StatusCode=200`
+    - focused jobs/dashboard E2E was blocked by sandbox `spawn EPERM`; escalation request was rejected by usage limit before Playwright results were produced
+    - `git diff --check` exited with code 0
+- Not done:
+  - no technician API ownership/auth changes were made
+  - no branch-level jobs filtering was added
+  - no schema, auth endpoint, customer API, or unrelated API change was added
+  - full E2E was not run because Playwright worker spawn was blocked in sandbox and escalation was rejected by usage limit
+- Next step:
+  - run focused/full E2E outside the sandbox, then propose technician ownership/auth or branch-level row scoping as a separate slice

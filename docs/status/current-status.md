@@ -3,8 +3,8 @@
 Updated: 2026-04-29
 
 ## Current Checkpoint
-- Latest verified checkpoint: [COMPLETED] Customer API endpoints are guarded by NestJS session and role guards.
-- Previous verified checkpoint: [COMPLETED] Customer UI routes are guarded by server-side auth session and role verification.
+- Latest verified checkpoint: [COMPLETED] Dispatcher jobs API endpoints are guarded by NestJS session and role guards, with matching web cookie forwarding.
+- Previous verified checkpoint: [COMPLETED] Customer API endpoints are guarded by NestJS session and role guards.
 
 ## Completed Work
 - Added NestJS `SessionAuthGuard`, `Roles` decorator, and `RolesGuard`.
@@ -43,31 +43,52 @@ Updated: 2026-04-29
 - Seed helper refuses `NODE_ENV=production`, requires `DATABASE_URL`, requires temp passwords from env, and prints only safe identity fields.
 - Positive auth smoke passed for seeded dispatcher and technician users.
 - Full E2E suite passed (18/18) after the web login change.
+- Guarded dispatcher jobs API endpoints with NestJS `SessionAuthGuard`, `RolesGuard`, and `@Roles(OWNER, ADMIN, DISPATCHER)`.
+- Jobs API now returns `401` for unauthenticated/invalid session requests to dispatcher job endpoints.
+- Jobs API allows `OWNER`, `ADMIN`, and `DISPATCHER` roles on dispatcher job endpoints.
+- Jobs API returns `403` for disallowed roles such as `TECHNICIAN` on dispatcher job endpoints.
+- Preserved technician `/jobs/technician/*` API behavior in this slice.
+- Web `/jobs`, `/jobs/[id]`, and `/dashboard` server fetches now forward current request cookies to guarded jobs API reads.
+- Guarded `/jobs/[id]` before fetching job detail data.
+- Added server-rendered access-denied state for disallowed authenticated roles on `/jobs/[id]`.
+- Jobs browser mutation calls now include credentials so guarded API calls receive the session cookie.
+- Added jobs API auth E2E coverage and updated affected jobs/dashboard E2E specs to authenticate API request contexts before guarded dispatcher jobs API calls.
 
 ## In Progress
 - No active product implementation is currently in progress.
 
 ## Not Done
-- Route guards for `/jobs/[id]`, technician routes, and other product routes are not implemented in this slice.
+- Technician route/API ownership auth is not implemented in this slice.
 - Branch-level customer row scoping is not implemented in this slice.
+- Branch-level jobs row scoping is not implemented in this slice.
 - Logout UI is not implemented in this slice.
 - Production user bootstrap, password reset, MFA, refresh tokens, and audit middleware are not implemented.
 
 ## Remaining Risks
-- Product routes other than `/dashboard`, `/jobs` index, and customer UI routes remain public because broader route guards are intentionally out of scope for this slice.
+- Product routes other than `/dashboard`, `/jobs`, `/jobs/[id]`, and customer UI routes remain public because broader route guards are intentionally out of scope for this slice.
 - API outage or `/auth/me` failure is treated as unauthenticated for guarded web routes in these first guarded slices.
-- `/jobs/[id]` remains intentionally public until a separate approved slice guards job detail routes.
 - Cross-branch customer IDOR remains possible until branch-level row scoping is designed and implemented.
+- Cross-branch jobs IDOR remains possible until branch-level row scoping is designed and implemented.
+- Technician `/jobs/technician/*` endpoints still use existing technician id based access checks and remain separate future auth/ownership work.
 - Dev/test seed users are local/dev DB records and must not be treated as production accounts.
 - Stateless signed cookie logout clears the browser cookie but does not provide server-side session revocation.
 - Isolated E2E fixtures intentionally accumulate records in the dev database for now.
 
 ## Safest Next Step
-- Propose the next auth slice separately, likely branch-level row scoping or job detail/API protection after customer API guard behavior is reviewed.
+- Propose the next auth slice separately, likely technician API ownership/auth or branch-level row scoping after dispatcher jobs API guard behavior is reviewed.
 
 ## Latest Verification
 - `pnpm --filter api build` exited with code 0.
 - `pnpm --filter web exec tsc --noEmit` exited with code 0.
+- Jobs API smoke returned `401` for unauthenticated `GET /jobs`.
+- Jobs API smoke returned `200` for dispatcher `GET /jobs` and returned 60 jobs.
+- Jobs API smoke returned `200` for dispatcher `GET /jobs/{id}` using job `cmoj99q90000hk59gqt5lmxo7`.
+- Jobs API smoke returned `403` for technician `GET /jobs`.
+- Unauthenticated `/jobs` returned `307` to `/login?redirectTo=/jobs`.
+- Unauthenticated `/jobs/not-a-real-job-id` returned `307` to `/login?redirectTo=/jobs/not-a-real-job-id`.
+- Dispatcher `/jobs` returned `StatusCode=200`.
+- Dispatcher `/jobs/{id}` returned `StatusCode=200` using job `cmoj99q90000hk59gqt5lmxo7`.
+- Dispatcher `/dashboard` returned `StatusCode=200`.
 - Customer API smoke returned `401` for unauthenticated `GET /customers`.
 - Customer API smoke returned `401` for unauthenticated `POST /customers`.
 - Customer API smoke returned `200` for dispatcher `GET /customers`.
@@ -78,4 +99,5 @@ Updated: 2026-04-29
 - Technician `/customers` and `/customers/{id}` returned access-denied content.
 - Focused customer/API E2E completed with `13 passed`.
 - `pnpm --filter web test:e2e` completed with `28 passed (7.2s)`.
+- Focused jobs/dashboard E2E was attempted but blocked by sandbox `spawn EPERM`; escalation request was rejected by usage limit before Playwright results were produced.
 - `git diff --check` exited with code 0.

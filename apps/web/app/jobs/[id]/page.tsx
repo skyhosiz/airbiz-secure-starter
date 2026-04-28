@@ -1,6 +1,8 @@
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { cookies } from 'next/headers';
+import { notFound, redirect } from 'next/navigation';
 import { Nav } from '../../../components/Nav';
+import { getCurrentAuthIdentity } from '../../auth/session';
 import { formatAirconUnit, formatDate } from '../../shared/job-formatters';
 
 type JobDetailPageProps = {
@@ -36,10 +38,29 @@ type JobDetail = {
   };
 };
 
+const JOB_DETAIL_ALLOWED_ROLES = new Set(['OWNER', 'ADMIN', 'DISPATCHER']);
+
+function canAccessJobDetail(role: string) {
+  return JOB_DETAIL_ALLOWED_ROLES.has(role);
+}
+
+async function getCookieHeader() {
+  const cookieStore = await cookies();
+  return cookieStore
+    .getAll()
+    .map((cookie) => `${cookie.name}=${cookie.value}`)
+    .join('; ');
+}
+
 async function getJobDetail(id: string): Promise<JobDetail | null | 'unavailable'> {
   const apiUrl = process.env.API_URL ?? 'http://localhost:4000';
   try {
-    const response = await fetch(`${apiUrl}/jobs/${id}`, { cache: 'no-store' });
+    const response = await fetch(`${apiUrl}/jobs/${id}`, {
+      cache: 'no-store',
+      headers: {
+        Cookie: await getCookieHeader(),
+      },
+    });
 
     if (response.status === 404) {
       return null;
@@ -57,6 +78,27 @@ async function getJobDetail(id: string): Promise<JobDetail | null | 'unavailable
 
 export default async function JobDetailPage({ params }: JobDetailPageProps) {
   const { id } = await params;
+  const identity = await getCurrentAuthIdentity();
+
+  if (!identity) {
+    redirect(`/login?redirectTo=/jobs/${id}`);
+  }
+
+  if (!canAccessJobDetail(identity.role)) {
+    return (
+      <main className="container">
+        <Nav />
+        <section className="card">
+          <Link href="/jobs" className="muted">
+            เธเธฅเธฑเธเนเธเธซเธเนเธฒเธเธฒเธ
+          </Link>
+          <h1>Access denied</h1>
+          <p className="muted">This account cannot view dispatcher job details.</p>
+        </section>
+      </main>
+    );
+  }
+
   const job = await getJobDetail(id);
 
   if (!job) {
