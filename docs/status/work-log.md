@@ -1490,3 +1490,39 @@
   - no cleanup flow was added for dev database fixture accumulation
 - Next step:
   - commit the isolated fixture fix and proceed to the next approved task
+
+### 2026-04-28
+- Work completed:
+  - added API password-hash foundation with Argon2id-only PHC helpers
+- Files changed:
+  - `apps/api/package.json`
+  - `pnpm-lock.yaml`
+  - `apps/api/src/auth/password-hash.ts`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- Result:
+  - added `argon2@0.44.0` to the API package
+  - added hash and verify helpers that generate Argon2id PHC strings and accept only hashes starting with `$argon2id$`
+  - malformed, plaintext, or unsupported hash formats fail closed
+  - preserved login/session routes, route guards, product routes, web UI, schema, and migrations
+- Evidence:
+  - Commands:
+    - `pnpm --filter api add argon2@0.44.0`
+    - `pnpm --filter api build`
+    - `pnpm --filter web exec tsc --noEmit`
+    - manual helper check using built API output
+    - `pnpm --filter web test:e2e`
+    - `git diff --check`
+  - Output/log:
+    - initial non-escalated `pnpm --filter api add argon2@0.44.0` failed because offline package metadata for `argon2` was unavailable
+    - escalated `pnpm --filter api add argon2@0.44.0` completed successfully
+    - API build exited with code 0
+    - web TypeScript check exited with code 0
+    - manual helper check returned `startsWithArgon2id=true`, `correctPassword=true`, `wrongPassword=false`, `malformedHash=false`, and `unsupportedHash=false`
+    - full E2E completed with `18 passed (6.3s)`
+    - `git diff --check` exited with code 0
+- Not done:
+  - no seed helper was added
+  - no login/session routes, route guards, product routes, web UI, schema, or migration changes were made
+- Next step:
+  - implement API login/session endpoints in a separate approved auth slice
