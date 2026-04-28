@@ -1700,3 +1700,53 @@
   - no global auth state, middleware, logout UI, API auth endpoint change, backend/schema change, refresh tokens, MFA, or audit middleware was added
 - Next step:
   - review `/dashboard` guarded route behavior, then propose the next narrow auth slice separately
+
+### 2026-04-29 05:52
+- Work completed:
+  - implemented the `/jobs` index guard slice with role-based access
+- Files changed:
+  - `apps/web/app/jobs/page.tsx`
+  - `apps/web/e2e/helpers/auth.ts`
+  - `apps/web/e2e/jobs-auth.spec.ts`
+  - `apps/web/e2e/jobs-summary.spec.ts`
+  - `apps/web/e2e/jobs-customer-link.spec.ts`
+  - `apps/web/e2e/jobs-technician-link.spec.ts`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- Result:
+  - `/jobs` now checks the existing server-side auth session before rendering jobs content
+  - unauthenticated, invalid session, or `/auth/me` failure redirects to `/login?redirectTo=/jobs`
+  - `OWNER`, `ADMIN`, and `DISPATCHER` roles can render the existing jobs page normally
+  - disallowed authenticated roles such as `TECHNICIAN` receive a server-rendered access-denied card
+  - jobs E2E specs authenticate through the existing API login helper using dispatcher credentials
+  - jobs auth E2E covers unauthenticated redirect and technician access-denied behavior
+  - `/jobs/[id]`, `/customers`, and technician routes remain intentionally public in this slice
+  - no API auth endpoint, backend contract, schema, jobs data/metrics/table/forms/link behavior, middleware, or global auth state was changed
+- Evidence:
+  - Commands:
+    - `pnpm --filter web exec tsc --noEmit`
+    - auth preflight `POST /auth/login` and `GET /auth/me` with seeded dispatcher
+    - unauthenticated `/jobs` smoke with `MaximumRedirection 0`
+    - dispatcher `/jobs` smoke using the same PowerShell web session
+    - technician `/jobs` smoke using seeded technician credentials
+    - public `/customers` smoke
+    - public technician jobs route smoke using a technician id from `/jobs/form-options`
+    - `pnpm --filter web exec playwright test e2e/jobs-auth.spec.ts e2e/jobs-summary.spec.ts e2e/jobs-customer-link.spec.ts e2e/jobs-technician-link.spec.ts`
+    - `pnpm --filter web test:e2e`
+    - `git diff --check`
+  - Output/log:
+    - TypeScript exited with code 0
+    - auth preflight returned dispatcher identity and `/auth/me` same id
+    - unauthenticated `/jobs` returned `StatusCode=307` and `Location=/login?redirectTo=/jobs`
+    - dispatcher `/jobs` returned `StatusCode=200`, `HasDispatch=True`, `HasSummaryGrid=True`, and `HasForm=True`
+    - technician `/jobs` returned `StatusCode=200`, `HasAccessDenied=True`, and `HasJobsTable=False`
+    - `/customers` returned `StatusCode=200`
+    - technician jobs route returned `StatusCode=200`
+    - focused jobs E2E completed with `5 passed (2.5s)` after rerunning outside sandbox for Playwright worker spawn
+    - full E2E completed with `21 passed (7.0s)`
+    - `git diff --check` exited with code 0
+- Not done:
+  - no guard was added for `/jobs/[id]`, `/customers`, technician routes, or other product routes
+  - no client-side guard, middleware, logout UI, API auth endpoint change, backend/schema change, refresh tokens, MFA, or audit middleware was added
+- Next step:
+  - review `/jobs` guarded route behavior, then propose the next narrow auth slice separately

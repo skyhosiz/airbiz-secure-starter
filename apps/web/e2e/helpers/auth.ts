@@ -20,11 +20,26 @@ function getWebURL() {
   return process.env.PLAYWRIGHT_BASE_URL ?? 'http://localhost:3000';
 }
 
-function getAuthCredentials() {
+type AuthCredentials = {
+  email: string;
+  password: string;
+};
+
+function getAuthCredentials(): AuthCredentials {
   return {
     email: process.env.PLAYWRIGHT_AUTH_EMAIL ?? process.env.AUTH_SEED_DISPATCHER_EMAIL ?? 'dispatcher@example.com',
     password:
       process.env.PLAYWRIGHT_AUTH_PASSWORD ?? process.env.AUTH_SEED_DISPATCHER_TEMP_PASSWORD ?? 'DevDispatcherPass123!',
+  };
+}
+
+export function getTechnicianAuthCredentials(): AuthCredentials {
+  return {
+    email: process.env.PLAYWRIGHT_TECHNICIAN_AUTH_EMAIL ?? process.env.AUTH_SEED_TECHNICIAN_EMAIL ?? 'technician@example.com',
+    password:
+      process.env.PLAYWRIGHT_TECHNICIAN_AUTH_PASSWORD ??
+      process.env.AUTH_SEED_TECHNICIAN_TEMP_PASSWORD ??
+      'DevTechnicianPass123!',
   };
 }
 
@@ -57,9 +72,12 @@ function parseSetCookieHeader(header: string, webURL: string): LoginCookie {
   };
 }
 
-export async function authenticateBrowserContext(request: APIRequestContext, context: BrowserContext) {
+export async function authenticateBrowserContext(
+  request: APIRequestContext,
+  context: BrowserContext,
+  credentials = getAuthCredentials(),
+) {
   const apiURL = getApiURL();
-  const credentials = getAuthCredentials();
 
   const loginResponse = await request.post(`${apiURL}/auth/login`, {
     data: credentials,

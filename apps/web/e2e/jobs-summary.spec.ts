@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { authenticateBrowserContext } from './helpers/auth';
 
 type JobListItem = {
   status?: string;
@@ -13,7 +14,7 @@ function countJobsByStatus(jobs: JobListItem[], status: string) {
   return jobs.filter((job) => job.status === status).length;
 }
 
-test('jobs page renders readonly operational summary metrics', async ({ page, request }) => {
+test('jobs page renders readonly operational summary metrics', async ({ context, page, request }) => {
   const apiURL = process.env.PLAYWRIGHT_API_URL ?? 'http://localhost:4000';
   const jobsResponse = await request.get(`${apiURL}/jobs`);
   expect(jobsResponse.ok(), `GET ${apiURL}/jobs should succeed`).toBeTruthy();
@@ -32,6 +33,7 @@ test('jobs page renders readonly operational summary metrics', async ({ page, re
     { title: 'ยังไม่ระบุช่าง', value: jobs.filter((job) => !job.technician).length },
   ];
 
+  await authenticateBrowserContext(request, context);
   await page.goto('/jobs');
 
   for (const metric of expectedMetrics) {
