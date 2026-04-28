@@ -41,7 +41,7 @@ export default async function TechnicianJobDetailPage({ params }: TechnicianJobD
 
   return (
     <AppShell>
-      <section className="page-header">
+      <section className="page-header technician-job-detail-header">
         <div className="page-header__content">
           <p className="page-header__eyebrow">Technician</p>
           <h1>รายละเอียดงาน</h1>
@@ -58,14 +58,14 @@ export default async function TechnicianJobDetailPage({ params }: TechnicianJobD
 
       <TechnicianJobStatusForm technicianId={technicianId} jobId={job.id} currentStatus={job.status} />
 
-      <section className="card">
+      <section className="card technician-job-detail-card technician-job-detail-section">
         <h2>สรุปปัญหา</h2>
-        <p>{job.problemSummary ?? 'ยังไม่มีสรุปปัญหา'}</p>
+        <p className="technician-job-detail-body">{job.problemSummary ?? 'ยังไม่มีสรุปปัญหา'}</p>
       </section>
 
-      <section className="card">
+      <section className="card technician-job-detail-card technician-job-detail-section">
         <h2>โน้ตช่างล่าสุด</h2>
-        <p>{job.technicianNotes ?? 'ยังไม่มีบันทึกจากช่าง'}</p>
+        <p className="technician-job-detail-body">{job.technicianNotes ?? 'ยังไม่มีบันทึกจากช่าง'}</p>
       </section>
 
       <TechnicianJobNotesForm technicianId={technicianId} jobId={job.id} initialNotes={job.technicianNotes} />

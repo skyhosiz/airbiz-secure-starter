@@ -1410,3 +1410,48 @@
   - no route, form, API contract, backend, schema, auth, or UI polish changes were made
 - Next step:
   - proceed with the next approved narrow task
+
+### 2026-04-28
+- Work completed:
+  - polished technician job detail presentation for mobile-first field execution
+- Files changed:
+  - `apps/web/app/technician/jobs/[technicianId]/[jobId]/page.tsx`
+  - `apps/web/app/technician/jobs/[technicianId]/[jobId]/TechnicianJobInfoCard.tsx`
+  - `apps/web/app/technician/jobs/[technicianId]/[jobId]/TechnicianJobStatusForm.tsx`
+  - `apps/web/app/technician/jobs/[technicianId]/[jobId]/TechnicianJobNotesForm.tsx`
+  - `apps/web/app/technician/jobs/[technicianId]/[jobId]/TechnicianJobPhotosSection.tsx`
+  - `apps/web/app/technician/jobs/[technicianId]/[jobId]/TechnicianJobPhotoUploadForm.tsx`
+  - `apps/web/app/technician/jobs/[technicianId]/[jobId]/TechnicianJobEvidenceChecklist.tsx`
+  - `apps/web/app/styles/features/technician.css`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- Result:
+  - added route-local `technician-job-detail*` classes for job identity, status action, notes, photo, evidence, and checklist sections
+  - improved mobile card rhythm, section spacing, touch target sizing, photo framing, and readable field summary layout
+  - replaced route-local inline presentation styles with feature CSS where applicable
+  - preserved route/link behavior, props, form logic, state, field names, submit behavior, API/data flow, backend, schema, auth, status text, dev-only photo messaging, local-only checklist messaging, and E2E test ids
+- Evidence:
+  - Commands:
+    - `git status --short`
+    - `pnpm --filter web exec tsc --noEmit --incremental false -p tsconfig.json`
+    - `pnpm --filter web test:e2e -- e2e/technician-status.spec.ts e2e/technician-notes.spec.ts e2e/technician-photo-upload.spec.ts e2e/technician-photo-view.spec.ts e2e/technician-job-link.spec.ts e2e/technician-jobs-summary.spec.ts`
+    - `pnpm --filter web test:e2e -- e2e/technician-job-link.spec.ts`
+    - `pnpm --filter web test:e2e -- e2e/technician-status.spec.ts e2e/technician-notes.spec.ts e2e/technician-photo-upload.spec.ts e2e/technician-photo-view.spec.ts e2e/technician-job-link.spec.ts e2e/technician-jobs-summary.spec.ts --workers=1`
+    - `pnpm --filter web test:e2e`
+    - `Invoke-WebRequest -UseBasicParsing 'http://localhost:3000/technician/jobs/tech-test-001/cmnzwwkoz0002k5pwmzc3eotg'`
+    - technician job detail HTML text marker check
+    - `git diff --check`
+  - Output/log:
+    - initial `git status --short` was empty
+    - TypeScript exited with code 0
+    - focused technician E2E with default 6 parallel workers failed on `technician-job-link` because `technician-status` can mutate the same shared job status concurrently
+    - isolated `technician-job-link` completed with `1 passed (1.5s)`
+    - focused technician E2E with `--workers=1` completed with `6 passed (4.0s)`
+    - full E2E completed with `18 passed (6.4s)`
+    - `/technician/jobs/tech-test-001/cmnzwwkoz0002k5pwmzc3eotg` returned `StatusCode=200`
+    - HTML check found required status, notes, photo, dev-only photo, evidence, and local-only checklist text with no C1 mojibake markers
+    - `git diff --check` exited with code 0
+- Not done:
+  - no API/data, backend, schema, auth, route/link, form logic, field name, submit behavior, status text, dev-only photo messaging, local-only checklist messaging, or E2E test id changes were made
+- Next step:
+  - address E2E shared-data race separately if stable parallel focused runs are required

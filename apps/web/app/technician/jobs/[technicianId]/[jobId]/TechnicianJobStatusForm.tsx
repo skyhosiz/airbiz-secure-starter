@@ -49,11 +49,12 @@ export function TechnicianJobStatusForm({ technicianId, jobId, currentStatus }: 
   }
 
   return (
-    <form onSubmit={handleSubmit} className="card">
+    <form onSubmit={handleSubmit} className="card technician-job-detail-card technician-job-detail-action technician-job-detail-status-form">
       <h2>สถานะงาน</h2>
-      <label>
+      <label className="technician-job-detail-field">
         เปลี่ยนสถานะ
         <select
+          className="technician-job-detail-control"
           value={status}
           onChange={(event) => setStatus(event.target.value as JobStatusText)}
           disabled={isSubmitting}
@@ -66,13 +67,13 @@ export function TechnicianJobStatusForm({ technicianId, jobId, currentStatus }: 
           ))}
         </select>
       </label>
-      <p className="muted">เลือก COMPLETED เพื่อปิดงานนี้</p>
-      {isCompleted ? <p className="muted">งานนี้ถูกปิดแล้ว</p> : null}
-      <button type="submit" disabled={isSubmitting} data-testid="technician-status-submit">
+      <p className="muted technician-job-detail-helper">เลือก COMPLETED เพื่อปิดงานนี้</p>
+      {isCompleted ? <p className="muted technician-job-detail-helper">งานนี้ถูกปิดแล้ว</p> : null}
+      <button className="technician-job-detail-submit" type="submit" disabled={isSubmitting} data-testid="technician-status-submit">
         {isSubmitting ? 'กำลังบันทึก...' : 'บันทึกสถานะ'}
       </button>
-      {message ? <p className="muted">{message}</p> : null}
-      {error ? <p style={{ color: '#ffb4b4' }}>{error}</p> : null}
+      {message ? <p className="muted technician-job-detail-feedback">{message}</p> : null}
+      {error ? <p className="technician-job-detail-error">{error}</p> : null}
     </form>
   );
 }

@@ -13,20 +13,20 @@ export function TechnicianJobPhotosSection({ technicianId, jobId, photos }: Tech
   const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? process.env.API_URL ?? 'http://localhost:4000';
 
   return (
-    <section className="card">
+    <section className="card technician-job-detail-card technician-job-detail-photos">
       <h2>รูปหน้างาน</h2>
       {photos.length === 0 ? (
         <p className="muted">ยังไม่มีรูปหน้างาน</p>
       ) : (
-        <ul style={{ marginBottom: 0, paddingLeft: '20px' }}>
+        <ul className="technician-job-detail-photo-list">
           {photos.map((photo) => (
-            <li key={photo.id}>
-              <strong>{photo.photoType}</strong>
-              <div style={{ marginTop: '8px' }}>
+            <li key={photo.id} className="technician-job-detail-photo-item">
+              <strong className="technician-job-detail-photo-type">{photo.photoType}</strong>
+              <div className="technician-job-detail-photo-frame">
                 <img
                   src={`${apiUrl}/jobs/technician/${technicianId}/${jobId}/photos/${photo.id}/file`}
                   alt={`รูปหน้างาน ${photo.photoType}`}
-                  style={{ borderRadius: '8px', maxWidth: '100%', width: '100%' }}
+                  className="technician-job-detail-photo"
                 />
               </div>
               <div className="muted">รหัสไฟล์: {photo.objectKey}</div>

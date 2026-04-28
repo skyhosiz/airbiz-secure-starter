@@ -3,14 +3,14 @@
 Updated: 2026-04-28
 
 ## Current Checkpoint
-- Latest verified checkpoint: [COMPLETED] Remaining Thai mojibake in customer detail presentation/API error text was corrected in the approved narrow scope.
-- Previous verified checkpoint: Target #5 (Technician Job Detail) was modularized 100% into route orchestration, API fetcher, types, and presentation components.
+- Latest verified checkpoint: [COMPLETED] Technician job detail mobile execution presentation was polished in the approved narrow scope.
+- Previous verified checkpoint: Remaining Thai mojibake in customer detail presentation/API error text was corrected in the approved narrow scope.
 
 ## Completed Work
-- Corrected customer detail Thai labels/headings/empty text/table headers/fallback text from mojibake to readable UTF-8 Thai.
-- Corrected the customer detail API error message to readable UTF-8 Thai.
-- Preserved customer detail routes, props, API/data shape, forms, backend, schema, auth, and UI structure.
-- Focused customer E2E tests (4/4) and full E2E suite (18/18) passed successfully.
+- Added route-local `technician-job-detail*` presentation classes for the technician job detail page and local sub-components.
+- Improved mobile-first visual hierarchy, card rhythm, touch target sizing, section spacing, photo/evidence layout, and checklist readability.
+- Preserved technician job detail routes, links, props, form field names, submit behavior, API/data flow, backend, schema, auth, status text, dev-only photo messaging, local-only checklist messaging, and E2E test ids.
+- Focused technician E2E passed serially (6/6), isolated `technician-job-link` passed (1/1), and full E2E suite passed (18/18).
 
 ## In Progress
 - No active product implementation is currently in progress.
@@ -26,7 +26,7 @@ Updated: 2026-04-28
 
 ## Latest Verification
 - `pnpm --filter web exec tsc --noEmit --incremental false -p tsconfig.json` exited with code 0.
-- `pnpm --filter web test:e2e -- e2e/customer-detail-summary.spec.ts e2e/customer-detail-job-link.spec.ts e2e/customers.spec.ts` passed (4/4).
+- Focused technician E2E command with the default 6 parallel workers failed on `technician-job-link` due to a shared-data status mutation race; the same spec passed in isolation.
+- `pnpm --filter web test:e2e -- e2e/technician-status.spec.ts e2e/technician-notes.spec.ts e2e/technician-photo-upload.spec.ts e2e/technician-photo-view.spec.ts e2e/technician-job-link.spec.ts e2e/technician-jobs-summary.spec.ts --workers=1` passed (6/6).
 - `pnpm --filter web test:e2e` passed (18/18).
-- `/customers` returned HTTP 200.
-- `/customers/cmo1mp00u0000k5g8kiiu2iz8` returned HTTP 200 and the checked customer detail HTML contained expected Thai text with no old mojibake markers found.
+- `/technician/jobs/tech-test-001/cmnzwwkoz0002k5pwmzc3eotg` returned HTTP 200 and the checked HTML contained required status, notes, photo, dev-only photo, evidence, and local-only checklist text with no C1 mojibake markers found.

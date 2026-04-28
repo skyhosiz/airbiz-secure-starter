@@ -47,11 +47,12 @@ export function TechnicianJobNotesForm({ technicianId, jobId, initialNotes }: Te
   }
 
   return (
-    <form onSubmit={handleSubmit} className="card">
+    <form onSubmit={handleSubmit} className="card technician-job-detail-card technician-job-detail-action technician-job-detail-notes-form">
       <h2>โน้ตช่าง</h2>
-      <label>
+      <label className="technician-job-detail-field">
         บันทึกเพิ่มเติม
         <textarea
+          className="technician-job-detail-control technician-job-detail-textarea"
           data-testid="technician-notes-textarea"
           value={technicianNotes}
           onChange={(event) => setTechnicianNotes(event.target.value)}
@@ -60,11 +61,11 @@ export function TechnicianJobNotesForm({ technicianId, jobId, initialNotes }: Te
           disabled={isSubmitting}
         />
       </label>
-      <button type="submit" disabled={isSubmitting} data-testid="technician-notes-submit">
+      <button className="technician-job-detail-submit" type="submit" disabled={isSubmitting} data-testid="technician-notes-submit">
         {isSubmitting ? 'กำลังบันทึก...' : 'บันทึกโน้ต'}
       </button>
-      {message ? <p className="muted">{message}</p> : null}
-      {error ? <p style={{ color: '#ffb4b4' }}>{error}</p> : null}
+      {message ? <p className="muted technician-job-detail-feedback">{message}</p> : null}
+      {error ? <p className="technician-job-detail-error">{error}</p> : null}
     </form>
   );
 }

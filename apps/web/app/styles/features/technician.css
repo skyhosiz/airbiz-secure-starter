@@ -42,6 +42,135 @@
   margin: 0;
 }
 
+.technician-job-detail-header {
+  margin-bottom: 14px;
+}
+
+.technician-job-detail-card {
+  margin-bottom: 14px;
+}
+
+.technician-job-detail-info {
+  border-color: #c9ddeb;
+  background: linear-gradient(180deg, #ffffff, #f3f9fe);
+}
+
+.technician-job-detail-info-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  margin: 0;
+}
+
+.technician-job-detail-info-item {
+  min-width: 0;
+  border-radius: 12px;
+  background: #f8fbfe;
+  border: 1px solid #dce8f2;
+  padding: 12px;
+}
+
+.technician-job-detail-info-item--status {
+  border-color: #acd1f0;
+  background: #e8f4ff;
+}
+
+.technician-job-detail-label {
+  margin-bottom: 4px;
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
+.technician-job-detail-value {
+  margin: 0;
+  color: #14365f;
+  font-weight: 800;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.technician-job-detail-section,
+.technician-job-detail-action,
+.technician-job-detail-photos,
+.technician-job-detail-evidence,
+.technician-job-detail-checklist {
+  display: grid;
+  gap: 12px;
+}
+
+.technician-job-detail-section > h2,
+.technician-job-detail-action > h2,
+.technician-job-detail-photos > h2,
+.technician-job-detail-evidence > h2,
+.technician-job-detail-checklist > h2 {
+  margin-bottom: 0;
+}
+
+.technician-job-detail-body,
+.technician-job-detail-helper,
+.technician-job-detail-feedback,
+.technician-job-detail-error {
+  margin: 0;
+}
+
+.technician-job-detail-field {
+  margin-bottom: 0;
+}
+
+.technician-job-detail-control {
+  margin-top: 7px;
+}
+
+.technician-job-detail-textarea {
+  min-height: 132px;
+}
+
+.technician-job-detail-submit {
+  width: fit-content;
+  min-width: 180px;
+}
+
+.technician-job-detail-feedback {
+  border-left: 3px solid #6dbb8a;
+  padding-left: 10px;
+}
+
+.technician-job-detail-error {
+  color: #8d2c2c;
+  border-left: 3px solid #efb5b5;
+  padding-left: 10px;
+}
+
+.technician-job-detail-photo-list,
+.technician-job-detail-check-list {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding-left: 20px;
+}
+
+.technician-job-detail-photo-item {
+  min-width: 0;
+}
+
+.technician-job-detail-photo-type {
+  color: #14365f;
+}
+
+.technician-job-detail-photo-frame {
+  margin-top: 8px;
+  border-radius: var(--radius-panel);
+  overflow: hidden;
+  border: 1px solid #dce8f2;
+  background: #f8fbfe;
+}
+
+.technician-job-detail-photo {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+}
+
 @media (max-width: 720px) {
   .technician-job-card__details {
     grid-template-columns: 1fr;
@@ -49,5 +178,55 @@
 
   .technician-job-card {
     padding: 12px;
+  }
+
+  .technician-job-detail-header {
+    margin-bottom: 10px;
+  }
+
+  .technician-job-detail-card {
+    margin-bottom: 12px;
+  }
+
+  .technician-job-detail-info-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .technician-job-detail-info-item {
+    padding: 11px;
+  }
+
+  .technician-job-detail-action,
+  .technician-job-detail-section,
+  .technician-job-detail-photos,
+  .technician-job-detail-evidence,
+  .technician-job-detail-checklist {
+    gap: 10px;
+  }
+
+  .technician-job-detail-submit {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .technician-job-detail-control {
+    min-height: 48px;
+  }
+
+  .technician-job-detail-textarea {
+    min-height: 148px;
+  }
+}
+
+@media (max-width: 480px) {
+  .technician-job-detail-info-item {
+    padding: 10px;
+  }
+
+  .technician-job-detail-check-list,
+  .technician-job-detail-photo-list {
+    gap: 10px;
+    padding-left: 18px;
   }
 }

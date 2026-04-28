@@ -53,12 +53,13 @@ export function TechnicianJobPhotoUploadForm({ technicianId, jobId }: Technician
   }
 
   return (
-    <form onSubmit={handleSubmit} className="card">
+    <form onSubmit={handleSubmit} className="card technician-job-detail-card technician-job-detail-action technician-job-detail-photo-upload">
       <h2>เพิ่มรูปหน้างาน</h2>
-      <p className="muted">รอบนี้บันทึกเฉพาะ metadata และไฟล์ใน local dev storage ยังไม่มี preview หรือ signed URL</p>
-      <label>
+      <p className="muted technician-job-detail-helper">รอบนี้บันทึกเฉพาะ metadata และไฟล์ใน local dev storage ยังไม่มี preview หรือ signed URL</p>
+      <label className="technician-job-detail-field">
         ประเภทรูป
         <select
+          className="technician-job-detail-control"
           name="photoType"
           value={photoType}
           onChange={(event) => setPhotoType(event.target.value as PhotoType)}
@@ -72,9 +73,10 @@ export function TechnicianJobPhotoUploadForm({ technicianId, jobId }: Technician
           ))}
         </select>
       </label>
-      <label>
+      <label className="technician-job-detail-field">
         ไฟล์รูป
         <input
+          className="technician-job-detail-control"
           name="photo"
           type="file"
           accept="image/jpeg,image/png,image/webp"
@@ -83,11 +85,11 @@ export function TechnicianJobPhotoUploadForm({ technicianId, jobId }: Technician
           data-testid="technician-photo-file-input"
         />
       </label>
-      <button type="submit" disabled={isSubmitting} data-testid="technician-photo-submit">
+      <button className="technician-job-detail-submit" type="submit" disabled={isSubmitting} data-testid="technician-photo-submit">
         {isSubmitting ? 'กำลังอัปโหลด...' : 'อัปโหลดรูป'}
       </button>
-      {message ? <p className="muted">{message}</p> : null}
-      {error ? <p style={{ color: '#ffb4b4' }}>{error}</p> : null}
+      {message ? <p className="muted technician-job-detail-feedback">{message}</p> : null}
+      {error ? <p className="technician-job-detail-error">{error}</p> : null}
     </form>
   );
 }

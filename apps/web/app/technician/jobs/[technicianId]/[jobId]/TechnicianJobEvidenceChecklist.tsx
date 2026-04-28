@@ -12,19 +12,19 @@ export function TechnicianJobEvidenceChecklist({
 }: TechnicianJobEvidenceChecklistProps) {
   return (
     <>
-      <section className="card">
+      <section className="card technician-job-detail-card technician-job-detail-evidence">
         <h2>สรุปหลักฐานก่อนปิดงาน</h2>
-        <ul style={{ marginBottom: 0, paddingLeft: '20px' }}>
+        <ul className="technician-job-detail-check-list">
           <li>{hasTechnicianNotes ? 'มีโน้ตช่างแล้ว' : 'ยังไม่มีโน้ตช่าง'}</li>
           <li>{hasJobPhotos ? 'มีรูปหน้างานแล้ว' : 'ยังไม่มีรูปหน้างาน'}</li>
           <li>รายการตรวจงานตอนนี้เป็นตัวช่วยบนหน้านี้เท่านั้น และยังไม่ถูกบันทึกลงระบบ</li>
         </ul>
       </section>
 
-      <section className="card">
+      <section className="card technician-job-detail-card technician-job-detail-checklist">
         <h2>รายการตรวจงาน (ยังไม่บันทึก)</h2>
-        <p className="muted">ใช้เป็นตัวช่วยตรวจงานหน้างานเท่านั้น ระบบยังไม่บันทึกรายการนี้</p>
-        <ul style={{ marginBottom: 0, paddingLeft: '20px' }}>
+        <p className="muted technician-job-detail-helper">ใช้เป็นตัวช่วยตรวจงานหน้างานเท่านั้น ระบบยังไม่บันทึกรายการนี้</p>
+        <ul className="technician-job-detail-check-list">
           <li>ตรวจสภาพพื้นที่และแจ้งลูกค้าก่อนเริ่มงาน</li>
           <li>ตรวจไฟเข้าเครื่องและอุปกรณ์ควบคุม</li>
           <li>ตรวจแผ่นกรอง คอยล์เย็น และทางน้ำทิ้ง</li>
