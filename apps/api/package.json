@@ -5,7 +5,8 @@
     "start:dev": "nest start --watch",
     "build": "nest build",
     "start": "node dist/main",
-    "lint": "eslint \"src/**/*.ts\""
+    "lint": "eslint \"src/**/*.ts\"",
+    "seed:auth-dev": "ts-node --compiler-options \"{\\\"types\\\":[\\\"node\\\"]}\" scripts/seed-dev-users.ts"
   },
   "dependencies": {
     "@nestjs/common": "latest",

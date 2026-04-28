@@ -1574,3 +1574,46 @@
   - unsupported/malformed hash login smoke was not testable without creating or modifying a user record
 - Next step:
   - add an approved dev/test user seed helper or seed an Argon2id user, then run positive login smoke before implementing route guards
+
+### 2026-04-28
+- Work completed:
+  - added dev/test auth user seed helper for positive login smoke
+- Files changed:
+  - `.env.example`
+  - `apps/api/package.json`
+  - `apps/api/tsconfig.json`
+  - `apps/api/scripts/seed-dev-users.ts`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- Result:
+  - added `seed:auth-dev` script for local dev/test dispatcher and technician auth users
+  - seed helper creates or updates a known dev/test branch and upserts dispatcher and technician users by email
+  - seed helper hashes temp passwords through the existing Argon2id `hashPassword` helper
+  - seed helper refuses `NODE_ENV=production`, requires `DATABASE_URL`, requires temp passwords from env, and prints only safe identity fields
+  - preserved login/session implementation, route guards, product routes, web UI, schema, and migrations
+- Evidence:
+  - Commands:
+    - `pnpm --filter api build`
+    - `pnpm --filter web exec tsc --noEmit`
+    - `pnpm --filter api run seed:auth-dev`
+    - dispatcher login, `/auth/me`, logout, and post-logout `/auth/me` smoke
+    - technician login smoke
+    - public route smoke checks for `/customers`, `/jobs`, `/dashboard`, and `/jobs`
+    - `pnpm --filter web test:e2e`
+    - `git diff --check`
+  - Output/log:
+    - initial API build failed until `apps/api/tsconfig.json` excluded `scripts` and existing `dist` build output from app compile scope
+    - API build exited with code 0 after the minimal tsconfig scope fix
+    - web TypeScript check exited with code 0
+    - first seed run failed closed because `DATABASE_URL` was not present in the seed process
+    - seed run succeeded after `DATABASE_URL` and temp password env vars were provided
+    - seed output contained only `id`, `email`, `role`, and `branchId`
+    - dispatcher auth smoke returned `loginHasPasswordHash=false`, `meSameId=true`, `meHasPasswordHash=false`, `logoutOk=true`, and `meAfterLogoutStatus=401`
+    - technician auth smoke returned `hasPasswordHash=false`
+    - `/customers`, `/jobs`, `/dashboard`, and `/jobs` returned `StatusCode=200`
+    - full E2E completed with `18 passed (5.8s)`
+    - `git diff --check` exited with code 0
+- Not done:
+  - no route guards, web login UI, schema, migrations, production bootstrap, password reset, refresh tokens, MFA, or audit middleware were added
+- Next step:
+  - propose the smallest safe route-guard slice after deciding how web SSR/client requests will carry session cookies
