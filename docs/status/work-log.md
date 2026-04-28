@@ -1617,3 +1617,41 @@
   - no route guards, web login UI, schema, migrations, production bootstrap, password reset, refresh tokens, MFA, or audit middleware were added
 - Next step:
   - propose the smallest safe route-guard slice after deciding how web SSR/client requests will carry session cookies
+
+### 2026-04-29 05:28
+- Work completed:
+  - connected the web `/login` page to the existing API auth endpoints
+- Files changed:
+  - `apps/web/app/login/page.tsx`
+  - `apps/web/app/login/LoginForm.tsx`
+  - `docs/status/work-log.md`
+- Result:
+  - login form submits email/password to `POST /auth/login` with `credentials: 'include'`
+  - login is treated as successful only after `GET /auth/me` returns a minimal identity
+  - wrong password shows an error and stays on `/login`
+  - successful login redirects only to a safe relative path, falling back to `/dashboard`
+  - product routes remain public; no API auth endpoint, backend contract, schema, middleware, route guard, or global auth state was changed
+- Evidence:
+  - Commands:
+    - `pnpm --filter web exec tsc --noEmit`
+    - `Invoke-WebRequest "http://localhost:3000/login" -UseBasicParsing`
+    - `Invoke-WebRequest "http://localhost:3000/dashboard" -UseBasicParsing`
+    - `Invoke-WebRequest "http://localhost:3000/jobs" -UseBasicParsing`
+    - `Invoke-WebRequest "http://localhost:3000/customers" -UseBasicParsing`
+    - headless browser smoke for wrong-password and successful login network flow
+    - `pnpm --filter web exec playwright test e2e/technician-jobs-summary.spec.ts`
+    - `pnpm --filter web test:e2e`
+    - `git diff --check`
+  - Output/log:
+    - TypeScript exited with code 0
+    - `/login` returned `StatusCode=200` and contained `login`
+    - `/dashboard`, `/jobs`, and `/customers` returned `StatusCode=200`
+    - browser smoke confirmed wrong password stayed on `/login` with `invalid credentials`
+    - browser smoke confirmed successful login redirected to `/dashboard` after `POST /auth/login` and `GET /auth/me`
+    - focused technician jobs summary spec completed with `1 passed`
+    - user-reported full E2E completed with `18 passed (5.6s)`
+    - `git diff --check` exited with code 0
+- Not done:
+  - no product route guards, middleware, dashboard/jobs/customers/technician access enforcement, logout UI, or global auth state were added
+- Next step:
+  - decide the next approved auth slice separately, likely route-guard design after SSR/client session behavior is agreed
