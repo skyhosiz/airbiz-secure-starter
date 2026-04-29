@@ -8,8 +8,26 @@ import rateLimit from 'express-rate-limit';
 import { AppModule } from './app.module';
 import { getSessionSecret } from './auth/session-cookie';
 
+function readPositiveIntegerEnv(name: string, fallback: number) {
+  const rawValue = process.env[name]?.trim();
+
+  if (!rawValue) {
+    return fallback;
+  }
+
+  const parsedValue = Number(rawValue);
+
+  if (!Number.isInteger(parsedValue) || parsedValue <= 0) {
+    throw new Error(`${name} must be a positive integer`);
+  }
+
+  return parsedValue;
+}
+
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
+  const rateLimitWindowMs = readPositiveIntegerEnv('API_RATE_LIMIT_WINDOW_MS', 15 * 60 * 1000);
+  const rateLimitMax = readPositiveIntegerEnv('API_RATE_LIMIT_MAX', 300);
 
   app.use('/line/webhook', raw({ type: '*/*' }));
   app.use(json({ limit: '1mb' }));
@@ -22,8 +40,8 @@ async function bootstrap() {
   });
   app.use(
     rateLimit({
-      windowMs: 15 * 60 * 1000,
-      limit: 300,
+      windowMs: rateLimitWindowMs,
+      limit: rateLimitMax,
       standardHeaders: true,
       legacyHeaders: false,
     }),

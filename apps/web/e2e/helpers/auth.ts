@@ -56,7 +56,14 @@ async function loginApiRequest(request: APIRequestContext, credentials: AuthCred
   const loginResponse = await request.post(`${apiURL}/auth/login`, {
     data: credentials,
   });
-  expect(loginResponse.ok(), `POST ${apiURL}/auth/login should authenticate E2E user`).toBeTruthy();
+
+  if (!loginResponse.ok()) {
+    const responseText = await loginResponse.text();
+    expect(
+      loginResponse.ok(),
+      `POST ${apiURL}/auth/login should authenticate E2E user; received ${loginResponse.status()} ${responseText}`,
+    ).toBeTruthy();
+  }
 
   const meResponse = await request.get(`${apiURL}/auth/me`);
   expect(meResponse.ok(), `GET ${apiURL}/auth/me should confirm E2E session`).toBeTruthy();

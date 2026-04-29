@@ -1,10 +1,10 @@
 # Current Project Status
 
-Updated: 2026-04-29
+Updated: 2026-04-30
 
 ## Current Checkpoint
-- Latest verified checkpoint: [COMPLETED] Technician workflow API routes now enforce session-based read/mutation ownership guards, with matching web route guards and cookie forwarding.
-- Previous verified checkpoint: [COMPLETED] Dispatcher jobs API endpoints are guarded by NestJS session and role guards, with matching web cookie forwarding.
+- Latest verified checkpoint: [COMPLETED] Local/E2E API rate limiting is configurable, and E2E login failures now report HTTP status/body diagnostics.
+- Previous verified checkpoint: [COMPLETED] Technician workflow API routes now enforce session-based read/mutation ownership guards, with matching web route guards and cookie forwarding.
 
 ## Completed Work
 - Added NestJS `SessionAuthGuard`, `Roles` decorator, and `RolesGuard`.
@@ -63,6 +63,8 @@ Updated: 2026-04-29
 - Technician browser notes/status/photo mutations now include credentials so guarded API calls receive the session cookie.
 - Technician E2E fixtures now assign mutation test jobs to the logged-in technician id returned by `/auth/me`, not a hardcoded technician id.
 - Added technician API ownership E2E coverage and technician route auth E2E coverage.
+- API rate limiting now keeps the default `300` requests per `15` minutes but allows local/E2E override through `API_RATE_LIMIT_MAX` and `API_RATE_LIMIT_WINDOW_MS`.
+- E2E auth helper failures now include the login response status and body so `401` and `429` failures are distinguishable.
 
 ## In Progress
 - No active product implementation is currently in progress.
@@ -78,13 +80,13 @@ Updated: 2026-04-29
 - API outage or `/auth/me` failure is treated as unauthenticated for guarded web routes in these first guarded slices.
 - Cross-branch customer IDOR remains possible until branch-level row scoping is designed and implemented.
 - Cross-branch jobs IDOR remains possible until branch-level row scoping is designed and implemented.
-- Full E2E rerun is currently blocked by API runtime rate limiting; `/health` returned `429` after the first full-suite attempt.
 - Dev/test seed users are local/dev DB records and must not be treated as production accounts.
 - Stateless signed cookie logout clears the browser cookie but does not provide server-side session revocation.
 - Isolated E2E fixtures intentionally accumulate records in the dev database for now.
+- Local full-suite E2E depends on using a high enough local rate-limit override or a fresh API runtime.
 
 ## Safest Next Step
-- Let the API rate-limit window reset or restart local API runtime, then rerun full E2E before starting the next auth slice.
+- Commit the pending customer branch-scoping changes as a separate scope.
 
 ## Latest Verification
 - `pnpm --filter api build` exited with code 0.
@@ -118,3 +120,8 @@ Updated: 2026-04-29
 - `pnpm --filter web test:e2e` completed with `28 passed (7.2s)`.
 - Focused jobs/dashboard E2E was attempted but blocked by sandbox `spawn EPERM`; escalation request was rejected by usage limit before Playwright results were produced.
 - `git diff --check` exited with code 0.
+- `pnpm --filter api build` exited with code 0 after the rate-limit configurability change.
+- `pnpm --filter web exec tsc --noEmit` exited with code 0 after the E2E auth diagnostic change.
+- `git diff --check` exited with code 0 after the rate-limit/E2E diagnostic change.
+- Dispatcher auth smoke returned `200` with `role=DISPATCHER` and `branchId=dev-test-branch`.
+- Full E2E completed with `41 passed (16.4s)`.

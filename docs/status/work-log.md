@@ -1996,3 +1996,25 @@
   - no logout UI, production auth bootstrap, MFA, refresh token, audit middleware, schema, or auth endpoint change was added
 - Next step:
   - let the API rate-limit window reset or restart the local API runtime, then rerun full E2E before starting another auth slice
+
+### 2026-04-30
+- Work completed:
+  - made local/E2E API rate limiting configurable without changing the default production-safe limit
+  - added E2E auth login failure diagnostics for response status/body
+- Files changed:
+  - `apps/api/src/main.ts`
+  - `apps/web/e2e/helpers/auth.ts`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- Result:
+  - default API rate limit remains `300` requests per `15` minutes
+  - local/E2E runs can override rate limit with `API_RATE_LIMIT_MAX` and `API_RATE_LIMIT_WINDOW_MS`
+  - E2E login failures now distinguish `401` from `429`
+- Evidence:
+  - `pnpm --filter api build` exited with code 0
+  - `pnpm --filter web exec tsc --noEmit` exited with code 0
+  - `git diff --check` exited with code 0
+  - dispatcher auth smoke returned `200`, `role=DISPATCHER`, and `branchId=dev-test-branch`
+  - full E2E completed with `41 passed (16.4s)`
+- Not done:
+  - customer branch scoping is a separate pending commit
