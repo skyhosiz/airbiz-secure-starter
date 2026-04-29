@@ -3,8 +3,8 @@
 Updated: 2026-04-30
 
 ## Current Checkpoint
-- Latest verified checkpoint: [COMPLETED] Local/E2E API rate limiting is configurable, and E2E login failures now report HTTP status/body diagnostics.
-- Previous verified checkpoint: [COMPLETED] Technician workflow API routes now enforce session-based read/mutation ownership guards, with matching web route guards and cookie forwarding.
+- Latest verified checkpoint: [COMPLETED] Customer API records are scoped to the authenticated session branch for reads and customer-owned mutations.
+- Previous verified checkpoint: [COMPLETED] Local/E2E API rate limiting is configurable, and E2E login failures now report HTTP status/body diagnostics.
 
 ## Completed Work
 - Added NestJS `SessionAuthGuard`, `Roles` decorator, and `RolesGuard`.
@@ -65,12 +65,15 @@ Updated: 2026-04-30
 - Added technician API ownership E2E coverage and technician route auth E2E coverage.
 - API rate limiting now keeps the default `300` requests per `15` minutes but allows local/E2E override through `API_RATE_LIMIT_MAX` and `API_RATE_LIMIT_WINDOW_MS`.
 - E2E auth helper failures now include the login response status and body so `401` and `429` failures are distinguishable.
+- Customer API list/detail reads now filter by the authenticated user's `branchId`.
+- Customer create now uses the authenticated session branch instead of trusting a client-supplied `branchId`.
+- Customer service-location and aircon-unit mutations now verify the customer belongs to the authenticated session branch.
+- Customer branch-scoping E2E coverage verifies same-branch list/detail behavior and session-branch customer creation.
 
 ## In Progress
 - No active product implementation is currently in progress.
 
 ## Not Done
-- Branch-level customer row scoping is not implemented in this slice.
 - Branch-level jobs row scoping is not implemented in this slice.
 - Logout UI is not implemented in this slice.
 - Production user bootstrap, password reset, MFA, refresh tokens, and audit middleware are not implemented.
@@ -78,7 +81,6 @@ Updated: 2026-04-30
 ## Remaining Risks
 - Product routes outside `/dashboard`, `/jobs`, `/jobs/[id]`, customer UI routes, and technician workflow routes may still be public because broader route guards are intentionally out of scope for this slice.
 - API outage or `/auth/me` failure is treated as unauthenticated for guarded web routes in these first guarded slices.
-- Cross-branch customer IDOR remains possible until branch-level row scoping is designed and implemented.
 - Cross-branch jobs IDOR remains possible until branch-level row scoping is designed and implemented.
 - Dev/test seed users are local/dev DB records and must not be treated as production accounts.
 - Stateless signed cookie logout clears the browser cookie but does not provide server-side session revocation.
@@ -86,7 +88,7 @@ Updated: 2026-04-30
 - Local full-suite E2E depends on using a high enough local rate-limit override or a fresh API runtime.
 
 ## Safest Next Step
-- Commit the pending customer branch-scoping changes as a separate scope.
+- Design and implement branch-level jobs row scoping as a separate scope.
 
 ## Latest Verification
 - `pnpm --filter api build` exited with code 0.
@@ -125,3 +127,7 @@ Updated: 2026-04-30
 - `git diff --check` exited with code 0 after the rate-limit/E2E diagnostic change.
 - Dispatcher auth smoke returned `200` with `role=DISPATCHER` and `branchId=dev-test-branch`.
 - Full E2E completed with `41 passed (16.4s)`.
+- `pnpm --filter api build` exited with code 0 after the customer branch-scoping change.
+- `pnpm --filter web exec tsc --noEmit` exited with code 0 after the customer branch-scoping E2E updates.
+- `git diff --check` exited with code 0 after the customer branch-scoping change.
+- Full E2E completed with `41 passed (16.4s)` after customer branch-scoping and rate-limit changes.

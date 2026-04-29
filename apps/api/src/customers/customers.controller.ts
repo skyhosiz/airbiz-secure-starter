@@ -1,9 +1,9 @@
-import { Body, Controller, Get, Param, Patch, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Param, Patch, Post, Req, UseGuards } from '@nestjs/common';
 import { IsOptional, IsPhoneNumber, IsString, MinLength } from 'class-validator';
 import { UserRole } from '@prisma/client';
 import { Roles } from '../auth/roles.decorator';
 import { RolesGuard } from '../auth/roles.guard';
-import { SessionAuthGuard } from '../auth/session-auth.guard';
+import { AuthenticatedRequest, SessionAuthGuard } from '../auth/session-auth.guard';
 import { CustomersService } from './customers.service';
 
 class CreateCustomerDto {
@@ -111,19 +111,18 @@ export class CustomersController {
   constructor(private readonly customers: CustomersService) {}
 
   @Get()
-  findAll() {
-    return this.customers.findAll();
+  findAll(@Req() request: AuthenticatedRequest) {
+    return this.customers.findAll(request.user!.branchId);
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.customers.findOne(id);
+  findOne(@Req() request: AuthenticatedRequest, @Param('id') id: string) {
+    return this.customers.findOne(request.user!.branchId, id);
   }
 
   @Post()
-  create(@Body() dto: CreateCustomerDto) {
-    return this.customers.create({
-      branch: { connect: { id: dto.branchId } },
+  create(@Req() request: AuthenticatedRequest, @Body() dto: CreateCustomerDto) {
+    return this.customers.create(request.user!.branchId, {
       fullName: dto.fullName,
       phone: dto.phone,
       notes: dto.notes ?? null,
@@ -131,8 +130,12 @@ export class CustomersController {
   }
 
   @Post(':id/service-locations')
-  createServiceLocation(@Param('id') customerId: string, @Body() dto: CreateServiceLocationDto) {
-    return this.customers.createServiceLocation(customerId, {
+  createServiceLocation(
+    @Req() request: AuthenticatedRequest,
+    @Param('id') customerId: string,
+    @Body() dto: CreateServiceLocationDto,
+  ) {
+    return this.customers.createServiceLocation(request.user!.branchId, customerId, {
       label: dto.label,
       addressLine1: dto.addressLine1,
       addressLine2: dto.addressLine2,
@@ -145,8 +148,8 @@ export class CustomersController {
   }
 
   @Post(':id/aircon-units')
-  createAirconUnit(@Param('id') customerId: string, @Body() dto: CreateAirconUnitDto) {
-    return this.customers.createAirconUnit(customerId, {
+  createAirconUnit(@Req() request: AuthenticatedRequest, @Param('id') customerId: string, @Body() dto: CreateAirconUnitDto) {
+    return this.customers.createAirconUnit(request.user!.branchId, customerId, {
       serviceLocationId: dto.serviceLocationId,
       brand: dto.brand,
       model: dto.model,
@@ -158,11 +161,12 @@ export class CustomersController {
 
   @Patch(':customerId/aircon-units/:unitId')
   updateAirconUnit(
+    @Req() request: AuthenticatedRequest,
     @Param('customerId') customerId: string,
     @Param('unitId') unitId: string,
     @Body() dto: UpdateAirconUnitDto,
   ) {
-    return this.customers.updateAirconUnit(customerId, unitId, {
+    return this.customers.updateAirconUnit(request.user!.branchId, customerId, unitId, {
       brand: dto.brand,
       model: dto.model,
       serialNumber: dto.serialNumber,

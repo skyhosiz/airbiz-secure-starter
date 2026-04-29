@@ -39,8 +39,39 @@ test('customer API rejects technician reads and mutations', async ({ request }) 
 
 test('customer API allows dispatcher reads', async ({ request }) => {
   const apiURL = getApiURL();
-  await authenticateApiRequest(request);
+  const identity = await authenticateApiRequest(request);
 
   const readResponse = await request.get(`${apiURL}/customers`);
   expect(readResponse.status()).toBe(200);
+
+  const customers = (await readResponse.json()) as Array<{ id: string; branchId: string }>;
+  expect(customers.every((customer) => customer.branchId === identity.branchId)).toBeTruthy();
+
+  const customer = customers.find((candidate) => candidate.id);
+  test.skip(!customer, 'Requires at least one same-branch customer for customer detail branch scoping');
+  if (!customer) {
+    return;
+  }
+
+  const detailResponse = await request.get(`${apiURL}/customers/${customer.id}`);
+  expect(detailResponse.status()).toBe(200);
+  const detail = (await detailResponse.json()) as { id: string; branchId: string };
+  expect(detail.id).toBe(customer.id);
+  expect(detail.branchId).toBe(identity.branchId);
+});
+
+test('customer API creates customers under the session branch', async ({ request }) => {
+  const apiURL = getApiURL();
+  const identity = await authenticateApiRequest(request);
+
+  const createResponse = await request.post(`${apiURL}/customers`, {
+    data: {
+      ...createCustomerPayload(),
+      branchId: 'foreign-branch-from-client',
+    },
+  });
+  expect(createResponse.status()).toBe(201);
+
+  const customer = (await createResponse.json()) as { id: string; branchId: string };
+  expect(customer.branchId).toBe(identity.branchId);
 });

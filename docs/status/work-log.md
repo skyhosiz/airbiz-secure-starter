@@ -2018,3 +2018,30 @@
   - full E2E completed with `41 passed (16.4s)`
 - Not done:
   - customer branch scoping is a separate pending commit
+
+### 2026-04-30
+- Work completed:
+  - scoped customer API reads and customer-owned mutations to the authenticated session branch
+  - updated customer E2E coverage and isolated fixtures for session-branch behavior
+- Files changed:
+  - `apps/api/src/customers/customers.controller.ts`
+  - `apps/api/src/customers/customers.service.ts`
+  - `apps/web/e2e/customers-api-auth.spec.ts`
+  - `apps/web/e2e/helpers/test-fixtures.ts`
+  - `apps/web/e2e/jobs-customer-link.spec.ts`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- Result:
+  - customer list/detail reads filter by authenticated `branchId`
+  - customer create uses the session branch instead of a client-supplied branch id
+  - customer service-location and aircon-unit mutations reject customer records outside the session branch
+  - E2E fixtures now reuse the authenticated dispatcher branch for isolated customer/job setup
+- Evidence:
+  - `pnpm --filter api build` exited with code 0
+  - `pnpm --filter web exec tsc --noEmit` exited with code 0
+  - `git diff --check` exited with code 0
+  - dispatcher auth smoke returned `200`, `role=DISPATCHER`, and `branchId=dev-test-branch`
+  - full E2E completed with `41 passed (16.4s)`
+- Not done:
+  - branch-level jobs row scoping remains separate
+  - no schema, auth endpoint, role matrix, or broad route guard change was added

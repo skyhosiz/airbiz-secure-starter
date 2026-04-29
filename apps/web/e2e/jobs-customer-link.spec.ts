@@ -25,17 +25,29 @@ test('jobs page customer link opens readonly customer detail', async ({ context,
   expect(jobsResponse.ok(), `GET ${apiURL}/jobs should succeed`).toBeTruthy();
 
   const jobs = (await jobsResponse.json()) as JobListItem[];
-  const job = jobs.find((candidate) => candidate.customerId && candidate.customer?.fullName);
+  let sample: { job: JobListItem; customer: CustomerDetail } | null = null;
 
-  test.skip(!job, 'Requires at least one job with customer data');
-  if (!job) {
+  for (const candidate of jobs) {
+    if (!candidate.customerId || !candidate.customer?.fullName) {
+      continue;
+    }
+
+    const customerResponse = await request.get(`${apiURL}/customers/${candidate.customerId}`);
+    if (!customerResponse.ok()) {
+      continue;
+    }
+
+    const customer = (await customerResponse.json()) as CustomerDetail;
+    sample = { job: candidate, customer };
+    break;
+  }
+
+  test.skip(!sample, 'Requires at least one same-branch job with customer data');
+  if (!sample) {
     return;
   }
 
-  const customerResponse = await request.get(`${apiURL}/customers/${job.customerId}`);
-  expect(customerResponse.ok(), `GET ${apiURL}/customers/${job.customerId} should succeed`).toBeTruthy();
-
-  const customer = (await customerResponse.json()) as CustomerDetail;
+  const { job, customer } = sample;
   expect(customer.id).toBe(job.customerId);
   expect(customer.fullName).toBe(job.customer.fullName);
   expect(customer.phone).toBeTruthy();

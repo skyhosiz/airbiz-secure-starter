@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 
@@ -70,8 +70,9 @@ function optionalDecimalText(value?: string) {
 export class CustomersService {
   constructor(private readonly prisma: PrismaService) {}
 
-  findAll() {
+  findAll(branchId: string) {
     return this.prisma.customer.findMany({
+      where: { branchId },
       orderBy: { createdAt: 'desc' },
       include: {
         locations: {
@@ -89,9 +90,9 @@ export class CustomersService {
     });
   }
 
-  findOne(id: string) {
-    return this.prisma.customer.findUnique({
-      where: { id },
+  async findOne(branchId: string, id: string) {
+    const customer = await this.prisma.customer.findFirst({
+      where: { id, branchId },
       include: {
         locations: {
           select: {
@@ -138,20 +139,31 @@ export class CustomersService {
         },
       },
     });
+
+    if (!customer) {
+      throw new NotFoundException('customer id does not exist');
+    }
+
+    return customer;
   }
 
-  create(data: Prisma.CustomerCreateInput) {
-    return this.prisma.customer.create({ data });
+  create(branchId: string, data: Omit<Prisma.CustomerCreateInput, 'branch'>) {
+    return this.prisma.customer.create({
+      data: {
+        ...data,
+        branch: { connect: { id: branchId } },
+      },
+    });
   }
 
-  async createServiceLocation(customerId: string, data: CreateServiceLocationData) {
-    const customer = await this.prisma.customer.findUnique({
-      where: { id: customerId },
+  async createServiceLocation(branchId: string, customerId: string, data: CreateServiceLocationData) {
+    const customer = await this.prisma.customer.findFirst({
+      where: { id: customerId, branchId },
       select: { id: true },
     });
 
     if (!customer) {
-      throw new BadRequestException('customerId does not exist');
+      throw new NotFoundException('customer id does not exist');
     }
 
     return this.prisma.serviceLocation.create({
@@ -169,18 +181,27 @@ export class CustomersService {
     });
   }
 
-  async createAirconUnit(customerId: string, data: CreateAirconUnitData) {
-    const serviceLocation = await this.prisma.serviceLocation.findUnique({
-      where: { id: data.serviceLocationId },
+  async createAirconUnit(branchId: string, customerId: string, data: CreateAirconUnitData) {
+    const customer = await this.prisma.customer.findFirst({
+      where: { id: customerId, branchId },
+      select: { id: true },
+    });
+
+    if (!customer) {
+      throw new NotFoundException('customer id does not exist');
+    }
+
+    const serviceLocation = await this.prisma.serviceLocation.findFirst({
+      where: {
+        id: data.serviceLocationId,
+        customerId,
+        customer: { branchId },
+      },
       select: { customerId: true },
     });
 
     if (!serviceLocation) {
-      throw new BadRequestException('serviceLocationId does not exist');
-    }
-
-    if (serviceLocation.customerId !== customerId) {
-      throw new BadRequestException('serviceLocationId does not belong to customerId');
+      throw new BadRequestException('serviceLocationId does not exist for customer');
     }
 
     return this.prisma.airconUnit.create({
@@ -196,18 +217,27 @@ export class CustomersService {
     });
   }
 
-  async updateAirconUnit(customerId: string, unitId: string, data: UpdateAirconUnitData) {
-    const unit = await this.prisma.airconUnit.findUnique({
-      where: { id: unitId },
+  async updateAirconUnit(branchId: string, customerId: string, unitId: string, data: UpdateAirconUnitData) {
+    const customer = await this.prisma.customer.findFirst({
+      where: { id: customerId, branchId },
+      select: { id: true },
+    });
+
+    if (!customer) {
+      throw new NotFoundException('customer id does not exist');
+    }
+
+    const unit = await this.prisma.airconUnit.findFirst({
+      where: {
+        id: unitId,
+        customerId,
+        customer: { branchId },
+      },
       select: { customerId: true },
     });
 
     if (!unit) {
-      throw new BadRequestException('airconUnitId does not exist');
-    }
-
-    if (unit.customerId !== customerId) {
-      throw new BadRequestException('airconUnitId does not belong to customerId');
+      throw new BadRequestException('airconUnitId does not exist for customer');
     }
 
     const updateData: Prisma.AirconUnitUpdateInput = {};

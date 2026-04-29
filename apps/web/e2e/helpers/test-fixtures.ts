@@ -7,15 +7,6 @@ export const JOB_STATUSES = ['SCHEDULED', 'EN_ROUTE', 'IN_PROGRESS', 'COMPLETED'
 
 export type JobStatus = (typeof JOB_STATUSES)[number];
 
-type CustomerOption = {
-  id: string;
-  branchId: string;
-};
-
-type JobFormOptions = {
-  customers: CustomerOption[];
-};
-
 type CreatedCustomer = {
   id: string;
   branchId: string;
@@ -36,6 +27,7 @@ type CreatedJob = {
 
 export type IsolatedCustomerFixture = {
   apiURL: string;
+  branchId: string;
   customerId: string;
   serviceLocationId: string;
   airconUnitId: string;
@@ -55,32 +47,12 @@ function uniqueSuffix() {
   return Date.now().toString();
 }
 
-async function getJobFormOptions(request: APIRequestContext, apiURL = getApiURL()) {
-  const response = await request.get(`${apiURL}/jobs/form-options`);
-  expect(response.ok(), `GET ${apiURL}/jobs/form-options should succeed`).toBeTruthy();
-
-  return (await response.json()) as JobFormOptions;
-}
-
-async function getRequiredBranchId(request: APIRequestContext, apiURL = getApiURL()) {
-  const options = await getJobFormOptions(request, apiURL);
-  const customer = options.customers.find((candidate) => candidate.branchId);
-
-  expect(customer, 'GET /jobs/form-options should include at least one customer with branchId for isolated fixtures').toBeTruthy();
-
-  if (!customer) {
-    throw new Error('missing customer with branchId for isolated fixture');
-  }
-
-  return customer.branchId;
-}
-
 export async function createIsolatedCustomerFixture(request: APIRequestContext): Promise<IsolatedCustomerFixture> {
-  await authenticateApiRequest(request);
+  const dispatcherIdentity = await authenticateApiRequest(request);
 
   const apiURL = getApiURL();
   const suffix = uniqueSuffix();
-  const branchId = await getRequiredBranchId(request, apiURL);
+  const branchId = dispatcherIdentity.branchId;
 
   const customerResponse = await request.post(`${apiURL}/customers`, {
     data: {
@@ -126,6 +98,7 @@ export async function createIsolatedCustomerFixture(request: APIRequestContext):
 
   return {
     apiURL,
+    branchId,
     customerId: customer.id,
     serviceLocationId: serviceLocation.id,
     airconUnitId: airconUnit.id,
@@ -144,7 +117,7 @@ export async function createIsolatedTechnicianJobFixture(
 
   const jobResponse = await request.post(`${customerFixture.apiURL}/jobs`, {
     data: {
-      branchId: await getRequiredBranchId(request, customerFixture.apiURL),
+      branchId: customerFixture.branchId,
       customerId: customerFixture.customerId,
       serviceLocationId: customerFixture.serviceLocationId,
       airconUnitId: customerFixture.airconUnitId,
