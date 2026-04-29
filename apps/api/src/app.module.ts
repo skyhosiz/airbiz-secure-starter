@@ -16,6 +16,7 @@ import { JobsService } from './jobs/jobs.service';
 import { JobsWriteService } from './jobs/jobs-write.service';
 import { TechnicianAccessService } from './jobs/technician-access.service';
 import { TechnicianJobsService } from './jobs/technician-jobs.service';
+import { TechnicianMutationAccessGuard, TechnicianReadAccessGuard } from './jobs/technician-ownership.guard';
 
 @Module({
   imports: [ConfigModule.forRoot({ isGlobal: true, envFilePath: ['.env', '../../.env'] })],
@@ -25,6 +26,8 @@ import { TechnicianJobsService } from './jobs/technician-jobs.service';
     AuthService,
     SessionAuthGuard,
     RolesGuard,
+    TechnicianReadAccessGuard,
+    TechnicianMutationAccessGuard,
     CustomersService,
     JobsService,
     JobsReadService,

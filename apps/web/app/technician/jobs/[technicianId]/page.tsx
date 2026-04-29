@@ -1,7 +1,9 @@
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { cookies } from 'next/headers';
+import { notFound, redirect } from 'next/navigation';
 import { AppShell } from '../../../../components/AppShell';
 import { SummaryCards } from '../../../../components/SummaryCards';
+import { getCurrentAuthIdentity } from '../../../auth/session';
 import { formatAirconUnit, formatDate } from '../../../shared/job-formatters';
 import { JOB_STATUSES } from '../../../shared/job-status';
 
@@ -34,10 +36,32 @@ type TechnicianJob = {
   };
 };
 
-async function getTechnicianJobs(technicianId: string): Promise<TechnicianJob[] | null | 'unavailable'> {
+const TECHNICIAN_READ_ROLES = new Set(['OWNER', 'ADMIN', 'DISPATCHER']);
+
+function canReadTechnicianRoute(role: string, userId: string, technicianId: string) {
+  return TECHNICIAN_READ_ROLES.has(role) || (role === 'TECHNICIAN' && userId === technicianId);
+}
+
+async function getCookieHeader() {
+  const cookieStore = await cookies();
+  return cookieStore
+    .getAll()
+    .map((cookie) => `${cookie.name}=${cookie.value}`)
+    .join('; ');
+}
+
+async function getTechnicianJobs(
+  technicianId: string,
+  cookieHeader: string,
+): Promise<TechnicianJob[] | null | 'unavailable'> {
   const apiUrl = process.env.API_URL ?? 'http://localhost:4000';
   try {
-    const response = await fetch(`${apiUrl}/jobs/technician/${technicianId}`, { cache: 'no-store' });
+    const response = await fetch(`${apiUrl}/jobs/technician/${technicianId}`, {
+      cache: 'no-store',
+      headers: {
+        Cookie: cookieHeader,
+      },
+    });
 
     if (response.status === 404) {
       return null;
@@ -66,7 +90,27 @@ function buildTechnicianJobMetrics(jobs: TechnicianJob[]) {
 
 export default async function TechnicianJobsPage({ params }: TechnicianJobsPageProps) {
   const { technicianId } = await params;
-  const jobs = await getTechnicianJobs(technicianId);
+  const identity = await getCurrentAuthIdentity();
+
+  if (!identity) {
+    redirect(`/login?redirectTo=/technician/jobs/${technicianId}`);
+  }
+
+  if (!canReadTechnicianRoute(identity.role, identity.id, technicianId)) {
+    return (
+      <AppShell>
+        <section className="card">
+          <Link href="/jobs" className="muted">
+            เธเธฅเธฑเธเนเธเธซเธเนเธฒเธเธฒเธ
+          </Link>
+          <h1>Access denied</h1>
+          <p className="muted">This account cannot view this technician workload.</p>
+        </section>
+      </AppShell>
+    );
+  }
+
+  const jobs = await getTechnicianJobs(technicianId, await getCookieHeader());
 
   if (!jobs) {
     notFound();

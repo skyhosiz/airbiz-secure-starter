@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { createIsolatedTechnicianJobFixture, type JobStatus } from './helpers/test-fixtures';
+import { authenticateBrowserContext, getTechnicianAuthCredentials } from './helpers/auth';
 
 type JobDetail = {
   status: JobStatus;
@@ -9,8 +10,9 @@ function getNextStatus(currentStatus: JobStatus): JobStatus {
   return currentStatus === 'IN_PROGRESS' ? 'EN_ROUTE' : 'IN_PROGRESS';
 }
 
-test('technician can update status from job detail', async ({ page, request }) => {
+test('technician can update status from job detail', async ({ context, page, request }) => {
   const sample = await createIsolatedTechnicianJobFixture(request);
+  await authenticateBrowserContext(request, context, getTechnicianAuthCredentials());
   const nextStatus = getNextStatus(sample.status);
   expect(nextStatus).not.toBe(sample.status);
 

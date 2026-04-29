@@ -26,6 +26,7 @@ export function TechnicianJobNotesForm({ technicianId, jobId, initialNotes }: Te
       const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000';
       const response = await fetch(`${apiUrl}/jobs/technician/${technicianId}/${jobId}/notes`, {
         method: 'PATCH',
+        credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ technicianNotes }),
       });

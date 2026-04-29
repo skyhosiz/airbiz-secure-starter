@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { authenticateApiRequest } from './helpers/auth';
+import { authenticateApiRequest, authenticateBrowserContext } from './helpers/auth';
 
 type TechnicianOption = {
   id: string;
@@ -15,9 +15,10 @@ function countJobsByStatus(jobs: TechnicianJobListItem[], status: string) {
   return jobs.filter((job) => job.status === status).length;
 }
 
-test('technician jobs page renders readonly operational summary metrics', async ({ page, request }) => {
+test('technician jobs page renders readonly operational summary metrics', async ({ context, page, request }) => {
   const apiURL = process.env.PLAYWRIGHT_API_URL ?? 'http://localhost:4000';
   await authenticateApiRequest(request);
+  await authenticateBrowserContext(request, context);
 
   const optionsResponse = await request.get(`${apiURL}/jobs/form-options`);
   expect(optionsResponse.ok(), `GET ${apiURL}/jobs/form-options should succeed`).toBeTruthy();

@@ -25,6 +25,14 @@ type AuthCredentials = {
   password: string;
 };
 
+export type AuthIdentity = {
+  id: string;
+  email: string;
+  fullName: string;
+  role: string;
+  branchId: string;
+};
+
 function getAuthCredentials(): AuthCredentials {
   return {
     email: process.env.PLAYWRIGHT_AUTH_EMAIL ?? process.env.AUTH_SEED_DISPATCHER_EMAIL ?? 'dispatcher@example.com',
@@ -52,6 +60,7 @@ async function loginApiRequest(request: APIRequestContext, credentials: AuthCred
 
   const meResponse = await request.get(`${apiURL}/auth/me`);
   expect(meResponse.ok(), `GET ${apiURL}/auth/me should confirm E2E session`).toBeTruthy();
+  const identity = (await meResponse.json()) as AuthIdentity;
 
   const setCookieHeaders = loginResponse
     .headersArray()
@@ -60,11 +69,12 @@ async function loginApiRequest(request: APIRequestContext, credentials: AuthCred
 
   expect(setCookieHeaders.length, 'POST /auth/login should return an auth session cookie').toBeGreaterThan(0);
 
-  return setCookieHeaders;
+  return { identity, setCookieHeaders };
 }
 
 export async function authenticateApiRequest(request: APIRequestContext, credentials = getAuthCredentials()) {
-  await loginApiRequest(request, credentials);
+  const { identity } = await loginApiRequest(request, credentials);
+  return identity;
 }
 
 function parseSetCookieHeader(header: string, webURL: string): LoginCookie {
@@ -101,7 +111,8 @@ export async function authenticateBrowserContext(
   context: BrowserContext,
   credentials = getAuthCredentials(),
 ) {
-  const setCookieHeaders = await loginApiRequest(request, credentials);
+  const { identity, setCookieHeaders } = await loginApiRequest(request, credentials);
 
   await context.addCookies(setCookieHeaders.map((header) => parseSetCookieHeader(header, getWebURL())));
+  return identity;
 }

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { authenticateApiRequest } from './helpers/auth';
+import { authenticateApiRequest, authenticateBrowserContext } from './helpers/auth';
 
 type TechnicianOption = {
   id: string;
@@ -35,9 +35,10 @@ type TechnicianJobDetail = {
   };
 };
 
-test('technician jobs page job link opens readonly technician job detail', async ({ page, request }) => {
+test('technician jobs page job link opens readonly technician job detail', async ({ context, page, request }) => {
   const apiURL = process.env.PLAYWRIGHT_API_URL ?? 'http://localhost:4000';
   await authenticateApiRequest(request);
+  await authenticateBrowserContext(request, context);
 
   const optionsResponse = await request.get(`${apiURL}/jobs/form-options`);
   expect(optionsResponse.ok(), `GET ${apiURL}/jobs/form-options should succeed`).toBeTruthy();
@@ -87,4 +88,7 @@ test('technician jobs page job link opens readonly technician job detail', async
   await expect(page.getByText(detail.customer.fullName)).toBeVisible();
   await expect(page.getByText(detail.serviceLocation.label)).toBeVisible();
   await expect(page.getByText(detail.technician.fullName)).toBeVisible();
+  await expect(page.getByTestId('technician-status-submit')).toHaveCount(0);
+  await expect(page.getByTestId('technician-notes-submit')).toHaveCount(0);
+  await expect(page.getByTestId('technician-photo-submit')).toHaveCount(0);
 });

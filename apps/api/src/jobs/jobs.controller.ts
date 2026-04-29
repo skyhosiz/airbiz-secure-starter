@@ -8,6 +8,7 @@ import { Roles } from '../auth/roles.decorator';
 import { RolesGuard } from '../auth/roles.guard';
 import { SessionAuthGuard } from '../auth/session-auth.guard';
 import { JobsService } from './jobs.service';
+import { TechnicianMutationAccessGuard, TechnicianReadAccessGuard } from './technician-ownership.guard';
 
 const JOB_STATUS = ['SCHEDULED', 'EN_ROUTE', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED'] as const;
 type JobStatusInput = (typeof JOB_STATUS)[number];
@@ -91,16 +92,19 @@ export class JobsController {
   }
 
   @Get('technician/:technicianId')
+  @UseGuards(SessionAuthGuard, TechnicianReadAccessGuard)
   findByTechnician(@Param('technicianId') technicianId: string) {
     return this.jobs.findByTechnician(technicianId);
   }
 
   @Get('technician/:technicianId/:jobId')
+  @UseGuards(SessionAuthGuard, TechnicianReadAccessGuard)
   findTechnicianJobDetail(@Param('technicianId') technicianId: string, @Param('jobId') jobId: string) {
     return this.jobs.findTechnicianJobDetail(technicianId, jobId);
   }
 
   @Get('technician/:technicianId/:jobId/photos/:photoId/file')
+  @UseGuards(SessionAuthGuard, TechnicianReadAccessGuard)
   async getTechnicianPhotoFile(
     @Param('technicianId') technicianId: string,
     @Param('jobId') jobId: string,
@@ -146,6 +150,7 @@ export class JobsController {
   }
 
   @Patch('technician/:technicianId/:jobId/notes')
+  @UseGuards(SessionAuthGuard, TechnicianMutationAccessGuard)
   updateTechnicianNotes(
     @Param('technicianId') technicianId: string,
     @Param('jobId') jobId: string,
@@ -155,6 +160,7 @@ export class JobsController {
   }
 
   @Patch('technician/:technicianId/:jobId/status')
+  @UseGuards(SessionAuthGuard, TechnicianMutationAccessGuard)
   updateTechnicianStatus(
     @Param('technicianId') technicianId: string,
     @Param('jobId') jobId: string,
@@ -164,6 +170,7 @@ export class JobsController {
   }
 
   @Post('technician/:technicianId/:jobId/photos')
+  @UseGuards(SessionAuthGuard, TechnicianMutationAccessGuard)
   @UseInterceptors(FileInterceptor('photo', { limits: { fileSize: 5 * 1024 * 1024 } }))
   uploadTechnicianPhoto(
     @Param('technicianId') technicianId: string,

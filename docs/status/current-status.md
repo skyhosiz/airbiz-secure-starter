@@ -3,8 +3,8 @@
 Updated: 2026-04-29
 
 ## Current Checkpoint
-- Latest verified checkpoint: [COMPLETED] Dispatcher jobs API endpoints are guarded by NestJS session and role guards, with matching web cookie forwarding.
-- Previous verified checkpoint: [COMPLETED] Customer API endpoints are guarded by NestJS session and role guards.
+- Latest verified checkpoint: [COMPLETED] Technician workflow API routes now enforce session-based read/mutation ownership guards, with matching web route guards and cookie forwarding.
+- Previous verified checkpoint: [COMPLETED] Dispatcher jobs API endpoints are guarded by NestJS session and role guards, with matching web cookie forwarding.
 
 ## Completed Work
 - Added NestJS `SessionAuthGuard`, `Roles` decorator, and `RolesGuard`.
@@ -53,33 +53,50 @@ Updated: 2026-04-29
 - Added server-rendered access-denied state for disallowed authenticated roles on `/jobs/[id]`.
 - Jobs browser mutation calls now include credentials so guarded API calls receive the session cookie.
 - Added jobs API auth E2E coverage and updated affected jobs/dashboard E2E specs to authenticate API request contexts before guarded dispatcher jobs API calls.
+- Guarded `/jobs/technician/*` API routes with focused session-based technician workflow access guards.
+- Technician workflow API read routes allow `OWNER`, `ADMIN`, and `DISPATCHER`, and allow `TECHNICIAN` only when `request.user.id === :technicianId`.
+- Technician workflow API mutation routes allow only `TECHNICIAN` when `request.user.id === :technicianId`.
+- Technician wrong-`technicianId` requests return `403`; existing job-not-assigned checks remain in the technician services and keep `404` behavior.
+- Web `/technician/jobs/[technicianId]` and `/technician/jobs/[technicianId]/[jobId]` now require session access before fetching technician data.
+- Web technician SSR fetches forward current request cookies to guarded technician API reads.
+- Technician detail mutation forms render only for the authenticated technician who owns the route.
+- Technician browser notes/status/photo mutations now include credentials so guarded API calls receive the session cookie.
+- Technician E2E fixtures now assign mutation test jobs to the logged-in technician id returned by `/auth/me`, not a hardcoded technician id.
+- Added technician API ownership E2E coverage and technician route auth E2E coverage.
 
 ## In Progress
 - No active product implementation is currently in progress.
 
 ## Not Done
-- Technician route/API ownership auth is not implemented in this slice.
 - Branch-level customer row scoping is not implemented in this slice.
 - Branch-level jobs row scoping is not implemented in this slice.
 - Logout UI is not implemented in this slice.
 - Production user bootstrap, password reset, MFA, refresh tokens, and audit middleware are not implemented.
 
 ## Remaining Risks
-- Product routes other than `/dashboard`, `/jobs`, `/jobs/[id]`, and customer UI routes remain public because broader route guards are intentionally out of scope for this slice.
+- Product routes outside `/dashboard`, `/jobs`, `/jobs/[id]`, customer UI routes, and technician workflow routes may still be public because broader route guards are intentionally out of scope for this slice.
 - API outage or `/auth/me` failure is treated as unauthenticated for guarded web routes in these first guarded slices.
 - Cross-branch customer IDOR remains possible until branch-level row scoping is designed and implemented.
 - Cross-branch jobs IDOR remains possible until branch-level row scoping is designed and implemented.
-- Technician `/jobs/technician/*` endpoints still use existing technician id based access checks and remain separate future auth/ownership work.
+- Full E2E rerun is currently blocked by API runtime rate limiting; `/health` returned `429` after the first full-suite attempt.
 - Dev/test seed users are local/dev DB records and must not be treated as production accounts.
 - Stateless signed cookie logout clears the browser cookie but does not provide server-side session revocation.
 - Isolated E2E fixtures intentionally accumulate records in the dev database for now.
 
 ## Safest Next Step
-- Propose the next auth slice separately, likely technician API ownership/auth or branch-level row scoping after dispatcher jobs API guard behavior is reviewed.
+- Let the API rate-limit window reset or restart local API runtime, then rerun full E2E before starting the next auth slice.
 
 ## Latest Verification
 - `pnpm --filter api build` exited with code 0.
 - `pnpm --filter web exec tsc --noEmit` exited with code 0.
+- Runtime preflight verified the authenticated technician user id `cmoj6o3940001k5kopm9lmx4x` is usable as a technician route id: `GET /jobs/technician/cmoj6o3940001k5kopm9lmx4x` returned `200`.
+- Runtime preflight also verified the previous IDOR exposure: unauthenticated `GET /jobs/technician/tech-test-001` returned `200`, and authenticated technician access to `tech-test-001` returned `200` before this guard slice.
+- Focused technician/API E2E completed with `14 passed (12.2s)`.
+- Focused E2E covered unauthenticated technician API reads, dispatcher read-only technician access, dispatcher technician mutation rejection, technician-own read/mutation, technician wrong-technician rejection, dispatcher `/jobs -> /technician/jobs/:technicianId` navigation, read-only dispatcher technician detail UI, technician-own mutation form visibility, notes/status/photo mutations, and protected photo rendering.
+- A full E2E run was attempted with `40 tests using 1 worker`; it completed `25 passed` before failures cascaded after API runtime rate limiting.
+- During the full E2E attempt, unauthenticated technician API read returned `429` instead of the expected `401`, and subsequent auth logins failed after the API entered rate limiting.
+- After the full E2E attempt, `GET /health` returned `429` on repeated checks, so full E2E was not verified as passing in this slice.
+- `git diff --check --cached` exited with code 0.
 - Jobs API smoke returned `401` for unauthenticated `GET /jobs`.
 - Jobs API smoke returned `200` for dispatcher `GET /jobs` and returned 60 jobs.
 - Jobs API smoke returned `200` for dispatcher `GET /jobs/{id}` using job `cmoj99q90000hk59gqt5lmxo7`.

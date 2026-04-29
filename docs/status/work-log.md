@@ -1931,3 +1931,68 @@
   - full E2E was not run because Playwright worker spawn was blocked in sandbox and escalation was rejected by usage limit
 - Next step:
   - run focused/full E2E outside the sandbox, then propose technician ownership/auth or branch-level row scoping as a separate slice
+
+### 2026-04-30 00:16
+- Work completed:
+  - implemented technician workflow route/API ownership guards with dispatcher/admin/owner read-only access
+- Files changed:
+  - `apps/api/src/jobs/technician-ownership.guard.ts`
+  - `apps/api/src/jobs/jobs.controller.ts`
+  - `apps/api/src/app.module.ts`
+  - `apps/web/app/technician/jobs/[technicianId]/page.tsx`
+  - `apps/web/app/technician/jobs/[technicianId]/[jobId]/page.tsx`
+  - `apps/web/app/technician/jobs/[technicianId]/[jobId]/technician-job-detail.api.ts`
+  - `apps/web/app/technician/jobs/[technicianId]/[jobId]/TechnicianJobStatusForm.tsx`
+  - `apps/web/app/technician/jobs/[technicianId]/[jobId]/TechnicianJobNotesForm.tsx`
+  - `apps/web/app/technician/jobs/[technicianId]/[jobId]/TechnicianJobPhotoUploadForm.tsx`
+  - `apps/web/e2e/helpers/auth.ts`
+  - `apps/web/e2e/helpers/test-fixtures.ts`
+  - `apps/web/e2e/technician-api-auth.spec.ts`
+  - `apps/web/e2e/technician-route-auth.spec.ts`
+  - affected technician E2E specs that read or mutate guarded technician workflow routes
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- Result:
+  - added focused `TechnicianReadAccessGuard` and `TechnicianMutationAccessGuard`
+  - guarded only `/jobs/technician/*` API routes
+  - technician workflow GET list/detail/photo routes allow `OWNER`, `ADMIN`, and `DISPATCHER`, and allow `TECHNICIAN` only for own `technicianId`
+  - technician workflow notes/status/photo mutation routes allow only `TECHNICIAN` for own `technicianId`
+  - wrong technician id for authenticated technician returns `403`
+  - existing job-not-assigned checks remain in technician services and keep `404` behavior
+  - web technician list/detail routes now require a session and forward cookies to guarded SSR API fetches
+  - dispatcher/admin/owner can still open technician workload/detail pages read-only
+  - technician detail mutation forms render only for the authenticated technician who owns the route
+  - browser technician notes/status/photo mutation calls now include `credentials: 'include'`
+  - technician E2E mutation fixture now uses the logged-in technician id from `/auth/me`, not hardcoded `tech-test-001`
+  - no schema, auth endpoint, jobs/customer guard, photo storage policy, checklist persistence, data shape, or route contract was changed
+- Evidence:
+  - Commands:
+    - runtime preflight supplied by user for `GET /jobs/technician/tech-test-001`
+    - runtime preflight supplied by user for technician login and `GET /auth/me`
+    - runtime preflight supplied by user for `GET /jobs/technician/cmoj6o3940001k5kopm9lmx4x`
+    - `pnpm --filter api build`
+    - `pnpm --filter web exec tsc --noEmit`
+    - `pnpm --filter web test:e2e -- e2e/technician-api-auth.spec.ts e2e/technician-route-auth.spec.ts e2e/technician-status.spec.ts e2e/technician-notes.spec.ts e2e/technician-photo-upload.spec.ts e2e/technician-photo-view.spec.ts e2e/technician-job-link.spec.ts e2e/technician-jobs-summary.spec.ts e2e/jobs-technician-link.spec.ts --workers=1`
+    - `pnpm --filter web test:e2e -- --workers=1`
+    - `Invoke-WebRequest -UseBasicParsing http://localhost:4000/health`
+    - `git diff --check --cached`
+  - Output/log:
+    - before this guard slice, unauthenticated `GET /jobs/technician/tech-test-001` returned `200`
+    - before this guard slice, technician login returned `id=cmoj6o3940001k5kopm9lmx4x`, `role=TECHNICIAN`
+    - before this guard slice, technician session `GET /jobs/technician/cmoj6o3940001k5kopm9lmx4x` returned `200`
+    - before this guard slice, technician session `GET /jobs/technician/tech-test-001` returned `200`
+    - API build exited with code 0
+    - web TypeScript exited with code 0
+    - focused technician/API E2E completed with `14 passed (12.2s)`
+    - full E2E was attempted with `40 tests using 1 worker`
+    - full E2E completed `25 passed` before failures after API runtime rate limiting
+    - unauthenticated technician API read returned `429` instead of expected `401` during the full E2E attempt
+    - subsequent auth logins failed after the API entered rate limiting
+    - repeated `/health` checks returned `429`
+    - `git diff --check --cached` exited with code 0
+- Not done:
+  - full E2E was not verified as passing because the API runtime stayed rate-limited with `429`
+  - no branch-level jobs/customer row scoping was added
+  - no logout UI, production auth bootstrap, MFA, refresh token, audit middleware, schema, or auth endpoint change was added
+- Next step:
+  - let the API rate-limit window reset or restart the local API runtime, then rerun full E2E before starting another auth slice

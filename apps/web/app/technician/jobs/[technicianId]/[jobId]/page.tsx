@@ -1,8 +1,10 @@
 // RTE: Orchestrates server data fetching and layout for the technician job detail route.
 // Boundary: server component route handler; orchestrates fetch and layout but delegates rendering.
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { cookies } from 'next/headers';
+import { notFound, redirect } from 'next/navigation';
 import { AppShell } from '../../../../../components/AppShell';
+import { getCurrentAuthIdentity } from '../../../../auth/session';
 import { TechnicianJobDegradedState } from './TechnicianJobDegradedState';
 import { TechnicianJobEvidenceChecklist } from './TechnicianJobEvidenceChecklist';
 import { TechnicianJobInfoCard } from './TechnicianJobInfoCard';
@@ -19,9 +21,44 @@ type TechnicianJobDetailPageProps = {
   }>;
 };
 
+const TECHNICIAN_READ_ROLES = new Set(['OWNER', 'ADMIN', 'DISPATCHER']);
+
+function canReadTechnicianRoute(role: string, userId: string, technicianId: string) {
+  return TECHNICIAN_READ_ROLES.has(role) || (role === 'TECHNICIAN' && userId === technicianId);
+}
+
+async function getCookieHeader() {
+  const cookieStore = await cookies();
+  return cookieStore
+    .getAll()
+    .map((cookie) => `${cookie.name}=${cookie.value}`)
+    .join('; ');
+}
+
 export default async function TechnicianJobDetailPage({ params }: TechnicianJobDetailPageProps) {
   const { technicianId, jobId } = await params;
-  const job = await getTechnicianJobDetail(technicianId, jobId);
+  const identity = await getCurrentAuthIdentity();
+
+  if (!identity) {
+    redirect(`/login?redirectTo=/technician/jobs/${technicianId}/${jobId}`);
+  }
+
+  if (!canReadTechnicianRoute(identity.role, identity.id, technicianId)) {
+    return (
+      <AppShell>
+        <section className="card">
+          <Link href={`/technician/jobs/${technicianId}`} className="muted">
+            เธเธฅเธฑเธเนเธเธซเธเนเธฒเธเธฒเธเธเธญเธเธเนเธฒเธ
+          </Link>
+          <h1>Access denied</h1>
+          <p className="muted">This account cannot view this technician job.</p>
+        </section>
+      </AppShell>
+    );
+  }
+
+  const isOwnTechnicianRoute = identity.role === 'TECHNICIAN' && identity.id === technicianId;
+  const job = await getTechnicianJobDetail(technicianId, jobId, await getCookieHeader());
 
   if (!job) {
     notFound();
@@ -56,7 +93,9 @@ export default async function TechnicianJobDetailPage({ params }: TechnicianJobD
 
       <TechnicianJobInfoCard job={job} />
 
-      <TechnicianJobStatusForm technicianId={technicianId} jobId={job.id} currentStatus={job.status} />
+      {isOwnTechnicianRoute ? (
+        <TechnicianJobStatusForm technicianId={technicianId} jobId={job.id} currentStatus={job.status} />
+      ) : null}
 
       <section className="card technician-job-detail-card technician-job-detail-section">
         <h2>สรุปปัญหา</h2>
@@ -68,11 +107,13 @@ export default async function TechnicianJobDetailPage({ params }: TechnicianJobD
         <p className="technician-job-detail-body">{job.technicianNotes ?? 'ยังไม่มีบันทึกจากช่าง'}</p>
       </section>
 
-      <TechnicianJobNotesForm technicianId={technicianId} jobId={job.id} initialNotes={job.technicianNotes} />
+      {isOwnTechnicianRoute ? (
+        <TechnicianJobNotesForm technicianId={technicianId} jobId={job.id} initialNotes={job.technicianNotes} />
+      ) : null}
 
       <TechnicianJobPhotosSection technicianId={technicianId} jobId={job.id} photos={photos} />
 
-      <TechnicianJobPhotoUploadForm technicianId={technicianId} jobId={job.id} />
+      {isOwnTechnicianRoute ? <TechnicianJobPhotoUploadForm technicianId={technicianId} jobId={job.id} /> : null}
 
       <TechnicianJobEvidenceChecklist hasTechnicianNotes={hasTechnicianNotes} hasJobPhotos={hasJobPhotos} />
     </AppShell>

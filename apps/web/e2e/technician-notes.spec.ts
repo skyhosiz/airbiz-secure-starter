@@ -1,12 +1,14 @@
 import { expect, test } from '@playwright/test';
 import { createIsolatedTechnicianJobFixture } from './helpers/test-fixtures';
+import { authenticateBrowserContext, getTechnicianAuthCredentials } from './helpers/auth';
 
 type JobDetail = {
   technicianNotes: string | null;
 };
 
-test('technician can update notes from job detail', async ({ page, request }) => {
+test('technician can update notes from job detail', async ({ context, page, request }) => {
   const sample = await createIsolatedTechnicianJobFixture(request);
+  await authenticateBrowserContext(request, context, getTechnicianAuthCredentials());
   const nextNotes = `E2E technician note ${Date.now()}`;
 
   await page.goto(`/technician/jobs/${sample.technicianId}/${sample.jobId}`);

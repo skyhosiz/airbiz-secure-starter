@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { createIsolatedTechnicianJobFixture } from './helpers/test-fixtures';
+import { authenticateBrowserContext, getTechnicianAuthCredentials } from './helpers/auth';
 
 type JobPhoto = {
   id: string;
@@ -16,8 +17,9 @@ const ONE_PIXEL_PNG = Buffer.from(
   'base64',
 );
 
-test('technician can upload a job photo from job detail', async ({ page, request }) => {
+test('technician can upload a job photo from job detail', async ({ context, page, request }) => {
   const sample = await createIsolatedTechnicianJobFixture(request);
+  await authenticateBrowserContext(request, context, getTechnicianAuthCredentials());
 
   await page.goto(`/technician/jobs/${sample.technicianId}/${sample.jobId}`);
   await page.getByTestId('technician-photo-type-select').selectOption('ISSUE');

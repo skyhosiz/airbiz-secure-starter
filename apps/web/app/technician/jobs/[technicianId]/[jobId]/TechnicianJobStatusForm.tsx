@@ -28,6 +28,7 @@ export function TechnicianJobStatusForm({ technicianId, jobId, currentStatus }: 
       const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000';
       const response = await fetch(`${apiUrl}/jobs/technician/${technicianId}/${jobId}/status`, {
         method: 'PATCH',
+        credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status }),
       });

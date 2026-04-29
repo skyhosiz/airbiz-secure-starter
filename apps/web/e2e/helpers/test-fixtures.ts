@@ -1,7 +1,7 @@
-// RTE: Creates isolated E2E records through existing public APIs so mutation specs do not race on shared seed data.
+// RTE: Creates isolated E2E records through existing guarded APIs so mutation specs do not race on shared seed data.
 // Boundary: Playwright test helper only; must not add backend endpoints, bypass validation, or mutate production UI logic.
 import { expect, type APIRequestContext } from '@playwright/test';
-import { authenticateApiRequest } from './auth';
+import { authenticateApiRequest, getTechnicianAuthCredentials } from './auth';
 
 export const JOB_STATUSES = ['SCHEDULED', 'EN_ROUTE', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED'] as const;
 
@@ -12,13 +12,8 @@ type CustomerOption = {
   branchId: string;
 };
 
-type TechnicianOption = {
-  id: string;
-};
-
 type JobFormOptions = {
   customers: CustomerOption[];
-  technicians: TechnicianOption[];
 };
 
 type CreatedCustomer = {
@@ -78,19 +73,6 @@ async function getRequiredBranchId(request: APIRequestContext, apiURL = getApiUR
   }
 
   return customer.branchId;
-}
-
-async function getRequiredTechnicianId(request: APIRequestContext, apiURL = getApiURL()) {
-  const options = await getJobFormOptions(request, apiURL);
-  const technician = options.technicians[0];
-
-  expect(technician, 'GET /jobs/form-options should include at least one active technician for technician fixtures').toBeTruthy();
-
-  if (!technician) {
-    throw new Error('missing active technician for isolated fixture');
-  }
-
-  return technician.id;
 }
 
 export async function createIsolatedCustomerFixture(request: APIRequestContext): Promise<IsolatedCustomerFixture> {
@@ -153,9 +135,12 @@ export async function createIsolatedCustomerFixture(request: APIRequestContext):
 export async function createIsolatedTechnicianJobFixture(
   request: APIRequestContext,
 ): Promise<IsolatedTechnicianJobFixture> {
+  const technicianIdentity = await authenticateApiRequest(request, getTechnicianAuthCredentials());
+  expect(technicianIdentity.role, 'technician fixture owner should be authenticated as TECHNICIAN').toBe('TECHNICIAN');
+
   const customerFixture = await createIsolatedCustomerFixture(request);
   const suffix = uniqueSuffix();
-  const technicianId = await getRequiredTechnicianId(request, customerFixture.apiURL);
+  const technicianId = technicianIdentity.id;
 
   const jobResponse = await request.post(`${customerFixture.apiURL}/jobs`, {
     data: {

@@ -32,6 +32,7 @@ export function TechnicianJobPhotoUploadForm({ technicianId, jobId }: Technician
       const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000';
       const response = await fetch(`${apiUrl}/jobs/technician/${technicianId}/${jobId}/photos`, {
         method: 'POST',
+        credentials: 'include',
         body: formData,
       });
       const result = await response.json();
