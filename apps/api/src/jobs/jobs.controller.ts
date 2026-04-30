@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Patch, Post, Res, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Get, Param, Patch, Post, Req, Res, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { IsEnum, IsISO8601, IsOptional, IsString, MinLength } from 'class-validator';
 import { JobStatus, UserRole } from '@prisma/client';
@@ -6,7 +6,7 @@ import { createReadStream } from 'fs';
 import type { Response } from 'express';
 import { Roles } from '../auth/roles.decorator';
 import { RolesGuard } from '../auth/roles.guard';
-import { SessionAuthGuard } from '../auth/session-auth.guard';
+import { AuthenticatedRequest, SessionAuthGuard } from '../auth/session-auth.guard';
 import { JobsService } from './jobs.service';
 import { TechnicianMutationAccessGuard, TechnicianReadAccessGuard } from './technician-ownership.guard';
 
@@ -23,8 +23,9 @@ type UploadedPhoto = {
 };
 
 class CreateJobDto {
+  @IsOptional()
   @IsString()
-  branchId!: string;
+  branchId?: string;
 
   @IsString()
   customerId!: string;
@@ -80,15 +81,15 @@ export class JobsController {
   @Get()
   @UseGuards(SessionAuthGuard, RolesGuard)
   @Roles(...DISPATCHER_JOB_ROLES)
-  findAll() {
-    return this.jobs.findAll();
+  findAll(@Req() request: AuthenticatedRequest) {
+    return this.jobs.findAll(request.user!.branchId);
   }
 
   @Get('form-options')
   @UseGuards(SessionAuthGuard, RolesGuard)
   @Roles(...DISPATCHER_JOB_ROLES)
-  getFormOptions() {
-    return this.jobs.getFormOptions();
+  getFormOptions(@Req() request: AuthenticatedRequest) {
+    return this.jobs.getFormOptions(request.user!.branchId);
   }
 
   @Get('technician/:technicianId')
@@ -121,16 +122,15 @@ export class JobsController {
   @Get(':id')
   @UseGuards(SessionAuthGuard, RolesGuard)
   @Roles(...DISPATCHER_JOB_ROLES)
-  findOne(@Param('id') id: string) {
-    return this.jobs.findOne(id);
+  findOne(@Req() request: AuthenticatedRequest, @Param('id') id: string) {
+    return this.jobs.findOne(id, request.user!.branchId);
   }
 
   @Post()
   @UseGuards(SessionAuthGuard, RolesGuard)
   @Roles(...DISPATCHER_JOB_ROLES)
-  create(@Body() dto: CreateJobDto) {
-    return this.jobs.create({
-      branch: { connect: { id: dto.branchId } },
+  create(@Req() request: AuthenticatedRequest, @Body() dto: CreateJobDto) {
+    return this.jobs.create(request.user!.branchId, {
       customer: { connect: { id: dto.customerId } },
       serviceLocation: { connect: { id: dto.serviceLocationId } },
       airconUnit: dto.airconUnitId ? { connect: { id: dto.airconUnitId } } : undefined,
@@ -145,8 +145,8 @@ export class JobsController {
   @Patch(':id/status')
   @UseGuards(SessionAuthGuard, RolesGuard)
   @Roles(...DISPATCHER_JOB_ROLES)
-  updateStatus(@Param('id') id: string, @Body() dto: UpdateStatusDto) {
-    return this.jobs.updateStatus(id, dto.status as JobStatus);
+  updateStatus(@Req() request: AuthenticatedRequest, @Param('id') id: string, @Body() dto: UpdateStatusDto) {
+    return this.jobs.updateStatus(id, request.user!.branchId, dto.status as JobStatus);
   }
 
   @Patch('technician/:technicianId/:jobId/notes')

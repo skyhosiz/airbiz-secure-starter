@@ -9,16 +9,17 @@ import { JOB_DETAIL_SELECT, JOB_LIST_INCLUDE } from './job-query-shapes';
 export class JobsReadService {
   constructor(private readonly prisma: PrismaService) {}
 
-  findAll() {
+  findAll(branchId: string) {
     return this.prisma.job.findMany({
+      where: { branchId },
       orderBy: { scheduledStart: 'desc' },
       include: JOB_LIST_INCLUDE,
     });
   }
 
-  async findOne(id: string) {
-    const job = await this.prisma.job.findUnique({
-      where: { id },
+  async findOne(id: string, branchId: string) {
+    const job = await this.prisma.job.findFirst({
+      where: { id, branchId },
       select: JOB_DETAIL_SELECT,
     });
 
@@ -29,17 +30,20 @@ export class JobsReadService {
     return job;
   }
 
-  async getFormOptions() {
+  async getFormOptions(branchId: string) {
     const [customers, serviceLocations, airconUnits, technicians] = await Promise.all([
       this.prisma.customer.findMany({
+        where: { branchId },
         orderBy: { createdAt: 'desc' },
         select: { id: true, branchId: true, fullName: true, phone: true },
       }),
       this.prisma.serviceLocation.findMany({
+        where: { customer: { branchId } },
         orderBy: { createdAt: 'desc' },
         select: { id: true, customerId: true, label: true, addressLine1: true },
       }),
       this.prisma.airconUnit.findMany({
+        where: { customer: { branchId } },
         orderBy: { createdAt: 'desc' },
         select: {
           id: true,
@@ -52,7 +56,7 @@ export class JobsReadService {
         },
       }),
       this.prisma.user.findMany({
-        where: { role: UserRole.TECHNICIAN, isActive: true },
+        where: { role: UserRole.TECHNICIAN, isActive: true, branchId },
         orderBy: { fullName: 'asc' },
         select: { id: true, fullName: true },
       }),

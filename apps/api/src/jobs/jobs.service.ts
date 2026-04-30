@@ -15,16 +15,16 @@ export class JobsService {
     private readonly jobPhotos: JobPhotosService,
   ) {}
 
-  findAll() {
-    return this.jobsRead.findAll();
+  findAll(branchId: string) {
+    return this.jobsRead.findAll(branchId);
   }
 
-  findOne(id: string) {
-    return this.jobsRead.findOne(id);
+  findOne(id: string, branchId: string) {
+    return this.jobsRead.findOne(id, branchId);
   }
 
-  getFormOptions() {
-    return this.jobsRead.getFormOptions();
+  getFormOptions(branchId: string) {
+    return this.jobsRead.getFormOptions(branchId);
   }
 
   findByTechnician(technicianId: string) {
@@ -35,12 +35,12 @@ export class JobsService {
     return this.technicianJobs.findTechnicianJobDetail(technicianId, jobId);
   }
 
-  create(data: Prisma.JobCreateInput) {
-    return this.jobsWrite.create(data);
+  create(branchId: string, data: Omit<Prisma.JobCreateInput, 'branch'>) {
+    return this.jobsWrite.create(branchId, data);
   }
 
-  updateStatus(id: string, status: JobStatus) {
-    return this.jobsWrite.updateStatus(id, status);
+  updateStatus(id: string, branchId: string, status: JobStatus) {
+    return this.jobsWrite.updateStatus(id, branchId, status);
   }
 
   updateTechnicianNotes(technicianId: string, jobId: string, technicianNotes?: string) {

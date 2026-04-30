@@ -2045,3 +2045,37 @@
 - Not done:
   - branch-level jobs row scoping remains separate
   - no schema, auth endpoint, role matrix, or broad route guard change was added
+
+### 2026-04-30 10:28
+- Work completed:
+  - implemented branch-level row scoping for dispatcher jobs API reads, form options, creates, and status updates
+- Files changed:
+  - `apps/api/src/jobs/jobs.controller.ts`
+  - `apps/api/src/jobs/jobs.service.ts`
+  - `apps/api/src/jobs/jobs-read.service.ts`
+  - `apps/api/src/jobs/jobs-write.service.ts`
+  - `apps/web/e2e/jobs-api-auth.spec.ts`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- Result:
+  - dispatcher `GET /jobs` now filters jobs by the authenticated session `branchId`
+  - dispatcher `GET /jobs/:id` now uses `id + branchId` and keeps cross-branch IDs indistinguishable from missing IDs
+  - dispatcher `GET /jobs/form-options` now filters customers, service locations, aircon units, and active technicians to the session branch
+  - dispatcher `POST /jobs` now creates the job under the session branch and ignores a client-supplied legacy `branchId`
+  - dispatcher job creation now validates customer, service location, aircon unit, and technician branch ownership before writing
+  - dispatcher `PATCH /jobs/:id/status` now requires the job to belong to the session branch before updating
+  - technician workflow routes and schema were not changed
+  - no mojibake Thai text was changed
+  - no `test-results/` file was staged or left dirty
+- Evidence:
+  - `git status --short` was clean after restoring `apps/web/test-results/.last-run.json`
+  - `pnpm --filter api build` exited with code 0
+  - `pnpm --filter web exec tsc --noEmit` exited with code 0
+  - `git diff --check` exited with code 0
+  - generated `apps/api/tsconfig.tsbuildinfo` and `apps/web/tsconfig.tsbuildinfo` were removed after verification because they are generated files and must not be committed
+- Not done:
+  - runtime API smoke was not run in this session
+  - Playwright/E2E was not run because local runtime was not started by the user in this session
+  - real second-branch cross-branch 404 E2E coverage was not added because existing E2E helpers create records only through guarded APIs under the authenticated session branch
+- Next step:
+  - run focused API smoke/E2E against a user-started local runtime, then add a safe second-branch fixture if real cross-branch runtime proof is required

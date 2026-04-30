@@ -1,14 +1,14 @@
 // RTE: Handles dispatcher job mutations and relation consistency checks for job writes.
 // Boundary: create/status write logic only; must not serve read pages, technician workflows, or photo files.
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
-import { JobStatus, Prisma } from '@prisma/client';
+import { JobStatus, Prisma, UserRole } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 
 @Injectable()
 export class JobsWriteService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async create(data: Prisma.JobCreateInput) {
+  async create(branchId: string, data: Omit<Prisma.JobCreateInput, 'branch'>) {
     const customerId = data.customer.connect?.id;
     const serviceLocationId = data.serviceLocation.connect?.id;
     const airconUnitId = data.airconUnit?.connect?.id;
@@ -18,8 +18,20 @@ export class JobsWriteService {
       throw new BadRequestException('customerId and serviceLocationId are required');
     }
 
-    const serviceLocation = await this.prisma.serviceLocation.findUnique({
-      where: { id: serviceLocationId },
+    const customer = await this.prisma.customer.findFirst({
+      where: { id: customerId, branchId },
+      select: { id: true },
+    });
+
+    if (!customer) {
+      throw new BadRequestException('customerId does not exist');
+    }
+
+    const serviceLocation = await this.prisma.serviceLocation.findFirst({
+      where: {
+        id: serviceLocationId,
+        customer: { branchId },
+      },
       select: { customerId: true },
     });
 
@@ -32,8 +44,11 @@ export class JobsWriteService {
     }
 
     if (airconUnitId) {
-      const airconUnit = await this.prisma.airconUnit.findUnique({
-        where: { id: airconUnitId },
+      const airconUnit = await this.prisma.airconUnit.findFirst({
+        where: {
+          id: airconUnitId,
+          customer: { branchId },
+        },
         select: { customerId: true, serviceLocationId: true },
       });
 
@@ -51,22 +66,32 @@ export class JobsWriteService {
     }
 
     if (technicianId) {
-      const technician = await this.prisma.user.findUnique({
-        where: { id: technicianId },
+      const technician = await this.prisma.user.findFirst({
+        where: {
+          id: technicianId,
+          branchId,
+          role: UserRole.TECHNICIAN,
+          isActive: true,
+        },
         select: { id: true },
       });
 
       if (!technician) {
-        throw new BadRequestException('technicianId does not exist');
+        throw new BadRequestException('technicianId does not exist or does not belong to branch');
       }
     }
 
-    return this.prisma.job.create({ data });
+    return this.prisma.job.create({
+      data: {
+        ...data,
+        branch: { connect: { id: branchId } },
+      },
+    });
   }
 
-  async updateStatus(id: string, status: JobStatus) {
-    const job = await this.prisma.job.findUnique({
-      where: { id },
+  async updateStatus(id: string, branchId: string, status: JobStatus) {
+    const job = await this.prisma.job.findFirst({
+      where: { id, branchId },
       select: { id: true },
     });
 

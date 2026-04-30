@@ -3,8 +3,8 @@
 Updated: 2026-04-30
 
 ## Current Checkpoint
-- Latest verified checkpoint: [COMPLETED] Customer API records are scoped to the authenticated session branch for reads and customer-owned mutations.
-- Previous verified checkpoint: [COMPLETED] Local/E2E API rate limiting is configurable, and E2E login failures now report HTTP status/body diagnostics.
+- Latest verified checkpoint: [COMPLETED] Dispatcher jobs API records are scoped to the authenticated session branch at compile/typecheck level.
+- Previous verified checkpoint: [COMPLETED] Customer API records are scoped to the authenticated session branch for reads and customer-owned mutations.
 
 ## Completed Work
 - Added NestJS `SessionAuthGuard`, `Roles` decorator, and `RolesGuard`.
@@ -69,26 +69,36 @@ Updated: 2026-04-30
 - Customer create now uses the authenticated session branch instead of trusting a client-supplied `branchId`.
 - Customer service-location and aircon-unit mutations now verify the customer belongs to the authenticated session branch.
 - Customer branch-scoping E2E coverage verifies same-branch list/detail behavior and session-branch customer creation.
+- Dispatcher jobs list/detail reads now filter by the authenticated session `branchId`.
+- Dispatcher jobs form options now return only same-branch customers, service locations, aircon units, and active technicians.
+- Dispatcher job creation now uses the authenticated session branch instead of trusting a client-supplied `branchId`.
+- Dispatcher job creation validates customer, service location, aircon unit, and technician branch ownership before creating a job.
+- Dispatcher job status updates now require the job to belong to the authenticated session branch and return not found for out-of-scope IDs.
+- Existing web create-job payload compatibility is preserved by keeping `branchId` as an optional legacy/ignored DTO field.
+- Added focused jobs API E2E coverage for session-branch list assertions, branch-scoped form options, session-branch create behavior, and branch-scoped status updates.
 
 ## In Progress
 - No active product implementation is currently in progress.
 
 ## Not Done
-- Branch-level jobs row scoping is not implemented in this slice.
+- Runtime API smoke for the dispatcher jobs branch-scoping slice has not been run in this session.
+- Playwright/E2E for the dispatcher jobs branch-scoping slice has not been run in this session because no user-started local runtime was available.
+- Cross-branch 404 behavior for a real second-branch job was not E2E-verified because the current E2E helpers create records only through guarded APIs under the authenticated session branch.
 - Logout UI is not implemented in this slice.
 - Production user bootstrap, password reset, MFA, refresh tokens, and audit middleware are not implemented.
 
 ## Remaining Risks
 - Product routes outside `/dashboard`, `/jobs`, `/jobs/[id]`, customer UI routes, and technician workflow routes may still be public because broader route guards are intentionally out of scope for this slice.
 - API outage or `/auth/me` failure is treated as unauthenticated for guarded web routes in these first guarded slices.
-- Cross-branch jobs IDOR remains possible until branch-level row scoping is designed and implemented.
+- Dispatcher jobs branch scoping is implemented in code, but runtime API smoke and focused E2E still need user-started local API/Web runtimes before runtime PASS can be claimed.
+- Cross-branch jobs IDOR should be covered by the new `id + branchId` read/update queries, but a real second-branch runtime fixture has not been verified in E2E.
 - Dev/test seed users are local/dev DB records and must not be treated as production accounts.
 - Stateless signed cookie logout clears the browser cookie but does not provide server-side session revocation.
 - Isolated E2E fixtures intentionally accumulate records in the dev database for now.
 - Local full-suite E2E depends on using a high enough local rate-limit override or a fresh API runtime.
 
 ## Safest Next Step
-- Design and implement branch-level jobs row scoping as a separate scope.
+- Run focused dispatcher jobs branch-scoping API smoke/E2E against a user-started local runtime, then add a safe second-branch test fixture only if runtime coverage needs to prove real cross-branch 404 behavior.
 
 ## Latest Verification
 - `pnpm --filter api build` exited with code 0.
@@ -131,3 +141,7 @@ Updated: 2026-04-30
 - `pnpm --filter web exec tsc --noEmit` exited with code 0 after the customer branch-scoping E2E updates.
 - `git diff --check` exited with code 0 after the customer branch-scoping change.
 - Full E2E completed with `41 passed (16.4s)` after customer branch-scoping and rate-limit changes.
+- `pnpm --filter api build` exited with code 0 after the dispatcher jobs branch-scoping change.
+- `pnpm --filter web exec tsc --noEmit` exited with code 0 after the dispatcher jobs branch-scoping E2E updates.
+- `git diff --check` exited with code 0 after the dispatcher jobs branch-scoping change.
+- `git status --short` after implementation showed modified dispatcher jobs API files, the focused jobs API E2E spec, and no `test-results/` file.
