@@ -3,7 +3,7 @@
 Updated: 2026-04-30
 
 ## Current Checkpoint
-- Latest verified checkpoint: [COMPLETED] Dispatcher jobs API Branch B scoping regression is encoded in focused Playwright coverage.
+- Latest verified checkpoint: [COMPLETED] Focused dispatcher jobs API Branch B scoping regression E2E passed.
 - Previous verified checkpoint: [COMPLETED] Dev/test seed identity credentials are env-driven and fail closed without hardcoded passwords.
 
 ## Completed Work
@@ -87,15 +87,15 @@ Updated: 2026-04-30
 - No active product implementation is currently in progress.
 
 ## Not Done
-- Focused Branch B Playwright runtime execution was not run in this session because required auth and Branch B fixture env vars were missing from the shell.
+- Full `jobs-api-auth.spec.ts` was not rerun as a whole after the focused Branch B regression pass.
 - Logout UI is not implemented in this slice.
 - Production user bootstrap, password reset, MFA, refresh tokens, and audit middleware are not implemented.
 
 ## Remaining Risks
 - Product routes outside `/dashboard`, `/jobs`, `/jobs/[id]`, customer UI routes, and technician workflow routes may still be public because broader route guards are intentionally out of scope for this slice.
 - API outage or `/auth/me` failure is treated as unauthenticated for guarded web routes in these first guarded slices.
-- Dispatcher jobs branch scoping passed runtime smoke with real local Branch A and Branch B fixture IDs, and the focused E2E spec now automates that boundary when the fixture env vars are provided.
-- The new Branch B regression depends on stable local Branch B fixture records and explicit non-secret fixture ID env vars.
+- Dispatcher jobs branch scoping passed runtime smoke with real local Branch A and Branch B fixture IDs, and the focused Branch B regression E2E passed against local runtime evidence.
+- The Branch B regression depends on stable local Branch B fixture records and explicit non-secret fixture ID env vars.
 - Dev/test seed users are local/dev DB records and must not be treated as production accounts.
 - Branch B smoke fixture data remains local DB state only.
 - Stateless signed cookie logout clears the browser cookie but does not provide server-side session revocation.
@@ -103,7 +103,7 @@ Updated: 2026-04-30
 - Local full-suite E2E depends on using a high enough local rate-limit override or a fresh API runtime.
 
 ## Safest Next Step
-- Run the focused Branch B jobs API E2E against a user-started local runtime with explicit Playwright auth and Branch B fixture env vars.
+- Keep the Branch B fixture env setup documented for local regression runs; run broader jobs API E2E only when a full-file regression check is required.
 
 ## Latest Verification
 - `pnpm --filter api build` exited with code 0.
@@ -177,4 +177,8 @@ Updated: 2026-04-30
 - `pnpm.cmd --filter web exec tsc --noEmit` exited with code 0 after adding the Branch B jobs API E2E regression.
 - `git diff --check` exited with code 0 after adding the Branch B jobs API E2E regression.
 - `git diff --cached --check` exited with code 0 after adding the Branch B jobs API E2E regression.
-- Focused Branch B E2E was not run because the shell was missing `PLAYWRIGHT_AUTH_EMAIL`, `PLAYWRIGHT_AUTH_PASSWORD`, `AUTH_SEED_DISPATCHER_EMAIL`, `AUTH_SEED_DISPATCHER_TEMP_PASSWORD`, `PLAYWRIGHT_BRANCH_B_ID`, `PLAYWRIGHT_BRANCH_B_JOB_ID`, `PLAYWRIGHT_BRANCH_B_CUSTOMER_ID`, `PLAYWRIGHT_BRANCH_B_LOCATION_ID`, `PLAYWRIGHT_BRANCH_B_UNIT_ID`, and `PLAYWRIGHT_BRANCH_B_TECHNICIAN_ID`.
+- Commit `f4b9cc8 Automate jobs branch scope regression` added the focused Branch B jobs API E2E regression.
+- User-side focused Branch B regression E2E passed with command `pnpm.cmd --filter web exec playwright test e2e/jobs-api-auth.spec.ts --grep "enforces Branch A dispatcher scope against explicit Branch B fixture records" --workers=1`.
+- The focused Branch B regression result was `1 test passed`.
+- The focused Branch B regression used an `OWNER` actor in `dev-test-branch`; no secrets were recorded.
+- Full `jobs-api-auth.spec.ts` was not rerun as a whole in that successful pass.

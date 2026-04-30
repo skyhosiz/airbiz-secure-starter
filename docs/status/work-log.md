@@ -2178,3 +2178,26 @@
   - no Branch B data was created, mutated, or cleaned up
 - Next step:
   - run `pnpm.cmd --filter web test:e2e -- e2e/jobs-api-auth.spec.ts --workers=1` after setting explicit Playwright auth and Branch B fixture env vars in the local shell
+
+### 2026-04-30 12:10
+- Work completed:
+  - recorded the user-side focused Branch B regression E2E pass for commit `f4b9cc8 Automate jobs branch scope regression`
+- Files changed:
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- Result:
+  - focused Branch B dispatcher jobs scoping regression E2E passed
+  - precise result was `1 test passed`
+  - auth actor was `OWNER` in `dev-test-branch`
+  - no password, env value, hash, cookie, token, session value, or `DATABASE_URL` was recorded
+  - no GitHub, remote, PR, production code, E2E code, seed script, or DB action was performed
+- Evidence:
+  - related commit: `f4b9cc8 Automate jobs branch scope regression`
+  - command: `pnpm.cmd --filter web exec playwright test e2e/jobs-api-auth.spec.ts --grep "enforces Branch A dispatcher scope against explicit Branch B fixture records" --workers=1`
+  - Playwright output reported `Running 1 test using 1 worker`
+  - Playwright output reported `1 passed`
+- Not done:
+  - full `jobs-api-auth.spec.ts` was not rerun as a whole in the successful pass
+  - full E2E suite was not rerun in the successful pass
+- Next step:
+  - keep the local Branch B fixture env setup available for future focused regression runs
