@@ -3,8 +3,8 @@
 Updated: 2026-04-30
 
 ## Current Checkpoint
-- Latest verified checkpoint: [COMPLETED] Dev/test seed identity credentials are env-driven and fail closed without hardcoded passwords.
-- Previous verified checkpoint: [COMPLETED] Dispatcher jobs API records are scoped to the authenticated session branch with runtime cross-branch smoke PASS.
+- Latest verified checkpoint: [COMPLETED] Dispatcher jobs API Branch B scoping regression is encoded in focused Playwright coverage.
+- Previous verified checkpoint: [COMPLETED] Dev/test seed identity credentials are env-driven and fail closed without hardcoded passwords.
 
 ## Completed Work
 - Added NestJS `SessionAuthGuard`, `Roles` decorator, and `RolesGuard`.
@@ -80,19 +80,22 @@ Updated: 2026-04-30
 - Dispatcher job status updates now require the job to belong to the authenticated session branch and return not found for out-of-scope IDs.
 - Existing web create-job payload compatibility is preserved by keeping `branchId` as an optional legacy/ignored DTO field.
 - Added focused jobs API E2E coverage for session-branch list assertions, branch-scoped form options, session-branch create behavior, and branch-scoped status updates.
+- Added focused jobs API E2E regression coverage for explicit Branch B fixture IDs supplied through non-secret Playwright env vars.
+- Branch B regression coverage asserts list exclusion, detail `404`, status-update `404`, form-options exclusion, legacy client `branchId` ignore behavior, and Branch B relation rejection.
 
 ## In Progress
 - No active product implementation is currently in progress.
 
 ## Not Done
-- Automated Playwright/E2E coverage for the real Branch B fixture IDs is not implemented yet.
+- Focused Branch B Playwright runtime execution was not run in this session because required auth and Branch B fixture env vars were missing from the shell.
 - Logout UI is not implemented in this slice.
 - Production user bootstrap, password reset, MFA, refresh tokens, and audit middleware are not implemented.
 
 ## Remaining Risks
 - Product routes outside `/dashboard`, `/jobs`, `/jobs/[id]`, customer UI routes, and technician workflow routes may still be public because broader route guards are intentionally out of scope for this slice.
 - API outage or `/auth/me` failure is treated as unauthenticated for guarded web routes in these first guarded slices.
-- Dispatcher jobs branch scoping passed runtime smoke with real local Branch A and Branch B fixture IDs, but the focused E2E spec does not yet automate that exact Branch B regression.
+- Dispatcher jobs branch scoping passed runtime smoke with real local Branch A and Branch B fixture IDs, and the focused E2E spec now automates that boundary when the fixture env vars are provided.
+- The new Branch B regression depends on stable local Branch B fixture records and explicit non-secret fixture ID env vars.
 - Dev/test seed users are local/dev DB records and must not be treated as production accounts.
 - Branch B smoke fixture data remains local DB state only.
 - Stateless signed cookie logout clears the browser cookie but does not provide server-side session revocation.
@@ -100,7 +103,7 @@ Updated: 2026-04-30
 - Local full-suite E2E depends on using a high enough local rate-limit override or a fresh API runtime.
 
 ## Safest Next Step
-- Add focused automated regression coverage for real two-branch jobs scoping without relying on ad hoc local DB fixture state.
+- Run the focused Branch B jobs API E2E against a user-started local runtime with explicit Playwright auth and Branch B fixture env vars.
 
 ## Latest Verification
 - `pnpm --filter api build` exited with code 0.
@@ -170,3 +173,8 @@ Updated: 2026-04-30
 - Production refusal seed verification exited with code 1 for `NODE_ENV=production`.
 - Local seed verification exited with code 0 and created/updated owner, admin, dispatcher, and technician seed users from env-only credentials.
 - Owner login smoke returned `200` and `/auth/me` returned `role=OWNER`, `branchId=dev-test-branch`.
+- `pnpm.cmd --filter api build` exited with code 0 after adding the Branch B jobs API E2E regression.
+- `pnpm.cmd --filter web exec tsc --noEmit` exited with code 0 after adding the Branch B jobs API E2E regression.
+- `git diff --check` exited with code 0 after adding the Branch B jobs API E2E regression.
+- `git diff --cached --check` exited with code 0 after adding the Branch B jobs API E2E regression.
+- Focused Branch B E2E was not run because the shell was missing `PLAYWRIGHT_AUTH_EMAIL`, `PLAYWRIGHT_AUTH_PASSWORD`, `AUTH_SEED_DISPATCHER_EMAIL`, `AUTH_SEED_DISPATCHER_TEMP_PASSWORD`, `PLAYWRIGHT_BRANCH_B_ID`, `PLAYWRIGHT_BRANCH_B_JOB_ID`, `PLAYWRIGHT_BRANCH_B_CUSTOMER_ID`, `PLAYWRIGHT_BRANCH_B_LOCATION_ID`, `PLAYWRIGHT_BRANCH_B_UNIT_ID`, and `PLAYWRIGHT_BRANCH_B_TECHNICIAN_ID`.

@@ -2146,3 +2146,35 @@
   - no GitHub, remote, or PR action was performed
 - Next step:
   - document or automate explicit local auth seed env setup for developers and CI before running E2E
+
+### 2026-04-30 11:45
+- Work completed:
+  - automated the dispatcher jobs Branch B scoping regression in focused Playwright coverage
+- Files changed:
+  - `apps/web/e2e/jobs-api-auth.spec.ts`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- Result:
+  - added explicit non-secret Branch B fixture env reader for the jobs API E2E spec
+  - missing Branch B fixture env vars fail loudly with missing variable names only
+  - no `.env` file was read
+  - no hardcoded credential fallback or Branch B fixture ID default was added
+  - no backend code, DB code, seed script, GitHub, remote, or PR action was performed
+  - the regression asserts Branch B job exclusion from `GET /jobs`
+  - the regression asserts Branch B job detail and status update return `404`
+  - the regression asserts Branch B customer, service location, aircon unit, and technician are excluded from `GET /jobs/form-options`
+  - the regression asserts legacy client `branchId` is ignored when valid Branch A relations are used
+  - the regression asserts Branch B relations are rejected with `400`
+- Evidence:
+  - `pnpm.cmd --filter api build` exited with code 0
+  - `pnpm.cmd --filter web exec tsc --noEmit` exited with code 0
+  - `git diff --check` exited with code 0
+  - `git diff --cached --check` exited with code 0
+  - API health preflight returned `200`
+  - web preflight returned `200`
+  - focused Branch B E2E was not run because the shell was missing required Playwright auth and Branch B fixture env vars
+- Not done:
+  - focused Playwright runtime proof for the new Branch B regression was not produced in this session
+  - no Branch B data was created, mutated, or cleaned up
+- Next step:
+  - run `pnpm.cmd --filter web test:e2e -- e2e/jobs-api-auth.spec.ts --workers=1` after setting explicit Playwright auth and Branch B fixture env vars in the local shell
