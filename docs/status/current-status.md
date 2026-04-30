@@ -3,7 +3,7 @@
 Updated: 2026-04-30
 
 ## Current Checkpoint
-- Latest verified checkpoint: [COMPLETED] Dispatcher jobs API records are scoped to the authenticated session branch at compile/typecheck level.
+- Latest verified checkpoint: [COMPLETED] Dispatcher jobs API records are scoped to the authenticated session branch with runtime cross-branch smoke PASS.
 - Previous verified checkpoint: [COMPLETED] Customer API records are scoped to the authenticated session branch for reads and customer-owned mutations.
 
 ## Completed Work
@@ -81,24 +81,22 @@ Updated: 2026-04-30
 - No active product implementation is currently in progress.
 
 ## Not Done
-- Runtime API smoke for the dispatcher jobs branch-scoping slice has not been run in this session.
-- Playwright/E2E for the dispatcher jobs branch-scoping slice has not been run in this session because no user-started local runtime was available.
-- Cross-branch 404 behavior for a real second-branch job was not E2E-verified because the current E2E helpers create records only through guarded APIs under the authenticated session branch.
+- Automated Playwright/E2E coverage for the real Branch B fixture IDs is not implemented yet.
 - Logout UI is not implemented in this slice.
 - Production user bootstrap, password reset, MFA, refresh tokens, and audit middleware are not implemented.
 
 ## Remaining Risks
 - Product routes outside `/dashboard`, `/jobs`, `/jobs/[id]`, customer UI routes, and technician workflow routes may still be public because broader route guards are intentionally out of scope for this slice.
 - API outage or `/auth/me` failure is treated as unauthenticated for guarded web routes in these first guarded slices.
-- Dispatcher jobs branch scoping is implemented in code, but runtime API smoke and focused E2E still need user-started local API/Web runtimes before runtime PASS can be claimed.
-- Cross-branch jobs IDOR should be covered by the new `id + branchId` read/update queries, but a real second-branch runtime fixture has not been verified in E2E.
+- Dispatcher jobs branch scoping passed runtime smoke with real local Branch A and Branch B fixture IDs, but the focused E2E spec does not yet automate that exact Branch B regression.
 - Dev/test seed users are local/dev DB records and must not be treated as production accounts.
+- Branch B smoke fixture data remains local DB state only.
 - Stateless signed cookie logout clears the browser cookie but does not provide server-side session revocation.
 - Isolated E2E fixtures intentionally accumulate records in the dev database for now.
 - Local full-suite E2E depends on using a high enough local rate-limit override or a fresh API runtime.
 
 ## Safest Next Step
-- Run focused dispatcher jobs branch-scoping API smoke/E2E against a user-started local runtime, then add a safe second-branch test fixture only if runtime coverage needs to prove real cross-branch 404 behavior.
+- Add focused automated regression coverage for real two-branch jobs scoping without relying on ad hoc local DB fixture state.
 
 ## Latest Verification
 - `pnpm --filter api build` exited with code 0.
@@ -145,3 +143,16 @@ Updated: 2026-04-30
 - `pnpm --filter web exec tsc --noEmit` exited with code 0 after the dispatcher jobs branch-scoping E2E updates.
 - `git diff --check` exited with code 0 after the dispatcher jobs branch-scoping change.
 - `git status --short` after implementation showed modified dispatcher jobs API files, the focused jobs API E2E spec, and no `test-results/` file.
+- Runtime branch-scope smoke for commit `e3d324c Guard dispatcher jobs by branch scope` passed using real local Branch A and Branch B fixture IDs.
+- Smoke verified dispatcher login after temporary local password reset, `GET /auth/me` returned `branchId=dev-test-branch` and allowed role, and the original password hash was restored after smoke.
+- Smoke verified `GET /jobs` excluded `smoke-job-b`.
+- Smoke verified `GET /jobs/smoke-job-b` returned `404`.
+- Smoke verified `PATCH /jobs/smoke-job-b/status` returned `404`.
+- Smoke verified `GET /jobs/form-options` excluded Branch B customer, service location, aircon unit, and technician records.
+- Smoke verified `POST /jobs` with legacy `branchId=smoke-branch-b` and valid Branch A relations created a Branch A job.
+- Smoke verified `POST /jobs` with Branch B relations was rejected with `400`.
+- `pnpm --filter api build` exited with code 0 after the runtime smoke.
+- `pnpm --filter web exec tsc --noEmit` exited with code 0 after the runtime smoke.
+- `git diff --check` exited with code 0 after the runtime smoke.
+- `git diff --cached --check` exited with code 0 after the runtime smoke.
+- Final `git status --short` after runtime smoke and generated-file cleanup had no output.

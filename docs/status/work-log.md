@@ -2079,3 +2079,37 @@
   - real second-branch cross-branch 404 E2E coverage was not added because existing E2E helpers create records only through guarded APIs under the authenticated session branch
 - Next step:
   - run focused API smoke/E2E against a user-started local runtime, then add a safe second-branch fixture if real cross-branch runtime proof is required
+
+### 2026-04-30 11:10
+- Work completed:
+  - recorded runtime smoke verification for commit `e3d324c Guard dispatcher jobs by branch scope`
+- Files changed:
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- Result:
+  - dispatcher jobs branch scoping runtime smoke passed with real local Branch A and Branch B fixture IDs
+  - Branch B fixture data remains local DB state only
+  - temporary local password reset was used for `dispatcher.dev@example.com` to run smoke
+  - original password hash was restored after smoke
+  - no plaintext password, password hash, cookie, token, or session value was printed
+  - no GitHub, remote, or PR action was performed
+- Evidence:
+  - commit under verification: `e3d324c Guard dispatcher jobs by branch scope`
+  - `POST /auth/login` passed after temporary local password reset
+  - `GET /auth/me` returned `branchId=dev-test-branch` and an allowed dispatcher jobs role
+  - `GET /jobs` excluded `smoke-job-b`
+  - `GET /jobs/smoke-job-b` returned `404`
+  - `PATCH /jobs/smoke-job-b/status` returned `404`
+  - `GET /jobs/form-options` excluded Branch B customer, service location, aircon unit, and technician records
+  - `POST /jobs` with legacy `branchId=smoke-branch-b` plus valid Branch A customer/location/unit/technician created a Branch A job
+  - `POST /jobs` with Branch B customer/location/unit/technician was rejected with `400`
+  - `pnpm --filter api build` exited with code 0
+  - `pnpm --filter web exec tsc --noEmit` exited with code 0
+  - `git diff --check` exited with code 0
+  - `git diff --cached --check` exited with code 0
+  - final `git status --short` had no output after generated-file cleanup
+- Not done:
+  - `apps/web/e2e/jobs-api-auth.spec.ts` does not yet automate the real Branch B fixture regression
+  - no production code, test code, seed script, fixture script, or `test-results/` file was changed in this docs-only follow-up
+- Next step:
+  - add a dedicated automated two-branch regression helper/spec in a separate reviewed slice if long-term Branch B coverage is required
