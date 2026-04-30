@@ -7,7 +7,7 @@ type SeedUserInput = {
   email: string;
   fullName: string;
   password: string;
-  role: 'DISPATCHER' | 'TECHNICIAN';
+  role: 'OWNER' | 'ADMIN' | 'DISPATCHER' | 'TECHNICIAN';
 };
 
 const DEV_TEST_BRANCH_NAME = 'AirBiz Dev/Test Branch';
@@ -20,6 +20,25 @@ function requireEnv(name: string) {
   }
 
   return value;
+}
+
+function readOptionalSeedPair(emailName: string, passwordName: string) {
+  const email = process.env[emailName]?.trim();
+  const password = process.env[passwordName]?.trim();
+
+  if (email && !password) {
+    throw new Error(`${passwordName} is required when ${emailName} is set`);
+  }
+
+  if (password && !email) {
+    throw new Error(`${emailName} is required when ${passwordName} is set`);
+  }
+
+  if (!email || !password) {
+    return null;
+  }
+
+  return { email, password };
 }
 
 function assertNotProduction() {
@@ -57,6 +76,7 @@ async function upsertSeedUser(prisma: PrismaClient, branchId: string, input: See
       email: true,
       role: true,
       branchId: true,
+      isActive: true,
     },
   });
 
@@ -66,6 +86,16 @@ async function upsertSeedUser(prisma: PrismaClient, branchId: string, input: See
 async function main() {
   assertNotProduction();
   requireEnv('DATABASE_URL');
+  const ownerSeed = readOptionalSeedPair('OWNER_EMAIL', 'OWNER_TEMP_PASSWORD');
+  const adminSeed = readOptionalSeedPair('ADMIN_EMAIL', 'ADMIN_TEMP_PASSWORD');
+  const dispatcherSeed = {
+    email: requireEnv('AUTH_SEED_DISPATCHER_EMAIL'),
+    password: requireEnv('AUTH_SEED_DISPATCHER_TEMP_PASSWORD'),
+  };
+  const technicianSeed = {
+    email: requireEnv('AUTH_SEED_TECHNICIAN_EMAIL'),
+    password: requireEnv('AUTH_SEED_TECHNICIAN_TEMP_PASSWORD'),
+  };
 
   const prisma = new PrismaClient();
 
@@ -77,17 +107,37 @@ async function main() {
       select: { id: true },
     });
 
+    const optionalSeedUsers = [
+      ownerSeed
+        ? upsertSeedUser(prisma, branch.id, {
+            email: ownerSeed.email,
+            fullName: 'Dev Test Owner',
+            password: ownerSeed.password,
+            role: UserRole.OWNER,
+          })
+        : null,
+      adminSeed
+        ? upsertSeedUser(prisma, branch.id, {
+            email: adminSeed.email,
+            fullName: 'Dev Test Admin',
+            password: adminSeed.password,
+            role: UserRole.ADMIN,
+          })
+        : null,
+    ].filter((seedUser): seedUser is Promise<Awaited<ReturnType<typeof upsertSeedUser>>> => Boolean(seedUser));
+
     const users = await Promise.all([
+      ...optionalSeedUsers,
       upsertSeedUser(prisma, branch.id, {
-        email: requireEnv('AUTH_SEED_DISPATCHER_EMAIL'),
+        email: dispatcherSeed.email,
         fullName: 'Dev Test Dispatcher',
-        password: requireEnv('AUTH_SEED_DISPATCHER_TEMP_PASSWORD'),
+        password: dispatcherSeed.password,
         role: UserRole.DISPATCHER,
       }),
       upsertSeedUser(prisma, branch.id, {
-        email: requireEnv('AUTH_SEED_TECHNICIAN_EMAIL'),
+        email: technicianSeed.email,
         fullName: 'Dev Test Technician',
-        password: requireEnv('AUTH_SEED_TECHNICIAN_TEMP_PASSWORD'),
+        password: technicianSeed.password,
         role: UserRole.TECHNICIAN,
       }),
     ]);

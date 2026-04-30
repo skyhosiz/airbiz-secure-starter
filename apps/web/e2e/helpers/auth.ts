@@ -33,21 +33,27 @@ export type AuthIdentity = {
   branchId: string;
 };
 
+function requireAuthEnv(primaryName: string, fallbackName: string) {
+  const value = process.env[primaryName]?.trim() || process.env[fallbackName]?.trim();
+
+  if (!value) {
+    throw new Error(`${primaryName} or ${fallbackName} is required for E2E auth`);
+  }
+
+  return value;
+}
+
 function getAuthCredentials(): AuthCredentials {
   return {
-    email: process.env.PLAYWRIGHT_AUTH_EMAIL ?? process.env.AUTH_SEED_DISPATCHER_EMAIL ?? 'dispatcher@example.com',
-    password:
-      process.env.PLAYWRIGHT_AUTH_PASSWORD ?? process.env.AUTH_SEED_DISPATCHER_TEMP_PASSWORD ?? 'DevDispatcherPass123!',
+    email: requireAuthEnv('PLAYWRIGHT_AUTH_EMAIL', 'AUTH_SEED_DISPATCHER_EMAIL'),
+    password: requireAuthEnv('PLAYWRIGHT_AUTH_PASSWORD', 'AUTH_SEED_DISPATCHER_TEMP_PASSWORD'),
   };
 }
 
 export function getTechnicianAuthCredentials(): AuthCredentials {
   return {
-    email: process.env.PLAYWRIGHT_TECHNICIAN_AUTH_EMAIL ?? process.env.AUTH_SEED_TECHNICIAN_EMAIL ?? 'technician@example.com',
-    password:
-      process.env.PLAYWRIGHT_TECHNICIAN_AUTH_PASSWORD ??
-      process.env.AUTH_SEED_TECHNICIAN_TEMP_PASSWORD ??
-      'DevTechnicianPass123!',
+    email: requireAuthEnv('PLAYWRIGHT_TECHNICIAN_AUTH_EMAIL', 'AUTH_SEED_TECHNICIAN_EMAIL'),
+    password: requireAuthEnv('PLAYWRIGHT_TECHNICIAN_AUTH_PASSWORD', 'AUTH_SEED_TECHNICIAN_TEMP_PASSWORD'),
   };
 }
 

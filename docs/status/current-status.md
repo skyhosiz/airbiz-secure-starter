@@ -3,8 +3,8 @@
 Updated: 2026-04-30
 
 ## Current Checkpoint
-- Latest verified checkpoint: [COMPLETED] Dispatcher jobs API records are scoped to the authenticated session branch with runtime cross-branch smoke PASS.
-- Previous verified checkpoint: [COMPLETED] Customer API records are scoped to the authenticated session branch for reads and customer-owned mutations.
+- Latest verified checkpoint: [COMPLETED] Dev/test seed identity credentials are env-driven and fail closed without hardcoded passwords.
+- Previous verified checkpoint: [COMPLETED] Dispatcher jobs API records are scoped to the authenticated session branch with runtime cross-branch smoke PASS.
 
 ## Completed Work
 - Added NestJS `SessionAuthGuard`, `Roles` decorator, and `RolesGuard`.
@@ -41,6 +41,10 @@ Updated: 2026-04-30
 - Added `apps/api/scripts/seed-dev-users.ts` to seed local dev/test dispatcher and technician auth users.
 - Added `seed:auth-dev` API script and dev/test auth seed env placeholders.
 - Seed helper refuses `NODE_ENV=production`, requires `DATABASE_URL`, requires temp passwords from env, and prints only safe identity fields.
+- Seed helper now supports optional env-driven owner/admin seed users without hardcoded passwords.
+- Seed helper now fails closed when owner/admin email and temp password env pairs are incomplete.
+- E2E auth helpers now require explicit `PLAYWRIGHT_*` or `AUTH_SEED_*` credentials and no longer use hardcoded fallback passwords.
+- `.env.example` auth secrets and temp passwords now use obvious placeholder values instead of real-looking passwords.
 - Positive auth smoke passed for seeded dispatcher and technician users.
 - Full E2E suite passed (18/18) after the web login change.
 - Guarded dispatcher jobs API endpoints with NestJS `SessionAuthGuard`, `RolesGuard`, and `@Roles(OWNER, ADMIN, DISPATCHER)`.
@@ -156,3 +160,13 @@ Updated: 2026-04-30
 - `git diff --check` exited with code 0 after the runtime smoke.
 - `git diff --cached --check` exited with code 0 after the runtime smoke.
 - Final `git status --short` after runtime smoke and generated-file cleanup had no output.
+- Dev/test auth seed now supports optional `OWNER` and `ADMIN` users from env only.
+- Owner/admin seed pairs fail closed when only email or only temp password is provided.
+- Dispatcher/technician seed env names are preserved and still required.
+- Seed output remains limited to safe identity fields and does not select password hashes.
+- E2E auth helper now requires `PLAYWRIGHT_*` or `AUTH_SEED_*` auth env vars and no longer falls back to hardcoded credentials.
+- `.env.example` now uses obvious placeholders for auth secrets and temp passwords instead of real-looking password strings.
+- Missing owner password seed verification exited with code 1 and a non-secret error.
+- Production refusal seed verification exited with code 1 for `NODE_ENV=production`.
+- Local seed verification exited with code 0 and created/updated owner, admin, dispatcher, and technician seed users from env-only credentials.
+- Owner login smoke returned `200` and `/auth/me` returned `role=OWNER`, `branchId=dev-test-branch`.

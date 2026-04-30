@@ -2113,3 +2113,36 @@
   - no production code, test code, seed script, fixture script, or `test-results/` file was changed in this docs-only follow-up
 - Next step:
   - add a dedicated automated two-branch regression helper/spec in a separate reviewed slice if long-term Branch B coverage is required
+
+### 2026-04-30 11:24
+- Work completed:
+  - hardened local/dev/test seed identity credential handling for owner/admin/dev auth users
+- Files changed:
+  - `apps/api/scripts/seed-dev-users.ts`
+  - `.env.example`
+  - `apps/web/e2e/helpers/auth.ts`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- Result:
+  - owner/admin seed support is env-driven only
+  - owner/admin env pairs fail closed when only email or only temp password is set
+  - dispatcher/technician seed env variable names are preserved and remain required
+  - seed output remains limited to safe identity fields and does not select or print password hashes
+  - E2E auth helper no longer falls back to hardcoded source-controlled credentials
+  - `.env.example` now uses obvious placeholders for temp passwords and auth secrets
+  - no plaintext password, password hash, database URL, cookie, token, or session value was printed
+- Evidence:
+  - `pnpm --filter api build` exited with code 0
+  - `pnpm --filter web exec tsc --noEmit` exited with code 0
+  - missing owner temp password seed check exited with code 1 and a non-secret error
+  - production refusal seed check exited with code 1 for `NODE_ENV=production`
+  - local seed check exited with code 0 against local/dev DB after a local host safety gate
+  - owner login smoke returned `200`
+  - owner `/auth/me` returned `role=OWNER` and `branchId=dev-test-branch`
+  - `git diff --check` exited with code 0
+  - `git diff --cached --check` exited with code 0 before commit
+- Not done:
+  - no Owner/Admin MFA, reset-password flow, production bootstrap process, migration, or DB schema change was added
+  - no GitHub, remote, or PR action was performed
+- Next step:
+  - document or automate explicit local auth seed env setup for developers and CI before running E2E
