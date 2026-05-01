@@ -2352,3 +2352,44 @@
   - MFA remains deferred
 - Next step:
   - implement Slice B production-safe owner bootstrap script only after this schema-only commit remains clean
+
+### 2026-05-01
+- Work completed:
+  - added Slice B production-safe owner bootstrap script
+- Files changed:
+  - `apps/api/scripts/bootstrap-owner.ts`
+  - `apps/api/package.json`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- Result:
+  - added `pnpm --filter api bootstrap:owner`
+  - script requires `BOOTSTRAP_OWNER_EMAIL`, `BOOTSTRAP_OWNER_TEMP_PASSWORD`, `BOOTSTRAP_OWNER_BRANCH_ID`, and `BOOTSTRAP_OWNER_CONFIRM`
+  - production mode additionally requires `BOOTSTRAP_OWNER_ALLOW_PRODUCTION`
+  - script does not use `OWNER_EMAIL` or `OWNER_TEMP_PASSWORD`
+  - script requires explicit existing `BOOTSTRAP_OWNER_BRANCH_ID`
+  - script verifies Branch existence by id and does not create, auto-pick, or find Branch by name
+  - script verifies password lifecycle columns before writing and does not run migration or db push
+  - script creates or updates only an OWNER in the explicit same Branch
+  - script sets `passwordResetRequired=true`, `passwordResetRequiredAt=now`, and `passwordChangedAt=null`
+  - script output is limited to safe fields: `action`, `id`, `email`, `role`, `branchId`, `isActive`, and `passwordResetRequired`
+  - `/auth/login` behavior was not changed
+  - frontend login behavior was not changed
+  - E2E auth helpers were not changed
+  - migration was not applied
+  - DB mutation success path was not run
+- Evidence:
+  - `pnpm.cmd --filter api build` exited with code 0
+  - `pnpm.cmd --filter web exec tsc --noEmit` exited with code 0
+  - missing env refusal exited with code 1 and reported `BOOTSTRAP_OWNER_EMAIL is required`
+  - placeholder password refusal exited with code 1 and reported `BOOTSTRAP_OWNER_TEMP_PASSWORD contains a placeholder value`
+  - production guard refusal exited with code 1 and reported `BOOTSTRAP_OWNER_ALLOW_PRODUCTION confirmation is required when NODE_ENV=production`
+  - refusal outputs did not print password, hash, token, cookie, session, or `DATABASE_URL`
+- Not done:
+  - no migration was applied to any database
+  - bootstrap-owner mutation success path was not run
+  - lifecycle column guard was not run directly because doing so safely would require valid DB env and a guaranteed-missing Branch id
+  - no runtime reset enforcement was added
+  - no auth audit logging was added
+  - MFA remains deferred
+- Next step:
+  - run a post-commit audit of the bootstrap-owner script before moving to Slice C

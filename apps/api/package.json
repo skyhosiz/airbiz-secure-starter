@@ -6,7 +6,8 @@
     "build": "nest build",
     "start": "node dist/main",
     "lint": "eslint \"src/**/*.ts\"",
-    "seed:auth-dev": "ts-node --compiler-options \"{\\\"types\\\":[\\\"node\\\"]}\" scripts/seed-dev-users.ts"
+    "seed:auth-dev": "ts-node --compiler-options \"{\\\"types\\\":[\\\"node\\\"]}\" scripts/seed-dev-users.ts",
+    "bootstrap:owner": "ts-node --compiler-options \"{\\\"types\\\":[\\\"node\\\"]}\" scripts/bootstrap-owner.ts"
   },
   "dependencies": {
     "@nestjs/common": "latest",

@@ -3,8 +3,8 @@
 Updated: 2026-05-01
 
 ## Current Checkpoint
-- Latest verified checkpoint: [COMPLETED] Schema-only user password lifecycle foundation added; migration file created but not applied.
-- Previous verified checkpoint: [COMPLETED] Full `jobs-api-auth.spec.ts` passed after runtime secret and E2E auth env hardening.
+- Latest verified checkpoint: [COMPLETED] Production-safe owner bootstrap script added; mutation success path was not run.
+- Previous verified checkpoint: [COMPLETED] Schema-only user password lifecycle foundation added; migration file created but not applied.
 
 ## Completed Work
 - Added NestJS `SessionAuthGuard`, `Roles` decorator, and `RolesGuard`.
@@ -92,14 +92,18 @@ Updated: 2026-05-01
 - Added schema-only user password lifecycle fields: `passwordResetRequired`, `passwordChangedAt`, and `passwordResetRequiredAt`.
 - Created migration `20260501093000_add_user_password_lifecycle` but did not apply it to any database.
 - Preserved `/auth/login`, frontend login, E2E auth helpers, API controllers/services, production bootstrap, reset endpoints, reset UI, and MFA behavior in this slice.
+- Added `apps/api/scripts/bootstrap-owner.ts` as an operator-run owner bootstrap/reset script.
+- Added `pnpm --filter api bootstrap:owner` package script.
+- Bootstrap owner script requires `BOOTSTRAP_OWNER_BRANCH_ID`, verifies the Branch exists, and does not create, auto-pick, or find Branch by name.
+- Bootstrap owner script requires explicit confirmation env vars, rejects obvious placeholder temp passwords, checks lifecycle columns before writing, and prints only safe owner fields on success.
+- Preserved `/auth/login`, frontend login, E2E auth helpers, migrations, reset endpoints, reset UI, and MFA behavior in the bootstrap-owner slice.
 
 ## In Progress
 - No active product implementation is currently in progress.
 
 ## Not Done
 - Logout UI is not implemented in this slice.
-- Production user bootstrap, password reset, MFA, refresh tokens, and audit middleware are not implemented.
-- Slice B production-safe owner bootstrap script is not implemented.
+- Public password reset, runtime reset enforcement, MFA, refresh tokens, and audit middleware are not implemented.
 - Slice C reset-required login API contract, Slice D reset UI, and Slice E focused reset E2E coverage are not implemented.
 - `JWT_*` and `SESSION_SECRET` placeholder validation is not implemented in the seed script because that script does not read those env vars.
 - `JWT_*`, S3 secrets, and `LINE_CHANNEL_ACCESS_TOKEN` are not boot-validated yet because current runtime code does not read them.
@@ -120,10 +124,12 @@ Updated: 2026-05-01
 - Local full-suite E2E depends on using a high enough local rate-limit override or a fresh API runtime.
 - Password lifecycle migration has not been applied to any database yet.
 - Password lifecycle fields have no runtime enforcement yet.
-- Production bootstrap/reset and MFA remain deferred.
+- Production reset enforcement and MFA remain deferred.
+- Bootstrap owner mutation success path was not run in this slice.
+- Bootstrap owner script does not write auth audit logs yet.
 
 ## Safest Next Step
-- If this schema-only commit remains clean, implement Slice B: a production-safe owner bootstrap script that does not change `/auth/login` behavior.
+- Run a post-commit audit of the production-safe owner bootstrap script before moving to Slice C.
 
 ## Latest Verification
 - `pnpm --filter api build` exited with code 0.
@@ -230,3 +236,9 @@ Updated: 2026-05-01
 - `pnpm.cmd --filter web exec tsc --noEmit` exited with code 0 after adding schema-only password lifecycle fields.
 - `git diff --check` exited with code 0 after adding schema-only password lifecycle fields.
 - Migration file `prisma/migrations/20260501093000_add_user_password_lifecycle/migration.sql` was created but not applied to any database.
+- `pnpm.cmd --filter api build` exited with code 0 after adding `bootstrap-owner`.
+- `pnpm.cmd --filter web exec tsc --noEmit` exited with code 0 after adding `bootstrap-owner`.
+- Missing env bootstrap refusal exited with code 1 and reported `BOOTSTRAP_OWNER_EMAIL is required`.
+- Placeholder password bootstrap refusal exited with code 1 and reported `BOOTSTRAP_OWNER_TEMP_PASSWORD contains a placeholder value`.
+- Production guard bootstrap refusal exited with code 1 and reported `BOOTSTRAP_OWNER_ALLOW_PRODUCTION confirmation is required when NODE_ENV=production`.
+- Lifecycle column guard was not run directly because doing so safely would require valid DB env and a guaranteed-missing Branch id; the script checks columns before any write.
