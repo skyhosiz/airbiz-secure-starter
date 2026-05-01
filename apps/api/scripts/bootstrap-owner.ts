@@ -1,6 +1,6 @@
 // RTE: Operator-run owner bootstrap/reset script for production-safe access recovery.
 // Boundary: script-only; no public API, no login contract changes, no UI behavior.
-import { PrismaClient, UserRole } from '@prisma/client';
+import { Prisma, PrismaClient, UserRole } from '@prisma/client';
 import { randomUUID } from 'crypto';
 import { hashPassword } from '../src/auth/password-hash';
 
@@ -12,6 +12,13 @@ const REQUIRED_LIFECYCLE_COLUMNS = [
   'passwordChangedAt',
   'passwordResetRequiredAt',
 ] as const;
+const AUDIT_SOURCE = 'bootstrap-owner';
+
+type BootstrapOwnerAuditAction =
+  | 'OWNER_BOOTSTRAP_CREATED'
+  | 'OWNER_BOOTSTRAP_UPDATED'
+  | 'OWNER_BOOTSTRAP_REFUSED_DIFFERENT_BRANCH'
+  | 'OWNER_BOOTSTRAP_REFUSED_NON_OWNER';
 
 type SafeOwnerOutput = {
   action: 'created' | 'updated';
@@ -31,6 +38,18 @@ type SafeOwnerRow = {
   isActive: boolean;
   passwordResetRequired: boolean;
 };
+
+type AuditMetadataInput = {
+  result: 'created' | 'updated' | 'refused';
+  reasonCode?: 'different_branch' | 'non_owner_existing_user';
+  branchId: string;
+  targetUserId: string;
+  targetEmail: string;
+  role: string;
+  passwordResetRequired?: boolean;
+};
+
+type AuditWriter = Pick<PrismaClient, 'auditLog'> | Pick<Prisma.TransactionClient, 'auditLog'>;
 
 function requireEnv(name: string) {
   const value = process.env[name]?.trim();
@@ -125,6 +144,37 @@ async function requireExistingBranch(prisma: PrismaClient, branchId: string) {
   return branch;
 }
 
+function buildAuditMetadata(input: AuditMetadataInput): Prisma.InputJsonObject {
+  return {
+    source: AUDIT_SOURCE,
+    result: input.result,
+    ...(input.reasonCode ? { reasonCode: input.reasonCode } : {}),
+    branchId: input.branchId,
+    targetUserId: input.targetUserId,
+    targetEmail: input.targetEmail,
+    role: input.role,
+    ...(input.passwordResetRequired !== undefined ? { passwordResetRequired: input.passwordResetRequired } : {}),
+  };
+}
+
+async function writeBootstrapOwnerAudit(
+  prisma: AuditWriter,
+  action: BootstrapOwnerAuditAction,
+  metadata: AuditMetadataInput,
+) {
+  await prisma.auditLog.create({
+    data: {
+      userId: null,
+      action,
+      entityType: 'User',
+      entityId: metadata.targetUserId,
+      metadataJson: buildAuditMetadata(metadata),
+      ipAddress: null,
+      userAgent: null,
+    },
+  });
+}
+
 async function bootstrapOwner() {
   const email = requireBootstrapEmail();
   const tempPassword = requireBootstrapPassword();
@@ -148,10 +198,26 @@ async function bootstrapOwner() {
     });
 
     if (existingUser && existingUser.branchId !== branchId) {
+      await writeBootstrapOwnerAudit(prisma, 'OWNER_BOOTSTRAP_REFUSED_DIFFERENT_BRANCH', {
+        result: 'refused',
+        reasonCode: 'different_branch',
+        branchId,
+        targetUserId: existingUser.id,
+        targetEmail: existingUser.email,
+        role: existingUser.role,
+      });
       throw new Error('existing owner email belongs to a different Branch');
     }
 
     if (existingUser && existingUser.role !== UserRole.OWNER) {
+      await writeBootstrapOwnerAudit(prisma, 'OWNER_BOOTSTRAP_REFUSED_NON_OWNER', {
+        result: 'refused',
+        reasonCode: 'non_owner_existing_user',
+        branchId,
+        targetUserId: existingUser.id,
+        targetEmail: existingUser.email,
+        role: existingUser.role,
+      });
       throw new Error('existing user is not OWNER; bootstrap-owner refuses to change role');
     }
 
@@ -159,35 +225,72 @@ async function bootstrapOwner() {
     const now = new Date();
 
     if (!existingUser) {
-      const users = await prisma.$queryRaw<SafeOwnerRow[]>`
-        INSERT INTO "User" (
-          "id",
-          "branchId",
-          "fullName",
-          "email",
-          "passwordHash",
-          "role",
-          "isActive",
-          "passwordResetRequired",
-          "passwordResetRequiredAt",
-          "passwordChangedAt",
-          "createdAt",
-          "updatedAt"
-        )
-        VALUES (
-          ${randomUUID()},
-          ${branchId},
-          'Bootstrap Owner',
-          ${email},
-          ${passwordHash},
-          CAST(${UserRole.OWNER} AS "UserRole"),
-          true,
-          true,
-          ${now},
-          NULL,
-          ${now},
-          ${now}
-        )
+      const user = await prisma.$transaction(async (tx) => {
+        const users = await tx.$queryRaw<SafeOwnerRow[]>`
+          INSERT INTO "User" (
+            "id",
+            "branchId",
+            "fullName",
+            "email",
+            "passwordHash",
+            "role",
+            "isActive",
+            "passwordResetRequired",
+            "passwordResetRequiredAt",
+            "passwordChangedAt",
+            "createdAt",
+            "updatedAt"
+          )
+          VALUES (
+            ${randomUUID()},
+            ${branchId},
+            'Bootstrap Owner',
+            ${email},
+            ${passwordHash},
+            CAST(${UserRole.OWNER} AS "UserRole"),
+            true,
+            true,
+            ${now},
+            NULL,
+            ${now},
+            ${now}
+          )
+          RETURNING
+            "id",
+            "email",
+            "role"::text AS "role",
+            "branchId",
+            "isActive",
+            "passwordResetRequired"
+        `;
+        const createdUser = users[0];
+
+        await writeBootstrapOwnerAudit(tx, 'OWNER_BOOTSTRAP_CREATED', {
+          result: 'created',
+          branchId: createdUser.branchId,
+          targetUserId: createdUser.id,
+          targetEmail: createdUser.email,
+          role: createdUser.role,
+          passwordResetRequired: createdUser.passwordResetRequired,
+        });
+
+        return createdUser;
+      });
+
+      return { action: 'created', ...user } satisfies SafeOwnerOutput;
+    }
+
+    const user = await prisma.$transaction(async (tx) => {
+      const users = await tx.$queryRaw<SafeOwnerRow[]>`
+        UPDATE "User"
+        SET
+          "passwordHash" = ${passwordHash},
+          "isActive" = true,
+          "passwordResetRequired" = true,
+          "passwordResetRequiredAt" = ${now},
+          "passwordChangedAt" = NULL,
+          "updatedAt" = ${now}
+        WHERE "email" = ${email}
         RETURNING
           "id",
           "email",
@@ -196,30 +299,19 @@ async function bootstrapOwner() {
           "isActive",
           "passwordResetRequired"
       `;
-      const user = users[0];
+      const updatedUser = users[0];
 
-      return { action: 'created', ...user } satisfies SafeOwnerOutput;
-    }
+      await writeBootstrapOwnerAudit(tx, 'OWNER_BOOTSTRAP_UPDATED', {
+        result: 'updated',
+        branchId: updatedUser.branchId,
+        targetUserId: updatedUser.id,
+        targetEmail: updatedUser.email,
+        role: updatedUser.role,
+        passwordResetRequired: updatedUser.passwordResetRequired,
+      });
 
-    const users = await prisma.$queryRaw<SafeOwnerRow[]>`
-      UPDATE "User"
-      SET
-        "passwordHash" = ${passwordHash},
-        "isActive" = true,
-        "passwordResetRequired" = true,
-        "passwordResetRequiredAt" = ${now},
-        "passwordChangedAt" = NULL,
-        "updatedAt" = ${now}
-      WHERE "email" = ${email}
-      RETURNING
-        "id",
-        "email",
-        "role"::text AS "role",
-        "branchId",
-        "isActive",
-        "passwordResetRequired"
-    `;
-    const user = users[0];
+      return updatedUser;
+    });
 
     return { action: 'updated', ...user } satisfies SafeOwnerOutput;
   } finally {

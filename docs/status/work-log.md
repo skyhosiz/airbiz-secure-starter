@@ -2437,3 +2437,36 @@
   - bootstrap smoke owner remains local/dev database residue
 - Next step:
   - review local/dev bootstrap residue and audit logging expectations before planning reset-required runtime enforcement
+
+### 2026-05-01
+- Work completed:
+  - added script-local bootstrap-owner audit logging
+- Files changed:
+  - `apps/api/scripts/bootstrap-owner.ts`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- Result:
+  - added `OWNER_BOOTSTRAP_CREATED` audit event for owner create success
+  - added `OWNER_BOOTSTRAP_UPDATED` audit event for owner update success
+  - added `OWNER_BOOTSTRAP_REFUSED_DIFFERENT_BRANCH` audit event for existing target user in a different Branch
+  - added `OWNER_BOOTSTRAP_REFUSED_NON_OWNER` audit event for existing target user with a non-OWNER role
+  - success create/update user writes and audit writes run in the same Prisma transaction
+  - refusal audit events are written only when an existing target user id is available
+  - audit metadata is manually constructed from a whitelist: `source`, `result`, `reasonCode`, `branchId`, `targetUserId`, `targetEmail`, `role`, and `passwordResetRequired`
+  - missing env, placeholder password, production confirmation, missing lifecycle column, and missing Branch refusals do not write audit rows in this slice
+  - `/auth/login` behavior was not changed
+  - frontend login behavior was not changed
+  - E2E auth helpers were not changed
+  - schema and migrations were not changed
+  - reset-required runtime enforcement was not implemented
+  - MFA was not implemented
+- Evidence:
+  - DB-mutating success/refusal audit paths were not run in this implementation slice
+  - verification was limited to source review, refusal checks that fail before DB access, build/typecheck, and diff checks
+  - no password, password hash, token, cookie, session, `DATABASE_URL`, env object, config object, error object, request object, or request headers were added to audit metadata
+- Not done:
+  - audit log DB-write behavior was not runtime-verified
+  - reset-required runtime enforcement was not implemented
+  - MFA remains deferred
+- Next step:
+  - post-commit audit this bootstrap-owner audit logging slice before running any DB-mutating audit verification

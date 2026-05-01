@@ -3,8 +3,8 @@
 Updated: 2026-05-01
 
 ## Current Checkpoint
-- Latest verified checkpoint: [COMPLETED] Local/dev password lifecycle migration deploy and bootstrap-owner success path verified.
-- Previous verified checkpoint: [COMPLETED] Production-safe owner bootstrap script added; mutation success path was not run.
+- Latest verified checkpoint: [COMPLETED] Bootstrap-owner script-local audit logging added; DB-write audit behavior not runtime-verified yet.
+- Previous verified checkpoint: [COMPLETED] Local/dev password lifecycle migration deploy and bootstrap-owner success path verified.
 
 ## Completed Work
 - Added NestJS `SessionAuthGuard`, `Roles` decorator, and `RolesGuard`.
@@ -100,6 +100,10 @@ Updated: 2026-05-01
 - User-side local/dev verification applied reviewed migration `20260501093000_add_user_password_lifecycle` with Prisma migrate deploy.
 - User-side local/dev verification ran bootstrap-owner success path and created smoke owner `bootstrap-owner-smoke@example.com` in `dev-test-branch`.
 - Bootstrap-owner safe output confirmed `role=OWNER`, `isActive=true`, and `passwordResetRequired=true`.
+- Added script-local bootstrap-owner audit log writes for `OWNER_BOOTSTRAP_CREATED`, `OWNER_BOOTSTRAP_UPDATED`, `OWNER_BOOTSTRAP_REFUSED_DIFFERENT_BRANCH`, and `OWNER_BOOTSTRAP_REFUSED_NON_OWNER`.
+- Bootstrap-owner success user writes and audit writes now run in the same Prisma transaction.
+- Bootstrap-owner audit metadata is manually constructed from a whitelist: `source`, `result`, `reasonCode`, `branchId`, `targetUserId`, `targetEmail`, `role`, and `passwordResetRequired`.
+- Bootstrap-owner audit logging intentionally does not log missing env, placeholder password, production confirmation, missing lifecycle column, or missing Branch refusal paths.
 
 ## In Progress
 - No active product implementation is currently in progress.
@@ -130,11 +134,12 @@ Updated: 2026-05-01
 - Production reset enforcement and MFA remain deferred.
 - Password lifecycle migration has been applied only to the local/dev database reported by user-side verification.
 - Bootstrap owner mutation success path was run only in local/dev user-side verification.
-- Bootstrap owner script does not write auth audit logs yet.
+- Runtime auth/reset flows do not write auth audit logs yet.
 - Bootstrap smoke owner remains local/dev database residue.
+- Bootstrap-owner audit DB-write behavior has not been runtime-verified because DB-mutating success/refusal paths were not run in this slice.
 
 ## Safest Next Step
-- Plan reset-required runtime enforcement only after local/dev bootstrap residue and audit logging expectations are reviewed.
+- Post-commit audit the bootstrap-owner audit logging slice before running any DB-mutating audit verification.
 
 ## Latest Verification
 - `pnpm --filter api build` exited with code 0.
