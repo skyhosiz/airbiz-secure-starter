@@ -3,8 +3,8 @@
 Updated: 2026-05-01
 
 ## Current Checkpoint
-- Latest verified checkpoint: [COMPLETED] Full `jobs-api-auth.spec.ts` passed after runtime secret and E2E auth env hardening.
-- Previous verified checkpoint: [COMPLETED] `.env.example` separates active runtime env from reserved/future placeholders.
+- Latest verified checkpoint: [COMPLETED] Schema-only user password lifecycle foundation added; migration file created but not applied.
+- Previous verified checkpoint: [COMPLETED] Full `jobs-api-auth.spec.ts` passed after runtime secret and E2E auth env hardening.
 
 ## Completed Work
 - Added NestJS `SessionAuthGuard`, `Roles` decorator, and `RolesGuard`.
@@ -89,6 +89,9 @@ Updated: 2026-05-01
 - Added focused jobs API E2E regression coverage for explicit Branch B fixture IDs supplied through non-secret Playwright env vars.
 - Branch B regression coverage asserts list exclusion, detail `404`, status-update `404`, form-options exclusion, legacy client `branchId` ignore behavior, and Branch B relation rejection.
 - Full `jobs-api-auth.spec.ts` passed with 7 tests after runtime secret validation and E2E auth fallback hardening.
+- Added schema-only user password lifecycle fields: `passwordResetRequired`, `passwordChangedAt`, and `passwordResetRequiredAt`.
+- Created migration `20260501093000_add_user_password_lifecycle` but did not apply it to any database.
+- Preserved `/auth/login`, frontend login, E2E auth helpers, API controllers/services, production bootstrap, reset endpoints, reset UI, and MFA behavior in this slice.
 
 ## In Progress
 - No active product implementation is currently in progress.
@@ -96,6 +99,8 @@ Updated: 2026-05-01
 ## Not Done
 - Logout UI is not implemented in this slice.
 - Production user bootstrap, password reset, MFA, refresh tokens, and audit middleware are not implemented.
+- Slice B production-safe owner bootstrap script is not implemented.
+- Slice C reset-required login API contract, Slice D reset UI, and Slice E focused reset E2E coverage are not implemented.
 - `JWT_*` and `SESSION_SECRET` placeholder validation is not implemented in the seed script because that script does not read those env vars.
 - `JWT_*`, S3 secrets, and `LINE_CHANNEL_ACCESS_TOKEN` are not boot-validated yet because current runtime code does not read them.
 - Runtime support for JWT token secrets, S3 object storage secrets, and LINE outbound access token is not implemented in this docs cleanup slice.
@@ -113,9 +118,12 @@ Updated: 2026-05-01
 - Stateless signed cookie logout clears the browser cookie but does not provide server-side session revocation.
 - Isolated E2E fixtures intentionally accumulate records in the dev database for now.
 - Local full-suite E2E depends on using a high enough local rate-limit override or a fresh API runtime.
+- Password lifecycle migration has not been applied to any database yet.
+- Password lifecycle fields have no runtime enforcement yet.
+- Production bootstrap/reset and MFA remain deferred.
 
 ## Safest Next Step
-- Implement runtime support for one reserved env group only when that feature is in scope.
+- If this schema-only commit remains clean, implement Slice B: a production-safe owner bootstrap script that does not change `/auth/login` behavior.
 
 ## Latest Verification
 - `pnpm --filter api build` exited with code 0.
@@ -218,3 +226,7 @@ Updated: 2026-05-01
 - Full jobs API auth E2E result was `7 passed (1.6s)`.
 - User-side cleanup removed Playwright output and generated TypeScript build info after verification.
 - User-side `pnpm.cmd --filter api build`, `pnpm.cmd --filter web exec tsc --noEmit`, `git diff --check`, and `git diff --cached --check` passed after the full jobs API auth E2E.
+- `pnpm.cmd --filter api build` exited with code 0 after adding schema-only password lifecycle fields.
+- `pnpm.cmd --filter web exec tsc --noEmit` exited with code 0 after adding schema-only password lifecycle fields.
+- `git diff --check` exited with code 0 after adding schema-only password lifecycle fields.
+- Migration file `prisma/migrations/20260501093000_add_user_password_lifecycle/migration.sql` was created but not applied to any database.

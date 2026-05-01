@@ -2322,3 +2322,33 @@
   - full suite beyond `jobs-api-auth.spec.ts` was not rerun in this record slice
 - Next step:
   - keep Branch B fixture env setup available for future jobs auth regression runs
+
+### 2026-05-01
+- Work completed:
+  - added schema-only user password lifecycle foundation
+- Files changed:
+  - `prisma/schema.prisma`
+  - `prisma/migrations/20260501093000_add_user_password_lifecycle/migration.sql`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- Result:
+  - added `passwordResetRequired Boolean @default(false)` to `User`
+  - added `passwordChangedAt DateTime?` to `User`
+  - added `passwordResetRequiredAt DateTime?` to `User`
+  - created migration `20260501093000_add_user_password_lifecycle`
+  - migration was not applied to any database
+  - `/auth/login` behavior was not changed
+  - frontend login behavior was not changed
+  - E2E auth helpers were not changed
+  - API controllers/services, production bootstrap script, reset endpoint, reset UI, and MFA were not implemented
+- Evidence:
+  - `pnpm.cmd --filter api build` exited with code 0
+  - `pnpm.cmd --filter web exec tsc --noEmit` exited with code 0
+  - `git diff --check` exited with code 0
+- Not done:
+  - no migration was applied to any database
+  - no runtime reset enforcement was added
+  - no production owner bootstrap/reset flow was added
+  - MFA remains deferred
+- Next step:
+  - implement Slice B production-safe owner bootstrap script only after this schema-only commit remains clean
