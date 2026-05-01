@@ -3,8 +3,8 @@
 Updated: 2026-05-01
 
 ## Current Checkpoint
-- Latest verified checkpoint: [COMPLETED] Production-safe owner bootstrap script added; mutation success path was not run.
-- Previous verified checkpoint: [COMPLETED] Schema-only user password lifecycle foundation added; migration file created but not applied.
+- Latest verified checkpoint: [COMPLETED] Local/dev password lifecycle migration deploy and bootstrap-owner success path verified.
+- Previous verified checkpoint: [COMPLETED] Production-safe owner bootstrap script added; mutation success path was not run.
 
 ## Completed Work
 - Added NestJS `SessionAuthGuard`, `Roles` decorator, and `RolesGuard`.
@@ -97,6 +97,9 @@ Updated: 2026-05-01
 - Bootstrap owner script requires `BOOTSTRAP_OWNER_BRANCH_ID`, verifies the Branch exists, and does not create, auto-pick, or find Branch by name.
 - Bootstrap owner script requires explicit confirmation env vars, rejects obvious placeholder temp passwords, checks lifecycle columns before writing, and prints only safe owner fields on success.
 - Preserved `/auth/login`, frontend login, E2E auth helpers, migrations, reset endpoints, reset UI, and MFA behavior in the bootstrap-owner slice.
+- User-side local/dev verification applied reviewed migration `20260501093000_add_user_password_lifecycle` with Prisma migrate deploy.
+- User-side local/dev verification ran bootstrap-owner success path and created smoke owner `bootstrap-owner-smoke@example.com` in `dev-test-branch`.
+- Bootstrap-owner safe output confirmed `role=OWNER`, `isActive=true`, and `passwordResetRequired=true`.
 
 ## In Progress
 - No active product implementation is currently in progress.
@@ -122,14 +125,16 @@ Updated: 2026-05-01
 - Stateless signed cookie logout clears the browser cookie but does not provide server-side session revocation.
 - Isolated E2E fixtures intentionally accumulate records in the dev database for now.
 - Local full-suite E2E depends on using a high enough local rate-limit override or a fresh API runtime.
-- Password lifecycle migration has not been applied to any database yet.
+- Password lifecycle migration has not been applied to production by this repo workflow.
 - Password lifecycle fields have no runtime enforcement yet.
 - Production reset enforcement and MFA remain deferred.
-- Bootstrap owner mutation success path was not run in this slice.
+- Password lifecycle migration has been applied only to the local/dev database reported by user-side verification.
+- Bootstrap owner mutation success path was run only in local/dev user-side verification.
 - Bootstrap owner script does not write auth audit logs yet.
+- Bootstrap smoke owner remains local/dev database residue.
 
 ## Safest Next Step
-- Run a post-commit audit of the production-safe owner bootstrap script before moving to Slice C.
+- Plan reset-required runtime enforcement only after local/dev bootstrap residue and audit logging expectations are reviewed.
 
 ## Latest Verification
 - `pnpm --filter api build` exited with code 0.
@@ -242,3 +247,8 @@ Updated: 2026-05-01
 - Placeholder password bootstrap refusal exited with code 1 and reported `BOOTSTRAP_OWNER_TEMP_PASSWORD contains a placeholder value`.
 - Production guard bootstrap refusal exited with code 1 and reported `BOOTSTRAP_OWNER_ALLOW_PRODUCTION confirmation is required when NODE_ENV=production`.
 - Lifecycle column guard was not run directly because doing so safely would require valid DB env and a guaranteed-missing Branch id; the script checks columns before any write.
+- User-side command `pnpm.cmd dlx prisma@6.18.0 migrate deploy --schema prisma/schema.prisma` applied migration `20260501093000_add_user_password_lifecycle` to local/dev; no new migration was generated and db push was not used.
+- User-side command `pnpm.cmd --filter api run bootstrap:owner` exited successfully in local/dev with safe output: `action=created`, `email=bootstrap-owner-smoke@example.com`, `role=OWNER`, `branchId=dev-test-branch`, `isActive=true`, and `passwordResetRequired=true`.
+- User-side verification reported no password, password hash, token, cookie, session, or `DATABASE_URL` output.
+- User-side `pnpm.cmd --filter api build`, `pnpm.cmd --filter web exec tsc --noEmit`, `git diff --check`, and `git diff --cached --check` exited with code 0 after local/dev migration/bootstrap verification.
+- User-side generated TypeScript build info was removed and final `git status --short` had no output.

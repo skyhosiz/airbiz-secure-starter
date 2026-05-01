@@ -2393,3 +2393,47 @@
   - MFA remains deferred
 - Next step:
   - run a post-commit audit of the bootstrap-owner script before moving to Slice C
+
+### 2026-05-01
+- Work completed:
+  - recorded user-side local/dev password lifecycle migration deploy and bootstrap-owner success verification
+- Files changed:
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- Result:
+  - reviewed migration `20260501093000_add_user_password_lifecycle` was applied to local/dev with Prisma migrate deploy
+  - db push was not used
+  - no new migration was generated
+  - bootstrap-owner success path ran in local/dev only
+  - bootstrap smoke owner safe identifier was `bootstrap-owner-smoke@example.com`
+  - bootstrap safe output reported `action=created`
+  - bootstrap safe output reported `role=OWNER`
+  - bootstrap safe output reported `branchId=dev-test-branch`
+  - bootstrap safe output reported `isActive=true`
+  - bootstrap safe output reported `passwordResetRequired=true`
+  - `/auth/login` behavior was not changed
+  - frontend login behavior was not changed
+  - E2E auth helpers were not changed
+  - reset-required runtime enforcement was not implemented
+  - MFA was not implemented
+  - no GitHub, remote, PR, fetch, merge, or push action was performed
+- Evidence:
+  - user-side command: `pnpm.cmd dlx prisma@6.18.0 migrate deploy --schema prisma/schema.prisma`
+  - user-side migration output reported `Applying migration 20260501093000_add_user_password_lifecycle`
+  - user-side migration output reported all migrations successfully applied
+  - user-side command: `pnpm.cmd --filter api run bootstrap:owner`
+  - user-side bootstrap output was limited to safe fields and did not include password, password hash, token, cookie, session, or `DATABASE_URL`
+  - user-side `pnpm.cmd --filter api build` exited with code 0
+  - user-side `pnpm.cmd --filter web exec tsc --noEmit` exited with code 0
+  - user-side `git diff --check` exited with code 0
+  - user-side `git diff --cached --check` exited with code 0
+  - generated TypeScript build info was removed
+  - user-side final `git status --short` had no output
+- Not done:
+  - production bootstrap was not run
+  - no runtime reset enforcement was added to `/auth/login`
+  - no auth audit logging was added
+  - MFA remains deferred
+  - bootstrap smoke owner remains local/dev database residue
+- Next step:
+  - review local/dev bootstrap residue and audit logging expectations before planning reset-required runtime enforcement
