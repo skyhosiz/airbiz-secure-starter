@@ -17,9 +17,10 @@ import { JobsWriteService } from './jobs/jobs-write.service';
 import { TechnicianAccessService } from './jobs/technician-access.service';
 import { TechnicianJobsService } from './jobs/technician-jobs.service';
 import { TechnicianMutationAccessGuard, TechnicianReadAccessGuard } from './jobs/technician-ownership.guard';
+import { validateRuntimeEnv } from './config/env.validation';
 
 @Module({
-  imports: [ConfigModule.forRoot({ isGlobal: true, envFilePath: ['.env', '../../.env'] })],
+  imports: [ConfigModule.forRoot({ isGlobal: true, envFilePath: ['.env', '../../.env'], validate: validateRuntimeEnv })],
   controllers: [HealthController, AuthController, LineController, CustomersController, JobsController],
   providers: [
     PrismaService,

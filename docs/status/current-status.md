@@ -3,8 +3,8 @@
 Updated: 2026-05-01
 
 ## Current Checkpoint
-- Latest verified checkpoint: [COMPLETED] Dev/test seed passwords now reject obvious placeholder values before user writes.
-- Previous verified checkpoint: [COMPLETED] Focused dispatcher jobs API Branch B scoping regression E2E passed.
+- Latest verified checkpoint: [COMPLETED] API runtime-read secrets now fail fast through NestJS ConfigModule validation.
+- Previous verified checkpoint: [COMPLETED] Dev/test seed passwords now reject obvious placeholder values before user writes.
 
 ## Completed Work
 - Added NestJS `SessionAuthGuard`, `Roles` decorator, and `RolesGuard`.
@@ -47,6 +47,8 @@ Updated: 2026-05-01
 - `.env.example` auth secrets and temp passwords now use obvious placeholder values instead of real-looking passwords.
 - Dev/test seed password env vars now reject empty values and obvious placeholders such as `<...>`, `replace-with`, `placeholder`, `changeme`, `change-me`, and `example`.
 - `.env.example` now states that seed password placeholders are intentionally rejected and must be replaced with local-only secrets before seeding.
+- API `ConfigModule` now validates runtime-read `SESSION_SECRET` and `LINE_CHANNEL_SECRET` at boot.
+- Runtime secret validation rejects missing, empty, obvious placeholder, and too-short values without printing secret values.
 - Positive auth smoke passed for seeded dispatcher and technician users.
 - Full E2E suite passed (18/18) after the web login change.
 - Guarded dispatcher jobs API endpoints with NestJS `SessionAuthGuard`, `RolesGuard`, and `@Roles(OWNER, ADMIN, DISPATCHER)`.
@@ -93,6 +95,7 @@ Updated: 2026-05-01
 - Logout UI is not implemented in this slice.
 - Production user bootstrap, password reset, MFA, refresh tokens, and audit middleware are not implemented.
 - `JWT_*` and `SESSION_SECRET` placeholder validation is not implemented in the seed script because that script does not read those env vars.
+- `JWT_*`, S3 secrets, and `LINE_CHANNEL_ACCESS_TOKEN` are not boot-validated yet because current runtime code does not read them.
 
 ## Remaining Risks
 - Product routes outside `/dashboard`, `/jobs`, `/jobs/[id]`, customer UI routes, and technician workflow routes may still be public because broader route guards are intentionally out of scope for this slice.
@@ -101,13 +104,14 @@ Updated: 2026-05-01
 - The Branch B regression depends on stable local Branch B fixture records and explicit non-secret fixture ID env vars.
 - Dev/test seed users are local/dev DB records and must not be treated as production accounts.
 - Dev/test seed success verification mutates only the local/dev seed users after a localhost safety gate.
+- Local API boot will fail until untracked local env provides explicit non-placeholder `SESSION_SECRET` and `LINE_CHANNEL_SECRET` values.
 - Branch B smoke fixture data remains local DB state only.
 - Stateless signed cookie logout clears the browser cookie but does not provide server-side session revocation.
 - Isolated E2E fixtures intentionally accumulate records in the dev database for now.
 - Local full-suite E2E depends on using a high enough local rate-limit override or a fresh API runtime.
 
 ## Safest Next Step
-- Add focused `JWT_*` and `SESSION_SECRET` placeholder validation in the auth/runtime configuration path that actually reads those env vars.
+- Clean up unused JWT/S3/LINE access token env docs or implement the runtime features that consume and validate them.
 
 ## Latest Verification
 - `pnpm --filter api build` exited with code 0.
@@ -192,3 +196,10 @@ Updated: 2026-05-01
 - `git diff --cached --check` exited with code 0 after adding seed placeholder rejection.
 - Placeholder seed rejection verification exited with code 1 and reported `OWNER_TEMP_PASSWORD contains a placeholder value` without printing password values, password hashes, session values, tokens, or database URL output.
 - Non-placeholder seed verification exited with code 0 after a local/dev safety gate refused production mode and non-local database hosts; output remained limited to safe identity fields.
+- Direct ConfigModule validation checks verified placeholder `SESSION_SECRET`, too-short `SESSION_SECRET`, placeholder `LINE_CHANNEL_SECRET`, and too-short `LINE_CHANNEL_SECRET` all fail closed with non-secret env-name errors.
+- Direct ConfigModule validation with generated process values for `SESSION_SECRET` and `LINE_CHANNEL_SECRET` passed without printing values.
+- `pnpm.cmd --filter api build` exited with code 0 after adding runtime secret validation.
+- `pnpm.cmd --filter web exec tsc --noEmit` exited with code 0 after adding runtime secret validation.
+- `git diff --check` exited with code 0 after adding runtime secret validation.
+- `git diff --cached --check` exited with code 0 after adding runtime secret validation.
+- Long-running API startup was not run by the agent; local dev server may still fail until the user's untracked `.env` has explicit non-placeholder runtime secrets.

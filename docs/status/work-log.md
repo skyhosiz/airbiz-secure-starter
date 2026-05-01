@@ -2231,3 +2231,38 @@
   - Owner/Admin MFA, production bootstrap, and reset-password flow were not implemented
 - Next step:
   - add focused `JWT_*` and `SESSION_SECRET` placeholder validation in the auth/runtime configuration path that actually reads those env vars
+
+### 2026-05-01
+- Work completed:
+  - added NestJS `ConfigModule` validation for API runtime-read secrets
+- Files changed:
+  - `apps/api/src/app.module.ts`
+  - `apps/api/src/config/env.validation.ts`
+  - `.env.example`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- Result:
+  - `ConfigModule.forRoot` now uses a framework-native validate function while preserving `isGlobal` and `envFilePath`
+  - `SESSION_SECRET` is required, trimmed, placeholder-rejected, and must be at least 32 characters
+  - `LINE_CHANNEL_SECRET` is required, trimmed, placeholder-rejected, and must be at least 16 characters
+  - placeholder rejection covers `<...>`, `replace-with`, `placeholder`, `changeme`, `change-me`, and `example`
+  - `.env.example` now states that runtime-read secret placeholders are rejected at API boot and must be replaced with local-only secrets
+  - `JWT_*`, S3 secrets, and `LINE_CHANNEL_ACCESS_TOKEN` were not validated because current runtime code does not read them
+  - no controllers, services, session cookie helper, seed scripts, E2E tests, schema, dependencies, package scripts, GitHub, remote, PR, fetch, merge, or push action was changed
+- Evidence:
+  - direct validation check confirmed placeholder `SESSION_SECRET` fails closed with a non-secret env-name error
+  - direct validation check confirmed too-short `SESSION_SECRET` fails closed with a non-secret env-name error
+  - direct validation check confirmed placeholder `LINE_CHANNEL_SECRET` fails closed with a non-secret env-name error
+  - direct validation check confirmed too-short `LINE_CHANNEL_SECRET` fails closed with a non-secret env-name error
+  - direct validation check with generated process values passed without printing the values
+  - `pnpm.cmd --filter api build` exited with code 0
+  - `pnpm.cmd --filter web exec tsc --noEmit` exited with code 0
+  - `git diff --check` exited with code 0
+  - `git diff --cached --check` exited with code 0
+- Not done:
+  - long-running API startup was not run by the agent
+  - JWT token implementation and validation were not added
+  - S3 and LINE access token validation were not added
+  - Owner/Admin MFA, production bootstrap, and reset-password flow were not implemented
+- Next step:
+  - clean up unused JWT/S3/LINE access token env docs or implement the runtime features that consume and validate them
