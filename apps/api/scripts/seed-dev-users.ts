@@ -11,6 +11,7 @@ type SeedUserInput = {
 };
 
 const DEV_TEST_BRANCH_NAME = 'AirBiz Dev/Test Branch';
+const PLACEHOLDER_PASSWORD_PATTERNS = ['replace-with', 'placeholder', 'changeme', 'change-me', 'example'];
 
 function requireEnv(name: string) {
   const value = process.env[name]?.trim();
@@ -22,9 +23,38 @@ function requireEnv(name: string) {
   return value;
 }
 
+function assertSeedPasswordValue(name: string, value: string) {
+  const trimmedValue = value.trim();
+  const normalizedValue = trimmedValue.toLowerCase();
+
+  if (!trimmedValue) {
+    throw new Error(`${name} is required`);
+  }
+
+  if (
+    (trimmedValue.startsWith('<') && trimmedValue.endsWith('>')) ||
+    PLACEHOLDER_PASSWORD_PATTERNS.some((pattern) => normalizedValue.includes(pattern))
+  ) {
+    throw new Error(`${name} contains a placeholder value`);
+  }
+
+  return trimmedValue;
+}
+
+function requireSeedPasswordEnv(name: string) {
+  const value = process.env[name];
+
+  if (value === undefined) {
+    throw new Error(`${name} is required`);
+  }
+
+  return assertSeedPasswordValue(name, value);
+}
+
 function readOptionalSeedPair(emailName: string, passwordName: string) {
   const email = process.env[emailName]?.trim();
-  const password = process.env[passwordName]?.trim();
+  const passwordValue = process.env[passwordName];
+  const password = passwordValue === undefined ? undefined : assertSeedPasswordValue(passwordName, passwordValue);
 
   if (email && !password) {
     throw new Error(`${passwordName} is required when ${emailName} is set`);
@@ -90,11 +120,11 @@ async function main() {
   const adminSeed = readOptionalSeedPair('ADMIN_EMAIL', 'ADMIN_TEMP_PASSWORD');
   const dispatcherSeed = {
     email: requireEnv('AUTH_SEED_DISPATCHER_EMAIL'),
-    password: requireEnv('AUTH_SEED_DISPATCHER_TEMP_PASSWORD'),
+    password: requireSeedPasswordEnv('AUTH_SEED_DISPATCHER_TEMP_PASSWORD'),
   };
   const technicianSeed = {
     email: requireEnv('AUTH_SEED_TECHNICIAN_EMAIL'),
-    password: requireEnv('AUTH_SEED_TECHNICIAN_TEMP_PASSWORD'),
+    password: requireSeedPasswordEnv('AUTH_SEED_TECHNICIAN_TEMP_PASSWORD'),
   };
 
   const prisma = new PrismaClient();

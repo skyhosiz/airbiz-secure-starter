@@ -2201,3 +2201,33 @@
   - full E2E suite was not rerun in the successful pass
 - Next step:
   - keep the local Branch B fixture env setup available for future focused regression runs
+
+### 2026-05-01
+- Work completed:
+  - rejected obvious placeholder dev/test seed password values before any seed user write
+- Files changed:
+  - `apps/api/scripts/seed-dev-users.ts`
+  - `.env.example`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- Result:
+  - `OWNER_TEMP_PASSWORD`, `ADMIN_TEMP_PASSWORD`, `AUTH_SEED_DISPATCHER_TEMP_PASSWORD`, and `AUTH_SEED_TECHNICIAN_TEMP_PASSWORD` now reject empty values and obvious placeholders
+  - rejected placeholder patterns include `<...>`, `replace-with`, `placeholder`, `changeme`, `change-me`, and `example`
+  - validation runs before `PrismaClient` is created and before user upserts are attempted
+  - `.env.example` keeps obvious placeholder values and now states that seed validation intentionally rejects unchanged placeholders
+  - no JWT, session secret, schema, production API, E2E, auth hash, or package script behavior was changed
+  - no GitHub, remote, PR, fetch, merge, or push action was performed
+- Evidence:
+  - `pnpm.cmd --filter api build` exited with code 0
+  - `pnpm.cmd --filter web exec tsc --noEmit` exited with code 0
+  - `git diff --check` exited with code 0
+  - `git diff --cached --check` exited with code 0
+  - placeholder seed rejection verification exited with code 1
+  - placeholder seed rejection reported `OWNER_TEMP_PASSWORD contains a placeholder value`
+  - non-placeholder seed verification exited with code 0 after a local/dev safety gate refused production mode and non-local database hosts
+  - seed command output remained limited to safe identity fields and did not print password values, password hashes, session values, tokens, or database URL output
+- Not done:
+  - `JWT_*` and `SESSION_SECRET` placeholder validation was not added because `seed-dev-users.ts` does not read those env vars
+  - Owner/Admin MFA, production bootstrap, and reset-password flow were not implemented
+- Next step:
+  - add focused `JWT_*` and `SESSION_SECRET` placeholder validation in the auth/runtime configuration path that actually reads those env vars
