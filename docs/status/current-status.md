@@ -3,8 +3,8 @@
 Updated: 2026-05-01
 
 ## Current Checkpoint
-- Latest verified checkpoint: [COMPLETED] API runtime-read secrets now fail fast through NestJS ConfigModule validation.
-- Previous verified checkpoint: [COMPLETED] Dev/test seed passwords now reject obvious placeholder values before user writes.
+- Latest verified checkpoint: [COMPLETED] `.env.example` separates active runtime env from reserved/future placeholders.
+- Previous verified checkpoint: [COMPLETED] API runtime-read secrets now fail fast through NestJS ConfigModule validation.
 
 ## Completed Work
 - Added NestJS `SessionAuthGuard`, `Roles` decorator, and `RolesGuard`.
@@ -49,6 +49,8 @@ Updated: 2026-05-01
 - `.env.example` now states that seed password placeholders are intentionally rejected and must be replaced with local-only secrets before seeding.
 - API `ConfigModule` now validates runtime-read `SESSION_SECRET` and `LINE_CHANNEL_SECRET` at boot.
 - Runtime secret validation rejects missing, empty, obvious placeholder, and too-short values without printing secret values.
+- `.env.example` now separates active boot-validated runtime secrets from active non-boot-validated runtime config and reserved/future placeholders.
+- Reserved/future `JWT_*`, S3, and LINE outbound placeholders remain documented but explicitly not read or boot-validated today.
 - Positive auth smoke passed for seeded dispatcher and technician users.
 - Full E2E suite passed (18/18) after the web login change.
 - Guarded dispatcher jobs API endpoints with NestJS `SessionAuthGuard`, `RolesGuard`, and `@Roles(OWNER, ADMIN, DISPATCHER)`.
@@ -96,6 +98,7 @@ Updated: 2026-05-01
 - Production user bootstrap, password reset, MFA, refresh tokens, and audit middleware are not implemented.
 - `JWT_*` and `SESSION_SECRET` placeholder validation is not implemented in the seed script because that script does not read those env vars.
 - `JWT_*`, S3 secrets, and `LINE_CHANNEL_ACCESS_TOKEN` are not boot-validated yet because current runtime code does not read them.
+- Runtime support for JWT token secrets, S3 object storage secrets, and LINE outbound access token is not implemented in this docs cleanup slice.
 
 ## Remaining Risks
 - Product routes outside `/dashboard`, `/jobs`, `/jobs/[id]`, customer UI routes, and technician workflow routes may still be public because broader route guards are intentionally out of scope for this slice.
@@ -111,7 +114,7 @@ Updated: 2026-05-01
 - Local full-suite E2E depends on using a high enough local rate-limit override or a fresh API runtime.
 
 ## Safest Next Step
-- Clean up unused JWT/S3/LINE access token env docs or implement the runtime features that consume and validate them.
+- Implement runtime support for one reserved env group only when that feature is in scope.
 
 ## Latest Verification
 - `pnpm --filter api build` exited with code 0.
@@ -203,3 +206,7 @@ Updated: 2026-05-01
 - `git diff --check` exited with code 0 after adding runtime secret validation.
 - `git diff --cached --check` exited with code 0 after adding runtime secret validation.
 - Long-running API startup was not run by the agent; local dev server may still fail until the user's untracked `.env` has explicit non-placeholder runtime secrets.
+- `pnpm.cmd --filter api build` exited with code 0 after clarifying reserved env placeholders.
+- `pnpm.cmd --filter web exec tsc --noEmit` exited with code 0 after clarifying reserved env placeholders.
+- `git diff --check` exited with code 0 after clarifying reserved env placeholders.
+- `git diff --cached --check` exited with code 0 after clarifying reserved env placeholders.

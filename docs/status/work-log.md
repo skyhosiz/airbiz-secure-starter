@@ -2266,3 +2266,28 @@
   - Owner/Admin MFA, production bootstrap, and reset-password flow were not implemented
 - Next step:
   - clean up unused JWT/S3/LINE access token env docs or implement the runtime features that consume and validate them
+
+### 2026-05-01
+- Work completed:
+  - clarified reserved and future env placeholders in `.env.example`
+- Files changed:
+  - `.env.example`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- Result:
+  - `.env.example` now separates active boot-validated API runtime secrets from active non-boot-validated runtime config
+  - reserved/future auth token config remains documented under its own section
+  - reserved/future LINE outbound config remains documented under its own section
+  - reserved/future object storage config remains documented under its own section
+  - `JWT_*`, S3 secrets, and `LINE_CHANNEL_ACCESS_TOKEN` remain not boot-validated because current runtime code does not read them
+  - no runtime code, validation code, controllers, services, schema, dependencies, package scripts, GitHub, remote, PR, fetch, merge, or push action was changed
+- Evidence:
+  - `pnpm.cmd --filter api build` exited with code 0
+  - `pnpm.cmd --filter web exec tsc --noEmit` exited with code 0
+  - `git diff --check` exited with code 0
+  - `git diff --cached --check` exited with code 0
+- Not done:
+  - runtime support for JWT token secrets, S3 object storage, and LINE outbound access token was not implemented
+  - Owner/Admin MFA, production bootstrap, and reset-password flow were not implemented
+- Next step:
+  - implement runtime support for one reserved env group only when that feature is in scope
