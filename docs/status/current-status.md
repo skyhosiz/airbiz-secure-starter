@@ -3,8 +3,8 @@
 Updated: 2026-05-01
 
 ## Current Checkpoint
-- Latest verified checkpoint: [COMPLETED] `.env.example` separates active runtime env from reserved/future placeholders.
-- Previous verified checkpoint: [COMPLETED] API runtime-read secrets now fail fast through NestJS ConfigModule validation.
+- Latest verified checkpoint: [COMPLETED] Full `jobs-api-auth.spec.ts` passed after runtime secret and E2E auth env hardening.
+- Previous verified checkpoint: [COMPLETED] `.env.example` separates active runtime env from reserved/future placeholders.
 
 ## Completed Work
 - Added NestJS `SessionAuthGuard`, `Roles` decorator, and `RolesGuard`.
@@ -88,12 +88,12 @@ Updated: 2026-05-01
 - Added focused jobs API E2E coverage for session-branch list assertions, branch-scoped form options, session-branch create behavior, and branch-scoped status updates.
 - Added focused jobs API E2E regression coverage for explicit Branch B fixture IDs supplied through non-secret Playwright env vars.
 - Branch B regression coverage asserts list exclusion, detail `404`, status-update `404`, form-options exclusion, legacy client `branchId` ignore behavior, and Branch B relation rejection.
+- Full `jobs-api-auth.spec.ts` passed with 7 tests after runtime secret validation and E2E auth fallback hardening.
 
 ## In Progress
 - No active product implementation is currently in progress.
 
 ## Not Done
-- Full `jobs-api-auth.spec.ts` was not rerun as a whole after the focused Branch B regression pass.
 - Logout UI is not implemented in this slice.
 - Production user bootstrap, password reset, MFA, refresh tokens, and audit middleware are not implemented.
 - `JWT_*` and `SESSION_SECRET` placeholder validation is not implemented in the seed script because that script does not read those env vars.
@@ -105,6 +105,7 @@ Updated: 2026-05-01
 - API outage or `/auth/me` failure is treated as unauthenticated for guarded web routes in these first guarded slices.
 - Dispatcher jobs branch scoping passed runtime smoke with real local Branch A and Branch B fixture IDs, and the focused Branch B regression E2E passed against local runtime evidence.
 - The Branch B regression depends on stable local Branch B fixture records and explicit non-secret fixture ID env vars.
+- Full jobs API auth E2E still depends on stable local Branch B fixture records and explicit non-secret fixture ID env vars.
 - Dev/test seed users are local/dev DB records and must not be treated as production accounts.
 - Dev/test seed success verification mutates only the local/dev seed users after a localhost safety gate.
 - Local API boot will fail until untracked local env provides explicit non-placeholder `SESSION_SECRET` and `LINE_CHANNEL_SECRET` values.
@@ -210,3 +211,10 @@ Updated: 2026-05-01
 - `pnpm.cmd --filter web exec tsc --noEmit` exited with code 0 after clarifying reserved env placeholders.
 - `git diff --check` exited with code 0 after clarifying reserved env placeholders.
 - `git diff --cached --check` exited with code 0 after clarifying reserved env placeholders.
+- User-side seed auth verification ran successfully before the full jobs API auth E2E.
+- User-side owner preflight login succeeded with `role=OWNER` and `branchId=dev-test-branch`.
+- User-side technician preflight login succeeded with `role=TECHNICIAN` and `branchId=dev-test-branch`.
+- User-side full jobs API auth E2E passed with command `pnpm.cmd --filter web exec playwright test e2e/jobs-api-auth.spec.ts --workers=1`.
+- Full jobs API auth E2E result was `7 passed (1.6s)`.
+- User-side cleanup removed Playwright output and generated TypeScript build info after verification.
+- User-side `pnpm.cmd --filter api build`, `pnpm.cmd --filter web exec tsc --noEmit`, `git diff --check`, and `git diff --cached --check` passed after the full jobs API auth E2E.

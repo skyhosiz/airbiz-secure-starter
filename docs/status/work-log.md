@@ -2291,3 +2291,34 @@
   - Owner/Admin MFA, production bootstrap, and reset-password flow were not implemented
 - Next step:
   - implement runtime support for one reserved env group only when that feature is in scope
+
+### 2026-05-01
+- Work completed:
+  - recorded the user-side full `jobs-api-auth.spec.ts` E2E pass
+- Files changed:
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- Result:
+  - full jobs API auth E2E passed after runtime secret validation and E2E auth fallback hardening
+  - auth preflight covered an `OWNER` actor in `dev-test-branch`
+  - auth preflight covered a `TECHNICIAN` actor in `dev-test-branch`
+  - no password, hash, cookie, token, session value, env secret, or `DATABASE_URL` was recorded
+  - no production code, test code, schema, seed script, package script, GitHub, remote, PR, fetch, merge, or push action was changed
+- Evidence:
+  - user-side `seed:auth-dev` completed successfully before the full-file E2E
+  - owner preflight login returned `role=OWNER` and `branchId=dev-test-branch`
+  - technician preflight login returned `role=TECHNICIAN` and `branchId=dev-test-branch`
+  - command: `pnpm.cmd --filter web exec playwright test e2e/jobs-api-auth.spec.ts --workers=1`
+  - Playwright output reported `Running 7 tests using 1 worker`
+  - Playwright output reported `7 passed (1.6s)`
+  - user-side cleanup removed `apps/web/test-results`
+  - user-side generated TypeScript build info was removed after verification
+  - user-side `pnpm.cmd --filter api build` passed
+  - user-side `pnpm.cmd --filter web exec tsc --noEmit` passed
+  - user-side `git diff --check` passed
+  - user-side `git diff --cached --check` passed
+- Not done:
+  - no GitHub, remote, PR, or deployment verification was performed
+  - full suite beyond `jobs-api-auth.spec.ts` was not rerun in this record slice
+- Next step:
+  - keep Branch B fixture env setup available for future jobs auth regression runs
