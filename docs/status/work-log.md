@@ -2796,3 +2796,46 @@
   - MFA remains deferred
 - Next step:
   - add focused reset-required E2E coverage and complete status documentation in Commit 2
+
+### 2026-05-02
+- Work completed:
+  - hardened reset-completion in-memory limiter cleanup/pruning
+- Files changed:
+  - `apps/api/src/auth/reset-completion-rate-limit.ts`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- Result:
+  - added `PRUNE_INTERVAL_MS = 60 * 1000`
+  - added module-local `lastPrunedAt` initialized to `0`
+  - added `pruneExpiredResetAttempts(now)`
+  - cleanup runs before checking the current key's attempt count
+  - cleanup uses one `Date.now()` value per `consumeRequiredResetAttempt` call
+  - cleanup runs at most once per minute to keep behavior deterministic with lower overhead than pruning every request and without an arbitrary key-count threshold
+  - cleanup prunes only expired attempts
+  - cleanup deletes a key only when filtered attempts are empty
+  - cleanup keeps keys that still have valid attempts
+  - reset-completion limit remains 5 attempts per 15 minutes per normalized email key
+  - global API limiter was not changed
+  - `/auth/login`, frontend behavior, E2E helpers, schema, migrations, package scripts, MFA, forgot-password, email/SMS, and reset token storage were not changed
+- Evidence:
+  - `pnpm.cmd --filter api build` exited with code 0
+  - `pnpm.cmd --filter web exec tsc --noEmit` exited with code 0
+  - `git diff --check` exited with code 0
+  - `git diff --cached --check` exited with code 0 before staging
+- Not done:
+  - runtime smoke was not run in this process
+  - E2E was not run in this process
+  - no DB mutation was performed
+  - reset audit logging remains deferred
+- Remaining risk:
+  - runtime smoke/E2E still pending
+  - in-memory limiter remains per process and is not multi-instance durable
+  - reset audit logging remains deferred
+  - MFA remains deferred
+- Commit 2 prerequisites:
+  - limiter cleanup patch audit must pass
+  - runtime env/API/Web must be available
+  - reset-required OWNER fixture with `passwordResetRequired=true` and valid `passwordResetExpiresAt` must be available or safely created in local/dev
+  - normal dispatcher/technician fixtures must remain valid
+- Next step:
+  - post-commit audit this limiter cleanup patch, then proceed to Commit 2 focused reset-required E2E and docs only after audit passes

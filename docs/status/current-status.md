@@ -3,7 +3,7 @@
 Updated: 2026-05-02
 
 ## Current Checkpoint
-- Latest source checkpoint: [IN PROGRESS] Reset-required OWNER/ADMIN login flow Commit 1 source implementation is staged for local commit after build/typecheck verification.
+- Latest source checkpoint: [COMPLETED] Reset-completion limiter cleanup/pruning source hardening added.
 - Latest verified checkpoint: [COMPLETED] Local/dev bootstrap-owner password reset expiry runtime verification passed.
 - Previous verified checkpoint: [COMPLETED] Bootstrap-owner now sets password reset expiry in source.
 
@@ -142,6 +142,8 @@ Updated: 2026-05-02
 - Added source for `POST /auth/required-password-reset/complete` using current temporary password plus new password, with `passwordResetExpiresAt` enforcement, password hash replacement, `passwordResetRequired=false`, `passwordChangedAt=now`, and `passwordResetExpiresAt=null`.
 - Added reset-completion source checks for a minimum 12-character new password, difference from the current password, and at least three character classes.
 - Added an in-memory reset-completion rate limiter scoped to the reset completion endpoint.
+- Reset-completion limiter cleanup/pruning now runs at most once per minute using a module-local `lastPrunedAt` cadence and `Date.now()`.
+- Reset-completion limiter cleanup prunes only expired attempts, deletes a key only when no valid attempts remain, and preserves the 5 attempts per 15 minutes limit.
 - LoginForm source now handles resetRequired responses with a minimal reset form and requires re-login after reset completion.
 
 ## In Progress
@@ -152,6 +154,7 @@ Updated: 2026-05-02
 - Public password reset, MFA, refresh tokens, and audit middleware are not implemented.
 - Focused reset-required E2E coverage and docs proof for Commit 2 are not implemented.
 - Reset-required runtime smoke has not been run for the Commit 1 source implementation.
+- Reset-completion limiter cleanup has not been runtime-smoked or E2E verified.
 - `JWT_*` and `SESSION_SECRET` placeholder validation is not implemented in the seed script because that script does not read those env vars.
 - `JWT_*`, S3 secrets, and `LINE_CHANNEL_ACCESS_TOKEN` are not boot-validated yet because current runtime code does not read them.
 - Runtime support for JWT token secrets, S3 object storage secrets, and LINE outbound access token is not implemented in this docs cleanup slice.
@@ -161,7 +164,7 @@ Updated: 2026-05-02
 - HIGH: Stale normal-session bypass would remain production-blocking if `/auth/me` or `SessionAuthGuard` stops using DB-backed reset-required state as source of truth.
 - MEDIUM: Refusal audit runtime verification was not run. Source-level refusal audit behavior is verified, but different-branch and non-OWNER refusal AuditLog writes are not runtime-proven.
 - MEDIUM: MFA remains deferred. MFA is an important security requirement, but reset-required enforcement should come first to avoid lockout and recovery issues.
-- MEDIUM: Reset-completion rate limiting is in-memory and has residual multi-instance production risk until a durable/shared limiter is designed.
+- MEDIUM: Reset-completion rate limiting is in-memory and per process, so multi-instance production risk remains until a durable/shared limiter is designed.
 - LOW: `passwordResetExpiresAt` is a schema-only field in this slice because auth logic does not read it yet.
 - LOW: `pnpm.cmd run db:generate` failed once with EPERM while renaming a Prisma engine DLL on Windows and should be reverified before production readiness.
 - LOW: Bootstrap smoke users, including `bootstrap-owner-smoke@example.com`, `bootstrap-owner-audit-smoke@example.com`, and `bootstrap-owner-expiry-smoke@example.com`, remain local/dev DB residue pending safety-gated cleanup before production readiness.
@@ -198,7 +201,8 @@ Updated: 2026-05-02
 - Bootstrap smoke DB residue is acceptable temporarily for verification traceability but must not be treated as production data.
 
 ## Safest Next Step
-- Complete Commit 1 local commit, then add focused reset-required E2E coverage and status documentation in Commit 2.
+- Post-commit audit the reset-completion limiter cleanup patch, then add focused reset-required E2E coverage and status documentation in Commit 2.
+- Commit 2 requires runtime env/API/Web availability, a reset-required OWNER fixture with valid `passwordResetExpiresAt`, and valid normal dispatcher/technician fixtures.
 - Commit 2 must verify reset-required login challenge, stale cookie clearing, `/auth/me` stale-session rejection, protected route stale-session rejection, reset completion, old temp password invalidation, new-password re-login, and dispatcher/technician unchanged behavior.
 - If future reset enforcement stops enforcing `passwordResetExpiresAt`, the MEDIUM temp-password-expiry risk returns.
 
