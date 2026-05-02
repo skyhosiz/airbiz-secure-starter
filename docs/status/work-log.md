@@ -2597,3 +2597,45 @@
   - if API reset enforcement is implemented without expiry enforcement, the MEDIUM temp-password-expiry risk returns
 - Next step:
   - post-commit audit this schema-only migration, then proceed to API plus minimal UI reset-required contract planning or implementation only after audit passes
+
+### 2026-05-02
+- Work completed:
+  - updated bootstrap-owner reset expiry source behavior
+- Files changed:
+  - `apps/api/scripts/bootstrap-owner.ts`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- Result:
+  - bootstrap-owner lifecycle column guard now requires `passwordResetExpiresAt`
+  - bootstrap-owner create/update sets `passwordResetExpiresAt` to 24 hours after bootstrap execution
+  - expiry uses UTC-safe JavaScript `Date` math with `Date.now() + BOOTSTRAP_OWNER_RESET_EXPIRES_HOURS * 60 * 60 * 1000`
+  - `BOOTSTRAP_OWNER_RESET_EXPIRES_HOURS` is fixed at `24`
+  - `passwordChangedAt=null` means the owner is still using the temporary bootstrap password and has not completed reset
+  - create/update still sets `passwordResetRequired=true` and `passwordResetRequiredAt=now`
+  - audit event names remain unchanged
+  - audit metadata whitelist remains unchanged
+  - `passwordResetExpiresAt` is not written to AuditLog metadata
+  - `/auth/login` behavior was not changed
+  - frontend behavior was not changed
+  - E2E helpers were not changed
+  - reset-required runtime enforcement was not implemented
+  - MFA was not implemented
+  - migration was not applied in this task
+  - db push was not used
+  - bootstrap-owner success path was not run in this task
+- Evidence:
+  - `pnpm.cmd --filter api build` exited with code 0
+  - `pnpm.cmd --filter web exec tsc --noEmit` exited with code 0
+  - `git diff --check` exited with code 0
+  - `git diff --cached --check` exited with code 0
+- Not done:
+  - no DB mutation was performed
+  - bootstrap-owner expiry success path was not runtime-verified
+  - reset-required API/UI enforcement remains deferred
+- Remaining risk:
+  - migration is not applied
+  - bootstrap-owner success path needs explicit user approval for DB mutation before runtime expiry verification
+  - reset-required runtime enforcement remains HIGH risk
+  - MFA remains deferred
+- Next step:
+  - post-commit audit this bootstrap-owner expiry update, then apply migration and runtime-verify bootstrap expiry only after explicit user approval

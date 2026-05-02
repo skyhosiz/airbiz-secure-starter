@@ -3,8 +3,8 @@
 Updated: 2026-05-02
 
 ## Current Checkpoint
-- Latest verified checkpoint: [COMPLETED] Schema-only password reset expiry foundation added; migration created but not applied.
-- Previous verified checkpoint: [COMPLETED] Local/dev bootstrap-owner AuditLog success event verified.
+- Latest verified checkpoint: [COMPLETED] Bootstrap-owner now sets password reset expiry in source; runtime success path not reverified.
+- Previous verified checkpoint: [COMPLETED] Schema-only password reset expiry foundation added; migration created but not applied.
 
 ## Completed Work
 - Added NestJS `SessionAuthGuard`, `Roles` decorator, and `RolesGuard`.
@@ -117,6 +117,11 @@ Updated: 2026-05-02
 - The password reset expiry field is nullable, has no default, and is not read by auth runtime logic in this slice.
 - No `/auth/login`, frontend, E2E helper, or reset-required runtime behavior changed in the password reset expiry foundation slice.
 - Future reset-required API slice must enforce `passwordResetExpiresAt` before the reset-required flow can be production-ready.
+- Bootstrap-owner lifecycle guard now requires `passwordResetExpiresAt` before create/update.
+- Bootstrap-owner create/update now sets `passwordResetExpiresAt` to 24 hours after the bootstrap run using UTC-safe JavaScript `Date` math.
+- Bootstrap-owner create/update keeps `passwordChangedAt=null`; this means the owner is still on a temporary bootstrap password and has not completed reset.
+- Bootstrap-owner audit metadata whitelist is unchanged and does not log `passwordResetExpiresAt`.
+- Bootstrap-owner expiry runtime success path was not reverified because migration apply and DB mutation were not approved in this slice.
 
 ## In Progress
 - No active product implementation is currently in progress.
@@ -134,6 +139,7 @@ Updated: 2026-05-02
 - MEDIUM: Refusal audit runtime verification was not run. Source-level refusal audit behavior is verified, but different-branch and non-OWNER refusal AuditLog writes are not runtime-proven.
 - MEDIUM: MFA remains deferred. MFA is an important security requirement, but reset-required enforcement should come first to avoid lockout and recovery issues.
 - LOW: `passwordResetExpiresAt` is a schema-only field in this slice because auth logic does not read it yet.
+- LOW: Bootstrap-owner reset expiry source update is not runtime-verified because the password reset expiry migration is not applied in this task and DB mutation was not approved.
 - LOW: Bootstrap smoke users, including `bootstrap-owner-smoke@example.com` and `bootstrap-owner-audit-smoke@example.com`, remain local/dev DB residue. This is acceptable temporarily for verification traceability and must not be treated as production data.
 - Product routes outside `/dashboard`, `/jobs`, `/jobs/[id]`, customer UI routes, and technician workflow routes may still be public because broader route guards are intentionally out of scope for this slice.
 - API outage or `/auth/me` failure is treated as unauthenticated for guarded web routes in these first guarded slices.
@@ -307,3 +313,7 @@ Updated: 2026-05-02
 - `pnpm.cmd --filter web exec tsc --noEmit` exited with code 0 after adding schema-only `passwordResetExpiresAt`.
 - `git diff --check` exited with code 0 after adding schema-only `passwordResetExpiresAt`.
 - `git diff --cached --check` exited with code 0 after adding schema-only `passwordResetExpiresAt`.
+- `pnpm.cmd --filter api build` exited with code 0 after updating bootstrap-owner reset expiry source.
+- `pnpm.cmd --filter web exec tsc --noEmit` exited with code 0 after updating bootstrap-owner reset expiry source.
+- `git diff --check` exited with code 0 after updating bootstrap-owner reset expiry source.
+- `git diff --cached --check` exited with code 0 after updating bootstrap-owner reset expiry source.

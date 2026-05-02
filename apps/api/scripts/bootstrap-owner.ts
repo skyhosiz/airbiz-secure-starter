@@ -11,8 +11,10 @@ const REQUIRED_LIFECYCLE_COLUMNS = [
   'passwordResetRequired',
   'passwordChangedAt',
   'passwordResetRequiredAt',
+  'passwordResetExpiresAt',
 ] as const;
 const AUDIT_SOURCE = 'bootstrap-owner';
+const BOOTSTRAP_OWNER_RESET_EXPIRES_HOURS = 24;
 
 type BootstrapOwnerAuditAction =
   | 'OWNER_BOOTSTRAP_CREATED'
@@ -120,7 +122,8 @@ async function assertLifecycleColumnsExist(prisma: PrismaClient) {
       AND column_name IN (
         'passwordResetRequired',
         'passwordChangedAt',
-        'passwordResetRequiredAt'
+        'passwordResetRequiredAt',
+        'passwordResetExpiresAt'
       )
   `;
   const columns = new Set(rows.map((row) => row.column_name));
@@ -223,6 +226,8 @@ async function bootstrapOwner() {
 
     const passwordHash = await hashPassword(tempPassword);
     const now = new Date();
+    const passwordResetExpiresAt = new Date(Date.now() + BOOTSTRAP_OWNER_RESET_EXPIRES_HOURS * 60 * 60 * 1000);
+    // passwordChangedAt stays null while the owner is still using the temporary bootstrap password.
 
     if (!existingUser) {
       const user = await prisma.$transaction(async (tx) => {
@@ -237,6 +242,7 @@ async function bootstrapOwner() {
             "isActive",
             "passwordResetRequired",
             "passwordResetRequiredAt",
+            "passwordResetExpiresAt",
             "passwordChangedAt",
             "createdAt",
             "updatedAt"
@@ -251,6 +257,7 @@ async function bootstrapOwner() {
             true,
             true,
             ${now},
+            ${passwordResetExpiresAt},
             NULL,
             ${now},
             ${now}
@@ -288,6 +295,7 @@ async function bootstrapOwner() {
           "isActive" = true,
           "passwordResetRequired" = true,
           "passwordResetRequiredAt" = ${now},
+          "passwordResetExpiresAt" = ${passwordResetExpiresAt},
           "passwordChangedAt" = NULL,
           "updatedAt" = ${now}
         WHERE "email" = ${email}
