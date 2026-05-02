@@ -3,8 +3,8 @@
 Updated: 2026-05-02
 
 ## Current Checkpoint
-- Latest verified checkpoint: [COMPLETED] Local/dev bootstrap-owner AuditLog success event verified.
-- Previous verified checkpoint: [COMPLETED] Bootstrap-owner script-local audit logging added.
+- Latest verified checkpoint: [COMPLETED] Schema-only password reset expiry foundation added; migration created but not applied.
+- Previous verified checkpoint: [COMPLETED] Local/dev bootstrap-owner AuditLog success event verified.
 
 ## Completed Work
 - Added NestJS `SessionAuthGuard`, `Roles` decorator, and `RolesGuard`.
@@ -112,6 +112,11 @@ Updated: 2026-05-02
 - Refusal audit runtime verification was skipped because no safe existing refusal fixture was used.
 - No `/auth/login`, frontend, E2E helper, schema, or migration behavior changed in the AuditLog verification record slice.
 - No GitHub, remote, or PR action was performed in the AuditLog verification record slice.
+- Added schema-only `passwordResetExpiresAt DateTime?` to `User` for future temp-password/reset-required expiry.
+- Created migration `20260502093000_add_password_reset_expires_at` but did not apply it to any database.
+- The password reset expiry field is nullable, has no default, and is not read by auth runtime logic in this slice.
+- No `/auth/login`, frontend, E2E helper, or reset-required runtime behavior changed in the password reset expiry foundation slice.
+- Future reset-required API slice must enforce `passwordResetExpiresAt` before the reset-required flow can be production-ready.
 
 ## In Progress
 - No active product implementation is currently in progress.
@@ -128,6 +133,7 @@ Updated: 2026-05-02
 - HIGH: Reset-required runtime enforcement is not implemented. Bootstrap/temp owner passwords can authenticate normally until `/auth/login` blocks reset-required users or withholds normal app sessions.
 - MEDIUM: Refusal audit runtime verification was not run. Source-level refusal audit behavior is verified, but different-branch and non-OWNER refusal AuditLog writes are not runtime-proven.
 - MEDIUM: MFA remains deferred. MFA is an important security requirement, but reset-required enforcement should come first to avoid lockout and recovery issues.
+- LOW: `passwordResetExpiresAt` is a schema-only field in this slice because auth logic does not read it yet.
 - LOW: Bootstrap smoke users, including `bootstrap-owner-smoke@example.com` and `bootstrap-owner-audit-smoke@example.com`, remain local/dev DB residue. This is acceptable temporarily for verification traceability and must not be treated as production data.
 - Product routes outside `/dashboard`, `/jobs`, `/jobs/[id]`, customer UI routes, and technician workflow routes may still be public because broader route guards are intentionally out of scope for this slice.
 - API outage or `/auth/me` failure is treated as unauthenticated for guarded web routes in these first guarded slices.
@@ -143,6 +149,7 @@ Updated: 2026-05-02
 - Local full-suite E2E depends on using a high enough local rate-limit override or a fresh API runtime.
 - Password lifecycle migration has not been applied to production by this repo workflow.
 - Password lifecycle fields have no runtime enforcement yet.
+- Password reset expiry migration has not been applied to any database by this repo workflow.
 - Production reset enforcement and MFA remain deferred.
 - Password lifecycle migration has been applied only to the local/dev database reported by user-side verification.
 - Bootstrap owner mutation success path was run only in local/dev user-side verification.
@@ -160,6 +167,7 @@ Updated: 2026-05-02
 
 ## Safest Next Step
 - Plan the reset-required login API contract before implementing runtime behavior, including session cookie behavior, reset-session TTL, reset-token/current-password strategy, and temp-password invalidation strategy.
+- If API reset enforcement is implemented without `passwordResetExpiresAt` enforcement, the MEDIUM temp-password-expiry risk returns.
 
 ## Latest Verification
 - `pnpm --filter api build` exited with code 0.
@@ -295,3 +303,7 @@ Updated: 2026-05-02
 - Post-commit audit verdict is PASS WITH RISK because fresh read-only DB verification was skipped in this process.
 - No `/auth/login`, frontend, E2E helper, schema, or migration behavior changed in this risk classification update.
 - No GitHub, remote, or PR action was performed in this risk classification update.
+- `pnpm.cmd --filter api build` exited with code 0 after adding schema-only `passwordResetExpiresAt`.
+- `pnpm.cmd --filter web exec tsc --noEmit` exited with code 0 after adding schema-only `passwordResetExpiresAt`.
+- `git diff --check` exited with code 0 after adding schema-only `passwordResetExpiresAt`.
+- `git diff --cached --check` exited with code 0 after adding schema-only `passwordResetExpiresAt`.

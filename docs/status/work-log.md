@@ -2551,3 +2551,49 @@
   - MFA remains deferred
 - Next step:
   - plan the reset-required login API contract, including session cookie behavior, reset-session TTL, reset-token/current-password strategy, and temp-password invalidation strategy
+
+### 2026-05-02
+- Work completed:
+  - added schema-only password reset expiry foundation
+- Files changed:
+  - `prisma/schema.prisma`
+  - `prisma/migrations/20260502093000_add_password_reset_expires_at/migration.sql`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- Result:
+  - added nullable `passwordResetExpiresAt DateTime?` to `User`
+  - created migration `20260502093000_add_password_reset_expires_at`
+  - migration was not applied to any database
+  - db push was not used
+  - field has no `@default(now())`
+  - field has no `@default(dbgenerated())`
+  - field has no default beyond implicit null
+  - `/auth/login` behavior was not changed
+  - frontend behavior was not changed
+  - E2E helpers were not changed
+  - reset-required runtime enforcement was not implemented
+  - MFA was not implemented
+- Evidence:
+  - migration SQL has exactly one statement: `ALTER TABLE "User" ADD COLUMN "passwordResetExpiresAt" TIMESTAMP(3);`
+  - migration SQL only adds nullable `passwordResetExpiresAt`
+  - migration SQL uses `TIMESTAMP(3)`, consistent with existing Prisma-generated `DateTime` columns in this project
+  - migration SQL has no `TIMESTAMPTZ`
+  - migration SQL has no `DROP`
+  - migration SQL has no index
+  - migration SQL has no data rewrite
+  - migration SQL has no unrelated `ALTER`
+  - `pnpm.cmd --filter api build` exited with code 0
+  - `pnpm.cmd --filter web exec tsc --noEmit` exited with code 0
+  - `git diff --check` exited with code 0
+  - `git diff --cached --check` exited with code 0
+- Not done:
+  - migration was not applied
+  - reset-required API/UI enforcement remains deferred
+  - auth logic does not read `passwordResetExpiresAt` yet
+  - no DB mutation was performed
+- Remaining risk:
+  - LOW for this slice because the field is not read by auth logic yet
+  - future reset-required API slice must enforce `passwordResetExpiresAt` before the reset-required flow is production-ready
+  - if API reset enforcement is implemented without expiry enforcement, the MEDIUM temp-password-expiry risk returns
+- Next step:
+  - post-commit audit this schema-only migration, then proceed to API plus minimal UI reset-required contract planning or implementation only after audit passes
