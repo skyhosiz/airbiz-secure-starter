@@ -2512,3 +2512,42 @@
   - bootstrap owner audit smoke user `bootstrap-owner-audit-smoke@example.com` remains local/dev DB residue
 - Next step:
   - decide whether to create a narrow safe refusal fixture for refusal audit verification, or carry that risk into the next reset-required planning slice
+
+### 2026-05-02
+- Work completed:
+  - performed post-commit audit and classified owner bootstrap verification risks
+- Files changed:
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- Result:
+  - audit verdict is PASS WITH RISK
+  - HIGH risk: reset-required runtime enforcement is not implemented
+  - HIGH reason: bootstrap/temp owner passwords can authenticate normally until `/auth/login` blocks reset-required users or withholds normal app sessions
+  - MEDIUM risk: refusal audit runtime verification was not run
+  - MEDIUM reason: source-level refusal audit behavior is verified, but different-branch and non-OWNER refusal AuditLog writes are not runtime-proven
+  - MEDIUM risk: MFA remains deferred
+  - MEDIUM reason: MFA is important, but reset-required enforcement should come first to avoid lockout and recovery issues
+  - LOW risk: bootstrap smoke users remain local/dev DB residue
+  - LOW reason: residue is local/dev-only verification traceability and must not be treated as production data
+  - cleanup plan was added for `bootstrap-owner-smoke@example.com`, `bootstrap-owner-audit-smoke@example.com`, and related AuditLog rows
+  - cleanup must be local/dev-only, safety-gated, refuse production, and use a future operator/test cleanup script or explicit local-only SQL/script run instead of a migration
+  - `/auth/login` behavior was not changed
+  - frontend behavior was not changed
+  - E2E helpers were not changed
+  - schema and migrations were not changed
+  - no GitHub, remote, or PR action was performed
+- Evidence:
+  - `git status --short` before this docs update had no output
+  - `git show --check a7b2ffc` exited with no whitespace errors
+  - `git show --stat --oneline a7b2ffc` showed only `docs/status/current-status.md` and `docs/status/work-log.md`
+  - this process reported `DATABASE_URL present: no`, `NODE_ENV: (empty)`, and local/dev DB confidence `low`
+  - fresh read-only DB verification was skipped because no `DATABASE_URL` was visible in this process
+  - current DB evidence remains the prior user-side verification of `OWNER_BOOTSTRAP_CREATED`, metadata whitelist pass, and forbidden metadata/secrets absent
+- Not done:
+  - no DB mutation was performed
+  - no local/dev DB residue was deleted
+  - no fresh read-only DB query was run in this process
+  - reset-required runtime enforcement was not implemented
+  - MFA remains deferred
+- Next step:
+  - plan the reset-required login API contract, including session cookie behavior, reset-session TTL, reset-token/current-password strategy, and temp-password invalidation strategy

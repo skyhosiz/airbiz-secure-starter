@@ -125,6 +125,10 @@ Updated: 2026-05-02
 - Runtime support for JWT token secrets, S3 object storage secrets, and LINE outbound access token is not implemented in this docs cleanup slice.
 
 ## Remaining Risks
+- HIGH: Reset-required runtime enforcement is not implemented. Bootstrap/temp owner passwords can authenticate normally until `/auth/login` blocks reset-required users or withholds normal app sessions.
+- MEDIUM: Refusal audit runtime verification was not run. Source-level refusal audit behavior is verified, but different-branch and non-OWNER refusal AuditLog writes are not runtime-proven.
+- MEDIUM: MFA remains deferred. MFA is an important security requirement, but reset-required enforcement should come first to avoid lockout and recovery issues.
+- LOW: Bootstrap smoke users, including `bootstrap-owner-smoke@example.com` and `bootstrap-owner-audit-smoke@example.com`, remain local/dev DB residue. This is acceptable temporarily for verification traceability and must not be treated as production data.
 - Product routes outside `/dashboard`, `/jobs`, `/jobs/[id]`, customer UI routes, and technician workflow routes may still be public because broader route guards are intentionally out of scope for this slice.
 - API outage or `/auth/me` failure is treated as unauthenticated for guarded web routes in these first guarded slices.
 - Dispatcher jobs branch scoping passed runtime smoke with real local Branch A and Branch B fixture IDs, and the focused Branch B regression E2E passed against local runtime evidence.
@@ -147,8 +151,15 @@ Updated: 2026-05-02
 - Refusal audit runtime verification was not run because no safe existing refusal fixture was used.
 - Bootstrap owner audit smoke user `bootstrap-owner-audit-smoke@example.com` remains local/dev database residue.
 
+## Local/Dev Cleanup Plan
+- Do not delete bootstrap smoke users or their AuditLog rows until a dedicated local/dev cleanup slice.
+- Cleanup must be local/dev-only, safety-gated, and must refuse production.
+- Cleanup should use a future operator/test cleanup script or explicit local-only SQL/script run, not a migration.
+- Cleanup must account for related AuditLog rows for `bootstrap-owner-smoke@example.com` and `bootstrap-owner-audit-smoke@example.com`.
+- Bootstrap smoke DB residue is acceptable temporarily for verification traceability but must not be treated as production data.
+
 ## Safest Next Step
-- Decide whether to create a narrow, safe refusal fixture for bootstrap-owner refusal audit verification, or continue to reset-required runtime enforcement planning with refusal audit risk explicitly carried.
+- Plan the reset-required login API contract before implementing runtime behavior, including session cookie behavior, reset-session TTL, reset-token/current-password strategy, and temp-password invalidation strategy.
 
 ## Latest Verification
 - `pnpm --filter api build` exited with code 0.
@@ -277,3 +288,10 @@ Updated: 2026-05-02
 - User-side `pnpm.cmd --filter api build`, `pnpm.cmd --filter web exec tsc --noEmit`, `git diff --check`, and `git diff --cached --check` produced no error output after AuditLog verification.
 - User-side cleanup removed the temporary verification script and generated TypeScript build info.
 - Final `git status --short` after generated-file cleanup had no output.
+- Post-commit audit of `a7b2ffc Record bootstrap owner audit verification` inspected the docs-only commit with `git show --check a7b2ffc` and `git show --stat --oneline a7b2ffc`.
+- Post-commit audit confirmed `a7b2ffc` changed only `docs/status/current-status.md` and `docs/status/work-log.md`.
+- This process could not run fresh read-only DB verification because `DATABASE_URL` was not visible in the process and local/dev DB confidence was low.
+- Current DB evidence remains the prior user-side verification for `OWNER_BOOTSTRAP_CREATED`, metadata whitelist pass, and forbidden metadata/secrets absent.
+- Post-commit audit verdict is PASS WITH RISK because fresh read-only DB verification was skipped in this process.
+- No `/auth/login`, frontend, E2E helper, schema, or migration behavior changed in this risk classification update.
+- No GitHub, remote, or PR action was performed in this risk classification update.
