@@ -2639,3 +2639,35 @@
   - MFA remains deferred
 - Next step:
   - post-commit audit this bootstrap-owner expiry update, then apply migration and runtime-verify bootstrap expiry only after explicit user approval
+
+### 2026-05-02
+- Work completed:
+  - fixed bootstrap-owner editor TypeScript Node type visibility
+- Files changed:
+  - `apps/api/scripts/bootstrap-owner.ts`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- Result:
+  - added `/// <reference types="node" />` to `apps/api/scripts/bootstrap-owner.ts`
+  - no runtime behavior changed
+  - `/auth/login` behavior was not changed
+  - frontend behavior was not changed
+  - E2E helpers were not changed
+  - schema and migrations were not changed
+  - reset-required runtime enforcement was not implemented
+  - MFA was not implemented
+- Evidence:
+  - `apps/api/tsconfig.json` excludes `scripts`
+  - no root `tsconfig.json` exists
+  - `apps/api/package.json` has `@types/node`
+  - `bootstrap:owner` already runs with `ts-node --compiler-options "{\"types\":[\"node\"]}"`
+  - `pnpm.cmd --filter api build` exited with code 0
+  - `pnpm.cmd --filter web exec tsc --noEmit` exited with code 0
+  - `git diff --check` exited with code 0
+  - `git diff --cached --check` exited with code 0
+- Not done:
+  - no DB mutation was performed
+  - bootstrap-owner success path was not run
+  - no package script or tsconfig was changed
+- Next step:
+  - restart the VS Code TypeScript server if stale editor diagnostics remain

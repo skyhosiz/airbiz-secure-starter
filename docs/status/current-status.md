@@ -122,6 +122,7 @@ Updated: 2026-05-02
 - Bootstrap-owner create/update keeps `passwordChangedAt=null`; this means the owner is still on a temporary bootstrap password and has not completed reset.
 - Bootstrap-owner audit metadata whitelist is unchanged and does not log `passwordResetExpiresAt`.
 - Bootstrap-owner expiry runtime success path was not reverified because migration apply and DB mutation were not approved in this slice.
+- Added a file-local Node type reference to `apps/api/scripts/bootstrap-owner.ts` so editor TypeScript diagnostics can resolve Node built-ins and `process` for the script excluded from the API tsconfig.
 
 ## In Progress
 - No active product implementation is currently in progress.
@@ -317,3 +318,7 @@ Updated: 2026-05-02
 - `pnpm.cmd --filter web exec tsc --noEmit` exited with code 0 after updating bootstrap-owner reset expiry source.
 - `git diff --check` exited with code 0 after updating bootstrap-owner reset expiry source.
 - `git diff --cached --check` exited with code 0 after updating bootstrap-owner reset expiry source.
+- `pnpm.cmd --filter api build` exited with code 0 after adding the bootstrap-owner file-local Node type reference.
+- `pnpm.cmd --filter web exec tsc --noEmit` exited with code 0 after adding the bootstrap-owner file-local Node type reference.
+- `git diff --check` exited with code 0 after adding the bootstrap-owner file-local Node type reference.
+- `git diff --cached --check` exited with code 0 after adding the bootstrap-owner file-local Node type reference.

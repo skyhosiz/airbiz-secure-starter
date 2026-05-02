@@ -1,3 +1,4 @@
+/// <reference types="node" />
 // RTE: Operator-run owner bootstrap/reset script for production-safe access recovery.
 // Boundary: script-only; no public API, no login contract changes, no UI behavior.
 import { Prisma, PrismaClient, UserRole } from '@prisma/client';
