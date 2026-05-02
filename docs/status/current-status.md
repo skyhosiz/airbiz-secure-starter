@@ -1,11 +1,11 @@
 # Current Project Status
 
-Updated: 2026-05-02
+Updated: 2026-05-03
 
 ## Current Checkpoint
-- Latest source checkpoint: [COMPLETED] Reset-completion limiter cleanup/pruning source hardening added.
-- Latest verified checkpoint: [COMPLETED] Local/dev bootstrap-owner password reset expiry runtime verification passed.
-- Previous verified checkpoint: [COMPLETED] Bootstrap-owner now sets password reset expiry in source.
+- Latest source checkpoint: [COMPLETED] Focused reset-required E2E spec added for Commit 2.
+- Latest verified checkpoint: [PARTIAL] Commit 2 source/typecheck/diff and runtime availability preflight passed; reset-required E2E was not run because fixture env was absent.
+- Previous verified checkpoint: [COMPLETED] Reset-completion limiter cleanup/pruning source hardening added.
 
 ## Completed Work
 - Added NestJS `SessionAuthGuard`, `Roles` decorator, and `RolesGuard`.
@@ -145,6 +145,9 @@ Updated: 2026-05-02
 - Reset-completion limiter cleanup/pruning now runs at most once per minute using a module-local `lastPrunedAt` cadence and `Date.now()`.
 - Reset-completion limiter cleanup prunes only expired attempts, deletes a key only when no valid attempts remain, and preserves the 5 attempts per 15 minutes limit.
 - LoginForm source now handles resetRequired responses with a minimal reset form and requires re-login after reset completion.
+- Added focused Commit 2 reset-required E2E spec `apps/web/e2e/reset-required-auth.spec.ts`.
+- The reset-required E2E spec covers reset-required login challenge, normal-cookie withholding, browser stale-cookie clearing, stale-session `/auth/me` rejection, protected `/dashboard` redirect, reset completion, old temp-password invalidation, new-password re-login, and dispatcher/technician login regression checks.
+- The reset-required E2E spec requires explicit local/dev env fixtures and does not create production data.
 
 ## In Progress
 - No active product implementation is currently in progress.
@@ -152,15 +155,15 @@ Updated: 2026-05-02
 ## Not Done
 - Logout UI is not implemented in this slice.
 - Public password reset, MFA, refresh tokens, and audit middleware are not implemented.
-- Focused reset-required E2E coverage and docs proof for Commit 2 are not implemented.
-- Reset-required runtime smoke has not been run for the Commit 1 source implementation.
+- Focused reset-required E2E coverage source for Commit 2 is implemented but has not been run.
+- Reset-required runtime smoke/E2E has not been run for the Commit 1 source implementation because the required Playwright fixture env was absent in this process.
 - Reset-completion limiter cleanup has not been runtime-smoked or E2E verified.
 - `JWT_*` and `SESSION_SECRET` placeholder validation is not implemented in the seed script because that script does not read those env vars.
 - `JWT_*`, S3 secrets, and `LINE_CHANNEL_ACCESS_TOKEN` are not boot-validated yet because current runtime code does not read them.
 - Runtime support for JWT token secrets, S3 object storage secrets, and LINE outbound access token is not implemented in this docs cleanup slice.
 
 ## Remaining Risks
-- HIGH: Reset-required runtime enforcement source is implemented in Commit 1 but has not yet been runtime-smoked or covered by focused E2E in Commit 2.
+- HIGH: Reset-required runtime enforcement source is implemented in Commit 1 and focused E2E source exists, but the focused E2E has not run against a valid reset-required fixture yet.
 - HIGH: Stale normal-session bypass would remain production-blocking if `/auth/me` or `SessionAuthGuard` stops using DB-backed reset-required state as source of truth.
 - MEDIUM: Refusal audit runtime verification was not run. Source-level refusal audit behavior is verified, but different-branch and non-OWNER refusal AuditLog writes are not runtime-proven.
 - MEDIUM: MFA remains deferred. MFA is an important security requirement, but reset-required enforcement should come first to avoid lockout and recovery issues.
@@ -201,12 +204,19 @@ Updated: 2026-05-02
 - Bootstrap smoke DB residue is acceptable temporarily for verification traceability but must not be treated as production data.
 
 ## Safest Next Step
-- Post-commit audit the reset-completion limiter cleanup patch, then add focused reset-required E2E coverage and status documentation in Commit 2.
-- Commit 2 requires runtime env/API/Web availability, a reset-required OWNER fixture with valid `passwordResetExpiresAt`, and valid normal dispatcher/technician fixtures.
-- Commit 2 must verify reset-required login challenge, stale cookie clearing, `/auth/me` stale-session rejection, protected route stale-session rejection, reset completion, old temp password invalidation, new-password re-login, and dispatcher/technician unchanged behavior.
+- Run the focused reset-required E2E spec only after providing runtime env/API/Web availability, a reset-required OWNER fixture with valid `passwordResetExpiresAt`, a stale reset-required session cookie fixture, and valid normal dispatcher/technician fixtures.
+- Required env for the focused spec includes `PLAYWRIGHT_RESET_REQUIRED_EMAIL`, `PLAYWRIGHT_RESET_REQUIRED_TEMP_PASSWORD`, `PLAYWRIGHT_RESET_REQUIRED_NEW_PASSWORD`, `PLAYWRIGHT_RESET_REQUIRED_ALLOW_MUTATION=YES`, either `PLAYWRIGHT_RESET_REQUIRED_STALE_SESSION_COOKIE_HEADER` or `PLAYWRIGHT_RESET_REQUIRED_STALE_SESSION_COOKIE_VALUE`, and dispatcher/technician auth env used by existing E2E helpers.
+- The focused spec must verify reset-required login challenge, stale cookie clearing, `/auth/me` stale-session rejection, protected route stale-session rejection, reset completion, old temp password invalidation, new-password re-login, and dispatcher/technician unchanged behavior.
 - If future reset enforcement stops enforcing `passwordResetExpiresAt`, the MEDIUM temp-password-expiry risk returns.
 
 ## Latest Verification
+- `git show --check HEAD` exited with no output for limiter cleanup commit `b1f441a`.
+- `pnpm.cmd --filter web exec tsc --noEmit` exited with code 0 after adding `apps/web/e2e/reset-required-auth.spec.ts`.
+- `git diff --check` exited with code 0 after adding the focused reset-required E2E spec.
+- Runtime preflight `Invoke-WebRequest -UseBasicParsing http://localhost:4000/health -TimeoutSec 5` returned `StatusCode=200`.
+- Runtime preflight `Invoke-WebRequest -UseBasicParsing http://localhost:3000/login -TimeoutSec 5` returned `StatusCode=200` and `HasLoginForm=True`.
+- Env preflight reported `Present=False` for all checked reset-required, stale-session, dispatcher, and technician E2E fixture env vars in this process, without printing secret values.
+- Focused reset-required Playwright E2E was not run because runtime fixture env was absent.
 - `pnpm.cmd --filter api build` exited with code 0 after the reset-required owner login flow source implementation.
 - `pnpm.cmd --filter web exec tsc --noEmit` exited with code 0 after the minimal LoginForm reset UI source implementation.
 - `git diff --check` exited with code 0 after the reset-required owner login flow source implementation.

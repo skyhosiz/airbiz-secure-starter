@@ -2839,3 +2839,39 @@
   - normal dispatcher/technician fixtures must remain valid
 - Next step:
   - post-commit audit this limiter cleanup patch, then proceed to Commit 2 focused reset-required E2E and docs only after audit passes
+
+### 2026-05-03
+- Work completed:
+  - added focused Commit 2 reset-required E2E coverage source and recorded verification limits honestly
+- Files changed:
+  - `apps/web/e2e/reset-required-auth.spec.ts`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- Result:
+  - added `apps/web/e2e/reset-required-auth.spec.ts` with an RTE header and explicit local/dev fixture env gates
+  - spec covers reset-required login challenge, normal-session cookie withholding, browser stale-cookie clearing, stale reset-required session rejection by `/auth/me`, protected `/dashboard` redirect, reset completion, temp-password invalidation, new-password re-login, and dispatcher/technician login regression checks
+  - spec requires `PLAYWRIGHT_RESET_REQUIRED_EMAIL`, `PLAYWRIGHT_RESET_REQUIRED_TEMP_PASSWORD`, `PLAYWRIGHT_RESET_REQUIRED_NEW_PASSWORD`, and `PLAYWRIGHT_RESET_REQUIRED_ALLOW_MUTATION=YES` for reset completion mutation coverage
+  - spec requires either `PLAYWRIGHT_RESET_REQUIRED_STALE_SESSION_COOKIE_HEADER` or `PLAYWRIGHT_RESET_REQUIRED_STALE_SESSION_COOKIE_VALUE` for stale valid session coverage
+  - spec reuses existing dispatcher/technician auth helpers and requires their existing env credentials
+  - no API, frontend production code, schema, migration, package script, dependency, auth helper, or Playwright config was changed
+  - no DB mutation was performed in this process
+- Evidence:
+  - `git show --check HEAD` exited with no output for limiter cleanup commit `b1f441a`
+  - `pnpm.cmd --filter web exec tsc --noEmit` exited with code 0 after adding the E2E spec
+  - `git diff --check` exited with code 0 after adding the E2E spec
+  - API runtime preflight `Invoke-WebRequest -UseBasicParsing http://localhost:4000/health -TimeoutSec 5` returned `StatusCode=200`
+  - Web runtime preflight `Invoke-WebRequest -UseBasicParsing http://localhost:3000/login -TimeoutSec 5` returned `StatusCode=200` and `HasLoginForm=True`
+  - env preflight printed only env names and booleans, and reported `Present=False` for all checked reset-required, stale-session, dispatcher, and technician E2E fixture env vars in this process
+- Not done:
+  - focused reset-required Playwright E2E was not run because the required fixture env was absent
+  - reset completion was not runtime-smoked
+  - stale valid reset-required session rejection was not runtime-smoked
+  - dispatcher/technician unchanged behavior was not runtime-smoked in this process
+  - reset audit logging remains deferred
+  - MFA remains deferred
+- Remaining risk:
+  - reset-required E2E source exists but has not produced a pass result against a valid reset-required fixture
+  - reset completion mutation test is intentionally not idempotent and needs a fresh local/dev reset-required fixture before each successful run
+  - in-memory reset-completion limiter remains per process and is not multi-instance durable
+- Next step:
+  - provide the required local/dev Playwright env fixtures, then run `pnpm.cmd --filter web exec playwright test e2e/reset-required-auth.spec.ts --workers=1`
