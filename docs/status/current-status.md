@@ -1,10 +1,10 @@
 # Current Project Status
 
-Updated: 2026-05-01
+Updated: 2026-05-02
 
 ## Current Checkpoint
-- Latest verified checkpoint: [COMPLETED] Bootstrap-owner script-local audit logging added; DB-write audit behavior not runtime-verified yet.
-- Previous verified checkpoint: [COMPLETED] Local/dev password lifecycle migration deploy and bootstrap-owner success path verified.
+- Latest verified checkpoint: [COMPLETED] Local/dev bootstrap-owner AuditLog success event verified.
+- Previous verified checkpoint: [COMPLETED] Bootstrap-owner script-local audit logging added.
 
 ## Completed Work
 - Added NestJS `SessionAuthGuard`, `Roles` decorator, and `RolesGuard`.
@@ -104,6 +104,14 @@ Updated: 2026-05-01
 - Bootstrap-owner success user writes and audit writes now run in the same Prisma transaction.
 - Bootstrap-owner audit metadata is manually constructed from a whitelist: `source`, `result`, `reasonCode`, `branchId`, `targetUserId`, `targetEmail`, `role`, and `passwordResetRequired`.
 - Bootstrap-owner audit logging intentionally does not log missing env, placeholder password, production confirmation, missing lifecycle column, or missing Branch refusal paths.
+- User-side local/dev bootstrap-owner AuditLog success verification ran `pnpm.cmd --filter api run bootstrap:owner`.
+- Bootstrap-owner AuditLog success safe output summary reported `action=created`, `role=OWNER`, `branchId=dev-test-branch`, and `passwordResetRequired=true`.
+- Runtime AuditLog verification observed action `OWNER_BOOTSTRAP_CREATED`.
+- Runtime AuditLog metadata whitelist check passed.
+- Runtime AuditLog forbidden metadata/secrets check reported absent.
+- Refusal audit runtime verification was skipped because no safe existing refusal fixture was used.
+- No `/auth/login`, frontend, E2E helper, schema, or migration behavior changed in the AuditLog verification record slice.
+- No GitHub, remote, or PR action was performed in the AuditLog verification record slice.
 
 ## In Progress
 - No active product implementation is currently in progress.
@@ -136,10 +144,11 @@ Updated: 2026-05-01
 - Bootstrap owner mutation success path was run only in local/dev user-side verification.
 - Runtime auth/reset flows do not write auth audit logs yet.
 - Bootstrap smoke owner remains local/dev database residue.
-- Bootstrap-owner audit DB-write behavior has not been runtime-verified because DB-mutating success/refusal paths were not run in this slice.
+- Refusal audit runtime verification was not run because no safe existing refusal fixture was used.
+- Bootstrap owner audit smoke user `bootstrap-owner-audit-smoke@example.com` remains local/dev database residue.
 
 ## Safest Next Step
-- Post-commit audit the bootstrap-owner audit logging slice before running any DB-mutating audit verification.
+- Decide whether to create a narrow, safe refusal fixture for bootstrap-owner refusal audit verification, or continue to reset-required runtime enforcement planning with refusal audit risk explicitly carried.
 
 ## Latest Verification
 - `pnpm --filter api build` exited with code 0.
@@ -257,3 +266,14 @@ Updated: 2026-05-01
 - User-side verification reported no password, password hash, token, cookie, session, or `DATABASE_URL` output.
 - User-side `pnpm.cmd --filter api build`, `pnpm.cmd --filter web exec tsc --noEmit`, `git diff --check`, and `git diff --cached --check` exited with code 0 after local/dev migration/bootstrap verification.
 - User-side generated TypeScript build info was removed and final `git status --short` had no output.
+- User-side local/dev safety gate for bootstrap-owner AuditLog verification reported `DATABASE_URL present=True`, `NODE_ENV=development`, and local/dev DB confidence `high` without printing `DATABASE_URL`.
+- User-side command `pnpm.cmd --filter api run bootstrap:owner` exited successfully for `bootstrap-owner-audit-smoke@example.com` with safe output: `action=created`, `role=OWNER`, `branchId=dev-test-branch`, and `passwordResetRequired=true`.
+- User-side temp verification script found the target user with `role=OWNER`, `branchId=dev-test-branch`, and `passwordResetRequired=true`.
+- User-side temp verification script found an AuditLog row with action `OWNER_BOOTSTRAP_CREATED`.
+- User-side temp verification script reported `METADATA_WHITELIST_CHECK pass`.
+- User-side temp verification script reported `FORBIDDEN_METADATA_KEYS_ABSENT yes`.
+- User-side temp verification script reported `NO_SECRET_VALUES_PRINTED yes`.
+- Refusal audit runtime verification was skipped because no safe existing refusal fixture was used.
+- User-side `pnpm.cmd --filter api build`, `pnpm.cmd --filter web exec tsc --noEmit`, `git diff --check`, and `git diff --cached --check` produced no error output after AuditLog verification.
+- User-side cleanup removed the temporary verification script and generated TypeScript build info.
+- Final `git status --short` after generated-file cleanup had no output.

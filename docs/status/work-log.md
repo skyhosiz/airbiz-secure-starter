@@ -2470,3 +2470,45 @@
   - MFA remains deferred
 - Next step:
   - post-commit audit this bootstrap-owner audit logging slice before running any DB-mutating audit verification
+
+### 2026-05-02
+- Work completed:
+  - recorded local/dev bootstrap-owner AuditLog success event runtime verification
+- Files changed:
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- Result:
+  - local/dev bootstrap-owner AuditLog success event was verified
+  - user-side bootstrap command was `pnpm.cmd --filter api run bootstrap:owner`
+  - bootstrap safe output summary reported `action=created`
+  - bootstrap safe output summary reported `role=OWNER`
+  - bootstrap safe output summary reported `branchId=dev-test-branch`
+  - bootstrap safe output summary reported `passwordResetRequired=true`
+  - AuditLog action observed was `OWNER_BOOTSTRAP_CREATED`
+  - metadata whitelist check passed
+  - forbidden metadata/secrets were absent
+  - refusal audit runtime verification was skipped because no safe existing refusal fixture was used
+  - `/auth/login` behavior was not changed
+  - frontend behavior was not changed
+  - E2E helpers were not changed
+  - schema and migrations were not changed
+  - no GitHub, remote, or PR action was performed
+- Evidence:
+  - user-side safety gate reported `DATABASE_URL present=True`, `NODE_ENV=development`, and local/dev DB confidence `high` without printing `DATABASE_URL`
+  - user-side temp verification output reported `VERIFY_USER role=OWNER branchId=dev-test-branch passwordResetRequired=true`
+  - user-side temp verification output reported `AUDIT_ROW found=yes action=OWNER_BOOTSTRAP_CREATED`
+  - user-side temp verification output reported `METADATA_WHITELIST_CHECK pass`
+  - user-side temp verification output reported `FORBIDDEN_METADATA_KEYS_ABSENT yes`
+  - user-side temp verification output reported `NO_SECRET_VALUES_PRINTED yes`
+  - user-side `pnpm.cmd --filter api build` produced no error output
+  - user-side `pnpm.cmd --filter web exec tsc --noEmit` produced no error output
+  - user-side `git diff --check` produced no error output
+  - user-side `git diff --cached --check` produced no error output
+  - final `git status --short` after generated-file cleanup had no output
+- Not done:
+  - reset-required runtime enforcement was not implemented
+  - MFA remains deferred
+  - refusal audit runtime verification was not run
+  - bootstrap owner audit smoke user `bootstrap-owner-audit-smoke@example.com` remains local/dev DB residue
+- Next step:
+  - decide whether to create a narrow safe refusal fixture for refusal audit verification, or carry that risk into the next reset-required planning slice
