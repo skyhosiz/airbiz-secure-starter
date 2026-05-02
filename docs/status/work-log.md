@@ -2748,3 +2748,51 @@
   - LOW: `bootstrap-owner-expiry-smoke@example.com` and other bootstrap smoke users remain local/dev DB residue pending safety-gated cleanup
 - Next step:
   - post-commit audit this docs record, then proceed to reset-required API contract planning or implementation only with `passwordResetExpiresAt` enforcement as a hard requirement
+
+### 2026-05-02
+- Work completed:
+  - implemented Commit 1 source for reset-required OWNER/ADMIN login enforcement and minimal LoginForm reset handling
+- Files changed:
+  - `apps/api/src/auth/auth.controller.ts`
+  - `apps/api/src/auth/auth.service.ts`
+  - `apps/api/src/auth/session-auth.guard.ts`
+  - `apps/api/src/auth/reset-completion-rate-limit.ts`
+  - `apps/api/src/auth/reset-password-policy.ts`
+  - `apps/web/app/login/LoginForm.tsx`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- Result:
+  - `/auth/login` source now returns a safe `resetRequired` response for valid reset-required `OWNER`/`ADMIN` login challenges
+  - reset-required login challenge source clears any existing normal `airbiz_session` cookie and does not issue a normal app session
+  - reset-unavailable login attempts after password verification fail closed and clear stale normal `airbiz_session`
+  - session-backed identity lookup now rejects reset-required `OWNER`/`ADMIN` users
+  - `/auth/me` source clears stale normal `airbiz_session` cookies for otherwise valid reset-required `OWNER`/`ADMIN` sessions and returns `401`
+  - `SessionAuthGuard` source rejects reset-required `OWNER`/`ADMIN` stale sessions with `401`
+  - reset completion source uses current temporary password plus new password and requires `passwordResetExpiresAt` to be present and unexpired
+  - reset completion source replaces `passwordHash`, sets `passwordResetRequired=false`, sets `passwordChangedAt=now`, keeps `passwordResetRequiredAt`, and clears `passwordResetExpiresAt`
+  - reset completion source does not issue a cookie, token, or auto-login
+  - added endpoint-scoped in-memory reset completion rate limiting
+  - added minimal reset password policy: at least 12 characters, different from current password, and at least three of lowercase, uppercase, number, and symbol
+  - LoginForm source handles `resetRequired` without calling `/auth/me`, shows a minimal reset form, keeps password values only in component state, and requires re-login after reset completion
+  - dispatcher/technician source login path remains unchanged
+  - normal `OWNER`/`ADMIN` login source path remains unchanged when `passwordResetRequired=false`
+  - schema and migrations were not changed
+  - E2E helpers were not changed
+  - MFA, forgot-password, email/SMS, and reset token storage were not added
+- Evidence:
+  - `pnpm.cmd --filter api build` exited with code 0
+  - `pnpm.cmd --filter web exec tsc --noEmit` exited with code 0
+  - `git diff --check` exited with code 0
+  - `git diff --cached --check` exited with code 0
+- Not done:
+  - runtime smoke was not run in this process
+  - no DB mutation was performed
+  - focused reset-required E2E coverage is pending for Commit 2
+  - reset audit logging is deferred
+- Remaining risk:
+  - focused E2E/docs Commit 2 is still pending
+  - reset audit logging is still deferred
+  - in-memory reset-completion limiter has residual multi-instance production risk
+  - MFA remains deferred
+- Next step:
+  - add focused reset-required E2E coverage and complete status documentation in Commit 2

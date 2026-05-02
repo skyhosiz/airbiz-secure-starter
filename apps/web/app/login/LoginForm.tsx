@@ -13,7 +13,14 @@ type AuthIdentity = {
   branchId: string;
 };
 
-type LoginStatus = 'idle' | 'submitting' | 'success';
+type ResetRequiredResponse = {
+  resetRequired: true;
+  email: string;
+  role: 'OWNER' | 'ADMIN';
+  passwordResetExpiresAt: string;
+};
+
+type LoginStatus = 'idle' | 'submitting' | 'success' | 'resetRequired' | 'resetSubmitting' | 'resetCompleted';
 
 function getApiUrl() {
   return process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000';
@@ -31,6 +38,20 @@ function isAuthIdentity(value: unknown): value is AuthIdentity {
     typeof identity.fullName === 'string' &&
     typeof identity.role === 'string' &&
     typeof identity.branchId === 'string'
+  );
+}
+
+function isResetRequiredResponse(value: unknown): value is ResetRequiredResponse {
+  if (!value || typeof value !== 'object') {
+    return false;
+  }
+
+  const payload = value as Partial<ResetRequiredResponse>;
+  return (
+    payload.resetRequired === true &&
+    typeof payload.email === 'string' &&
+    (payload.role === 'OWNER' || payload.role === 'ADMIN') &&
+    typeof payload.passwordResetExpiresAt === 'string'
   );
 }
 
@@ -75,6 +96,19 @@ export function LoginForm() {
   const [status, setStatus] = useState<LoginStatus>('idle');
   const [error, setError] = useState<string | null>(null);
   const [identity, setIdentity] = useState<AuthIdentity | null>(null);
+  const [resetEmail, setResetEmail] = useState('');
+  const [resetCurrentPassword, setResetCurrentPassword] = useState('');
+  const [resetNewPassword, setResetNewPassword] = useState('');
+
+  function returnToLogin() {
+    setStatus('idle');
+    setError(null);
+    setIdentity(null);
+    setPassword('');
+    setResetEmail('');
+    setResetCurrentPassword('');
+    setResetNewPassword('');
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -107,6 +141,18 @@ export function LoginForm() {
         throw new Error(errorMessage || 'เข้าสู่ระบบไม่สำเร็จ กรุณาตรวจสอบอีเมลและรหัสผ่าน');
       }
 
+      const loginPayload: unknown = await loginResponse.json();
+
+      if (isResetRequiredResponse(loginPayload)) {
+        setResetEmail(loginPayload.email);
+        setResetCurrentPassword(password);
+        setResetNewPassword('');
+        setPassword('');
+        setStatus('resetRequired');
+        setError(null);
+        return;
+      }
+
       const meResponse = await fetch(`${apiUrl}/auth/me`, {
         method: 'GET',
         credentials: 'include',
@@ -131,7 +177,109 @@ export function LoginForm() {
     }
   }
 
+  async function handleResetSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    if (!resetEmail || !resetCurrentPassword || !resetNewPassword) {
+      setError('Enter the temporary password and a new password.');
+      return;
+    }
+
+    setStatus('resetSubmitting');
+    setError(null);
+
+    try {
+      const apiUrl = getApiUrl();
+      const resetResponse = await fetch(`${apiUrl}/auth/required-password-reset/complete`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({
+          email: resetEmail,
+          currentPassword: resetCurrentPassword,
+          newPassword: resetNewPassword,
+        }),
+      });
+
+      if (!resetResponse.ok) {
+        const errorMessage = await readErrorMessage(resetResponse);
+        throw new Error(errorMessage || 'Password reset could not be completed. Return to login and try again.');
+      }
+
+      setResetCurrentPassword('');
+      setResetNewPassword('');
+      setPassword('');
+      setStatus('resetCompleted');
+      setError(null);
+    } catch (error) {
+      setResetCurrentPassword('');
+      setResetNewPassword('');
+      setStatus('resetRequired');
+      setError(
+        error instanceof Error
+          ? error.message
+          : 'Password reset could not be completed. Return to login and try again.',
+      );
+    }
+  }
+
   const isSubmitting = status === 'submitting';
+  const isResetSubmitting = status === 'resetSubmitting';
+
+  if (status === 'resetRequired' || status === 'resetSubmitting') {
+    return (
+      <form onSubmit={handleResetSubmit}>
+        <div>
+          <label htmlFor="reset-current-password">Current temporary password</label>
+          <input
+            id="reset-current-password"
+            type="password"
+            autoComplete="current-password"
+            value={resetCurrentPassword}
+            onChange={(event) => setResetCurrentPassword(event.target.value)}
+            disabled={isResetSubmitting}
+          />
+        </div>
+        <div>
+          <label htmlFor="reset-new-password">New password</label>
+          <input
+            id="reset-new-password"
+            type="password"
+            autoComplete="new-password"
+            value={resetNewPassword}
+            onChange={(event) => setResetNewPassword(event.target.value)}
+            disabled={isResetSubmitting}
+          />
+        </div>
+        {error ? (
+          <p className="muted" role="alert">
+            {error}
+          </p>
+        ) : (
+          <p className="muted">Password reset is required before this account can continue.</p>
+        )}
+        <button className="button" type="submit" disabled={isResetSubmitting}>
+          {isResetSubmitting ? 'Resetting password...' : 'Reset password'}
+        </button>
+        <button className="button" type="button" disabled={isResetSubmitting} onClick={returnToLogin}>
+          Back to login
+        </button>
+      </form>
+    );
+  }
+
+  if (status === 'resetCompleted') {
+    return (
+      <form>
+        <p className="muted" aria-live="polite">
+          Password reset complete. Please log in again.
+        </p>
+        <button className="button" type="button" onClick={returnToLogin}>
+          Back to login
+        </button>
+      </form>
+    );
+  }
 
   return (
     <form onSubmit={handleSubmit}>

@@ -3,6 +3,7 @@
 Updated: 2026-05-02
 
 ## Current Checkpoint
+- Latest source checkpoint: [IN PROGRESS] Reset-required OWNER/ADMIN login flow Commit 1 source implementation is staged for local commit after build/typecheck verification.
 - Latest verified checkpoint: [COMPLETED] Local/dev bootstrap-owner password reset expiry runtime verification passed.
 - Previous verified checkpoint: [COMPLETED] Bootstrap-owner now sets password reset expiry in source.
 
@@ -134,22 +135,33 @@ Updated: 2026-05-02
 - User-side output did not print password, password hash, token, cookie, session, or `DATABASE_URL`.
 - `pnpm.cmd run db:generate` failed once with EPERM while renaming a Prisma engine DLL; this is not claimed as passed and is non-blocking for this record because bootstrap-owner, read-only DB verification, API build, web typecheck, and diff checks passed afterward.
 - Prerequisite checklist for the next reset-required API slice: schema `passwordResetExpiresAt` exists: yes; bootstrap-owner sets `passwordResetExpiresAt`: yes; migration applied in local/dev: yes; bootstrap-owner expiry runtime verification: PASS; AuditLog metadata whitelist verification: PASS; ready for reset-required API contract slice: yes, with `passwordResetExpiresAt` enforcement as a hard requirement.
+- Reset-required OWNER/ADMIN login flow source now withholds normal `airbiz_session` cookies for valid reset-required login challenges.
+- Reset-required OWNER/ADMIN login flow source clears stale normal `airbiz_session` cookies on reset-required login challenges and reset-unavailable login attempts after password verification.
+- Session-backed identity lookup now rejects reset-required OWNER/ADMIN users so `/auth/me` and `SessionAuthGuard` do not treat stale normal sessions as authenticated app access.
+- `/auth/me` source clears stale normal `airbiz_session` cookies when a valid session belongs to a reset-required OWNER/ADMIN user.
+- Added source for `POST /auth/required-password-reset/complete` using current temporary password plus new password, with `passwordResetExpiresAt` enforcement, password hash replacement, `passwordResetRequired=false`, `passwordChangedAt=now`, and `passwordResetExpiresAt=null`.
+- Added reset-completion source checks for a minimum 12-character new password, difference from the current password, and at least three character classes.
+- Added an in-memory reset-completion rate limiter scoped to the reset completion endpoint.
+- LoginForm source now handles resetRequired responses with a minimal reset form and requires re-login after reset completion.
 
 ## In Progress
 - No active product implementation is currently in progress.
 
 ## Not Done
 - Logout UI is not implemented in this slice.
-- Public password reset, runtime reset enforcement, MFA, refresh tokens, and audit middleware are not implemented.
-- Slice C reset-required login API contract, Slice D reset UI, and Slice E focused reset E2E coverage are not implemented.
+- Public password reset, MFA, refresh tokens, and audit middleware are not implemented.
+- Focused reset-required E2E coverage and docs proof for Commit 2 are not implemented.
+- Reset-required runtime smoke has not been run for the Commit 1 source implementation.
 - `JWT_*` and `SESSION_SECRET` placeholder validation is not implemented in the seed script because that script does not read those env vars.
 - `JWT_*`, S3 secrets, and `LINE_CHANNEL_ACCESS_TOKEN` are not boot-validated yet because current runtime code does not read them.
 - Runtime support for JWT token secrets, S3 object storage secrets, and LINE outbound access token is not implemented in this docs cleanup slice.
 
 ## Remaining Risks
-- HIGH: Reset-required runtime enforcement is not implemented. Bootstrap/temp owner passwords can authenticate normally until `/auth/login` blocks reset-required users or withholds normal app sessions.
+- HIGH: Reset-required runtime enforcement source is implemented in Commit 1 but has not yet been runtime-smoked or covered by focused E2E in Commit 2.
+- HIGH: Stale normal-session bypass would remain production-blocking if `/auth/me` or `SessionAuthGuard` stops using DB-backed reset-required state as source of truth.
 - MEDIUM: Refusal audit runtime verification was not run. Source-level refusal audit behavior is verified, but different-branch and non-OWNER refusal AuditLog writes are not runtime-proven.
 - MEDIUM: MFA remains deferred. MFA is an important security requirement, but reset-required enforcement should come first to avoid lockout and recovery issues.
+- MEDIUM: Reset-completion rate limiting is in-memory and has residual multi-instance production risk until a durable/shared limiter is designed.
 - LOW: `passwordResetExpiresAt` is a schema-only field in this slice because auth logic does not read it yet.
 - LOW: `pnpm.cmd run db:generate` failed once with EPERM while renaming a Prisma engine DLL on Windows and should be reverified before production readiness.
 - LOW: Bootstrap smoke users, including `bootstrap-owner-smoke@example.com`, `bootstrap-owner-audit-smoke@example.com`, and `bootstrap-owner-expiry-smoke@example.com`, remain local/dev DB residue pending safety-gated cleanup before production readiness.
@@ -186,10 +198,16 @@ Updated: 2026-05-02
 - Bootstrap smoke DB residue is acceptable temporarily for verification traceability but must not be treated as production data.
 
 ## Safest Next Step
-- Plan the reset-required login API contract before implementing runtime behavior, including session cookie behavior, reset-session TTL, reset-token/current-password strategy, and temp-password invalidation strategy.
-- If API reset enforcement is implemented without `passwordResetExpiresAt` enforcement, the MEDIUM temp-password-expiry risk returns.
+- Complete Commit 1 local commit, then add focused reset-required E2E coverage and status documentation in Commit 2.
+- Commit 2 must verify reset-required login challenge, stale cookie clearing, `/auth/me` stale-session rejection, protected route stale-session rejection, reset completion, old temp password invalidation, new-password re-login, and dispatcher/technician unchanged behavior.
+- If future reset enforcement stops enforcing `passwordResetExpiresAt`, the MEDIUM temp-password-expiry risk returns.
 
 ## Latest Verification
+- `pnpm.cmd --filter api build` exited with code 0 after the reset-required owner login flow source implementation.
+- `pnpm.cmd --filter web exec tsc --noEmit` exited with code 0 after the minimal LoginForm reset UI source implementation.
+- `git diff --check` exited with code 0 after the reset-required owner login flow source implementation.
+- `git diff --cached --check` exited with code 0 after staging the reset-required owner login flow source implementation.
+- Runtime smoke was not run in this process; no DB mutation was performed.
 - `pnpm --filter api build` exited with code 0.
 - `pnpm --filter web exec tsc --noEmit` exited with code 0.
 - Runtime preflight verified the authenticated technician user id `cmoj6o3940001k5kopm9lmx4x` is usable as a technician route id: `GET /jobs/technician/cmoj6o3940001k5kopm9lmx4x` returned `200`.

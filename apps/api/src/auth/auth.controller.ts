@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpCode, Post, Req, Res, UnauthorizedException } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Get, HttpCode, Post, Req, Res, UnauthorizedException } from '@nestjs/common';
 import { IsEmail, IsString } from 'class-validator';
 import type { Request, Response } from 'express';
 import { AuthService } from './auth.service';
@@ -12,6 +12,17 @@ class LoginDto {
   password!: string;
 }
 
+class CompleteRequiredPasswordResetDto {
+  @IsEmail()
+  email!: string;
+
+  @IsString()
+  currentPassword!: string;
+
+  @IsString()
+  newPassword!: string;
+}
+
 @Controller('auth')
 export class AuthController {
   constructor(private readonly auth: AuthService) {}
@@ -19,31 +30,67 @@ export class AuthController {
   @Post('login')
   @HttpCode(200)
   async login(@Body() dto: LoginDto, @Res({ passthrough: true }) response: Response) {
-    const identity = await this.auth.validateLogin(dto.email, dto.password);
+    const loginResult = await this.auth.validateLogin(dto.email, dto.password);
 
-    if (!identity) {
+    if (!loginResult) {
       throw new UnauthorizedException('invalid credentials');
     }
 
-    setAuthSessionCookie(response, identity.id);
-    return identity;
+    if (loginResult.type === 'resetRequired') {
+      clearAuthSessionCookie(response);
+      return {
+        resetRequired: true,
+        email: loginResult.email,
+        role: loginResult.role,
+        passwordResetExpiresAt: loginResult.passwordResetExpiresAt.toISOString(),
+      };
+    }
+
+    if (loginResult.type === 'resetUnavailable') {
+      clearAuthSessionCookie(response);
+      throw new UnauthorizedException('invalid credentials');
+    }
+
+    setAuthSessionCookie(response, loginResult.identity.id);
+    return loginResult.identity;
   }
 
   @Get('me')
-  async me(@Req() request: Request) {
+  async me(@Req() request: Request, @Res({ passthrough: true }) response: Response) {
     const session = readAuthSessionCookie(request);
 
     if (!session) {
       throw new UnauthorizedException('authentication required');
     }
 
-    const identity = await this.auth.findActiveIdentity(session.userId);
+    const identityResult = await this.auth.findActiveSessionIdentity(session.userId);
 
-    if (!identity) {
+    if (!identityResult) {
       throw new UnauthorizedException('authentication required');
     }
 
-    return identity;
+    if (identityResult.type === 'resetRequired') {
+      clearAuthSessionCookie(response);
+      throw new UnauthorizedException('Unauthorized');
+    }
+
+    return identityResult.identity;
+  }
+
+  @Post('required-password-reset/complete')
+  @HttpCode(200)
+  async completeRequiredPasswordReset(@Body() dto: CompleteRequiredPasswordResetDto) {
+    const result = await this.auth.completeRequiredPasswordReset(dto.email, dto.currentPassword, dto.newPassword);
+
+    if (!result.ok) {
+      if (Array.isArray(result.message)) {
+        throw new BadRequestException(result.message);
+      }
+
+      throw new UnauthorizedException(result.message);
+    }
+
+    return { message: result.message };
   }
 
   @Post('logout')

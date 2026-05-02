@@ -3,7 +3,9 @@
 import { Injectable } from '@nestjs/common';
 import { UserRole } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
-import { verifyPasswordHash } from './password-hash';
+import { hashPassword, verifyPasswordHash } from './password-hash';
+import { consumeRequiredResetAttempt } from './reset-completion-rate-limit';
+import { validateRequiredResetPassword } from './reset-password-policy';
 
 export type AuthIdentity = {
   id: string;
@@ -13,6 +15,32 @@ export type AuthIdentity = {
   branchId: string;
 };
 
+type ResetRequiredRole = Extract<UserRole, 'OWNER' | 'ADMIN'>;
+
+export type LoginResult =
+  | {
+      type: 'authenticated';
+      identity: AuthIdentity;
+    }
+  | {
+      type: 'resetRequired';
+      email: string;
+      role: ResetRequiredRole;
+      passwordResetExpiresAt: Date;
+    }
+  | {
+      type: 'resetUnavailable';
+    };
+
+export type SessionIdentityResult =
+  | {
+      type: 'authenticated';
+      identity: AuthIdentity;
+    }
+  | {
+      type: 'resetRequired';
+    };
+
 const AUTH_IDENTITY_SELECT = {
   id: true,
   email: true,
@@ -20,6 +48,23 @@ const AUTH_IDENTITY_SELECT = {
   role: true,
   branchId: true,
 } as const;
+
+const RESET_REQUIRED_LOGIN_ROLES = new Set<UserRole>([UserRole.OWNER, UserRole.ADMIN]);
+const RESET_COMPLETION_FAILURE = 'Unable to complete password reset.';
+
+function isResetRequiredLoginRole(role: UserRole): role is ResetRequiredRole {
+  return RESET_REQUIRED_LOGIN_ROLES.has(role);
+}
+
+function toAuthIdentity(user: AuthIdentity): AuthIdentity {
+  return {
+    id: user.id,
+    email: user.email,
+    fullName: user.fullName,
+    role: user.role,
+    branchId: user.branchId,
+  };
+}
 
 @Injectable()
 export class AuthService {
@@ -29,7 +74,7 @@ export class AuthService {
     return email.trim().toLowerCase();
   }
 
-  async validateLogin(email: string, password: string): Promise<AuthIdentity | null> {
+  async validateLogin(email: string, password: string): Promise<LoginResult | null> {
     const normalizedEmail = this.normalizeEmail(email);
     const user = await this.prisma.user.findUnique({
       where: { email: normalizedEmail },
@@ -37,6 +82,8 @@ export class AuthService {
         ...AUTH_IDENTITY_SELECT,
         passwordHash: true,
         isActive: true,
+        passwordResetRequired: true,
+        passwordResetExpiresAt: true,
       },
     });
 
@@ -50,19 +97,105 @@ export class AuthService {
       return null;
     }
 
+    if (isResetRequiredLoginRole(user.role) && user.passwordResetRequired) {
+      if (!user.passwordResetExpiresAt || user.passwordResetExpiresAt <= new Date()) {
+        return { type: 'resetUnavailable' };
+      }
+
+      return {
+        type: 'resetRequired',
+        email: user.email,
+        role: user.role,
+        passwordResetExpiresAt: user.passwordResetExpiresAt,
+      };
+    }
+
     return {
-      id: user.id,
-      email: user.email,
-      fullName: user.fullName,
-      role: user.role,
-      branchId: user.branchId,
+      type: 'authenticated',
+      identity: toAuthIdentity(user),
     };
   }
 
-  async findActiveIdentity(userId: string): Promise<AuthIdentity | null> {
-    return this.prisma.user.findFirst({
+  async findActiveSessionIdentity(userId: string): Promise<SessionIdentityResult | null> {
+    const user = await this.prisma.user.findFirst({
       where: { id: userId, isActive: true },
-      select: AUTH_IDENTITY_SELECT,
+      select: {
+        ...AUTH_IDENTITY_SELECT,
+        passwordResetRequired: true,
+      },
     });
+
+    if (!user) {
+      return null;
+    }
+
+    if (isResetRequiredLoginRole(user.role) && user.passwordResetRequired) {
+      return { type: 'resetRequired' };
+    }
+
+    return {
+      type: 'authenticated',
+      identity: toAuthIdentity(user),
+    };
+  }
+
+  async completeRequiredPasswordReset(email: string, currentPassword: string, newPassword: string) {
+    const normalizedEmail = this.normalizeEmail(email);
+
+    if (!consumeRequiredResetAttempt(normalizedEmail)) {
+      return { ok: false, message: RESET_COMPLETION_FAILURE };
+    }
+
+    const policyErrors = validateRequiredResetPassword(currentPassword, newPassword);
+
+    if (policyErrors.length > 0) {
+      return { ok: false, message: policyErrors };
+    }
+
+    const now = new Date();
+    const user = await this.prisma.user.findFirst({
+      where: {
+        email: normalizedEmail,
+        isActive: true,
+        role: { in: [UserRole.OWNER, UserRole.ADMIN] },
+        passwordResetRequired: true,
+        passwordResetExpiresAt: { gt: now },
+      },
+      select: {
+        id: true,
+        passwordHash: true,
+      },
+    });
+
+    if (!user) {
+      return { ok: false, message: RESET_COMPLETION_FAILURE };
+    }
+
+    const isCurrentPasswordValid = await verifyPasswordHash(currentPassword, user.passwordHash);
+
+    if (!isCurrentPasswordValid) {
+      return { ok: false, message: RESET_COMPLETION_FAILURE };
+    }
+
+    const newPasswordHash = await hashPassword(newPassword);
+    const updated = await this.prisma.user.updateMany({
+      where: {
+        id: user.id,
+        passwordResetRequired: true,
+        passwordResetExpiresAt: { gt: new Date() },
+      },
+      data: {
+        passwordHash: newPasswordHash,
+        passwordResetRequired: false,
+        passwordChangedAt: new Date(),
+        passwordResetExpiresAt: null,
+      },
+    });
+
+    if (updated.count !== 1) {
+      return { ok: false, message: RESET_COMPLETION_FAILURE };
+    }
+
+    return { ok: true, message: 'Password reset complete. Please log in again.' };
   }
 }
