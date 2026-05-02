@@ -3,8 +3,8 @@
 Updated: 2026-05-02
 
 ## Current Checkpoint
-- Latest verified checkpoint: [COMPLETED] Bootstrap-owner now sets password reset expiry in source; runtime success path not reverified.
-- Previous verified checkpoint: [COMPLETED] Schema-only password reset expiry foundation added; migration created but not applied.
+- Latest verified checkpoint: [COMPLETED] Local/dev bootstrap-owner password reset expiry runtime verification passed.
+- Previous verified checkpoint: [COMPLETED] Bootstrap-owner now sets password reset expiry in source.
 
 ## Completed Work
 - Added NestJS `SessionAuthGuard`, `Roles` decorator, and `RolesGuard`.
@@ -123,6 +123,17 @@ Updated: 2026-05-02
 - Bootstrap-owner audit metadata whitelist is unchanged and does not log `passwordResetExpiresAt`.
 - Bootstrap-owner expiry runtime success path was not reverified because migration apply and DB mutation were not approved in this slice.
 - Added a file-local Node type reference to `apps/api/scripts/bootstrap-owner.ts` so editor TypeScript diagnostics can resolve Node built-ins and `process` for the script excluded from the API tsconfig.
+- User-side local/dev migration apply used `pnpm.cmd dlx prisma@6.18.0 migrate deploy --schema prisma/schema.prisma` and applied `20260502093000_add_password_reset_expires_at`.
+- User-side local/dev verification did not use db push and did not generate a new migration.
+- User-side bootstrap-owner expiry success path ran `pnpm.cmd --filter api run bootstrap:owner` for `bootstrap-owner-expiry-smoke@example.com`.
+- Bootstrap-owner expiry safe output reported `action=created`, `role=OWNER`, `branchId=dev-test-branch`, `isActive=true`, and `passwordResetRequired=true`.
+- Read-only DB verification confirmed `passwordResetRequiredAt` present, `passwordResetExpiresAt` present, `passwordChangedAt=null`, and expiry delta category `pass`.
+- AuditLog verification found `OWNER_BOOTSTRAP_CREATED` for `entityType=User`, matching target user id, with `userId=null`.
+- AuditLog `userId=null` is expected because bootstrap-owner runs outside a normal authenticated app session.
+- AuditLog metadata whitelist check passed and forbidden metadata/secrets were absent.
+- User-side output did not print password, password hash, token, cookie, session, or `DATABASE_URL`.
+- `pnpm.cmd run db:generate` failed once with EPERM while renaming a Prisma engine DLL; this is not claimed as passed and is non-blocking for this record because bootstrap-owner, read-only DB verification, API build, web typecheck, and diff checks passed afterward.
+- Prerequisite checklist for the next reset-required API slice: schema `passwordResetExpiresAt` exists: yes; bootstrap-owner sets `passwordResetExpiresAt`: yes; migration applied in local/dev: yes; bootstrap-owner expiry runtime verification: PASS; AuditLog metadata whitelist verification: PASS; ready for reset-required API contract slice: yes, with `passwordResetExpiresAt` enforcement as a hard requirement.
 
 ## In Progress
 - No active product implementation is currently in progress.
@@ -140,7 +151,8 @@ Updated: 2026-05-02
 - MEDIUM: Refusal audit runtime verification was not run. Source-level refusal audit behavior is verified, but different-branch and non-OWNER refusal AuditLog writes are not runtime-proven.
 - MEDIUM: MFA remains deferred. MFA is an important security requirement, but reset-required enforcement should come first to avoid lockout and recovery issues.
 - LOW: `passwordResetExpiresAt` is a schema-only field in this slice because auth logic does not read it yet.
-- LOW: Bootstrap-owner reset expiry source update is not runtime-verified because the password reset expiry migration is not applied in this task and DB mutation was not approved.
+- LOW: `pnpm.cmd run db:generate` failed once with EPERM while renaming a Prisma engine DLL on Windows and should be reverified before production readiness.
+- LOW: Bootstrap smoke users, including `bootstrap-owner-smoke@example.com`, `bootstrap-owner-audit-smoke@example.com`, and `bootstrap-owner-expiry-smoke@example.com`, remain local/dev DB residue pending safety-gated cleanup before production readiness.
 - LOW: Bootstrap smoke users, including `bootstrap-owner-smoke@example.com` and `bootstrap-owner-audit-smoke@example.com`, remain local/dev DB residue. This is acceptable temporarily for verification traceability and must not be treated as production data.
 - Product routes outside `/dashboard`, `/jobs`, `/jobs/[id]`, customer UI routes, and technician workflow routes may still be public because broader route guards are intentionally out of scope for this slice.
 - API outage or `/auth/me` failure is treated as unauthenticated for guarded web routes in these first guarded slices.
@@ -170,6 +182,7 @@ Updated: 2026-05-02
 - Cleanup must be local/dev-only, safety-gated, and must refuse production.
 - Cleanup should use a future operator/test cleanup script or explicit local-only SQL/script run, not a migration.
 - Cleanup must account for related AuditLog rows for `bootstrap-owner-smoke@example.com` and `bootstrap-owner-audit-smoke@example.com`.
+- Cleanup must also account for related AuditLog rows for `bootstrap-owner-expiry-smoke@example.com`.
 - Bootstrap smoke DB residue is acceptable temporarily for verification traceability but must not be treated as production data.
 
 ## Safest Next Step
@@ -322,3 +335,14 @@ Updated: 2026-05-02
 - `pnpm.cmd --filter web exec tsc --noEmit` exited with code 0 after adding the bootstrap-owner file-local Node type reference.
 - `git diff --check` exited with code 0 after adding the bootstrap-owner file-local Node type reference.
 - `git diff --cached --check` exited with code 0 after adding the bootstrap-owner file-local Node type reference.
+- User-side safety gate for bootstrap-owner expiry verification reported `DATABASE_URL present=True`, `NODE_ENV=development`, and local/dev DB confidence `high` without printing `DATABASE_URL`.
+- User-side migration deploy output reported `Applying migration 20260502093000_add_password_reset_expires_at` and `All migrations have been successfully applied.`
+- User-side `pnpm.cmd run db:generate` failed once with EPERM while renaming a Prisma engine DLL; db generate is not recorded as passed.
+- User-side bootstrap-owner expiry verification safe output reported `action=created`, `email=bootstrap-owner-expiry-smoke@example.com`, `role=OWNER`, `branchId=dev-test-branch`, `isActive=true`, and `passwordResetRequired=true`.
+- User-side read-only DB verification reported `VERIFY_USER role=OWNER branchId=dev-test-branch passwordResetRequired=true`.
+- User-side read-only DB verification reported `RESET_TIMES requiredAtPresent=true expiresAtPresent=true passwordChangedAtNull=true`.
+- User-side read-only DB verification reported `EXPIRY_DELTA_CATEGORY pass`.
+- User-side read-only DB verification reported `AUDIT_ROW found=yes action=OWNER_BOOTSTRAP_CREATED entityType=User entityIdMatches=true userIdIsNull=true`.
+- User-side read-only DB verification reported `METADATA_WHITELIST_CHECK pass`, `FORBIDDEN_METADATA_KEYS_ABSENT yes`, and `NO_SECRET_VALUES_PRINTED yes`.
+- User-side `pnpm.cmd --filter api build`, `pnpm.cmd --filter web exec tsc --noEmit`, `git diff --check`, and `git diff --cached --check` exited with code 0 after bootstrap-owner expiry verification.
+- User-side generated TypeScript build info was removed and final `git status --short` had no output.
