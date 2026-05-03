@@ -2875,3 +2875,172 @@
   - in-memory reset-completion limiter remains per process and is not multi-instance durable
 - Next step:
   - provide the required local/dev Playwright env fixtures, then run `pnpm.cmd --filter web exec playwright test e2e/reset-required-auth.spec.ts --workers=1`
+
+### 2026-05-03
+- Work completed:
+  - recorded focused reset-required E2E blocker and added env-missing skip guard for dispatcher/technician regression
+- Files changed:
+  - `apps/web/e2e/reset-required-auth.spec.ts`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- Result:
+  - latest user-side focused run discovered 5 tests, with 1 failed and 4 skipped
+  - failed test was `normal dispatcher and technician login flows still authenticate`
+  - failure cause was missing dispatcher auth env: `PLAYWRIGHT_AUTH_EMAIL or AUTH_SEED_DISPATCHER_EMAIL is required for E2E auth`
+  - skipped reset-required tests are not pass evidence
+  - reset-required runtime proof is still blocked and not passed
+  - dispatcher/technician unchanged proof is still not passed
+  - `apps/web/e2e/reset-required-auth.spec.ts` now detects dispatcher and technician credential env presence before calling existing auth helpers
+  - missing dispatcher/technician env now skips the regression test with a clear reason instead of throwing from `helpers/auth.ts`
+  - `apps/web/e2e/helpers/auth.ts`, API auth source, LoginForm production code, schema, migrations, package scripts, `.env`, and Playwright config were not changed
+  - stale reset-required cookie proof remains env-based through `PLAYWRIGHT_RESET_REQUIRED_STALE_SESSION_COOKIE_HEADER` or `PLAYWRIGHT_RESET_REQUIRED_STALE_SESSION_COOKIE_VALUE`
+  - stale reset-required cookie test now checks `/auth/me` rejection, API `GET /jobs` rejection, and protected `/jobs` redirect source expectations
+- Evidence:
+  - `git status --short` was clean after generated artifact cleanup and tracked `.last-run.json` restore
+  - `git log --oneline -5` showed HEAD `f56c59c Add reset-required auth E2E coverage`
+  - `git show --stat --oneline HEAD` showed only the committed E2E spec and status docs from Commit 2
+  - env presence preflight printed only names and booleans; all checked reset-required, stale-session, dispatcher, technician, `DATABASE_URL`, and `NODE_ENV` env vars were absent in this process
+  - API preflight `Invoke-WebRequest -UseBasicParsing http://localhost:4000/health -TimeoutSec 5` returned `StatusCode=200`
+  - Web preflight `Invoke-WebRequest -UseBasicParsing http://localhost:3000/login -TimeoutSec 5` returned `StatusCode=200`
+  - `pnpm.cmd --filter web exec tsc --noEmit` exited with code 0 after the skip-guard change
+  - `git diff --check` exited with code 0 after the skip-guard change
+  - `git diff --cached --check` exited with code 0 after the skip-guard change
+- Not done:
+  - focused reset-required Playwright E2E was not rerun locally because fixture env and DB safety gate were absent in this process
+  - no DB mutation was performed
+  - no bootstrap owner fixture was created or refreshed
+  - no commit amend was performed because focused E2E did not produce 5 passed, 0 skipped, 0 failed
+- Remaining risk:
+  - HIGH: reset-required runtime proof remains open until `reset-required-auth.spec.ts` passes with 5 passed, 0 skipped, 0 failed
+  - env-provided reset-required fixture is consumed after reset completion and must be re-bootstrapped or replaced with a unique fixture before rerun
+  - reset audit logging remains deferred
+  - in-memory reset-completion limiter remains per process and not multi-instance durable
+  - MFA remains deferred
+- Next step:
+  - set all required local/dev Playwright fixture env vars without printing secrets, ensure a fresh reset-required OWNER fixture and stale session cookie are available, then rerun `pnpm.cmd --filter web exec playwright test e2e/reset-required-auth.spec.ts --workers=1`
+
+### 2026-05-03
+- Work completed:
+  - refactored focused reset-required E2E source toward self-contained unique OWNER fixture and stale-cookie setup
+- Files changed:
+  - `apps/web/e2e/reset-required-auth.spec.ts`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- Result:
+  - reset-required tests no longer depend on env-provided reset-required owner credentials or env-provided stale cookie source
+  - spec source now safety-gates DB mutation before fixture setup
+  - safety gate checks git status, `DATABASE_URL` presence, non-production `NODE_ENV`, local/dev/test DB confidence, API health reachability, and web login reachability
+  - spec source creates a unique OWNER email using `reset-owner-e2e-${Date.now()}-${random}@example.com`
+  - spec source creates the OWNER with `passwordResetRequired=false`, logs in with the temp password to capture a normal `airbiz_session`, then atomically flips the same OWNER to reset-required state
+  - atomic flip sets `passwordResetRequired=true`, `passwordResetRequiredAt=now`, `passwordResetExpiresAt=future`, and `passwordChangedAt=null` while keeping the temp password hash
+  - stale cookie proof source now uses the captured pre-flip normal session cookie created by the spec
+  - reset completion source assertion now checks no `airbiz_session` Set-Cookie on reset completion and `/auth/me` remains `401` before re-login
+  - new-password login assertion checks a normal `airbiz_session` cookie is issued and `/auth/me` succeeds after re-login
+  - spec source uses API workspace Prisma/Argon2 paths without adding dependencies, changing package scripts, changing tsconfig, or editing E2E auth helpers
+  - best-effort teardown targets only related AuditLog rows and the unique OWNER fixture; if delete fails, the spec attempts to deactivate the unique user
+  - dispatcher/technician regression still uses Playwright-native skip guards when auth env is missing
+  - API auth source, LoginForm production code, schema, migrations, package scripts, `.env`, and Playwright config were not changed
+- Evidence:
+  - static Prisma import attempt failed `web tsc` because the API workspace `@prisma/client` type path did not expose `PrismaClient`; this was not committed as verified
+  - spec was adjusted to dynamic Prisma require with narrow local types
+  - `pnpm.cmd --filter web exec tsc --noEmit` exited with code 0 after the dynamic Prisma require adjustment
+  - env presence preflight printed only names and booleans; `DATABASE_URL`, `NODE_ENV`, dispatcher auth env, technician auth env, and Playwright URL env were absent in this process
+  - API preflight `Invoke-WebRequest -UseBasicParsing http://localhost:4000/health -TimeoutSec 5` returned `StatusCode=200`
+  - Web preflight `Invoke-WebRequest -UseBasicParsing http://localhost:3000/login -TimeoutSec 5` returned `StatusCode=200`
+- Not done:
+  - focused reset-required Playwright E2E was not rerun because DB fixture setup safety gate could not pass without `DATABASE_URL`
+  - no DB mutation was performed
+  - no fixture user was created
+  - no teardown ran against DB
+  - no commit amend was performed because focused E2E did not produce 5 passed, 0 skipped, 0 failed
+- Remaining risk:
+  - HIGH: reset-required runtime proof remains open until `reset-required-auth.spec.ts` passes with full required proof
+  - dispatcher/technician unchanged proof remains skipped unless their auth env is present
+  - reset audit logging remains deferred
+  - in-memory reset-completion limiter remains per process and not multi-instance durable
+  - MFA remains deferred
+- Next step:
+  - provide a local/dev/test `DATABASE_URL`, non-production `NODE_ENV`, reachable API/Web runtime, and dispatcher/technician auth env if their regression must count as proof, then rerun `pnpm.cmd --filter web exec playwright test e2e/reset-required-auth.spec.ts --workers=1`
+
+### 2026-05-03
+- Work completed:
+  - removed seed-credential dependency from dispatcher/technician regression source in the focused reset-required E2E spec
+- Files changed:
+  - `apps/web/e2e/reset-required-auth.spec.ts`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- Result:
+  - spec source now uses one safety-gated local/dev/test DB setup path for unique OWNER, DISPATCHER, and TECHNICIAN users
+  - verified role enum names `OWNER`, `DISPATCHER`, and `TECHNICIAN` from `prisma/schema.prisma` before wiring fixture creation
+  - dispatcher fixture email pattern is `reset-dispatcher-e2e-${Date.now()}-${random}@example.com`
+  - technician fixture email pattern is `reset-technician-e2e-${Date.now()}-${random}@example.com`
+  - all spec-created users use branch `dev-test-branch`
+  - dispatcher and technician users are created with `passwordResetRequired=false` and process-only passwords
+  - dispatcher/technician test now verifies `/auth/login` succeeds, normal `airbiz_session` is issued, `/auth/me` succeeds, and `/auth/me` role matches `DISPATCHER` or `TECHNICIAN`
+  - browser reset-required test now asserts the temp password and new password are not stored in localStorage or sessionStorage
+  - placeholder-looking env values are treated as not configured and are not sent to `/auth/login`
+  - env fallback remains optional only when real-looking dispatcher/technician env credentials are present; final preferred proof path does not require seed credentials
+  - API auth source, LoginForm production code, schema, migrations, package scripts, `.env`, E2E auth helpers, and Playwright config were not changed
+- Evidence:
+  - `Select-String -Path prisma/schema.prisma -Pattern '^enum UserRole|OWNER|DISPATCHER|TECHNICIAN'` showed `OWNER`, `DISPATCHER`, and `TECHNICIAN`
+  - `pnpm.cmd --filter web exec tsc --noEmit` exited with code 0 after the dispatcher/technician fixture refactor
+  - `git diff --check` exited with code 0 after the dispatcher/technician fixture refactor
+  - env presence preflight printed only names and booleans; `DATABASE_URL`, `NODE_ENV`, dispatcher auth env, and technician auth env were absent in this process
+  - API preflight `Invoke-WebRequest -UseBasicParsing http://localhost:4000/health -TimeoutSec 5` returned `StatusCode=200`
+  - Web preflight `Invoke-WebRequest -UseBasicParsing http://localhost:3000/login -TimeoutSec 5` returned `StatusCode=200`
+  - non-escalated Playwright run failed with sandbox `spawn EPERM` before producing test results
+  - escalated focused run `pnpm.cmd --filter web exec playwright test e2e/reset-required-auth.spec.ts --workers=1` completed with `5 skipped`
+  - generated Playwright/TypeScript artifacts were cleaned and tracked `.last-run.json` was restored
+- Not done:
+  - focused reset-required E2E did not pass
+  - no DB mutation was performed because `DATABASE_URL` was absent
+  - no unique users were created
+  - no teardown ran against DB
+  - no commit amend was performed because focused E2E did not produce 5 passed, 0 skipped, 0 failed
+- Remaining risk:
+  - HIGH: reset-required runtime proof remains open until `reset-required-auth.spec.ts` passes with 5 passed, 0 skipped, 0 failed
+  - reset audit logging remains deferred
+  - in-memory reset-completion limiter remains per process and not multi-instance durable
+  - MFA remains deferred
+- Next step:
+  - provide local/dev/test `DATABASE_URL` and non-production `NODE_ENV` to the Playwright process, keep API/Web runtime reachable, then rerun `pnpm.cmd --filter web exec playwright test e2e/reset-required-auth.spec.ts --workers=1`
+
+---
+
+### 2026-05-03
+- งานที่ทำ:
+  - finalize Commit 2 locally with focused reset-required E2E proof
+- ไฟล์ที่แก้:
+  - `apps/web/e2e/reset-required-auth.spec.ts`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- ผลลัพธ์:
+  - focused reset-required E2E ran successfully
+  - exact command: pnpm.cmd --filter web exec playwright test e2e/reset-required-auth.spec.ts --workers=1 --reporter=list
+  - exact result: 5 passed (2.9s), 0 skipped, 0 failed
+  - cases covered: no normal cookie on resetRequired, stale cookie cleared by browser reset-required login, /auth/me rejects stale reset-required owner session, GET /jobs rejects stale reset-required owner session, reset completion no cookie/no auto-login, old temp password fails, new password login succeeds after re-login, dispatcher login unchanged, technician login unchanged, passwords not stored in browser storage
+  - fixture setup: spec-created unique OWNER/DISPATCHER/TECHNICIAN, branchId dev-test-branch, stale cookie source spec-created, cleanup result from source/test evidence if available
+  - reset audit logging still deferred
+  - in-memory limiter multi-instance risk remains
+  - MFA deferred
+- หลักฐาน:
+  - ไฟล์:
+    - `apps/web/e2e/reset-required-auth.spec.ts`
+    - `docs/status/current-status.md`
+    - `docs/status/work-log.md`
+  - คำสั่ง:
+    - pnpm.cmd --filter web exec tsc --noEmit
+    - git diff --check
+    - git diff --cached --check
+    - pnpm.cmd --filter web exec playwright test e2e/reset-required-auth.spec.ts --workers=1 --reporter=list
+  - output/log:
+    - TypeScript exited with code 0
+    - git diff --check exited with code 0
+    - git diff --cached --check exited with code 0
+    - 5 passed (2.9s), 0 skipped, 0 failed
+- สิ่งที่ยังไม่ได้ทำ:
+  - ไม่ได้ touch GitHub, push, open PR, fetch/merge remote
+  - ไม่ได้ inspect/print .env values/secrets
+  - ไม่ได้ change API/runtime/frontend production/schema/migrations/package scripts/helpers
+- next step:
+  - local commit with message "Cover reset-required owner login flow"
