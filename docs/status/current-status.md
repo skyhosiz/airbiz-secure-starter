@@ -1,11 +1,12 @@
 # Current Project Status
 
-Updated: 2026-05-03
+Updated: 2026-05-05
 
 ## Current Checkpoint
-- Latest source checkpoint: [COMPLETED] Focused reset-required E2E spec now creates safety-gated unique OWNER, DISPATCHER, and TECHNICIAN fixtures internally when DB access is available.
-- Latest verified checkpoint: [COMPLETED] Focused reset-required E2E runtime proof passed with 5 passed (2.9s), 0 skipped, 0 failed.
-- Previous verified checkpoint: [COMPLETED] Reset-completion limiter cleanup/pruning source hardening added.
+- Latest source checkpoint: [COMPLETED] Commit 3 adds auth-scoped reset-required AuditLog writes for login challenge, completed reset, expired reset, and identifiable invalid-current-password failure paths.
+- Latest verified checkpoint: [COMPLETED] User-side focused reset-required E2E with Commit 3 AuditLog assertions passed with 5 passed (2.1s), 0 skipped, 0 failed.
+- Runtime audit verification: [COMPLETED] User-side API health returned HTTP 200, Web `/login` returned HTTP 200, and focused reset-required E2E verified AuditLog rows and metadata privacy checks.
+- Previous verified checkpoint: [COMPLETED] Commit 2 focused reset-required E2E runtime proof passed user-side with 5 passed, 0 skipped, 0 failed.
 
 ## Completed Work
 - Added NestJS `SessionAuthGuard`, `Roles` decorator, and `RolesGuard`.
@@ -102,7 +103,10 @@ Updated: 2026-05-03
 - Exact result: 5 passed (2.9s), 0 skipped, 0 failed
 - Cases covered: no normal cookie on resetRequired, stale cookie cleared by browser reset-required login, /auth/me rejects stale reset-required owner session, GET /jobs rejects stale reset-required owner session, reset completion no cookie/no auto-login, old temp password fails, new password login succeeds after re-login, dispatcher login unchanged, technician login unchanged, passwords not stored in browser storage
 - Fixture setup: spec-created unique OWNER/DISPATCHER/TECHNICIAN, branchId dev-test-branch, stale cookie source spec-created, cleanup result from source/test evidence if available
-- Reset audit logging still deferred
+- Commit 2 left reset audit logging deferred; Commit 3 now implements and user-side verifies reset-required AuditLog writes.
+- Commit 3 focused reset-required E2E verified `PASSWORD_RESET_REQUIRED_LOGIN_CHALLENGE`, `PASSWORD_RESET_COMPLETED`, and `PASSWORD_RESET_FAILED` for an identifiable invalid-current-password failure path.
+- Commit 3 focused reset-required E2E verified whitelist-only AuditLog metadata, no full email/currentPassword/newPassword/password/passwordHash/session/cookie/token/header/request body in metadata, and `resetExpired` as boolean-only metadata.
+- Unknown-user failures and pre-identification rate-limited attempts remain intentionally unaudited because `AuditLog.entityId` is required and no schema migration or sentinel entity convention was approved.
 - In-memory limiter multi-instance risk remains
 - MFA deferred
 - User-side local/dev verification applied reviewed migration `20260501093000_add_user_password_lifecycle` with Prisma migrate deploy.
@@ -170,15 +174,14 @@ Updated: 2026-05-03
 ## Not Done
 - Logout UI is not implemented in this slice.
 - Public password reset, MFA, refresh tokens, and audit middleware are not implemented.
-- Focused reset-required E2E coverage source for Commit 2 is implemented but has not passed.
-- Reset-required runtime smoke/E2E has not passed for the Commit 1 source implementation; latest local run after self-contained fixture refactor was `5 skipped`.
 - Reset-completion limiter cleanup has not been runtime-smoked or E2E verified.
 - `JWT_*` and `SESSION_SECRET` placeholder validation is not implemented in the seed script because that script does not read those env vars.
 - `JWT_*`, S3 secrets, and `LINE_CHANNEL_ACCESS_TOKEN` are not boot-validated yet because current runtime code does not read them.
 - Runtime support for JWT token secrets, S3 object storage secrets, and LINE outbound access token is not implemented in this docs cleanup slice.
+- Unknown-user reset failures and pre-identification rate-limited reset attempts are intentionally not audited in Commit 3 because `AuditLog.entityId` is required and no schema migration or sentinel entity convention was approved.
+- jobs-api-auth regression remains blocked unless dispatcher/technician auth env and Branch B fixture env are provided and rerun.
 
 ## Remaining Risks
-- HIGH: Reset-required runtime enforcement source is implemented in Commit 1 and focused E2E source exists, but the focused E2E has not passed with 5 passed, 0 skipped, 0 failed.
 - HIGH: Stale normal-session bypass would remain production-blocking if `/auth/me` or `SessionAuthGuard` stops using DB-backed reset-required state as source of truth.
 - MEDIUM: Refusal audit runtime verification was not run. Source-level refusal audit behavior is verified, but different-branch and non-OWNER refusal AuditLog writes are not runtime-proven.
 - MEDIUM: MFA remains deferred. MFA is an important security requirement, but reset-required enforcement should come first to avoid lockout and recovery issues.
@@ -205,10 +208,11 @@ Updated: 2026-05-03
 - Production reset enforcement and MFA remain deferred.
 - Password lifecycle migration has been applied only to the local/dev database reported by user-side verification.
 - Bootstrap owner mutation success path was run only in local/dev user-side verification.
-- Runtime auth/reset flows do not write auth audit logs yet.
+- Runtime auth/reset flows now have Commit 3 reset-required AuditLog writes verified by user-side focused reset-required E2E.
 - Bootstrap smoke owner remains local/dev database residue.
 - Refusal audit runtime verification was not run because no safe existing refusal fixture was used.
 - Bootstrap owner audit smoke user `bootstrap-owner-audit-smoke@example.com` remains local/dev database residue.
+- Unknown-user and pre-identification rate-limited reset audit rows remain deferred because `AuditLog.entityId` is required and no schema migration or sentinel entity convention was approved.
 
 ## Local/Dev Cleanup Plan
 - Do not delete bootstrap smoke users or their AuditLog rows until a dedicated local/dev cleanup slice.
@@ -219,12 +223,23 @@ Updated: 2026-05-03
 - Bootstrap smoke DB residue is acceptable temporarily for verification traceability but must not be treated as production data.
 
 ## Safest Next Step
+- If jobs auth regression proof is needed next, provide dispatcher/technician auth env and Branch B fixture env, then rerun `pnpm.cmd --filter web exec playwright test e2e/jobs-api-auth.spec.ts --workers=1 --reporter=list`.
 - Run the focused reset-required E2E spec only after providing a local/dev/test `DATABASE_URL` in the Playwright process, non-production `NODE_ENV`, and reachable API/Web runtime.
 - The focused spec should create unique OWNER, DISPATCHER, and TECHNICIAN fixtures internally when DB safety gate passes; reset-required owner/stale-cookie/dispatcher/technician seed env credentials are no longer required for the preferred proof path.
 - The focused spec must verify reset-required login challenge, stale cookie clearing, `/auth/me` stale-session rejection, API `GET /jobs` stale-session rejection, protected `/jobs` redirect, reset completion, old temp password invalidation, new-password re-login, dispatcher normal login and `/auth/me role=DISPATCHER`, and technician normal login and `/auth/me role=TECHNICIAN`.
 - If future reset enforcement stops enforcing `passwordResetExpiresAt`, the MEDIUM temp-password-expiry risk returns.
 
 ## Latest Verification
+- User-side API health check returned `http://localhost:4000/health -> HTTP 200`.
+- User-side Web health check returned `http://localhost:3000/login -> HTTP 200`.
+- User-side focused reset-required E2E command: `pnpm.cmd --filter web exec playwright test e2e/reset-required-auth.spec.ts --workers=1 --reporter=list`.
+- User-side focused reset-required E2E result: 5 passed (2.1s), 0 skipped, 0 failed.
+- The user-side focused reset-required E2E run includes the Commit 3 AuditLog assertions for `PASSWORD_RESET_REQUIRED_LOGIN_CHALLENGE`, `PASSWORD_RESET_COMPLETED`, and `PASSWORD_RESET_FAILED` for an identifiable failure path.
+- The user-side focused reset-required E2E run verified AuditLog metadata whitelist/privacy checks: no full email/currentPassword/newPassword/password/passwordHash/session/cookie/token/header/request body in metadata, and `resetExpired` is boolean only.
+- `pnpm.cmd --filter api build` exited with code 0 after adding the Commit 3 reset-required AuditLog source.
+- `pnpm.cmd --filter web exec tsc --noEmit` exited with code 0 after adding Commit 3 reset-required AuditLog E2E assertions.
+- Commit 3 runtime/env preflight in this process reported `DATABASE_URL_PRESENT=False`, `NODE_ENV_PRESENT=False`, API `GET http://localhost:4000/health` returned `200`, and Web `GET http://localhost:3000/login` returned `200`.
+- Focused reset-required E2E with AuditLog assertions was not run in this process because DB fixture setup and read-only AuditLog verification require `DATABASE_URL` in the Playwright process; the proof above is user-side runtime evidence.
 - `git show --check HEAD` exited with no output for limiter cleanup commit `b1f441a`.
 - `pnpm.cmd --filter web exec tsc --noEmit` exited with code 0 after adding `apps/web/e2e/reset-required-auth.spec.ts`.
 - `git diff --check` exited with code 0 after adding the focused reset-required E2E spec.

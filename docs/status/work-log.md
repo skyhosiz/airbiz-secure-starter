@@ -3044,3 +3044,77 @@
   - ไม่ได้ change API/runtime/frontend production/schema/migrations/package scripts/helpers
 - next step:
   - local commit with message "Cover reset-required owner login flow"
+
+### 2026-05-05
+- งานที่ทำ:
+  - add Commit 3 reset-required audit logging source and focused AuditLog E2E assertions
+- ไฟล์ที่แก้:
+  - `apps/api/src/auth/reset-required-audit.service.ts`
+  - `apps/api/src/auth/auth.service.ts`
+  - `apps/api/src/app.module.ts`
+  - `apps/web/e2e/reset-required-auth.spec.ts`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- ผลลัพธ์:
+  - added auth-scoped `ResetRequiredAuditService` using NestJS DI and existing `PrismaService`
+  - `AuditLog.action` was verified as free-form `String`, so no schema migration or generated enum change was needed
+  - reset-required login now writes `PASSWORD_RESET_REQUIRED_LOGIN_CHALLENGE` after valid OWNER/ADMIN password verification when the target user is reset-required
+  - expired reset-required login also writes safely identified `PASSWORD_RESET_FAILED` with `reason=expired`
+  - successful required reset writes `PASSWORD_RESET_COMPLETED` only after the DB update succeeds
+  - invalid current password for a safely identified reset-required user writes `PASSWORD_RESET_FAILED` with `reason=invalid_or_unknown`
+  - unknown-user failures, pre-identification validation failures, and pre-identification rate-limited attempts are intentionally not audited because `AuditLog.entityId` is required and no nullable schema change or sentinel entity convention was approved
+  - metadata is constructed from whitelisted fields only and does not include full email, current password, new password, password hash, cookies, sessions, tokens, headers, request body, raw request body, raw headers, raw errors, or env values
+  - focused reset-required E2E source now queries AuditLog rows by unique fixture `userId` and verifies challenge/completed/failed events plus whitelist-only metadata
+  - no `prisma/schema.prisma`, migrations, API response shape, LoginForm/frontend production code, jobs E2E, package scripts, `.env`, GitHub, push, PR, fetch, or merge action was changed
+- หลักฐาน:
+  - `git status --short` was clean before Commit 3 source edits
+  - `rg -n "action\\s+String|enum .*Audit|AuditAction|PASSWORD_RESET|OWNER_BOOTSTRAP" prisma apps/api/src apps/api/scripts` showed `AuditLog.action` is `String` and no runtime action enum blocks the new action strings
+  - `pnpm.cmd --filter api build` exited with code 0 after adding reset-required AuditLog source
+  - `pnpm.cmd --filter web exec tsc --noEmit` exited with code 0 after adding focused AuditLog E2E assertions
+  - `git diff --check` exited with code 0
+  - `git diff --cached --check` exited with code 0
+  - runtime/env preflight in this process reported `DATABASE_URL_PRESENT=False`, `NODE_ENV_PRESENT=False`, API health `200`, and web login `200`
+- สิ่งที่ยังไม่ได้ทำ:
+  - focused reset-required E2E with AuditLog DB verification was not run in this process because `DATABASE_URL` is not visible to Playwright here
+  - unknown-user and pre-identification rate-limited audit rows remain intentionally deferred
+  - jobs-api-auth regression remains blocked unless dispatcher/technician auth env and Branch B fixture env are provided and rerun
+  - MFA remains deferred
+- remaining risks:
+  - reset-required audit source is compile-verified but runtime AuditLog row creation must still be verified by the focused E2E in a PowerShell session with local/dev/test `DATABASE_URL`
+  - reset-completion limiter remains in-memory and per process, so multi-instance production risk remains
+- next step:
+  - run `pnpm.cmd --filter web exec playwright test e2e/reset-required-auth.spec.ts --workers=1 --reporter=list` in the same PowerShell session where local/dev/test `NODE_ENV` and `DATABASE_URL` are set
+
+### 2026-05-05
+- งานที่ทำ:
+  - record user-side Commit 3 reset-required AuditLog runtime proof
+- ไฟล์ที่แก้:
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- ผลลัพธ์:
+  - Commit 3 reset-required audit logging runtime proof passed user-side
+  - focused reset-required E2E verified `PASSWORD_RESET_REQUIRED_LOGIN_CHALLENGE`
+  - focused reset-required E2E verified `PASSWORD_RESET_COMPLETED`
+  - focused reset-required E2E verified `PASSWORD_RESET_FAILED` for an identifiable invalid-current-password failure path
+  - focused reset-required E2E verified whitelist-only AuditLog metadata and privacy checks
+  - focused reset-required E2E verified no full email, currentPassword, newPassword, password, passwordHash, session, cookie, token, header, or request body in AuditLog metadata
+  - focused reset-required E2E verified `resetExpired` metadata is boolean only
+  - unknown-user and pre-identification rate-limited audit logging remain intentionally deferred because `AuditLog.entityId` is required and no schema migration or sentinel entity convention was approved
+  - jobs-api-auth regression remains blocked unless required dispatcher/technician auth env and Branch B fixture env are present and rerun
+  - in-memory reset-completion limiter multi-instance risk remains
+  - MFA remains deferred
+- หลักฐาน:
+  - user-side API health check: `http://localhost:4000/health -> HTTP 200`
+  - user-side Web health check: `http://localhost:3000/login -> HTTP 200`
+  - command: `pnpm.cmd --filter web exec playwright test e2e/reset-required-auth.spec.ts --workers=1 --reporter=list`
+  - result: 5 passed (2.1s), 0 skipped, 0 failed
+- สิ่งที่ยังไม่ได้ทำ:
+  - no GitHub, push, PR, fetch, or merge action was performed
+  - no API/runtime/frontend production/schema/migrations/package scripts/helpers were changed in this docs-only proof update
+  - `jobs-api-auth.spec.ts` was not rerun in this proof update
+- remaining risks:
+  - unknown-user and pre-identification rate-limited audit rows remain deferred
+  - reset-completion limiter remains in-memory and per process, so multi-instance production risk remains
+  - MFA remains deferred
+- next step:
+  - if jobs auth regression proof is required, set the required local auth and Branch B fixture env vars and rerun `pnpm.cmd --filter web exec playwright test e2e/jobs-api-auth.spec.ts --workers=1 --reporter=list`

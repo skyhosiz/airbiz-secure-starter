@@ -13,6 +13,25 @@ test.describe.configure({ mode: 'serial' });
 const AUTH_COOKIE_NAME = 'airbiz_session';
 const RESET_OWNER_BRANCH_ID = 'dev-test-branch';
 const RESET_EXPIRES_MS = 60 * 60 * 1000;
+const RESET_AUDIT_ACTIONS = {
+  loginChallenge: 'PASSWORD_RESET_REQUIRED_LOGIN_CHALLENGE',
+  completed: 'PASSWORD_RESET_COMPLETED',
+  failed: 'PASSWORD_RESET_FAILED',
+} as const;
+const RESET_AUDIT_ACTION_LIST = Object.values(RESET_AUDIT_ACTIONS);
+const FORBIDDEN_AUDIT_KEY_PARTS = [
+  'email',
+  'currentpassword',
+  'newpassword',
+  'password',
+  'passwordhash',
+  'cookie',
+  'session',
+  'token',
+  'header',
+  'requestbody',
+  'body',
+] as const;
 
 const ALLOWED_DIRTY_PATHS = new Set([
   'apps/web/e2e/reset-required-auth.spec.ts',
@@ -56,6 +75,16 @@ type LoginFixture = {
 type LoginCredentials = {
   email: string;
   password: string;
+};
+
+type ResetAuditAction = (typeof RESET_AUDIT_ACTIONS)[keyof typeof RESET_AUDIT_ACTIONS];
+
+type AuditLogRow = {
+  action: string;
+  entityType: string;
+  entityId: string;
+  userId: string | null;
+  metadataJson: unknown;
 };
 
 type SetupState = {
@@ -111,6 +140,21 @@ type PrismaClientLike = {
         OR: Array<{ entityType: 'User'; entityId: string } | { userId: string }>;
       };
     }): Promise<unknown>;
+    findMany(args: {
+      where: {
+        entityType: 'User';
+        entityId: string;
+        action: { in: ResetAuditAction[] };
+      };
+      select: {
+        action: true;
+        entityType: true;
+        entityId: true;
+        userId: true;
+        metadataJson: true;
+      };
+      orderBy: { createdAt: 'asc' };
+    }): Promise<AuditLogRow[]>;
   };
   $transaction<T>(callback: (transaction: PrismaTransaction) => Promise<T>): Promise<T>;
   $disconnect(): Promise<void>;
@@ -220,6 +264,30 @@ function createPrismaClient(): PrismaClientLike {
   const prismaModule = require(prismaModulePath) as { PrismaClient: new () => PrismaClientLike };
 
   return new prismaModule.PrismaClient();
+}
+
+async function readResetAuditRows(userId: string) {
+  const prisma = createPrismaClient();
+
+  try {
+    return await prisma.auditLog.findMany({
+      where: {
+        entityType: 'User',
+        entityId: userId,
+        action: { in: RESET_AUDIT_ACTION_LIST },
+      },
+      select: {
+        action: true,
+        entityType: true,
+        entityId: true,
+        userId: true,
+        metadataJson: true,
+      },
+      orderBy: { createdAt: 'asc' },
+    });
+  } finally {
+    await prisma.$disconnect();
+  }
 }
 
 function readPrismaUserRoles() {
@@ -413,6 +481,68 @@ function isResetRequiredPayload(value: unknown): value is ResetRequiredPayload {
     (payload.role === 'OWNER' || payload.role === 'ADMIN') &&
     typeof payload.passwordResetExpiresAt === 'string'
   );
+}
+
+function requireAuditRow(rows: AuditLogRow[], action: ResetAuditAction) {
+  const row = rows.find((candidate) => candidate.action === action);
+
+  if (!row) {
+    throw new Error(`missing reset audit action: ${action}`);
+  }
+
+  return row;
+}
+
+function requireAuditMetadata(row: AuditLogRow) {
+  expect(row.metadataJson, `${row.action} metadata should exist`).toBeTruthy();
+  expect(Array.isArray(row.metadataJson), `${row.action} metadata should not be an array`).toBeFalsy();
+  expect(typeof row.metadataJson, `${row.action} metadata should be an object`).toBe('object');
+
+  return row.metadataJson as Record<string, unknown>;
+}
+
+function collectMetadataKeys(value: unknown): string[] {
+  if (!value || typeof value !== 'object') {
+    return [];
+  }
+
+  if (Array.isArray(value)) {
+    return value.flatMap((entry) => collectMetadataKeys(entry));
+  }
+
+  return Object.entries(value as Record<string, unknown>).flatMap(([key, nestedValue]) => [
+    key,
+    ...collectMetadataKeys(nestedValue),
+  ]);
+}
+
+function expectWhitelistOnlyMetadata(metadata: Record<string, unknown>, expectedKeys: string[]) {
+  expect(Object.keys(metadata).sort()).toEqual([...expectedKeys].sort());
+}
+
+function expectSafeAuditMetadata(metadata: Record<string, unknown>, fixture: ResetFixture) {
+  const metadataText = JSON.stringify(metadata).toLowerCase();
+  const metadataKeys = collectMetadataKeys(metadata).map((key) => key.toLowerCase().replace(/[^a-z0-9]/g, ''));
+
+  expect(metadataText.includes(fixture.email.toLowerCase()), 'audit metadata must not contain full email').toBeFalsy();
+  expect(
+    metadataText.includes(fixture.temporaryPassword.toLowerCase()),
+    'audit metadata must not contain current/temp password',
+  ).toBeFalsy();
+  expect(metadataText.includes(fixture.newPassword.toLowerCase()), 'audit metadata must not contain new password').toBeFalsy();
+
+  for (const keyPart of FORBIDDEN_AUDIT_KEY_PARTS) {
+    expect(
+      metadataKeys.some((key) => key.includes(keyPart)),
+      `audit metadata must not contain key part ${keyPart}`,
+    ).toBeFalsy();
+  }
+}
+
+function expectResetAuditRow(row: AuditLogRow, fixture: ResetFixture) {
+  expect(row.entityType).toBe('User');
+  expect(row.entityId).toBe(fixture.userId);
+  expect(row.userId).toBeNull();
 }
 
 function isAuthCookieClearHeader(header: string) {
@@ -884,6 +1014,15 @@ test('reset completion invalidates the temp password and allows the new password
   const fixture = getResetFixtureOrSkip();
 
   const apiURL = getApiURL();
+  const invalidCurrentPasswordResponse = await request.post(`${apiURL}/auth/required-password-reset/complete`, {
+    data: {
+      email: fixture.email,
+      currentPassword: `${fixture.temporaryPassword}-invalid`,
+      newPassword: fixture.newPassword,
+    },
+  });
+  expect(invalidCurrentPasswordResponse.status()).toBe(401);
+
   const resetResponse = await request.post(`${apiURL}/auth/required-password-reset/complete`, {
     data: {
       email: fixture.email,
@@ -932,4 +1071,32 @@ test('reset completion invalidates the temp password and allows the new password
 
   const meResponse = await request.get(`${apiURL}/auth/me`);
   expect(meResponse.status()).toBe(200);
+
+  const auditRows = await readResetAuditRows(fixture.userId);
+  const challengeRow = requireAuditRow(auditRows, RESET_AUDIT_ACTIONS.loginChallenge);
+  const failedRow = requireAuditRow(auditRows, RESET_AUDIT_ACTIONS.failed);
+  const completedRow = requireAuditRow(auditRows, RESET_AUDIT_ACTIONS.completed);
+
+  expectResetAuditRow(challengeRow, fixture);
+  const challengeMetadata = requireAuditMetadata(challengeRow);
+  expectWhitelistOnlyMetadata(challengeMetadata, ['role', 'resetRequired', 'resetExpired']);
+  expect(challengeMetadata.role).toBe('OWNER');
+  expect(challengeMetadata.resetRequired).toBe(true);
+  expect(typeof challengeMetadata.resetExpired).toBe('boolean');
+  expect(challengeMetadata.resetExpired).toBe(false);
+  expectSafeAuditMetadata(challengeMetadata, fixture);
+
+  expectResetAuditRow(failedRow, fixture);
+  const failedMetadata = requireAuditMetadata(failedRow);
+  expectWhitelistOnlyMetadata(failedMetadata, ['reason', 'role']);
+  expect(failedMetadata.reason).toBe('invalid_or_unknown');
+  expect(failedMetadata.role).toBe('OWNER');
+  expectSafeAuditMetadata(failedMetadata, fixture);
+
+  expectResetAuditRow(completedRow, fixture);
+  const completedMetadata = requireAuditMetadata(completedRow);
+  expectWhitelistOnlyMetadata(completedMetadata, ['role', 'resetRequiredCleared']);
+  expect(completedMetadata.role).toBe('OWNER');
+  expect(completedMetadata.resetRequiredCleared).toBe(true);
+  expectSafeAuditMetadata(completedMetadata, fixture);
 });

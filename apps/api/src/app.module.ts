@@ -3,6 +3,7 @@ import { ConfigModule } from '@nestjs/config';
 import { HealthController } from './health/health.controller';
 import { AuthController } from './auth/auth.controller';
 import { AuthService } from './auth/auth.service';
+import { ResetRequiredAuditService } from './auth/reset-required-audit.service';
 import { RolesGuard } from './auth/roles.guard';
 import { SessionAuthGuard } from './auth/session-auth.guard';
 import { LineController } from './line/line.controller';
@@ -25,6 +26,7 @@ import { validateRuntimeEnv } from './config/env.validation';
   providers: [
     PrismaService,
     AuthService,
+    ResetRequiredAuditService,
     SessionAuthGuard,
     RolesGuard,
     TechnicianReadAccessGuard,

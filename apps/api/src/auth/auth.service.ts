@@ -6,6 +6,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { hashPassword, verifyPasswordHash } from './password-hash';
 import { consumeRequiredResetAttempt } from './reset-completion-rate-limit';
 import { validateRequiredResetPassword } from './reset-password-policy';
+import { ResetRequiredAuditService } from './reset-required-audit.service';
 
 export type AuthIdentity = {
   id: string;
@@ -68,7 +69,10 @@ function toAuthIdentity(user: AuthIdentity): AuthIdentity {
 
 @Injectable()
 export class AuthService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly resetRequiredAudit: ResetRequiredAuditService,
+  ) {}
 
   normalizeEmail(email: string) {
     return email.trim().toLowerCase();
@@ -98,7 +102,22 @@ export class AuthService {
     }
 
     if (isResetRequiredLoginRole(user.role) && user.passwordResetRequired) {
-      if (!user.passwordResetExpiresAt || user.passwordResetExpiresAt <= new Date()) {
+      const now = new Date();
+      const passwordResetExpiresAt = user.passwordResetExpiresAt;
+      const resetExpired = !passwordResetExpiresAt || passwordResetExpiresAt <= now;
+      await this.resetRequiredAudit.recordLoginChallenge({
+        userId: user.id,
+        role: user.role,
+        resetExpired,
+      });
+
+      if (resetExpired) {
+        await this.resetRequiredAudit.recordFailed({
+          userId: user.id,
+          role: user.role,
+          reason: 'expired',
+          resetExpired: true,
+        });
         return { type: 'resetUnavailable' };
       }
 
@@ -106,7 +125,7 @@ export class AuthService {
         type: 'resetRequired',
         email: user.email,
         role: user.role,
-        passwordResetExpiresAt: user.passwordResetExpiresAt,
+        passwordResetExpiresAt,
       };
     }
 
@@ -163,6 +182,7 @@ export class AuthService {
       },
       select: {
         id: true,
+        role: true,
         passwordHash: true,
       },
     });
@@ -174,6 +194,11 @@ export class AuthService {
     const isCurrentPasswordValid = await verifyPasswordHash(currentPassword, user.passwordHash);
 
     if (!isCurrentPasswordValid) {
+      await this.resetRequiredAudit.recordFailed({
+        userId: user.id,
+        role: user.role,
+        reason: 'invalid_or_unknown',
+      });
       return { ok: false, message: RESET_COMPLETION_FAILURE };
     }
 
@@ -195,6 +220,11 @@ export class AuthService {
     if (updated.count !== 1) {
       return { ok: false, message: RESET_COMPLETION_FAILURE };
     }
+
+    await this.resetRequiredAudit.recordCompleted({
+      userId: user.id,
+      role: user.role,
+    });
 
     return { ok: true, message: 'Password reset complete. Please log in again.' };
   }
