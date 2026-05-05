@@ -3118,3 +3118,85 @@
   - MFA remains deferred
 - next step:
   - if jobs auth regression proof is required, set the required local auth and Branch B fixture env vars and rerun `pnpm.cmd --filter web exec playwright test e2e/jobs-api-auth.spec.ts --workers=1 --reporter=list`
+
+### 2026-05-06
+- งานที่ทำ:
+  - implement Commit 4 jobs API auth E2E self-contained fixture source
+- ไฟล์ที่แก้:
+  - `apps/web/e2e/jobs-api-auth.spec.ts`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- ผลลัพธ์:
+  - `jobs-api-auth.spec.ts` now creates unique local/dev/test Branch A and Branch B fixtures per run.
+  - The spec creates Branch A dispatcher credentials, Branch A technician credentials, a Branch B technician/user, customers, service locations, aircon units, and future-scheduled jobs without relying on seed auth env vars or `PLAYWRIGHT_BRANCH_B_*` ids.
+  - The spec uses `authenticateApiRequest(request, explicitCredentials)` with spec-created credentials and does not require `PLAYWRIGHT_AUTH_*`, `AUTH_SEED_*`, `PLAYWRIGHT_TECHNICIAN_*`, or `AUTH_SEED_TECHNICIAN_*` credentials for its preferred proof path.
+  - Jobs branch/RBAC assertions are preserved: unauthenticated reads return `401`, technician dispatcher API access returns `403`, Branch A dispatcher list/detail/form-options/create/status update paths remain branch-scoped, Branch B detail/status remain hidden with `404`, and Branch B relation create remains rejected with `400`.
+  - Fixture safety gate requires `DATABASE_URL` in the Playwright process, non-production `NODE_ENV`, local/dev/test DB confidence, reachable API health, and reachable Web `/login` before DB mutation.
+  - Teardown targets only spec-created AuditLog, JobPhoto, Invoice/Payment, Job, AirconUnit, ServiceLocation, Customer, User, and Branch rows; cleanup warnings are high-level only and do not print raw DB errors or secrets.
+  - Runtime proof was not run in this process because `DATABASE_URL_PRESENT=False` and `NODE_ENV_PRESENT=False`; API health and Web `/login` were reachable with HTTP 200.
+- หลักฐาน:
+  - `git status --short` was clean before Commit 4 implementation.
+  - `pnpm.cmd --filter web exec tsc --noEmit` exited with code 0 after adding the self-contained jobs E2E fixture source.
+  - `pnpm.cmd --filter api build` exited with code 0 after adding the self-contained jobs E2E fixture source.
+  - `git diff --check` exited with code 0.
+  - `git diff --cached --check` exited with code 0.
+  - runtime preflight in this process reported `DATABASE_URL_PRESENT=False`, `NODE_ENV_PRESENT=False`, API health `200`, and Web login `200`.
+- สิ่งที่ยังไม่ได้ทำ:
+  - focused `jobs-api-auth.spec.ts` E2E was not run in this process because the safety gate cannot mutate DB without `DATABASE_URL` visible to Playwright.
+  - no GitHub, push, PR, fetch, or merge action was performed.
+  - no API production auth/jobs code, schema, migration, package script, `.env`, or auth helper was changed.
+- remaining risks:
+  - full Commit 4 jobs E2E runtime proof still requires `7 passed, 0 skipped, 0 failed` in a PowerShell session with local/dev/test `NODE_ENV` and `DATABASE_URL`.
+  - unknown-user and pre-identification rate-limited reset audit rows remain deferred.
+  - reset-completion limiter remains in-memory and per process, so multi-instance production risk remains.
+  - MFA remains deferred.
+- next step:
+  - run `pnpm.cmd --filter web exec playwright test e2e/jobs-api-auth.spec.ts --workers=1 --reporter=list` in the same PowerShell session where local/dev/test `NODE_ENV` and `DATABASE_URL` are set, with API/Web reachable.
+
+### 2026-05-06
+- งานที่ทำ:
+  - record user-side Commit 4 jobs API auth E2E runtime proof
+- ไฟล์ที่แก้:
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- ผลลัพธ์:
+  - Commit 4 jobs API auth E2E runtime proof passed user-side.
+  - `NODE_ENV` was `test`.
+  - `DATABASE_URL` was present for the user-side E2E run, but the value was not recorded or printed.
+  - API `/health` returned HTTP 200.
+  - Web `/login` returned HTTP 200.
+  - `jobs-api-auth.spec.ts` verified self-contained Branch A/B fixtures.
+  - no seed auth env was required.
+  - no `PLAYWRIGHT_BRANCH_B_*` was required.
+  - the spec used per-run Branch A/B dispatcher, technician, customer, location, unit, and job fixtures.
+  - branch scope/RBAC assertions were verified:
+    - unauthenticated reads returned `401`
+    - technician dispatcher access returned `403`
+    - dispatcher list/detail returned `200`
+    - form options were scoped to the session branch
+    - create ignored client `branchId` and used the session branch
+    - status update was scoped to the session branch
+    - Branch B was hidden/denied
+  - teardown cleaned only spec-created rows.
+  - reset-required flow remains complete.
+  - reset audit logging remains complete.
+  - unknown-user/pre-identification reset audit rows remain deferred.
+  - in-memory limiter multi-instance risk remains.
+  - MFA deferred.
+- หลักฐาน:
+  - user-side API health check: `http://localhost:4000/health -> HTTP 200`
+  - user-side Web health check: `http://localhost:3000/login -> HTTP 200`
+  - command: `pnpm.cmd --filter web exec playwright test e2e/jobs-api-auth.spec.ts --workers=1 --reporter=list`
+  - reporter output:
+    - `Running 7 tests using 1 worker`
+    - `7 passed (1.5s)`
+- สิ่งที่ยังไม่ได้ทำ:
+  - no GitHub, push, PR, fetch, or merge action was performed.
+  - no API/runtime/frontend production/schema/migrations/package scripts/helpers were changed in this docs-only proof update.
+  - no `.env` value or secret was inspected, recorded, or printed by the agent.
+- remaining risks:
+  - unknown-user/pre-identification reset audit rows remain deferred.
+  - reset-completion limiter remains in-memory and per process, so multi-instance production risk remains.
+  - MFA remains deferred.
+- next step:
+  - amend Commit 4 with this docs-only runtime proof record after api build, web typecheck, diff checks, generated-artifact cleanup, and final safety gate pass.

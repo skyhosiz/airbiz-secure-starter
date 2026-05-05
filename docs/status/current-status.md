@@ -1,12 +1,12 @@
 # Current Project Status
 
-Updated: 2026-05-05
+Updated: 2026-05-06
 
 ## Current Checkpoint
-- Latest source checkpoint: [COMPLETED] Commit 3 adds auth-scoped reset-required AuditLog writes for login challenge, completed reset, expired reset, and identifiable invalid-current-password failure paths.
-- Latest verified checkpoint: [COMPLETED] User-side focused reset-required E2E with Commit 3 AuditLog assertions passed with 5 passed (2.1s), 0 skipped, 0 failed.
-- Runtime audit verification: [COMPLETED] User-side API health returned HTTP 200, Web `/login` returned HTTP 200, and focused reset-required E2E verified AuditLog rows and metadata privacy checks.
-- Previous verified checkpoint: [COMPLETED] Commit 2 focused reset-required E2E runtime proof passed user-side with 5 passed, 0 skipped, 0 failed.
+- Latest source checkpoint: [COMPLETED] Commit 4 updates `jobs-api-auth.spec.ts` to create self-contained local/dev/test Branch A, Branch B, dispatcher, technician, customer, service location, aircon unit, and job fixtures instead of relying on seed auth env vars or Branch B env IDs.
+- Latest verified checkpoint: [COMPLETED] User-side `jobs-api-auth.spec.ts` runtime proof passed with reporter result `7 passed (1.5s)`.
+- Commit 4 source verification: `pnpm.cmd --filter api build`, `pnpm.cmd --filter web exec tsc --noEmit`, `git diff --check`, and `git diff --cached --check` exited with code 0.
+- Commit 4 runtime proof: [COMPLETED USER-SIDE] `NODE_ENV=test`, `DATABASE_URL` was present but its value was not recorded or printed, API `/health` returned HTTP 200, Web `/login` returned HTTP 200, and `pnpm.cmd --filter web exec playwright test e2e/jobs-api-auth.spec.ts --workers=1 --reporter=list` reported `7 passed (1.5s)`.
 
 ## Completed Work
 - Added NestJS `SessionAuthGuard`, `Roles` decorator, and `RolesGuard`.
@@ -106,6 +106,14 @@ Updated: 2026-05-05
 - Commit 2 left reset audit logging deferred; Commit 3 now implements and user-side verifies reset-required AuditLog writes.
 - Commit 3 focused reset-required E2E verified `PASSWORD_RESET_REQUIRED_LOGIN_CHALLENGE`, `PASSWORD_RESET_COMPLETED`, and `PASSWORD_RESET_FAILED` for an identifiable invalid-current-password failure path.
 - Commit 3 focused reset-required E2E verified whitelist-only AuditLog metadata, no full email/currentPassword/newPassword/password/passwordHash/session/cookie/token/header/request body in metadata, and `resetExpired` as boolean-only metadata.
+- Commit 4 jobs API auth E2E source now creates unique local/dev/test Branch A and Branch B fixtures, dispatcher/technician users, customers, service locations, aircon units, and future-scheduled jobs inside `jobs-api-auth.spec.ts`.
+- Commit 4 jobs API auth E2E source now uses spec-created explicit credentials and no longer requires `PLAYWRIGHT_AUTH_*`, `AUTH_SEED_*`, or `PLAYWRIGHT_BRANCH_B_*` env fixtures.
+- Commit 4 jobs API auth E2E source keeps the safety gate local-only: `DATABASE_URL` must be present in the Playwright process, `NODE_ENV` must not be production, DB confidence must be local/dev/test, and API/Web runtime must be reachable before fixture mutation.
+- Commit 4 jobs API auth E2E source teardown deletes only spec-created AuditLog, JobPhoto, Invoice/Payment, Job, AirconUnit, ServiceLocation, Customer, User, and Branch rows; teardown warnings are safe high-level messages only.
+- Commit 4 user-side runtime proof verified the self-contained Branch A/B fixture path with no seed auth env required and no `PLAYWRIGHT_BRANCH_B_*` required.
+- Commit 4 user-side runtime proof verified per-run Branch A/B dispatcher, technician, customer, location, unit, and job fixtures.
+- Commit 4 user-side runtime proof verified jobs branch scope/RBAC assertions: unauthenticated reads `401`, technician dispatcher access `403`, dispatcher list/detail `200`, form options scoped to the session branch, create ignores client `branchId` and uses the session branch, status update is scoped to the session branch, and Branch B is hidden/denied.
+- Commit 4 user-side runtime proof completed teardown for spec-created rows only.
 - Unknown-user failures and pre-identification rate-limited attempts remain intentionally unaudited because `AuditLog.entityId` is required and no schema migration or sentinel entity convention was approved.
 - In-memory limiter multi-instance risk remains
 - MFA deferred
@@ -179,7 +187,7 @@ Updated: 2026-05-05
 - `JWT_*`, S3 secrets, and `LINE_CHANNEL_ACCESS_TOKEN` are not boot-validated yet because current runtime code does not read them.
 - Runtime support for JWT token secrets, S3 object storage secrets, and LINE outbound access token is not implemented in this docs cleanup slice.
 - Unknown-user reset failures and pre-identification rate-limited reset attempts are intentionally not audited in Commit 3 because `AuditLog.entityId` is required and no schema migration or sentinel entity convention was approved.
-- jobs-api-auth regression remains blocked unless dispatcher/technician auth env and Branch B fixture env are provided and rerun.
+- jobs-api-auth no longer needs dispatcher/technician auth env or Branch B fixture env in source; user-side runtime proof completed with `NODE_ENV=test` and `DATABASE_URL` present without recording or printing the value.
 
 ## Remaining Risks
 - HIGH: Stale normal-session bypass would remain production-blocking if `/auth/me` or `SessionAuthGuard` stops using DB-backed reset-required state as source of truth.
@@ -192,9 +200,7 @@ Updated: 2026-05-05
 - LOW: Bootstrap smoke users, including `bootstrap-owner-smoke@example.com` and `bootstrap-owner-audit-smoke@example.com`, remain local/dev DB residue. This is acceptable temporarily for verification traceability and must not be treated as production data.
 - Product routes outside `/dashboard`, `/jobs`, `/jobs/[id]`, customer UI routes, and technician workflow routes may still be public because broader route guards are intentionally out of scope for this slice.
 - API outage or `/auth/me` failure is treated as unauthenticated for guarded web routes in these first guarded slices.
-- Dispatcher jobs branch scoping passed runtime smoke with real local Branch A and Branch B fixture IDs, and the focused Branch B regression E2E passed against local runtime evidence.
-- The Branch B regression depends on stable local Branch B fixture records and explicit non-secret fixture ID env vars.
-- Full jobs API auth E2E still depends on stable local Branch B fixture records and explicit non-secret fixture ID env vars.
+- Dispatcher jobs branch scoping passed runtime smoke with real local Branch A and Branch B fixture IDs, the older focused Branch B regression E2E passed against local runtime evidence, and Commit 4 now verifies Branch B coverage with self-contained per-run fixtures.
 - Dev/test seed users are local/dev DB records and must not be treated as production accounts.
 - Dev/test seed success verification mutates only the local/dev seed users after a localhost safety gate.
 - Local API boot will fail until untracked local env provides explicit non-placeholder `SESSION_SECRET` and `LINE_CHANNEL_SECRET` values.
@@ -223,7 +229,7 @@ Updated: 2026-05-05
 - Bootstrap smoke DB residue is acceptable temporarily for verification traceability but must not be treated as production data.
 
 ## Safest Next Step
-- If jobs auth regression proof is needed next, provide dispatcher/technician auth env and Branch B fixture env, then rerun `pnpm.cmd --filter web exec playwright test e2e/jobs-api-auth.spec.ts --workers=1 --reporter=list`.
+- Commit 4 docs-only finalization is the current safest next step; no API/runtime/frontend production/schema/migration/package script/helper change is needed for this proof record.
 - Run the focused reset-required E2E spec only after providing a local/dev/test `DATABASE_URL` in the Playwright process, non-production `NODE_ENV`, and reachable API/Web runtime.
 - The focused spec should create unique OWNER, DISPATCHER, and TECHNICIAN fixtures internally when DB safety gate passes; reset-required owner/stale-cookie/dispatcher/technician seed env credentials are no longer required for the preferred proof path.
 - The focused spec must verify reset-required login challenge, stale cookie clearing, `/auth/me` stale-session rejection, API `GET /jobs` stale-session rejection, protected `/jobs` redirect, reset completion, old temp password invalidation, new-password re-login, dispatcher normal login and `/auth/me role=DISPATCHER`, and technician normal login and `/auth/me role=TECHNICIAN`.
@@ -236,6 +242,16 @@ Updated: 2026-05-05
 - User-side focused reset-required E2E result: 5 passed (2.1s), 0 skipped, 0 failed.
 - The user-side focused reset-required E2E run includes the Commit 3 AuditLog assertions for `PASSWORD_RESET_REQUIRED_LOGIN_CHALLENGE`, `PASSWORD_RESET_COMPLETED`, and `PASSWORD_RESET_FAILED` for an identifiable failure path.
 - The user-side focused reset-required E2E run verified AuditLog metadata whitelist/privacy checks: no full email/currentPassword/newPassword/password/passwordHash/session/cookie/token/header/request body in metadata, and `resetExpired` is boolean only.
+- Commit 4 `pnpm.cmd --filter api build` exited with code 0 after adding the self-contained jobs E2E fixture source.
+- Commit 4 `pnpm.cmd --filter web exec tsc --noEmit` exited with code 0 after adding the self-contained jobs E2E fixture source.
+- Commit 4 `git diff --check` exited with code 0.
+- Commit 4 `git diff --cached --check` exited with code 0.
+- Commit 4 user-side runtime proof used `NODE_ENV=test`; `DATABASE_URL` was present, but its value was not recorded or printed.
+- Commit 4 user-side API health check returned `http://localhost:4000/health -> HTTP 200`.
+- Commit 4 user-side Web health check returned `http://localhost:3000/login -> HTTP 200`.
+- Commit 4 user-side jobs E2E command: `pnpm.cmd --filter web exec playwright test e2e/jobs-api-auth.spec.ts --workers=1 --reporter=list`.
+- Commit 4 user-side jobs E2E reporter result: `7 passed (1.5s)`.
+- Commit 4 user-side jobs E2E verified self-contained Branch A/B fixtures, no seed auth env requirement, no `PLAYWRIGHT_BRANCH_B_*` requirement, branch scope/RBAC assertions, and teardown limited to spec-created rows.
 - `pnpm.cmd --filter api build` exited with code 0 after adding the Commit 3 reset-required AuditLog source.
 - `pnpm.cmd --filter web exec tsc --noEmit` exited with code 0 after adding Commit 3 reset-required AuditLog E2E assertions.
 - Commit 3 runtime/env preflight in this process reported `DATABASE_URL_PRESENT=False`, `NODE_ENV_PRESENT=False`, API `GET http://localhost:4000/health` returned `200`, and Web `GET http://localhost:3000/login` returned `200`.
