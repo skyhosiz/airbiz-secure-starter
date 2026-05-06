@@ -10,6 +10,7 @@ export type AuthIdentity = {
   fullName: string;
   role: string;
   branchId: string;
+  mfaEnabled: boolean;
 };
 
 function getApiUrl() {
@@ -27,7 +28,8 @@ function isAuthIdentity(value: unknown): value is AuthIdentity {
     typeof identity.email === 'string' &&
     typeof identity.fullName === 'string' &&
     typeof identity.role === 'string' &&
-    typeof identity.branchId === 'string'
+    typeof identity.branchId === 'string' &&
+    typeof identity.mfaEnabled === 'boolean'
   );
 }
 

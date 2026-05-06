@@ -23,6 +23,7 @@ function getWebURL() {
 type AuthCredentials = {
   email: string;
   password: string;
+  totpCode?: string;
 };
 
 export type AuthIdentity = {
@@ -59,8 +60,21 @@ export function getTechnicianAuthCredentials(): AuthCredentials {
 
 async function loginApiRequest(request: APIRequestContext, credentials: AuthCredentials) {
   const apiURL = getApiURL();
+  const loginBody: { email: string; password: string; totpCode?: string } = {
+    email: credentials.email,
+    password: credentials.password,
+  };
+
+  if (typeof credentials.totpCode === 'string') {
+    const trimmedTotpCode = credentials.totpCode.trim();
+
+    if (trimmedTotpCode) {
+      loginBody.totpCode = trimmedTotpCode;
+    }
+  }
+
   const loginResponse = await request.post(`${apiURL}/auth/login`, {
-    data: credentials,
+    data: loginBody,
   });
 
   if (!loginResponse.ok()) {

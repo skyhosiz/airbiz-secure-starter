@@ -24,8 +24,13 @@ const ALLOWED_DIRTY_PATHS = new Set([
   'apps/api/src/auth/mfa-login-rate-limit.ts',
   'apps/api/src/auth/totp-mfa.service.ts',
   'apps/api/src/config/env.validation.ts',
+  'apps/web/next.config.mjs',
   'apps/web/app/login/LoginForm.tsx',
+  'apps/web/app/settings/security/MfaSetupCard.tsx',
+  'apps/web/e2e/jobs-api-auth.spec.ts',
+  'apps/web/e2e/mfa-setup-ui.spec.ts',
   'apps/web/e2e/mfa-totp-auth.spec.ts',
+  'apps/web/e2e/reset-required-auth.spec.ts',
   'docs/status/current-status.md',
   'docs/status/work-log.md',
 ]);

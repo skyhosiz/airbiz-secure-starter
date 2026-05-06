@@ -3,8 +3,72 @@
 Updated: 2026-05-06
 
 ## Current Checkpoint
-- Latest source checkpoint: [COMPLETE] Commit 5 adds OWNER/ADMIN TOTP MFA with encrypted active TOTP secret storage, single `/auth/login` optional `totpCode`, stateless setup/enable endpoints, a separate MFA attempt limiter, minimal LoginForm TOTP step, and focused self-contained MFA E2E coverage.
-- Latest verified checkpoint: [RUNTIME VERIFIED USER-SIDE] Commit 5 focused MFA and the related reset-required/jobs regressions passed with exact reporter output.
+- Latest verified checkpoint: [RUNTIME VERIFIED LOCAL] Commit 6 adds MFA setup UI and passed all required focused E2E gates with `0 failed` and `0 skipped`.
+- Commit 6 source includes safe `mfaEnabled: boolean` in authenticated identity responses, protected `/settings/security`, client `MfaSetupCard`, frontend browser API host fallback for local loopback, API CORS support for `127.0.0.1:3000`, and CSP `connect-src` support for `http://127.0.0.1:4000`.
+- Commit 6 source also includes hydration gates for browser login and MFA setup controls so Playwright/user clicks do not land on static pre-hydration HTML.
+- Commit 6 focused setup UI proof verified `/settings/security`, OWNER setup UI, ADMIN setup page access, DISPATCHER/TECHNICIAN access denied, manual setup UX, valid TOTP enable, same-session `/auth/me` after enable, `mfaEnabled` safe identity response, browser storage safety, frontend browser API host fallback, and post-setup password-only login requiring MFA.
+- Commit 6 source verification in this process passed: `pnpm.cmd --filter api build`, `pnpm.cmd --filter web exec tsc --noEmit`, `git diff --check`, and `git diff --cached --check`.
+- Commit 6 E2E command/result:
+```text
+pnpm.cmd --filter web exec playwright test e2e/mfa-setup-ui.spec.ts --workers=1 --reporter=list
+
+Running 4 tests using 1 worker
+
+  ok 1 [chromium] › e2e\mfa-setup-ui.spec.ts:447:5 › OWNER can complete MFA setup UI and future logins require TOTP (817ms)
+  ok 2 [chromium] › e2e\mfa-setup-ui.spec.ts:559:5 › ADMIN can access the MFA setup page (384ms)
+  ok 3 [chromium] › e2e\mfa-setup-ui.spec.ts:570:5 › DISPATCHER access is denied on the MFA setup page (314ms)
+  ok 4 [chromium] › e2e\mfa-setup-ui.spec.ts:580:5 › TECHNICIAN access is denied on the MFA setup page (353ms)
+
+  4 passed (3.0s)
+```
+- Commit 5 MFA regression command/result:
+```text
+pnpm.cmd --filter web exec playwright test e2e/mfa-totp-auth.spec.ts --workers=1 --reporter=list
+
+Running 7 tests using 1 worker
+
+  ok 1 [chromium] › e2e\mfa-totp-auth.spec.ts:591:5 › OWNER MFA setup returns otpauth URL and valid TOTP enables MFA with encrypted storage (87ms)
+  ok 2 [chromium] › e2e\mfa-totp-auth.spec.ts:640:5 › OWNER MFA password-only login returns mfaRequired and no normal cookie (32ms)
+  ok 3 [chromium] › e2e\mfa-totp-auth.spec.ts:659:5 › OWNER MFA invalid TOTP fails and does not issue a normal cookie (33ms)
+  ok 4 [chromium] › e2e\mfa-totp-auth.spec.ts:677:5 › OWNER MFA valid TOTP issues a normal session (37ms)
+  ok 5 [chromium] › e2e\mfa-totp-auth.spec.ts:702:5 › browser MFA login keeps password and TOTP code out of browser storage (633ms)
+  ok 6 [chromium] › e2e\mfa-totp-auth.spec.ts:736:5 › DISPATCHER and TECHNICIAN login remains unchanged (85ms)
+  ok 7 [chromium] › e2e\mfa-totp-auth.spec.ts:745:5 › reset-required OWNER with MFA enabled returns resetRequired before mfaRequired (56ms)
+
+  7 passed (2.0s)
+```
+- Reset-required regression command/result:
+```text
+pnpm.cmd --filter web exec playwright test e2e/reset-required-auth.spec.ts --workers=1 --reporter=list
+
+Running 5 tests using 1 worker
+
+  ok 1 [chromium] › e2e\reset-required-auth.spec.ts:883:5 › reset-required login challenge does not issue a normal session cookie (44ms)
+  ok 2 [chromium] › e2e\reset-required-auth.spec.ts:920:5 › reset-required browser login clears a stale normal cookie and shows reset form (472ms)
+  ok 3 [chromium] › e2e\reset-required-auth.spec.ts:968:5 › reset-required stale session is rejected by auth/me and jobs access (355ms)
+  ok 4 [chromium] › e2e\reset-required-auth.spec.ts:1011:5 › normal dispatcher and technician login flows still authenticate (75ms)
+  ok 5 [chromium] › e2e\reset-required-auth.spec.ts:1019:5 › reset completion invalidates the temp password and allows the new password after re-login (211ms)
+
+  5 passed (2.4s)
+```
+- Jobs auth regression command/result:
+```text
+pnpm.cmd --filter web exec playwright test e2e/jobs-api-auth.spec.ts --workers=1 --reporter=list
+
+Running 7 tests using 1 worker
+
+  ok 1 [chromium] › e2e\jobs-api-auth.spec.ts:701:5 › jobs API rejects unauthenticated dispatcher reads (21ms)
+  ok 2 [chromium] › e2e\jobs-api-auth.spec.ts:712:5 › jobs API rejects technician dispatcher reads (43ms)
+  ok 3 [chromium] › e2e\jobs-api-auth.spec.ts:721:5 › jobs API allows dispatcher list and detail reads (59ms)
+  ok 4 [chromium] › e2e\jobs-api-auth.spec.ts:738:5 › jobs form options are scoped to the dispatcher session branch (57ms)
+  ok 5 [chromium] › e2e\jobs-api-auth.spec.ts:764:5 › jobs API creates jobs under the dispatcher session branch (69ms)
+  ok 6 [chromium] › e2e\jobs-api-auth.spec.ts:789:5 › jobs API status updates are scoped to dispatcher branch jobs (65ms)
+  ok 7 [chromium] › e2e\jobs-api-auth.spec.ts:821:5 › jobs API enforces Branch A dispatcher scope against explicit Branch B fixture records (96ms)
+
+  7 passed (1.5s)
+```
+- QR rendering, recovery codes, disable flow, MFA audit logging, and rollout/enforcement policy remain deferred.
+- In-memory limiter multi-instance risk remains.
 - Commit 5 runtime preconditions verified user-side: `NODE_ENV=test`, `DATABASE_URL` present for local/dev/test postgres without recording or printing the value, `MFA_TOTP_ENCRYPTION_KEY` present with length `44` and value not printed, API `/health` returned HTTP 200, and Web `/login` returned HTTP 200.
 - Commit 5 focused MFA proof command `pnpm.cmd --filter web exec playwright test e2e/mfa-totp-auth.spec.ts --workers=1 --reporter=list` passed with exact result `7 passed (2.7s), 0 skipped, 0 failed`.
 - Commit 5 reset-required regression command `pnpm.cmd --filter web exec playwright test e2e/reset-required-auth.spec.ts --workers=1 --reporter=list` passed with exact result `5 passed (2.4s), 0 skipped, 0 failed`.
@@ -124,6 +188,12 @@ Updated: 2026-05-06
 - Commit 5 source adds a separate in-memory MFA attempt limiter using `mfa-login:` and `mfa-enable:` key spaces, separate from reset-completion limiting.
 - Commit 5 source adds a minimal LoginForm TOTP step and clears password/TOTP state after success or return-to-login.
 - Commit 5 source adds focused self-contained `mfa-totp-auth.spec.ts` coverage for setup, enable, password-only MFA challenge, invalid/valid TOTP login, reset-required priority, dispatcher/technician unchanged login, browser storage privacy, and encrypted DB storage checks.
+- Commit 6 source adds safe `mfaEnabled: boolean` to the authenticated identity shape returned by successful `/auth/login` sessions and `/auth/me`.
+- Commit 6 source adds protected SSR route `/settings/security`; unauthenticated requests redirect to `/login?redirectTo=/settings/security`, OWNER/ADMIN can access MFA setup, and DISPATCHER/TECHNICIAN receive an access-denied page state.
+- Commit 6 source adds client `MfaSetupCard` for stateless MFA setup UI: start setup, show one-time setup key plus `otpauthUrl`, manual setup instructions, 6-digit enable flow, cancel flow, and enabled state.
+- Commit 6 source keeps the setup secret, `otpauthUrl`, and TOTP code in React state only; no localStorage, sessionStorage, query-string, or cookie persistence was added for setup data.
+- Commit 6 source keeps QR rendering, recovery codes, disable flow, and MFA audit logging deferred.
+- Commit 6 focused `mfa-setup-ui.spec.ts` source covers OWNER setup, ADMIN access, DISPATCHER/TECHNICIAN denial, same-session `/auth/me` confirmation after enable, browser storage privacy, and post-setup login MFA enforcement.
 - Commit 5 user-side MFA runtime proof verified Option A login flow and Option S stateless setup for OWNER/ADMIN only.
 - Commit 5 user-side MFA runtime proof verified exact focused command `pnpm.cmd --filter web exec playwright test e2e/mfa-totp-auth.spec.ts --workers=1 --reporter=list` with exact reporter result `7 passed (2.7s), 0 skipped, 0 failed`.
 - Commit 5 user-side MFA runtime proof verified OWNER MFA setup returns `secret` plus `otpauthUrl`, valid setup TOTP enables MFA with encrypted DB storage, password-only OWNER login returns `mfaRequired` with no normal cookie, invalid TOTP fails with no normal cookie, valid TOTP issues a normal session, reset-required remains higher priority than MFA, and DISPATCHER/TECHNICIAN login remains unchanged.

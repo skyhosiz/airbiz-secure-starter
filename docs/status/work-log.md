@@ -3338,3 +3338,268 @@
   - recovery codes, MFA audit logging, QR/setup UI, disable flow, and admin rollout/enforcement policy remain deferred
 - next step:
   - rerun the same three focused specs only when future auth changes affect Commit 5 MFA, reset-required, or jobs auth behavior
+
+### 2026-05-06
+- งานที่ทำ:
+  - implement Commit 6 MFA setup UI source and record the current local verification state
+- ไฟล์ที่แก้:
+  - `apps/api/src/auth/auth.service.ts`
+  - `apps/web/app/auth/session.ts`
+  - `apps/web/app/login/LoginForm.tsx`
+  - `apps/web/app/settings/security/page.tsx`
+  - `apps/web/app/settings/security/MfaSetupCard.tsx`
+  - `apps/web/e2e/mfa-setup-ui.spec.ts`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- ผลลัพธ์:
+  - added safe `mfaEnabled: boolean` to authenticated identity responses consumed by successful login sessions and `/auth/me`
+  - added protected SSR route `/settings/security` with OWNER/ADMIN access and inline access-denied state for DISPATCHER/TECHNICIAN
+  - added client `MfaSetupCard` that uses the existing stateless setup contract, keeps `secret`, `otpauthUrl`, and TOTP code in React state only, clears state on cancel/success, and does not write setup data to localStorage, sessionStorage, query params, or cookies
+  - kept QR rendering, recovery codes, disable flow, and MFA audit logging deferred in Commit 6
+  - added focused self-contained `mfa-setup-ui.spec.ts` coverage for OWNER setup flow, ADMIN access, DISPATCHER/TECHNICIAN denial, same-session `/auth/me` confirmation after enable, browser storage privacy, and post-setup login MFA enforcement
+  - fixed the spec safety gate to allow the new untracked `apps/web/app/settings` directory inside the approved Commit 6 scope
+  - compile/check verification passed in this process
+  - focused Commit 6 Playwright attempt did not produce runtime proof in this process because the Playwright shell did not receive `DATABASE_URL`
+- หลักฐาน:
+  - คำสั่ง:
+    - `pnpm.cmd --filter api build`
+    - `pnpm.cmd --filter web exec tsc --noEmit`
+    - `git diff --check`
+    - `git diff --cached --check`
+    - `pnpm.cmd --filter web exec playwright test e2e/mfa-setup-ui.spec.ts --workers=1 --reporter=list`
+  - output/log:
+    - `pnpm.cmd --filter api build` passed
+    - `pnpm.cmd --filter web exec tsc --noEmit` passed
+    - `git diff --check` passed
+    - `git diff --cached --check` passed
+    - first non-escalated Playwright run failed with sandbox `spawn EPERM`
+    - escalated Playwright rerun completed with `4 skipped`
+    - safe skip reason was `database-url-missing`
+- สิ่งที่ยังไม่ได้ทำ:
+  - Commit 6 runtime E2E proof is not recorded yet
+  - `mfa-totp-auth.spec.ts`, `reset-required-auth.spec.ts`, and `jobs-api-auth.spec.ts` were not rerun in this process after the Commit 6 UI change because the Playwright shell lacked runtime DB env
+  - no GitHub, push, PR, fetch, or merge action was performed
+  - no `.env` value or secret was inspected, recorded, or printed by the agent
+- next step:
+  - rerun `pnpm.cmd --filter web exec playwright test e2e/mfa-setup-ui.spec.ts --workers=1 --reporter=list` in the same PowerShell session where local/dev/test `NODE_ENV`, `DATABASE_URL`, and `MFA_TOTP_ENCRYPTION_KEY` are set, then rerun `mfa-totp-auth.spec.ts`, `reset-required-auth.spec.ts`, and `jobs-api-auth.spec.ts` with exact reporter output
+
+### 2026-05-06
+- งานที่ทำ:
+  - add the shared Commit 6 E2E helper sanitization fix and record the current amend state
+- ไฟล์ที่แก้:
+  - `apps/web/e2e/helpers/auth.ts`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- ผลลัพธ์:
+  - `loginApiRequest()` now sanitizes `POST /auth/login` bodies to send only `email`, `password`, and optional non-empty `totpCode`
+  - fixture metadata such as `userId`, `role`, `branchId`, `totpSecret`, `mfaEnabled`, setup secret, encrypted secret, and other test-only fields are no longer forwarded by the shared helper login path
+  - `authenticateBrowserContext()` still routes through `loginApiRequest()` and therefore uses the same sanitization path
+  - api build, web typecheck, and diff checks passed after the helper fix
+  - user-side reruns after the helper fix did not produce runtime proof because all four focused specs were skipped by the mutation safety gate with `git-status-blocked: apps/web/e2e/helpers/auth.ts` while the fix remained uncommitted
+- หลักฐาน:
+  - คำสั่ง:
+    - `pnpm.cmd --filter api build`
+    - `pnpm.cmd --filter web exec tsc --noEmit`
+    - `git diff --check`
+    - `git diff --cached --check`
+  - output/log:
+    - `pnpm.cmd --filter api build` passed
+    - `pnpm.cmd --filter web exec tsc --noEmit` passed
+    - `git diff --check` passed
+    - `git diff --cached --check` passed
+    - user-side rerun result after the helper fix: all 4 focused specs skipped with safe reason `git-status-blocked: apps/web/e2e/helpers/auth.ts`
+- สิ่งที่ยังไม่ได้ทำ:
+  - no Commit 6 runtime E2E pass result is recorded yet
+  - `mfa-setup-ui.spec.ts`, `mfa-totp-auth.spec.ts`, `reset-required-auth.spec.ts`, and `jobs-api-auth.spec.ts` still need a clean-tree rerun after this amend
+  - no GitHub, push, PR, fetch, or merge action was performed
+  - no `.env` value or secret was inspected, recorded, or printed by the agent
+- next step:
+  - amend Commit 6 with the helper fix, then rerun all four focused E2E specs from a clean tree in the same PowerShell session where local/dev/test runtime env is present
+
+### 2026-05-06
+- งานที่ทำ:
+  - apply the Commit 6 frontend browser API host-fallback patch and record Phase 1 source-only amend state
+- ไฟล์ที่แก้:
+  - `apps/web/app/login/LoginForm.tsx`
+  - `apps/web/app/settings/security/MfaSetupCard.tsx`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- ผลลัพธ์:
+  - browser-side API URL resolution now keeps `NEXT_PUBLIC_API_URL` first priority
+  - when `NEXT_PUBLIC_API_URL` is absent and code runs in the browser, both login and MFA setup now derive API URL from `window.location.protocol` + `window.location.hostname` and port `4000`
+  - non-browser fallback remains `http://localhost:4000`
+  - no backend/API/schema/package changes were made in this patch
+  - no runtime E2E pass result is claimed in this phase
+- หลักฐาน:
+  - คำสั่ง:
+    - `pnpm.cmd --filter api build`
+    - `pnpm.cmd --filter web exec tsc --noEmit`
+    - `git diff --check`
+    - `git diff --cached --check`
+  - output/log:
+    - `pnpm.cmd --filter api build` passed
+    - `pnpm.cmd --filter web exec tsc --noEmit` passed
+    - `git diff --check` passed
+    - `git diff --cached --check` passed
+- สิ่งที่ยังไม่ได้ทำ:
+  - clean-tree runtime proof for `mfa-setup-ui.spec.ts`, `mfa-totp-auth.spec.ts`, `reset-required-auth.spec.ts`, and `jobs-api-auth.spec.ts` is still pending
+  - no GitHub, push, PR, fetch, or merge action was performed
+  - no `.env` value or secret was inspected, recorded, or printed by the agent
+- next step:
+  - amend Commit 6 with this source patch, then rerun all four focused E2E specs from a clean tree in the same PowerShell session where local/dev/test runtime env is present
+
+### 2026-05-06
+- งานที่ทำ:
+  - harden the Commit 6 frontend host fallback to handle `localhost`/`127.0.0.1` mismatch even when `NEXT_PUBLIC_API_URL` is defined
+- ไฟล์ที่แก้:
+  - `apps/web/app/login/LoginForm.tsx`
+  - `apps/web/app/settings/security/MfaSetupCard.tsx`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- ผลลัพธ์:
+  - browser login and MFA setup API URL resolution now keeps `NEXT_PUBLIC_API_URL` priority but rewrites the configured host to the current browser host when the pair is exactly `localhost` vs `127.0.0.1`
+  - this preserves existing protocol/port/path from the configured URL while avoiding loopback host mismatch in local Playwright runs
+  - fallback behavior remains unchanged when no config is present: browser derives from `window.location` with port `4000`, server-side fallback remains `http://localhost:4000`
+  - runtime E2E pass is still pending in this process because required runtime env is not visible here
+- หลักฐาน:
+  - คำสั่ง:
+    - `pnpm.cmd --filter api build`
+    - `pnpm.cmd --filter web exec tsc --noEmit`
+    - `git diff --check`
+    - `git diff --cached --check`
+  - output/log:
+    - all four checks passed in this process
+    - runtime env visibility check reported `NODE_ENV=False`, `DATABASE_URL=False`, `MFA_TOTP_ENCRYPTION_KEY=False`, `PLAYWRIGHT_API_URL=False`, `PLAYWRIGHT_BASE_URL=False`
+- สิ่งที่ยังไม่ได้ทำ:
+  - no clean-tree runtime proof is recorded yet for:
+    - `e2e/mfa-setup-ui.spec.ts`
+    - `e2e/mfa-totp-auth.spec.ts`
+    - `e2e/reset-required-auth.spec.ts`
+    - `e2e/jobs-api-auth.spec.ts`
+- next step:
+  - rerun all four specs from a clean tree in the same PowerShell session where runtime env is set, then record exact reporter output only
+
+### 2026-05-06
+- งานที่ทำ:
+  - add a minimal API CORS compatibility patch for local loopback host parity in Commit 6
+- ไฟล์ที่แก้:
+  - `apps/api/src/main.ts`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- ผลลัพธ์:
+  - API CORS now allows both `http://localhost:3000` and `http://127.0.0.1:3000`
+  - this removes browser-origin rejection for credentialed auth/MFA/reset flows when Playwright/Web uses `127.0.0.1`
+  - no DTO/auth contract/schema/package changes were made
+  - runtime E2E pass remains pending until clean-tree rerun with exact reporter output
+- หลักฐาน:
+  - คำสั่ง:
+    - `pnpm.cmd --filter api build`
+    - `pnpm.cmd --filter web exec tsc --noEmit`
+    - `git diff --check`
+    - `git diff --cached --check`
+  - output/log:
+    - all checks passed in this process
+- สิ่งที่ยังไม่ได้ทำ:
+  - no new clean-tree reporter pass has been recorded yet for `mfa-setup-ui.spec.ts`, `mfa-totp-auth.spec.ts`, `reset-required-auth.spec.ts`, and `jobs-api-auth.spec.ts`
+- next step:
+  - rerun all four focused specs from a clean tree in the same PowerShell session where runtime env is set, then record exact reporter output only
+- User-side generated TypeScript build info was removed and final `git status --short` had no output.
+
+### 2026-05-06
+- งานที่ทำ:
+  - finish Commit 6 MFA setup UI locally with runtime proof and regression reruns
+- ไฟล์ที่แก้:
+  - `apps/web/app/login/LoginForm.tsx`
+  - `apps/web/app/settings/security/MfaSetupCard.tsx`
+  - `apps/web/e2e/mfa-setup-ui.spec.ts`
+  - `apps/web/e2e/mfa-totp-auth.spec.ts`
+  - `apps/web/e2e/reset-required-auth.spec.ts`
+  - `apps/web/e2e/jobs-api-auth.spec.ts`
+  - `apps/web/next.config.mjs`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- ผลลัพธ์:
+  - `/settings/security` MFA setup UI verified for OWNER setup and ADMIN page access
+  - DISPATCHER and TECHNICIAN access denied verified on `/settings/security`
+  - manual setup UX verified without QR rendering
+  - valid TOTP enable verified through the browser UI
+  - same-session `/auth/me` after enable verified and `mfaEnabled` safe identity response verified
+  - browser storage safety verified for setup secret, otpauth URL, password, and TOTP code
+  - frontend browser API host fallback verified for `127.0.0.1` local runtime
+  - CSP local loopback compatibility added for browser calls to `http://127.0.0.1:4000`
+  - hydration gates added for login and MFA setup controls to avoid pre-hydration dead clicks/fills
+  - `mfa-setup-ui.spec.ts` clear-cookie detection aligned with the existing MFA auth spec
+  - QR rendering, recovery codes, disable flow, MFA audit logging, and rollout/enforcement policy remain deferred
+  - in-memory limiter multi-instance risk remains
+- หลักฐาน:
+  - source checks:
+    - `pnpm.cmd --filter api build` passed
+    - `pnpm.cmd --filter web exec tsc --noEmit` passed
+    - `git diff --check` passed
+    - `git diff --cached --check` passed
+  - exact E2E reporter output:
+```text
+pnpm.cmd --filter web exec playwright test e2e/mfa-setup-ui.spec.ts --workers=1 --reporter=list
+
+Running 4 tests using 1 worker
+
+  ok 1 [chromium] › e2e\mfa-setup-ui.spec.ts:447:5 › OWNER can complete MFA setup UI and future logins require TOTP (817ms)
+  ok 2 [chromium] › e2e\mfa-setup-ui.spec.ts:559:5 › ADMIN can access the MFA setup page (384ms)
+  ok 3 [chromium] › e2e\mfa-setup-ui.spec.ts:570:5 › DISPATCHER access is denied on the MFA setup page (314ms)
+  ok 4 [chromium] › e2e\mfa-setup-ui.spec.ts:580:5 › TECHNICIAN access is denied on the MFA setup page (353ms)
+
+  4 passed (3.0s)
+```
+```text
+pnpm.cmd --filter web exec playwright test e2e/mfa-totp-auth.spec.ts --workers=1 --reporter=list
+
+Running 7 tests using 1 worker
+
+  ok 1 [chromium] › e2e\mfa-totp-auth.spec.ts:591:5 › OWNER MFA setup returns otpauth URL and valid TOTP enables MFA with encrypted storage (87ms)
+  ok 2 [chromium] › e2e\mfa-totp-auth.spec.ts:640:5 › OWNER MFA password-only login returns mfaRequired and no normal cookie (32ms)
+  ok 3 [chromium] › e2e\mfa-totp-auth.spec.ts:659:5 › OWNER MFA invalid TOTP fails and does not issue a normal cookie (33ms)
+  ok 4 [chromium] › e2e\mfa-totp-auth.spec.ts:677:5 › OWNER MFA valid TOTP issues a normal session (37ms)
+  ok 5 [chromium] › e2e\mfa-totp-auth.spec.ts:702:5 › browser MFA login keeps password and TOTP code out of browser storage (633ms)
+  ok 6 [chromium] › e2e\mfa-totp-auth.spec.ts:736:5 › DISPATCHER and TECHNICIAN login remains unchanged (85ms)
+  ok 7 [chromium] › e2e\mfa-totp-auth.spec.ts:745:5 › reset-required OWNER with MFA enabled returns resetRequired before mfaRequired (56ms)
+
+  7 passed (2.0s)
+```
+```text
+pnpm.cmd --filter web exec playwright test e2e/reset-required-auth.spec.ts --workers=1 --reporter=list
+
+Running 5 tests using 1 worker
+
+  ok 1 [chromium] › e2e\reset-required-auth.spec.ts:883:5 › reset-required login challenge does not issue a normal session cookie (44ms)
+  ok 2 [chromium] › e2e\reset-required-auth.spec.ts:920:5 › reset-required browser login clears a stale normal cookie and shows reset form (472ms)
+  ok 3 [chromium] › e2e\reset-required-auth.spec.ts:968:5 › reset-required stale session is rejected by auth/me and jobs access (355ms)
+  ok 4 [chromium] › e2e\reset-required-auth.spec.ts:1011:5 › normal dispatcher and technician login flows still authenticate (75ms)
+  ok 5 [chromium] › e2e\reset-required-auth.spec.ts:1019:5 › reset completion invalidates the temp password and allows the new password after re-login (211ms)
+
+  5 passed (2.4s)
+```
+```text
+pnpm.cmd --filter web exec playwright test e2e/jobs-api-auth.spec.ts --workers=1 --reporter=list
+
+Running 7 tests using 1 worker
+
+  ok 1 [chromium] › e2e\jobs-api-auth.spec.ts:701:5 › jobs API rejects unauthenticated dispatcher reads (21ms)
+  ok 2 [chromium] › e2e\jobs-api-auth.spec.ts:712:5 › jobs API rejects technician dispatcher reads (43ms)
+  ok 3 [chromium] › e2e\jobs-api-auth.spec.ts:721:5 › jobs API allows dispatcher list and detail reads (59ms)
+  ok 4 [chromium] › e2e\jobs-api-auth.spec.ts:738:5 › jobs form options are scoped to the dispatcher session branch (57ms)
+  ok 5 [chromium] › e2e\jobs-api-auth.spec.ts:764:5 › jobs API creates jobs under the dispatcher session branch (69ms)
+  ok 6 [chromium] › e2e\jobs-api-auth.spec.ts:789:5 › jobs API status updates are scoped to dispatcher branch jobs (65ms)
+  ok 7 [chromium] › e2e\jobs-api-auth.spec.ts:821:5 › jobs API enforces Branch A dispatcher scope against explicit Branch B fixture records (96ms)
+
+  7 passed (1.5s)
+```
+- สิ่งที่ยังไม่ได้ทำ:
+  - QR rendering remains deferred
+  - recovery codes remain deferred
+  - disable flow remains deferred
+  - MFA audit logging remains deferred
+  - rollout/enforcement policy remains deferred
+  - no GitHub, push, PR, fetch, or merge action was performed
+  - no `.env` value, database URL, MFA key value, password, TOTP secret/code, cookie, token, header, or raw request body was recorded
+- next step:
+  - cleanup generated artifacts, rerun source checks, amend local Commit 6 only if the staged set excludes generated files

@@ -21,6 +21,7 @@ export type AuthIdentity = {
   fullName: string;
   role: UserRole;
   branchId: string;
+  mfaEnabled: boolean;
 };
 
 type ResetRequiredRole = Extract<UserRole, 'OWNER' | 'ADMIN'>;
@@ -63,6 +64,7 @@ const AUTH_IDENTITY_SELECT = {
   fullName: true,
   role: true,
   branchId: true,
+  mfaEnabled: true,
 } as const;
 
 const RESET_REQUIRED_LOGIN_ROLES = new Set<UserRole>([UserRole.OWNER, UserRole.ADMIN]);
@@ -79,6 +81,7 @@ function toAuthIdentity(user: AuthIdentity): AuthIdentity {
     fullName: user.fullName,
     role: user.role,
     branchId: user.branchId,
+    mfaEnabled: user.mfaEnabled,
   };
 }
 

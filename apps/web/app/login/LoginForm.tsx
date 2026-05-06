@@ -2,7 +2,7 @@
 // Boundary: client form state and auth API calls only; it must not own route guards or global auth state.
 'use client';
 
-import { FormEvent, useState } from 'react';
+import { FormEvent, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 
 type AuthIdentity = {
@@ -11,6 +11,7 @@ type AuthIdentity = {
   fullName: string;
   role: string;
   branchId: string;
+  mfaEnabled: boolean;
 };
 
 type ResetRequiredResponse = {
@@ -37,7 +38,35 @@ type LoginStatus =
   | 'mfaSubmitting';
 
 function getApiUrl() {
-  return process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000';
+  const configuredApiUrl = process.env.NEXT_PUBLIC_API_URL;
+
+  if (configuredApiUrl) {
+    if (typeof window !== 'undefined') {
+      try {
+        const parsedApiUrl = new URL(configuredApiUrl);
+        const browserHost = window.location.hostname;
+        const apiHost = parsedApiUrl.hostname;
+        const localhostMismatch =
+          (apiHost === 'localhost' && browserHost === '127.0.0.1') ||
+          (apiHost === '127.0.0.1' && browserHost === 'localhost');
+
+        if (localhostMismatch) {
+          parsedApiUrl.hostname = browserHost;
+          return parsedApiUrl.toString().replace(/\/$/, '');
+        }
+      } catch {
+        // Keep configured URL when parsing fails.
+      }
+    }
+
+    return configuredApiUrl;
+  }
+
+  if (typeof window !== 'undefined') {
+    return `${window.location.protocol}//${window.location.hostname}:4000`;
+  }
+
+  return 'http://localhost:4000';
 }
 
 function isAuthIdentity(value: unknown): value is AuthIdentity {
@@ -51,7 +80,8 @@ function isAuthIdentity(value: unknown): value is AuthIdentity {
     typeof identity.email === 'string' &&
     typeof identity.fullName === 'string' &&
     typeof identity.role === 'string' &&
-    typeof identity.branchId === 'string'
+    typeof identity.branchId === 'string' &&
+    typeof identity.mfaEnabled === 'boolean'
   );
 }
 
@@ -125,6 +155,11 @@ export function LoginForm() {
   const [mfaEmail, setMfaEmail] = useState('');
   const [mfaPassword, setMfaPassword] = useState('');
   const [totpCode, setTotpCode] = useState('');
+  const [isHydrated, setIsHydrated] = useState(false);
+
+  useEffect(() => {
+    setIsHydrated(true);
+  }, []);
 
   function returnToLogin() {
     setStatus('idle');
@@ -421,7 +456,7 @@ export function LoginForm() {
           autoComplete="username"
           value={email}
           onChange={(event) => setEmail(event.target.value)}
-          disabled={isSubmitting}
+          disabled={!isHydrated || isSubmitting}
         />
       </div>
       <div>
@@ -433,7 +468,7 @@ export function LoginForm() {
           autoComplete="current-password"
           value={password}
           onChange={(event) => setPassword(event.target.value)}
-          disabled={isSubmitting}
+          disabled={!isHydrated || isSubmitting}
         />
       </div>
       {error ? (
@@ -446,7 +481,7 @@ export function LoginForm() {
           ยืนยันผู้ใช้แล้ว: {identity.fullName} ({identity.role})
         </p>
       ) : null}
-      <button className="button" type="submit" disabled={isSubmitting}>
+      <button className="button" type="submit" disabled={!isHydrated || isSubmitting}>
         {isSubmitting ? 'กำลังเข้าสู่ระบบ...' : 'เข้าสู่ระบบ'}
       </button>
     </form>
