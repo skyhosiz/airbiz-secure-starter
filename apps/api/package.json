@@ -21,6 +21,7 @@
     "cookie-parser": "latest",
     "express-rate-limit": "latest",
     "helmet": "latest",
+    "otplib": "^13.4.0",
     "reflect-metadata": "latest",
     "rxjs": "latest"
   },

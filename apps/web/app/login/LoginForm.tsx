@@ -20,7 +20,21 @@ type ResetRequiredResponse = {
   passwordResetExpiresAt: string;
 };
 
-type LoginStatus = 'idle' | 'submitting' | 'success' | 'resetRequired' | 'resetSubmitting' | 'resetCompleted';
+type MfaRequiredResponse = {
+  mfaRequired: true;
+  email: string;
+  role: 'OWNER' | 'ADMIN';
+};
+
+type LoginStatus =
+  | 'idle'
+  | 'submitting'
+  | 'success'
+  | 'resetRequired'
+  | 'resetSubmitting'
+  | 'resetCompleted'
+  | 'mfaRequired'
+  | 'mfaSubmitting';
 
 function getApiUrl() {
   return process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000';
@@ -53,6 +67,15 @@ function isResetRequiredResponse(value: unknown): value is ResetRequiredResponse
     (payload.role === 'OWNER' || payload.role === 'ADMIN') &&
     typeof payload.passwordResetExpiresAt === 'string'
   );
+}
+
+function isMfaRequiredResponse(value: unknown): value is MfaRequiredResponse {
+  if (!value || typeof value !== 'object') {
+    return false;
+  }
+
+  const payload = value as Partial<MfaRequiredResponse>;
+  return payload.mfaRequired === true && typeof payload.email === 'string' && (payload.role === 'OWNER' || payload.role === 'ADMIN');
 }
 
 function getSafeRedirectPath() {
@@ -99,6 +122,9 @@ export function LoginForm() {
   const [resetEmail, setResetEmail] = useState('');
   const [resetCurrentPassword, setResetCurrentPassword] = useState('');
   const [resetNewPassword, setResetNewPassword] = useState('');
+  const [mfaEmail, setMfaEmail] = useState('');
+  const [mfaPassword, setMfaPassword] = useState('');
+  const [totpCode, setTotpCode] = useState('');
 
   function returnToLogin() {
     setStatus('idle');
@@ -108,6 +134,9 @@ export function LoginForm() {
     setResetEmail('');
     setResetCurrentPassword('');
     setResetNewPassword('');
+    setMfaEmail('');
+    setMfaPassword('');
+    setTotpCode('');
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -153,6 +182,16 @@ export function LoginForm() {
         return;
       }
 
+      if (isMfaRequiredResponse(loginPayload)) {
+        setMfaEmail(loginPayload.email);
+        setMfaPassword(password);
+        setTotpCode('');
+        setPassword('');
+        setStatus('mfaRequired');
+        setError(null);
+        return;
+      }
+
       const meResponse = await fetch(`${apiUrl}/auth/me`, {
         method: 'GET',
         credentials: 'include',
@@ -174,6 +213,63 @@ export function LoginForm() {
     } catch (error) {
       setStatus('idle');
       setError(error instanceof Error ? error.message : 'เข้าสู่ระบบไม่สำเร็จ กรุณาลองใหม่อีกครั้ง');
+    }
+  }
+
+  async function handleMfaSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    if (!mfaEmail || !mfaPassword || !totpCode.trim()) {
+      setError('Enter the authenticator code.');
+      return;
+    }
+
+    setStatus('mfaSubmitting');
+    setError(null);
+
+    try {
+      const apiUrl = getApiUrl();
+      const loginResponse = await fetch(`${apiUrl}/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({
+          email: mfaEmail,
+          password: mfaPassword,
+          totpCode,
+        }),
+      });
+
+      if (!loginResponse.ok) {
+        const errorMessage = await readErrorMessage(loginResponse);
+        throw new Error(errorMessage || 'Authenticator code could not be verified.');
+      }
+
+      const meResponse = await fetch(`${apiUrl}/auth/me`, {
+        method: 'GET',
+        credentials: 'include',
+      });
+
+      if (!meResponse.ok) {
+        throw new Error('Unable to confirm the authenticated session.');
+      }
+
+      const mePayload: unknown = await meResponse.json();
+
+      if (!isAuthIdentity(mePayload)) {
+        throw new Error('The authenticated user response was incomplete.');
+      }
+
+      setIdentity(mePayload);
+      setMfaEmail('');
+      setMfaPassword('');
+      setTotpCode('');
+      setStatus('success');
+      router.push(getSafeRedirectPath());
+    } catch (error) {
+      setTotpCode('');
+      setStatus('mfaRequired');
+      setError(error instanceof Error ? error.message : 'Authenticator code could not be verified.');
     }
   }
 
@@ -225,6 +321,39 @@ export function LoginForm() {
 
   const isSubmitting = status === 'submitting';
   const isResetSubmitting = status === 'resetSubmitting';
+  const isMfaSubmitting = status === 'mfaSubmitting';
+
+  if (status === 'mfaRequired' || status === 'mfaSubmitting') {
+    return (
+      <form onSubmit={handleMfaSubmit}>
+        <div>
+          <label htmlFor="totp-code">Authenticator code</label>
+          <input
+            id="totp-code"
+            type="text"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            value={totpCode}
+            onChange={(event) => setTotpCode(event.target.value)}
+            disabled={isMfaSubmitting}
+          />
+        </div>
+        {error ? (
+          <p className="muted" role="alert">
+            {error}
+          </p>
+        ) : (
+          <p className="muted">Enter the code from the authenticator app.</p>
+        )}
+        <button className="button" type="submit" disabled={isMfaSubmitting}>
+          {isMfaSubmitting ? 'Verifying...' : 'Verify'}
+        </button>
+        <button className="button" type="button" disabled={isMfaSubmitting} onClick={returnToLogin}>
+          Back to login
+        </button>
+      </form>
+    );
+  }
 
   if (status === 'resetRequired' || status === 'resetSubmitting') {
     return (

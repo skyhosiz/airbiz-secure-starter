@@ -27,10 +27,22 @@ function readRequiredSecret(config: RuntimeEnv, name: string, minLength: number)
   return value;
 }
 
+function readRequiredBase64Key(config: RuntimeEnv, name: string, byteLength: number) {
+  const value = readRequiredSecret(config, name, 1);
+  const key = Buffer.from(value, 'base64');
+
+  if (key.length !== byteLength) {
+    throw new Error(`${name} must be a base64-encoded ${byteLength}-byte key`);
+  }
+
+  return value;
+}
+
 export function validateRuntimeEnv(config: RuntimeEnv) {
   return {
     ...config,
     SESSION_SECRET: readRequiredSecret(config, 'SESSION_SECRET', 32),
     LINE_CHANNEL_SECRET: readRequiredSecret(config, 'LINE_CHANNEL_SECRET', 16),
+    MFA_TOTP_ENCRYPTION_KEY: readRequiredBase64Key(config, 'MFA_TOTP_ENCRYPTION_KEY', 32),
   };
 }

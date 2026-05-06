@@ -3,10 +3,12 @@
 Updated: 2026-05-06
 
 ## Current Checkpoint
-- Latest source checkpoint: [COMPLETED] Commit 4 updates `jobs-api-auth.spec.ts` to create self-contained local/dev/test Branch A, Branch B, dispatcher, technician, customer, service location, aircon unit, and job fixtures instead of relying on seed auth env vars or Branch B env IDs.
-- Latest verified checkpoint: [COMPLETED] User-side `jobs-api-auth.spec.ts` runtime proof passed with reporter result `7 passed (1.5s)`.
-- Commit 4 source verification: `pnpm.cmd --filter api build`, `pnpm.cmd --filter web exec tsc --noEmit`, `git diff --check`, and `git diff --cached --check` exited with code 0.
-- Commit 4 runtime proof: [COMPLETED USER-SIDE] `NODE_ENV=test`, `DATABASE_URL` was present but its value was not recorded or printed, API `/health` returned HTTP 200, Web `/login` returned HTTP 200, and `pnpm.cmd --filter web exec playwright test e2e/jobs-api-auth.spec.ts --workers=1 --reporter=list` reported `7 passed (1.5s)`.
+- Latest source checkpoint: [COMPLETE] Commit 5 adds OWNER/ADMIN TOTP MFA with encrypted active TOTP secret storage, single `/auth/login` optional `totpCode`, stateless setup/enable endpoints, a separate MFA attempt limiter, minimal LoginForm TOTP step, and focused self-contained MFA E2E coverage.
+- Latest verified checkpoint: [RUNTIME VERIFIED USER-SIDE] Commit 5 focused MFA and the related reset-required/jobs regressions passed with exact reporter output.
+- Commit 5 runtime preconditions verified user-side: `NODE_ENV=test`, `DATABASE_URL` present for local/dev/test postgres without recording or printing the value, `MFA_TOTP_ENCRYPTION_KEY` present with length `44` and value not printed, API `/health` returned HTTP 200, and Web `/login` returned HTTP 200.
+- Commit 5 focused MFA proof command `pnpm.cmd --filter web exec playwright test e2e/mfa-totp-auth.spec.ts --workers=1 --reporter=list` passed with exact result `7 passed (2.7s), 0 skipped, 0 failed`.
+- Commit 5 reset-required regression command `pnpm.cmd --filter web exec playwright test e2e/reset-required-auth.spec.ts --workers=1 --reporter=list` passed with exact result `5 passed (2.4s), 0 skipped, 0 failed`.
+- Commit 5 jobs auth regression command `pnpm.cmd --filter web exec playwright test e2e/jobs-api-auth.spec.ts --workers=1 --reporter=list` passed with exact result `7 passed (1.3s), 0 skipped, 0 failed`.
 
 ## Completed Work
 - Added NestJS `SessionAuthGuard`, `Roles` decorator, and `RolesGuard`.
@@ -114,9 +116,24 @@ Updated: 2026-05-06
 - Commit 4 user-side runtime proof verified per-run Branch A/B dispatcher, technician, customer, location, unit, and job fixtures.
 - Commit 4 user-side runtime proof verified jobs branch scope/RBAC assertions: unauthenticated reads `401`, technician dispatcher access `403`, dispatcher list/detail `200`, form options scoped to the session branch, create ignores client `branchId` and uses the session branch, status update is scoped to the session branch, and Branch B is hidden/denied.
 - Commit 4 user-side runtime proof completed teardown for spec-created rows only.
+- Commit 5 source adds `MFA_TOTP_ENCRYPTION_KEY` validation as a base64-encoded 32-byte key and uses AES-256-GCM for TOTP secret encryption.
+- Commit 5 source adds `mfaTotpSecretEncrypted` and `mfaTotpVerifiedAt` fields while reusing existing `User.mfaEnabled` as the active TOTP enabled flag.
+- Commit 5 source adds OWNER/ADMIN-only `POST /auth/mfa/totp/setup` and `POST /auth/mfa/totp/enable`; setup returns `secret` and `otpauthUrl` once and stores no pending secret.
+- Commit 5 source updates `/auth/login` to accept optional `totpCode`; reset-required OWNER/ADMIN remains higher priority than MFA and no normal session cookie is issued before valid TOTP.
+- Commit 5 source keeps DISPATCHER and TECHNICIAN login unchanged and does not force MFA for them.
+- Commit 5 source adds a separate in-memory MFA attempt limiter using `mfa-login:` and `mfa-enable:` key spaces, separate from reset-completion limiting.
+- Commit 5 source adds a minimal LoginForm TOTP step and clears password/TOTP state after success or return-to-login.
+- Commit 5 source adds focused self-contained `mfa-totp-auth.spec.ts` coverage for setup, enable, password-only MFA challenge, invalid/valid TOTP login, reset-required priority, dispatcher/technician unchanged login, browser storage privacy, and encrypted DB storage checks.
+- Commit 5 user-side MFA runtime proof verified Option A login flow and Option S stateless setup for OWNER/ADMIN only.
+- Commit 5 user-side MFA runtime proof verified exact focused command `pnpm.cmd --filter web exec playwright test e2e/mfa-totp-auth.spec.ts --workers=1 --reporter=list` with exact reporter result `7 passed (2.7s), 0 skipped, 0 failed`.
+- Commit 5 user-side MFA runtime proof verified OWNER MFA setup returns `secret` plus `otpauthUrl`, valid setup TOTP enables MFA with encrypted DB storage, password-only OWNER login returns `mfaRequired` with no normal cookie, invalid TOTP fails with no normal cookie, valid TOTP issues a normal session, reset-required remains higher priority than MFA, and DISPATCHER/TECHNICIAN login remains unchanged.
+- Commit 5 user-side MFA runtime proof verified password and TOTP code are not stored in browser storage.
+- Commit 5 user-side MFA runtime proof verified the encrypted DB field is populated and not stored as plaintext.
+- Commit 5 user-side reset-required regression rerun passed with exact command `pnpm.cmd --filter web exec playwright test e2e/reset-required-auth.spec.ts --workers=1 --reporter=list` and exact result `5 passed (2.4s), 0 skipped, 0 failed`.
+- Commit 5 user-side jobs auth regression rerun passed with exact command `pnpm.cmd --filter web exec playwright test e2e/jobs-api-auth.spec.ts --workers=1 --reporter=list` and exact result `7 passed (1.3s), 0 skipped, 0 failed`.
 - Unknown-user failures and pre-identification rate-limited attempts remain intentionally unaudited because `AuditLog.entityId` is required and no schema migration or sentinel entity convention was approved.
 - In-memory limiter multi-instance risk remains
-- MFA deferred
+- MFA recovery codes, SMS/email MFA, MFA audit logging, QR rendering, disable flow, and rollout/enforcement policy remain deferred.
 - User-side local/dev verification applied reviewed migration `20260501093000_add_user_password_lifecycle` with Prisma migrate deploy.
 - User-side local/dev verification ran bootstrap-owner success path and created smoke owner `bootstrap-owner-smoke@example.com` in `dev-test-branch`.
 - Bootstrap-owner safe output confirmed `role=OWNER`, `isActive=true`, and `passwordResetRequired=true`.
@@ -181,7 +198,8 @@ Updated: 2026-05-06
 
 ## Not Done
 - Logout UI is not implemented in this slice.
-- Public password reset, MFA, refresh tokens, and audit middleware are not implemented.
+- Public password reset, refresh tokens, and broad audit middleware are not implemented.
+- MFA recovery codes, SMS/email MFA, MFA audit logging, QR rendering, disable flow, and rollout/enforcement policy are not implemented in Commit 5.
 - Reset-completion limiter cleanup has not been runtime-smoked or E2E verified.
 - `JWT_*` and `SESSION_SECRET` placeholder validation is not implemented in the seed script because that script does not read those env vars.
 - `JWT_*`, S3 secrets, and `LINE_CHANNEL_ACCESS_TOKEN` are not boot-validated yet because current runtime code does not read them.
@@ -192,7 +210,8 @@ Updated: 2026-05-06
 ## Remaining Risks
 - HIGH: Stale normal-session bypass would remain production-blocking if `/auth/me` or `SessionAuthGuard` stops using DB-backed reset-required state as source of truth.
 - MEDIUM: Refusal audit runtime verification was not run. Source-level refusal audit behavior is verified, but different-branch and non-OWNER refusal AuditLog writes are not runtime-proven.
-- MEDIUM: MFA remains deferred. MFA is an important security requirement, but reset-required enforcement should come first to avoid lockout and recovery issues.
+- MEDIUM: Commit 5 adds another in-memory limiter for MFA attempts; multi-instance production risk remains until a durable/shared limiter is designed.
+- MEDIUM: `MFA_TOTP_ENCRYPTION_KEY` is now boot-required for API runtime and must be provisioned in local/staging/production without printing or committing the value.
 - MEDIUM: Reset-completion rate limiting is in-memory and per process, so multi-instance production risk remains until a durable/shared limiter is designed.
 - LOW: `passwordResetExpiresAt` is a schema-only field in this slice because auth logic does not read it yet.
 - LOW: `pnpm.cmd run db:generate` failed once with EPERM while renaming a Prisma engine DLL on Windows and should be reverified before production readiness.
@@ -203,7 +222,7 @@ Updated: 2026-05-06
 - Dispatcher jobs branch scoping passed runtime smoke with real local Branch A and Branch B fixture IDs, the older focused Branch B regression E2E passed against local runtime evidence, and Commit 4 now verifies Branch B coverage with self-contained per-run fixtures.
 - Dev/test seed users are local/dev DB records and must not be treated as production accounts.
 - Dev/test seed success verification mutates only the local/dev seed users after a localhost safety gate.
-- Local API boot will fail until untracked local env provides explicit non-placeholder `SESSION_SECRET` and `LINE_CHANNEL_SECRET` values.
+- Local API boot will fail until untracked local env provides explicit non-placeholder `SESSION_SECRET`, `LINE_CHANNEL_SECRET`, and a base64-encoded 32-byte `MFA_TOTP_ENCRYPTION_KEY` value.
 - Branch B smoke fixture data remains local DB state only.
 - Stateless signed cookie logout clears the browser cookie but does not provide server-side session revocation.
 - Isolated E2E fixtures intentionally accumulate records in the dev database for now.
@@ -229,13 +248,32 @@ Updated: 2026-05-06
 - Bootstrap smoke DB residue is acceptable temporarily for verification traceability but must not be treated as production data.
 
 ## Safest Next Step
-- Commit 4 docs-only finalization is the current safest next step; no API/runtime/frontend production/schema/migration/package script/helper change is needed for this proof record.
+- Keep Commit 5 closed and treat the current focused MFA/reset/jobs E2E reporter output as the latest local/dev runtime proof for this slice.
+- If future auth work changes reset-required, dispatcher jobs auth, or TOTP login behavior, rerun the three focused specs from the same local/dev/test PowerShell session before amending status docs again.
 - Run the focused reset-required E2E spec only after providing a local/dev/test `DATABASE_URL` in the Playwright process, non-production `NODE_ENV`, and reachable API/Web runtime.
 - The focused spec should create unique OWNER, DISPATCHER, and TECHNICIAN fixtures internally when DB safety gate passes; reset-required owner/stale-cookie/dispatcher/technician seed env credentials are no longer required for the preferred proof path.
 - The focused spec must verify reset-required login challenge, stale cookie clearing, `/auth/me` stale-session rejection, API `GET /jobs` stale-session rejection, protected `/jobs` redirect, reset completion, old temp password invalidation, new-password re-login, dispatcher normal login and `/auth/me role=DISPATCHER`, and technician normal login and `/auth/me role=TECHNICIAN`.
 - If future reset enforcement stops enforcing `passwordResetExpiresAt`, the MEDIUM temp-password-expiry risk returns.
 
 ## Latest Verification
+- Commit 5 `pnpm.cmd run db:generate` exited with code 0 after adding TOTP MFA schema fields.
+- Commit 5 `pnpm.cmd --filter api build` exited with code 0 after adding OWNER/ADMIN TOTP MFA source.
+- Commit 5 `pnpm.cmd --filter web exec tsc --noEmit` exited with code 0 after adding the minimal LoginForm TOTP step and focused MFA E2E source.
+- Commit 5 `pnpm.cmd --filter web exec playwright test e2e/mfa-totp-auth.spec.ts --list` discovered 7 tests in 1 file.
+- Commit 5 `git diff --check` exited with code 0 before this status update.
+- Commit 5 runtime/env preflight in this process reported `DATABASE_URL_PRESENT=False`, `MFA_TOTP_ENCRYPTION_KEY_PRESENT=False`, `NODE_ENV_PRESENT=False`, API `/health` unreachable, and Web `/login` HTTP 200.
+- Commit 5 focused MFA E2E, reset-required E2E, and jobs auth E2E were not run in this process because DB/env/API runtime prerequisites were absent.
+- User-side Commit 5 runtime env reported `NODE_ENV=test`, `DATABASE_URL` present for local/dev/test postgres without printing the value, and `MFA_TOTP_ENCRYPTION_KEY` present with length `44` without printing the value.
+- User-side Commit 5 API health check returned `http://localhost:4000/health -> HTTP 200`.
+- User-side Commit 5 Web health check returned `http://localhost:3000/login -> HTTP 200`.
+- User-side Commit 5 focused MFA E2E command: `pnpm.cmd --filter web exec playwright test e2e/mfa-totp-auth.spec.ts --workers=1 --reporter=list`.
+- User-side Commit 5 focused MFA E2E result: `7 passed (2.7s), 0 skipped, 0 failed`.
+- User-side Commit 5 focused MFA E2E passed these cases: OWNER MFA setup/enable with encrypted storage, password-only `mfaRequired`, invalid TOTP rejection without normal cookie, valid TOTP session issuance, browser storage privacy, DISPATCHER/TECHNICIAN unchanged login, and reset-required priority over MFA.
+- User-side Commit 5 focused MFA E2E also verified the encrypted DB field is populated and not plaintext.
+- User-side Commit 5 reset-required regression command: `pnpm.cmd --filter web exec playwright test e2e/reset-required-auth.spec.ts --workers=1 --reporter=list`.
+- User-side Commit 5 reset-required regression result: `5 passed (2.4s), 0 skipped, 0 failed`.
+- User-side Commit 5 jobs auth regression command: `pnpm.cmd --filter web exec playwright test e2e/jobs-api-auth.spec.ts --workers=1 --reporter=list`.
+- User-side Commit 5 jobs auth regression result: `7 passed (1.3s), 0 skipped, 0 failed`.
 - User-side API health check returned `http://localhost:4000/health -> HTTP 200`.
 - User-side Web health check returned `http://localhost:3000/login -> HTTP 200`.
 - User-side focused reset-required E2E command: `pnpm.cmd --filter web exec playwright test e2e/reset-required-auth.spec.ts --workers=1 --reporter=list`.

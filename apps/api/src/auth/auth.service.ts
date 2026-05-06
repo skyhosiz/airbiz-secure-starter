@@ -4,9 +4,16 @@ import { Injectable } from '@nestjs/common';
 import { UserRole } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { hashPassword, verifyPasswordHash } from './password-hash';
+import {
+  clearMfaEnableAttempts,
+  clearMfaLoginAttempts,
+  consumeMfaEnableAttempt,
+  consumeMfaLoginAttempt,
+} from './mfa-login-rate-limit';
 import { consumeRequiredResetAttempt } from './reset-completion-rate-limit';
 import { validateRequiredResetPassword } from './reset-password-policy';
 import { ResetRequiredAuditService } from './reset-required-audit.service';
+import { TotpMfaService } from './totp-mfa.service';
 
 export type AuthIdentity = {
   id: string;
@@ -31,6 +38,14 @@ export type LoginResult =
     }
   | {
       type: 'resetUnavailable';
+    }
+  | {
+      type: 'mfaRequired';
+      email: string;
+      role: ResetRequiredRole;
+    }
+  | {
+      type: 'mfaUnavailable';
     };
 
 export type SessionIdentityResult =
@@ -72,13 +87,14 @@ export class AuthService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly resetRequiredAudit: ResetRequiredAuditService,
+    private readonly totpMfa: TotpMfaService,
   ) {}
 
   normalizeEmail(email: string) {
     return email.trim().toLowerCase();
   }
 
-  async validateLogin(email: string, password: string): Promise<LoginResult | null> {
+  async validateLogin(email: string, password: string, totpCode?: string): Promise<LoginResult | null> {
     const normalizedEmail = this.normalizeEmail(email);
     const user = await this.prisma.user.findUnique({
       where: { email: normalizedEmail },
@@ -88,6 +104,8 @@ export class AuthService {
         isActive: true,
         passwordResetRequired: true,
         passwordResetExpiresAt: true,
+        mfaEnabled: true,
+        mfaTotpSecretEncrypted: true,
       },
     });
 
@@ -129,10 +147,97 @@ export class AuthService {
       };
     }
 
+    if (isResetRequiredLoginRole(user.role) && user.mfaEnabled) {
+      if (!user.mfaTotpSecretEncrypted) {
+        return { type: 'mfaUnavailable' };
+      }
+
+      if (!totpCode) {
+        return {
+          type: 'mfaRequired',
+          email: user.email,
+          role: user.role,
+        };
+      }
+
+      if (!consumeMfaLoginAttempt(user.id)) {
+        return { type: 'mfaUnavailable' };
+      }
+
+      const isTotpValid = await this.totpMfa.verifyEncryptedSecret(user.mfaTotpSecretEncrypted, totpCode);
+
+      if (!isTotpValid) {
+        return { type: 'mfaUnavailable' };
+      }
+
+      clearMfaLoginAttempts(user.id);
+    }
+
     return {
       type: 'authenticated',
       identity: toAuthIdentity(user),
     };
+  }
+
+  createTotpMfaSetup(identity: AuthIdentity) {
+    if (!isResetRequiredLoginRole(identity.role)) {
+      return null;
+    }
+
+    return this.totpMfa.createSetup(identity.email);
+  }
+
+  async enableTotpMfa(userId: string, secret: string, totpCode: string) {
+    if (!consumeMfaEnableAttempt(userId)) {
+      return { ok: false };
+    }
+
+    const user = await this.prisma.user.findFirst({
+      where: {
+        id: userId,
+        isActive: true,
+        role: { in: [UserRole.OWNER, UserRole.ADMIN] },
+        passwordResetRequired: false,
+      },
+      select: {
+        id: true,
+        mfaEnabled: true,
+        mfaTotpSecretEncrypted: true,
+      },
+    });
+
+    if (!user || user.mfaEnabled || user.mfaTotpSecretEncrypted) {
+      return { ok: false };
+    }
+
+    const isTotpValid = await this.totpMfa.verifySecret(secret, totpCode);
+
+    if (!isTotpValid) {
+      return { ok: false };
+    }
+
+    const encryptedSecret = this.totpMfa.encryptSecret(secret);
+    const now = new Date();
+    const updated = await this.prisma.user.updateMany({
+      where: {
+        id: user.id,
+        isActive: true,
+        mfaEnabled: false,
+        mfaTotpSecretEncrypted: null,
+      },
+      data: {
+        mfaEnabled: true,
+        mfaTotpSecretEncrypted: encryptedSecret,
+        mfaTotpVerifiedAt: now,
+      },
+    });
+
+    if (updated.count !== 1) {
+      return { ok: false };
+    }
+
+    clearMfaEnableAttempts(user.id);
+    return { ok: true };
   }
 
   async findActiveSessionIdentity(userId: string): Promise<SessionIdentityResult | null> {

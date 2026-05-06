@@ -3200,3 +3200,141 @@
   - MFA remains deferred.
 - next step:
   - amend Commit 4 with this docs-only runtime proof record after api build, web typecheck, diff checks, generated-artifact cleanup, and final safety gate pass.
+
+### 2026-05-06
+- งานที่ทำ:
+  - implement Commit 5 OWNER/ADMIN TOTP MFA source
+- ไฟล์ที่แก้:
+  - `prisma/schema.prisma`
+  - `prisma/migrations/20260506030000_add_totp_mfa_fields/migration.sql`
+  - `apps/api/package.json`
+  - `pnpm-lock.yaml`
+  - `apps/api/src/app.module.ts`
+  - `apps/api/src/auth/auth.controller.ts`
+  - `apps/api/src/auth/auth.service.ts`
+  - `apps/api/src/auth/mfa-login-rate-limit.ts`
+  - `apps/api/src/auth/totp-mfa.service.ts`
+  - `apps/api/src/config/env.validation.ts`
+  - `apps/web/app/login/LoginForm.tsx`
+  - `apps/web/e2e/mfa-totp-auth.spec.ts`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- ผลลัพธ์:
+  - added `otplib` to the API workspace only; `qrcode` was not added.
+  - added migration source for `mfaTotpSecretEncrypted String?` and `mfaTotpVerifiedAt DateTime?`.
+  - reused existing `User.mfaEnabled` as the active MFA enabled flag; no `mfaRequired` schema field was added.
+  - added `MFA_TOTP_ENCRYPTION_KEY` validation as a base64-encoded 32-byte key.
+  - added AES-256-GCM TOTP secret encryption and stores only encrypted active TOTP secrets.
+  - added OWNER/ADMIN-only `POST /auth/mfa/totp/setup` and `POST /auth/mfa/totp/enable`.
+  - setup returns `secret` and `otpauthUrl` once and stores no pending secret in DB.
+  - enable verifies submitted `secret` and `totpCode`, then stores encrypted active secret and marks `mfaEnabled=true`.
+  - `/auth/login` now accepts optional `totpCode`.
+  - reset-required OWNER/ADMIN remains higher priority than MFA and still receives no normal app session before reset completion.
+  - OWNER/ADMIN with MFA enabled and no `totpCode` receives `mfaRequired` with no normal session cookie.
+  - OWNER/ADMIN with MFA enabled and valid `totpCode` receives a normal session.
+  - DISPATCHER/TECHNICIAN login source remains unchanged by MFA.
+  - added separate in-memory MFA attempt limiter with `mfa-login:` and `mfa-enable:` key spaces, separate from reset-completion limiter.
+  - added minimal LoginForm TOTP step.
+  - added focused self-contained MFA E2E source covering setup/enable, password-only challenge, invalid/valid TOTP login, reset-required priority, dispatcher/technician unchanged login, browser storage privacy, and encrypted DB field checks.
+  - recovery codes, SMS/email MFA, MFA audit logging, QR rendering, disable flow, and rollout/enforcement policy remain deferred.
+- หลักฐาน:
+  - `git status --short` was clean before Commit 5 implementation after removing generated `apps/api/tsconfig.tsbuildinfo`.
+  - `pnpm.cmd --filter api add otplib` exited with code 0 and updated `apps/api/package.json` plus `pnpm-lock.yaml`.
+  - `pnpm.cmd run db:generate` exited with code 0 after schema changes.
+  - `pnpm.cmd --filter api build` exited with code 0.
+  - `pnpm.cmd --filter web exec tsc --noEmit` exited with code 0.
+  - `pnpm.cmd --filter web exec playwright test e2e/mfa-totp-auth.spec.ts --list` discovered 7 tests in 1 file.
+  - `git diff --check` exited with code 0 before status-doc update.
+  - env/runtime preflight in this process reported `DATABASE_URL_PRESENT=False`, `MFA_TOTP_ENCRYPTION_KEY_PRESENT=False`, `NODE_ENV_PRESENT=False`, API `/health` unreachable, and Web `/login` HTTP 200.
+- สิ่งที่ยังไม่ได้ทำ:
+  - no GitHub, push, PR, fetch, or merge action was performed.
+  - no `.env` value or secret was inspected, recorded, or printed by the agent.
+  - no SMS/email MFA, recovery codes, MFA audit logging, QR rendering, disable flow, or MFA rollout/enforcement policy was implemented.
+  - no DB migration was applied by the agent in this process.
+  - focused MFA E2E, reset-required E2E, and jobs auth E2E were not run because DB/env/API runtime prerequisites were absent.
+- remaining risks:
+  - Commit 5 MFA source still requires local/dev/test runtime proof after applying the migration and restarting API with required env.
+  - MFA limiter is in-memory and per process, so multi-instance production risk remains.
+  - `MFA_TOTP_ENCRYPTION_KEY` must be provisioned safely outside git before API runtime can boot.
+  - recovery codes and MFA audit logging remain deferred.
+- next step:
+  - run final diff checks, clean generated artifacts, stage the approved Commit 5 files plus status docs, and commit as `Add owner admin TOTP MFA`.
+
+### 2026-05-06
+- งานที่ทำ:
+  - finalize Commit 5 MFA with the focused E2E root-cause fix and user-side runtime proof recording
+- ไฟล์ที่แก้:
+  - `apps/web/e2e/mfa-totp-auth.spec.ts`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- ผลลัพธ์:
+  - fixed `loginAndExpectRole()` so `/auth/login` receives only DTO fields `email` and `password`, not fixture-only fields such as `userId` or `totpSecret`
+  - added a safe assertion message for failed `/auth/login` responses that includes only status and sanitized API response body
+  - user-side Commit 5 MFA runtime proof passed with exact command `pnpm.cmd --filter web exec playwright test e2e/mfa-totp-auth.spec.ts --workers=1 --reporter=list`
+  - exact MFA reporter result was `7 passed (2.7s), 0 skipped, 0 failed`
+  - user-side MFA proof verified OWNER/ADMIN Option A login flow, Option S stateless setup, AES-256-GCM encrypted TOTP storage, reset-required priority over MFA, DISPATCHER/TECHNICIAN unchanged login, and no password/TOTP code in browser storage
+  - user-side regression attempts for `reset-required-auth.spec.ts` and `jobs-api-auth.spec.ts` both skipped because their mutation safety gates saw modified `apps/web/e2e/mfa-totp-auth.spec.ts`; these skips are not product regression results
+- หลักฐาน:
+  - คำสั่ง:
+    - `pnpm.cmd --filter api build`
+    - `pnpm.cmd --filter web exec tsc --noEmit`
+    - `git diff --check`
+    - `git diff --cached --check`
+    - `pnpm.cmd --filter web exec playwright test e2e/mfa-totp-auth.spec.ts --workers=1 --reporter=list`
+    - `pnpm.cmd --filter web exec playwright test e2e/reset-required-auth.spec.ts --workers=1 --reporter=list`
+    - `pnpm.cmd --filter web exec playwright test e2e/jobs-api-auth.spec.ts --workers=1 --reporter=list`
+  - output/log:
+    - `pnpm.cmd --filter api build` exited with code 0
+    - `pnpm.cmd --filter web exec tsc --noEmit` exited with code 0
+    - `git diff --check` exited with code 0
+    - `git diff --cached --check` exited with code 0
+    - focused MFA reporter result: `7 passed (2.7s), 0 skipped, 0 failed`
+    - reset-required regression attempt result: `5 skipped` with safe reason `git-status-blocked: apps/web/e2e/mfa-totp-auth.spec.ts`
+    - jobs regression attempt result: `7 skipped` with safe reason `git-status-blocked: apps/web/e2e/mfa-totp-auth.spec.ts`
+- สิ่งที่ยังไม่ได้ทำ:
+  - reset-required and jobs regressions still need a clean-tree rerun after Commit 5 is finalized
+  - no GitHub, push, PR, fetch, or merge action was performed
+  - no `.env` value or secret was inspected, recorded, or printed by the agent
+- next step:
+  - clean generated artifacts, verify `git status --short`, amend Commit 5 locally, then rerun `reset-required-auth.spec.ts` and `jobs-api-auth.spec.ts` from a clean tree
+
+### 2026-05-06
+- งานที่ทำ:
+  - record final user-side Commit 5 runtime evidence after focused reset-required and jobs regression reruns passed
+- ไฟล์ที่แก้:
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- ผลลัพธ์:
+  - Commit 5 OWNER/ADMIN TOTP MFA runtime proof remains passed with exact command `pnpm.cmd --filter web exec playwright test e2e/mfa-totp-auth.spec.ts --workers=1 --reporter=list`
+  - exact MFA reporter result remains `7 passed (2.7s), 0 skipped, 0 failed`
+  - user-side MFA proof records Option A `/auth/login` with optional `totpCode`, `mfaRequired` without a normal session cookie, valid TOTP issuing a normal session, and reset-required priority over MFA
+  - user-side MFA proof records Option S stateless setup: setup returns `secret` and `otpauthUrl` once, enable verifies `secret` plus TOTP, and encrypted active secret storage uses no pending-secret DB fields
+  - user-side MFA proof records AES-256-GCM encrypted TOTP storage, required base64 32-byte `MFA_TOTP_ENCRYPTION_KEY`, `otplib`, minimal LoginForm TOTP step, separate MFA limiter, browser storage safety, DISPATCHER/TECHNICIAN unchanged login, and encrypted DB field populated without plaintext storage
+  - reset-required regression rerun passed with exact command `pnpm.cmd --filter web exec playwright test e2e/reset-required-auth.spec.ts --workers=1 --reporter=list`
+  - exact reset-required reporter result was `5 passed (2.4s), 0 skipped, 0 failed`
+  - jobs auth regression rerun passed with exact command `pnpm.cmd --filter web exec playwright test e2e/jobs-api-auth.spec.ts --workers=1 --reporter=list`
+  - exact jobs auth reporter result was `7 passed (1.3s), 0 skipped, 0 failed`
+  - earlier `db-hash-access-blocked` and `api-health-unreachable` rerun blockers did not reproduce and are not recorded as product regression evidence
+- หลักฐาน:
+  - คำสั่ง:
+    - `pnpm.cmd --filter api build`
+    - `pnpm.cmd --filter web exec tsc --noEmit`
+    - `git diff --check`
+    - `git diff --cached --check`
+    - `pnpm.cmd --filter web exec playwright test e2e/mfa-totp-auth.spec.ts --workers=1 --reporter=list`
+    - `pnpm.cmd --filter web exec playwright test e2e/reset-required-auth.spec.ts --workers=1 --reporter=list`
+    - `pnpm.cmd --filter web exec playwright test e2e/jobs-api-auth.spec.ts --workers=1 --reporter=list`
+  - output/log:
+    - `pnpm.cmd --filter api build` passed
+    - `pnpm.cmd --filter web exec tsc --noEmit` passed
+    - `git diff --check` passed
+    - `git diff --cached --check` passed
+    - focused MFA reporter result: `7 passed (2.7s), 0 skipped, 0 failed`
+    - reset-required regression reporter result: `5 passed (2.4s), 0 skipped, 0 failed`
+    - jobs auth regression reporter result: `7 passed (1.3s), 0 skipped, 0 failed`
+- สิ่งที่ยังไม่ได้ทำ:
+  - no GitHub, push, PR, fetch, or merge action was performed
+  - no `.env` value or secret was inspected, recorded, or printed by the agent
+  - recovery codes, MFA audit logging, QR/setup UI, disable flow, and admin rollout/enforcement policy remain deferred
+- next step:
+  - rerun the same three focused specs only when future auth changes affect Commit 5 MFA, reset-required, or jobs auth behavior

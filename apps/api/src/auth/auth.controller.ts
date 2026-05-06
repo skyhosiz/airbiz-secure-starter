@@ -1,7 +1,23 @@
-import { BadRequestException, Body, Controller, Get, HttpCode, Post, Req, Res, UnauthorizedException } from '@nestjs/common';
-import { IsEmail, IsString } from 'class-validator';
+import {
+  BadRequestException,
+  Body,
+  Controller,
+  ForbiddenException,
+  Get,
+  HttpCode,
+  Post,
+  Req,
+  Res,
+  UnauthorizedException,
+  UseGuards,
+} from '@nestjs/common';
+import { UserRole } from '@prisma/client';
+import { IsEmail, IsOptional, IsString } from 'class-validator';
 import type { Request, Response } from 'express';
 import { AuthService } from './auth.service';
+import { Roles } from './roles.decorator';
+import { RolesGuard } from './roles.guard';
+import { AuthenticatedRequest, SessionAuthGuard } from './session-auth.guard';
 import { clearAuthSessionCookie, readAuthSessionCookie, setAuthSessionCookie } from './session-cookie';
 
 class LoginDto {
@@ -10,6 +26,10 @@ class LoginDto {
 
   @IsString()
   password!: string;
+
+  @IsOptional()
+  @IsString()
+  totpCode?: string;
 }
 
 class CompleteRequiredPasswordResetDto {
@@ -23,6 +43,14 @@ class CompleteRequiredPasswordResetDto {
   newPassword!: string;
 }
 
+class EnableTotpMfaDto {
+  @IsString()
+  secret!: string;
+
+  @IsString()
+  totpCode!: string;
+}
+
 @Controller('auth')
 export class AuthController {
   constructor(private readonly auth: AuthService) {}
@@ -30,7 +58,7 @@ export class AuthController {
   @Post('login')
   @HttpCode(200)
   async login(@Body() dto: LoginDto, @Res({ passthrough: true }) response: Response) {
-    const loginResult = await this.auth.validateLogin(dto.email, dto.password);
+    const loginResult = await this.auth.validateLogin(dto.email, dto.password, dto.totpCode);
 
     if (!loginResult) {
       throw new UnauthorizedException('invalid credentials');
@@ -47,6 +75,20 @@ export class AuthController {
     }
 
     if (loginResult.type === 'resetUnavailable') {
+      clearAuthSessionCookie(response);
+      throw new UnauthorizedException('invalid credentials');
+    }
+
+    if (loginResult.type === 'mfaRequired') {
+      clearAuthSessionCookie(response);
+      return {
+        mfaRequired: true,
+        email: loginResult.email,
+        role: loginResult.role,
+      };
+    }
+
+    if (loginResult.type === 'mfaUnavailable') {
       clearAuthSessionCookie(response);
       throw new UnauthorizedException('invalid credentials');
     }
@@ -98,5 +140,41 @@ export class AuthController {
   logout(@Res({ passthrough: true }) response: Response) {
     clearAuthSessionCookie(response);
     return { ok: true };
+  }
+
+  @Post('mfa/totp/setup')
+  @HttpCode(200)
+  @UseGuards(SessionAuthGuard, RolesGuard)
+  @Roles(UserRole.OWNER, UserRole.ADMIN)
+  setupTotpMfa(@Req() request: AuthenticatedRequest) {
+    if (!request.user) {
+      throw new UnauthorizedException('authentication required');
+    }
+
+    const setup = this.auth.createTotpMfaSetup(request.user);
+
+    if (!setup) {
+      throw new ForbiddenException('forbidden');
+    }
+
+    return setup;
+  }
+
+  @Post('mfa/totp/enable')
+  @HttpCode(200)
+  @UseGuards(SessionAuthGuard, RolesGuard)
+  @Roles(UserRole.OWNER, UserRole.ADMIN)
+  async enableTotpMfa(@Req() request: AuthenticatedRequest, @Body() dto: EnableTotpMfaDto) {
+    if (!request.user) {
+      throw new UnauthorizedException('authentication required');
+    }
+
+    const result = await this.auth.enableTotpMfa(request.user.id, dto.secret, dto.totpCode);
+
+    if (!result.ok) {
+      throw new BadRequestException('Unable to enable MFA.');
+    }
+
+    return { mfaEnabled: true };
   }
 }

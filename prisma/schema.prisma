@@ -60,6 +60,8 @@ model User {
   passwordResetExpiresAt  DateTime?
   role                    UserRole
   mfaEnabled              Boolean     @default(false)
+  mfaTotpSecretEncrypted  String?
+  mfaTotpVerifiedAt       DateTime?
   isActive                Boolean     @default(true)
   createdAt               DateTime    @default(now())
   updatedAt               DateTime    @updatedAt
