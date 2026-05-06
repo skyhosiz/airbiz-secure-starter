@@ -24,6 +24,7 @@ type AuthCredentials = {
   email: string;
   password: string;
   totpCode?: string;
+  recoveryCode?: string;
 };
 
 export type AuthIdentity = {
@@ -60,7 +61,7 @@ export function getTechnicianAuthCredentials(): AuthCredentials {
 
 async function loginApiRequest(request: APIRequestContext, credentials: AuthCredentials) {
   const apiURL = getApiURL();
-  const loginBody: { email: string; password: string; totpCode?: string } = {
+  const loginBody: { email: string; password: string; totpCode?: string; recoveryCode?: string } = {
     email: credentials.email,
     password: credentials.password,
   };
@@ -70,6 +71,14 @@ async function loginApiRequest(request: APIRequestContext, credentials: AuthCred
 
     if (trimmedTotpCode) {
       loginBody.totpCode = trimmedTotpCode;
+    }
+  }
+
+  if (typeof credentials.recoveryCode === 'string') {
+    const trimmedRecoveryCode = credentials.recoveryCode.trim();
+
+    if (trimmedRecoveryCode) {
+      loginBody.recoveryCode = trimmedRecoveryCode;
     }
   }
 

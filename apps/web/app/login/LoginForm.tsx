@@ -2,7 +2,7 @@
 // Boundary: client form state and auth API calls only; it must not own route guards or global auth state.
 'use client';
 
-import { FormEvent, useEffect, useState } from 'react';
+import { FormEvent, useState } from 'react';
 import { useRouter } from 'next/navigation';
 
 type AuthIdentity = {
@@ -155,12 +155,7 @@ export function LoginForm() {
   const [mfaEmail, setMfaEmail] = useState('');
   const [mfaPassword, setMfaPassword] = useState('');
   const [totpCode, setTotpCode] = useState('');
-  const [isHydrated, setIsHydrated] = useState(false);
-
-  useEffect(() => {
-    setIsHydrated(true);
-  }, []);
-
+  const [recoveryCode, setRecoveryCode] = useState('');
   function returnToLogin() {
     setStatus('idle');
     setError(null);
@@ -172,10 +167,15 @@ export function LoginForm() {
     setMfaEmail('');
     setMfaPassword('');
     setTotpCode('');
+    setRecoveryCode('');
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+
+    if (status === 'submitting') {
+      return;
+    }
 
     const trimmedEmail = email.trim();
 
@@ -221,6 +221,7 @@ export function LoginForm() {
         setMfaEmail(loginPayload.email);
         setMfaPassword(password);
         setTotpCode('');
+        setRecoveryCode('');
         setPassword('');
         setStatus('mfaRequired');
         setError(null);
@@ -254,8 +255,16 @@ export function LoginForm() {
   async function handleMfaSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    if (!mfaEmail || !mfaPassword || !totpCode.trim()) {
-      setError('Enter the authenticator code.');
+    const trimmedTotpCode = totpCode.trim();
+    const trimmedRecoveryCode = recoveryCode.trim();
+
+    if (!mfaEmail || !mfaPassword || (!trimmedTotpCode && !trimmedRecoveryCode)) {
+      setError('Enter an authenticator code or one recovery code.');
+      return;
+    }
+
+    if (trimmedTotpCode && trimmedRecoveryCode) {
+      setError('Use either an authenticator code or a recovery code, not both.');
       return;
     }
 
@@ -271,7 +280,8 @@ export function LoginForm() {
         body: JSON.stringify({
           email: mfaEmail,
           password: mfaPassword,
-          totpCode,
+          ...(trimmedTotpCode ? { totpCode: trimmedTotpCode } : {}),
+          ...(trimmedRecoveryCode ? { recoveryCode: trimmedRecoveryCode } : {}),
         }),
       });
 
@@ -299,12 +309,14 @@ export function LoginForm() {
       setMfaEmail('');
       setMfaPassword('');
       setTotpCode('');
+      setRecoveryCode('');
       setStatus('success');
       router.push(getSafeRedirectPath());
     } catch (error) {
       setTotpCode('');
+      setRecoveryCode('');
       setStatus('mfaRequired');
-      setError(error instanceof Error ? error.message : 'Authenticator code could not be verified.');
+      setError(error instanceof Error ? error.message : 'MFA code could not be verified.');
     }
   }
 
@@ -373,12 +385,24 @@ export function LoginForm() {
             disabled={isMfaSubmitting}
           />
         </div>
+        <div>
+          <label htmlFor="recovery-code">Recovery code</label>
+          <input
+            id="recovery-code"
+            type="text"
+            inputMode="text"
+            autoComplete="one-time-code"
+            value={recoveryCode}
+            onChange={(event) => setRecoveryCode(event.target.value)}
+            disabled={isMfaSubmitting}
+          />
+        </div>
         {error ? (
           <p className="muted" role="alert">
             {error}
           </p>
         ) : (
-          <p className="muted">Enter the code from the authenticator app.</p>
+          <p className="muted">Enter the code from the authenticator app or use one saved recovery code.</p>
         )}
         <button className="button" type="submit" disabled={isMfaSubmitting}>
           {isMfaSubmitting ? 'Verifying...' : 'Verify'}
@@ -456,7 +480,7 @@ export function LoginForm() {
           autoComplete="username"
           value={email}
           onChange={(event) => setEmail(event.target.value)}
-          disabled={!isHydrated || isSubmitting}
+          disabled={isSubmitting}
         />
       </div>
       <div>
@@ -468,7 +492,7 @@ export function LoginForm() {
           autoComplete="current-password"
           value={password}
           onChange={(event) => setPassword(event.target.value)}
-          disabled={!isHydrated || isSubmitting}
+          disabled={isSubmitting}
         />
       </div>
       {error ? (
@@ -481,7 +505,7 @@ export function LoginForm() {
           ยืนยันผู้ใช้แล้ว: {identity.fullName} ({identity.role})
         </p>
       ) : null}
-      <button className="button" type="submit" disabled={!isHydrated || isSubmitting}>
+      <button className="button" type="submit" disabled={isSubmitting}>
         {isSubmitting ? 'กำลังเข้าสู่ระบบ...' : 'เข้าสู่ระบบ'}
       </button>
     </form>

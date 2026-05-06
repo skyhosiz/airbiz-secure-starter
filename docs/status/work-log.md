@@ -3603,3 +3603,109 @@ Running 7 tests using 1 worker
   - no `.env` value, database URL, MFA key value, password, TOTP secret/code, cookie, token, header, or raw request body was recorded
 - next step:
   - cleanup generated artifacts, rerun source checks, amend local Commit 6 only if the staged set excludes generated files
+
+### 2026-05-07
+- งานที่ทำ:
+  - implement Commit 7 MFA recovery codes source and focused E2E source
+- ไฟล์ที่แก้:
+  - `prisma/schema.prisma`
+  - `prisma/migrations/20260507093000_add_mfa_recovery_codes/migration.sql`
+  - `apps/api/src/app.module.ts`
+  - `apps/api/src/auth/auth.controller.ts`
+  - `apps/api/src/auth/auth.service.ts`
+  - `apps/api/src/auth/mfa-login-rate-limit.ts`
+  - `apps/api/src/auth/mfa-recovery-code-hash.ts`
+  - `apps/api/src/auth/mfa-recovery-codes.service.ts`
+  - `apps/web/app/login/LoginForm.tsx`
+  - `apps/web/app/settings/security/page.tsx`
+  - `apps/web/app/settings/security/MfaRecoveryCodesCard.tsx`
+  - `apps/web/app/styles.css`
+  - `apps/web/app/styles/features/security.css`
+  - `apps/web/e2e/helpers/auth.ts`
+  - `apps/web/e2e/mfa-recovery-codes.spec.ts`
+  - `apps/web/e2e/mfa-setup-ui.spec.ts`
+  - `apps/web/e2e/mfa-totp-auth.spec.ts`
+  - `apps/web/e2e/reset-required-auth.spec.ts`
+  - `apps/web/e2e/jobs-api-auth.spec.ts`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- ผลลัพธ์:
+  - added separate `MfaRecoveryCode` model/table migration for recovery codes
+  - recovery codes are generated from Node crypto randomness, normalized by stripping spaces/hyphens and uppercasing, displayed in grouped format, and stored only as Argon2id PHC hashes
+  - recovery-code hashing uses recovery-specific Argon2id parameters with bounded concurrency because codes are high-entropy RNG values and hashing all 10 with password-cost settings would add unnecessary latency/memory pressure
+  - added OWNER/ADMIN authenticated `POST /auth/mfa/recovery-codes/generate` and `GET /auth/mfa/recovery-codes/status`
+  - `/auth/login` now accepts optional `recoveryCode` for MFA-enabled OWNER/ADMIN users and rejects requests that include both `totpCode` and `recoveryCode` with generic MFA failure behavior
+  - reset-required remains higher priority than MFA/recovery and no normal session is issued before valid TOTP or recovery code
+  - invalid, used, or old regenerated recovery codes fail generically and issue no normal session cookie
+  - added separate `mfa-recovery-login:<userId>` limiter key space
+  - added minimal `/settings/security` recovery-code UI and login recovery-code input; codes live only in React state
+  - added focused `mfa-recovery-codes.spec.ts` source and updated existing focused spec safety allow-lists so dirty Commit 7 source does not cause false safety-gate skips
+  - QR rendering, MFA disable flow, MFA audit logging, rollout/enforcement policy, shared limiter storage, and recovery-code delivery remain deferred
+- หลักฐาน:
+  - คำสั่ง:
+    - `pnpm.cmd run db:generate`
+    - `pnpm.cmd --filter api build`
+    - `pnpm.cmd --filter web exec tsc --noEmit`
+    - `git diff --check`
+    - runtime env visibility check for required E2E env names without printing values
+  - output/log:
+    - initial `pnpm.cmd run db:generate` failed with Windows `EPERM` while renaming a Prisma query engine DLL; escalated rerun failed the same way
+    - `netstat -ano` identified local listeners on ports `3000` and `4000`; those two local runtime processes were stopped and `pnpm.cmd run db:generate` then exited with code 0
+    - `pnpm.cmd --filter api build` exited with code 0
+    - `pnpm.cmd --filter web exec tsc --noEmit` exited with code 0
+    - `git diff --check` exited with code 0
+    - `git diff --cached --check` exited with code 0
+    - runtime env visibility reported required E2E env names were not present in this process; no env values were printed
+- สิ่งที่ยังไม่ได้ทำ:
+  - focused `mfa-recovery-codes.spec.ts` has not passed in this process
+  - regression specs `mfa-setup-ui.spec.ts`, `mfa-totp-auth.spec.ts`, `reset-required-auth.spec.ts`, and `jobs-api-auth.spec.ts` have not been rerun to pass after Commit 7 source in this process
+  - migration has not been applied by this process
+  - no GitHub, push, PR, fetch, merge, or remote action was performed
+  - no `.env` value, database URL, MFA key value, password, TOTP secret/code, recovery code, cookie, token, header, or raw request body was recorded
+- next step:
+  - stop any process holding Prisma engine DLL if needed, rerun `pnpm.cmd run db:generate`, apply the migration to a local/dev/test DB, restart API/Web with Commit 7 source, then run the focused recovery-code E2E and four regression specs with exact reporter output
+
+### 2026-05-07
+- งานที่ทำ:
+  - finalize local-only Commit 6 amend scope after full E2E verification
+- ไฟล์ที่แก้:
+  - `apps/web/app/login/LoginForm.tsx`
+  - `apps/web/app/settings/security/MfaSetupCard.tsx`
+  - `apps/web/app/customers/[id]/EditAirconUnitForm.tsx`
+  - `apps/web/app/technician/jobs/[technicianId]/[jobId]/TechnicianJobNotesForm.tsx`
+  - `apps/web/app/technician/jobs/[technicianId]/[jobId]/TechnicianJobPhotoUploadForm.tsx`
+  - `apps/web/app/technician/jobs/[technicianId]/[jobId]/TechnicianJobStatusForm.tsx`
+  - `apps/web/next.config.mjs`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- ผลลัพธ์:
+  - removed the browser hydration visual lock from login and MFA setup inputs/buttons while keeping submit/click handlers guarded
+  - fixed browser API URL resolution so local Playwright on `127.0.0.1` calls the API on the same loopback host instead of drifting to `localhost`
+  - added Next.js `allowedDevOrigins` for `127.0.0.1`
+  - updated customer aircon-unit and technician notes/photo/status mutation forms to use the same browser-aware API URL resolution
+  - full Playwright run recorded `64 passed, 2 skipped, 0 failed`
+  - skipped tests are fixture-dependent cross-technician coverage and are not claimed as passed
+  - QR rendering, recovery codes, MFA disable flow, and MFA audit logging remain deferred
+- หลักฐาน:
+  - คำสั่ง:
+    - `pnpm.cmd --filter api build`
+    - `pnpm.cmd --filter web exec tsc --noEmit`
+    - `git diff --check`
+    - `git diff --cached --check`
+    - `pnpm.cmd --filter web exec playwright test --workers=1 --reporter=list`
+  - output/log:
+    - build/typecheck/diff checks passed before final amend staging
+    - Playwright summary: `2 skipped, 64 passed (31.6s)`
+    - skipped test: `e2e\technician-api-auth.spec.ts:52:5 › technician receives 403 for another technician workflow`
+    - skip reason: `Requires at least two technicians for cross-technician ownership coverage`
+    - skipped test: `e2e\technician-route-auth.spec.ts:11:5 › technician cannot open another technician workload route`
+    - skip reason: `Requires at least two technicians for cross-technician route coverage`
+- สิ่งที่ยังไม่ได้ทำ:
+  - the two skipped cross-technician tests still require a second technician fixture to execute
+  - QR rendering remains deferred
+  - recovery codes remain deferred
+  - MFA disable flow remains deferred
+  - MFA audit logging remains deferred
+  - no GitHub, push, PR, fetch, merge, schema, migration, or API backend contract change was performed in this final amend scope
+- next step:
+  - stage only the approved Commit 6 files and amend the local commit if no generated or unapproved files are staged

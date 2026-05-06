@@ -1,0 +1,33 @@
+/* RTE: Styles security settings controls that display short-lived MFA recovery code state.
+   Boundary: /settings/security feature styling only; auth logic and persistence stay in API/client components. */
+.recovery-code-panel {
+  display: grid;
+  gap: 10px;
+  margin: 16px 0;
+}
+
+.recovery-code-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.recovery-code-list li {
+  min-width: 0;
+}
+
+.recovery-code-list code {
+  display: block;
+  padding: 11px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: #f8fbfe;
+  color: #14365f;
+  font-family: ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace;
+  font-size: 0.95rem;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}

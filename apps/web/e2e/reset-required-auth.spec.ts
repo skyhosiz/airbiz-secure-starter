@@ -34,9 +34,23 @@ const FORBIDDEN_AUDIT_KEY_PARTS = [
 ] as const;
 
 const ALLOWED_DIRTY_PATHS = new Set([
+  'prisma/schema.prisma',
+  'prisma/migrations/20260507093000_add_mfa_recovery_codes/migration.sql',
+  'apps/api/src/app.module.ts',
+  'apps/api/src/auth/auth.controller.ts',
+  'apps/api/src/auth/auth.service.ts',
+  'apps/api/src/auth/mfa-login-rate-limit.ts',
+  'apps/api/src/auth/mfa-recovery-code-hash.ts',
+  'apps/api/src/auth/mfa-recovery-codes.service.ts',
   'apps/web/next.config.mjs',
   'apps/web/app/login/LoginForm.tsx',
+  'apps/web/app/settings/security/page.tsx',
   'apps/web/app/settings/security/MfaSetupCard.tsx',
+  'apps/web/app/settings/security/MfaRecoveryCodesCard.tsx',
+  'apps/web/app/styles.css',
+  'apps/web/app/styles/features/security.css',
+  'apps/web/e2e/helpers/auth.ts',
+  'apps/web/e2e/mfa-recovery-codes.spec.ts',
   'apps/web/e2e/jobs-api-auth.spec.ts',
   'apps/web/e2e/mfa-setup-ui.spec.ts',
   'apps/web/e2e/mfa-totp-auth.spec.ts',

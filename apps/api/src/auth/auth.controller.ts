@@ -30,6 +30,10 @@ class LoginDto {
   @IsOptional()
   @IsString()
   totpCode?: string;
+
+  @IsOptional()
+  @IsString()
+  recoveryCode?: string;
 }
 
 class CompleteRequiredPasswordResetDto {
@@ -58,7 +62,7 @@ export class AuthController {
   @Post('login')
   @HttpCode(200)
   async login(@Body() dto: LoginDto, @Res({ passthrough: true }) response: Response) {
-    const loginResult = await this.auth.validateLogin(dto.email, dto.password, dto.totpCode);
+    const loginResult = await this.auth.validateLogin(dto.email, dto.password, dto.totpCode, dto.recoveryCode);
 
     if (!loginResult) {
       throw new UnauthorizedException('invalid credentials');
@@ -176,5 +180,40 @@ export class AuthController {
     }
 
     return { mfaEnabled: true };
+  }
+
+  @Post('mfa/recovery-codes/generate')
+  @HttpCode(200)
+  @UseGuards(SessionAuthGuard, RolesGuard)
+  @Roles(UserRole.OWNER, UserRole.ADMIN)
+  async generateMfaRecoveryCodes(@Req() request: AuthenticatedRequest) {
+    if (!request.user) {
+      throw new UnauthorizedException('authentication required');
+    }
+
+    const result = await this.auth.generateMfaRecoveryCodes(request.user.id);
+
+    if (!result) {
+      throw new ForbiddenException('forbidden');
+    }
+
+    return result;
+  }
+
+  @Get('mfa/recovery-codes/status')
+  @UseGuards(SessionAuthGuard, RolesGuard)
+  @Roles(UserRole.OWNER, UserRole.ADMIN)
+  async getMfaRecoveryCodeStatus(@Req() request: AuthenticatedRequest) {
+    if (!request.user) {
+      throw new UnauthorizedException('authentication required');
+    }
+
+    const result = await this.auth.getMfaRecoveryCodeStatus(request.user.id);
+
+    if (!result) {
+      throw new ForbiddenException('forbidden');
+    }
+
+    return result;
   }
 }

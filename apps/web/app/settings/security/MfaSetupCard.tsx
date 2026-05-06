@@ -2,7 +2,7 @@
 // Boundary: client-side setup state only; it must not persist MFA secrets outside transient React state.
 'use client';
 
-import { FormEvent, useEffect, useState } from 'react';
+import { FormEvent, useState } from 'react';
 
 type MfaSetupPayload = {
   secret: string;
@@ -90,16 +90,10 @@ export function MfaSetupCard({ initialMfaEnabled }: { initialMfaEnabled: boolean
   const [otpauthUrl, setOtpauthUrl] = useState('');
   const [totpCode, setTotpCode] = useState('');
   const [copiedField, setCopiedField] = useState<'secret' | 'otpauthUrl' | null>(null);
-  const [isHydrated, setIsHydrated] = useState(false);
-
   const isSettingUp = status === 'settingUp';
   const isEnabling = status === 'enabling';
   const isReadyToEnable = status === 'readyToEnable';
   const isEnabled = status === 'enabled';
-
-  useEffect(() => {
-    setIsHydrated(true);
-  }, []);
 
   function clearSetupState(nextStatus: SetupStatus = 'idle') {
     setSecret('');
@@ -123,6 +117,10 @@ export function MfaSetupCard({ initialMfaEnabled }: { initialMfaEnabled: boolean
   }
 
   async function handleStartSetup() {
+    if (isSettingUp) {
+      return;
+    }
+
     setStatus('settingUp');
     setError(null);
     setCopiedField(null);
@@ -227,7 +225,7 @@ export function MfaSetupCard({ initialMfaEnabled }: { initialMfaEnabled: boolean
           ) : (
             <p className="muted">Start setup when you are ready to scan or save the setup key.</p>
           )}
-          <button className="button" type="button" disabled={!isHydrated || isSettingUp} onClick={handleStartSetup}>
+          <button className="button" type="button" disabled={isSettingUp} onClick={handleStartSetup}>
             {isSettingUp ? 'Preparing setup...' : 'Start MFA setup'}
           </button>
         </>

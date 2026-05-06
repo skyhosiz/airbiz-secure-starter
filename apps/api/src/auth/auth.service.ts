@@ -7,9 +7,12 @@ import { hashPassword, verifyPasswordHash } from './password-hash';
 import {
   clearMfaEnableAttempts,
   clearMfaLoginAttempts,
+  clearMfaRecoveryLoginAttempts,
   consumeMfaEnableAttempt,
   consumeMfaLoginAttempt,
+  consumeMfaRecoveryLoginAttempt,
 } from './mfa-login-rate-limit';
+import { MfaRecoveryCodesService } from './mfa-recovery-codes.service';
 import { consumeRequiredResetAttempt } from './reset-completion-rate-limit';
 import { validateRequiredResetPassword } from './reset-password-policy';
 import { ResetRequiredAuditService } from './reset-required-audit.service';
@@ -91,13 +94,19 @@ export class AuthService {
     private readonly prisma: PrismaService,
     private readonly resetRequiredAudit: ResetRequiredAuditService,
     private readonly totpMfa: TotpMfaService,
+    private readonly mfaRecoveryCodes: MfaRecoveryCodesService,
   ) {}
 
   normalizeEmail(email: string) {
     return email.trim().toLowerCase();
   }
 
-  async validateLogin(email: string, password: string, totpCode?: string): Promise<LoginResult | null> {
+  async validateLogin(
+    email: string,
+    password: string,
+    totpCode?: string,
+    recoveryCode?: string,
+  ): Promise<LoginResult | null> {
     const normalizedEmail = this.normalizeEmail(email);
     const user = await this.prisma.user.findUnique({
       where: { email: normalizedEmail },
@@ -155,7 +164,10 @@ export class AuthService {
         return { type: 'mfaUnavailable' };
       }
 
-      if (!totpCode) {
+      const hasTotpCode = Boolean(totpCode?.trim());
+      const hasRecoveryCode = Boolean(recoveryCode?.trim());
+
+      if (!hasTotpCode && !hasRecoveryCode) {
         return {
           type: 'mfaRequired',
           email: user.email,
@@ -163,17 +175,39 @@ export class AuthService {
         };
       }
 
-      if (!consumeMfaLoginAttempt(user.id)) {
+      if (hasTotpCode && hasRecoveryCode) {
         return { type: 'mfaUnavailable' };
       }
 
-      const isTotpValid = await this.totpMfa.verifyEncryptedSecret(user.mfaTotpSecretEncrypted, totpCode);
+      if (hasTotpCode) {
+        if (!consumeMfaLoginAttempt(user.id)) {
+          return { type: 'mfaUnavailable' };
+        }
 
-      if (!isTotpValid) {
-        return { type: 'mfaUnavailable' };
+        const isTotpValid = await this.totpMfa.verifyEncryptedSecret(user.mfaTotpSecretEncrypted, totpCode ?? '');
+
+        if (!isTotpValid) {
+          return { type: 'mfaUnavailable' };
+        }
+
+        clearMfaLoginAttempts(user.id);
+        clearMfaRecoveryLoginAttempts(user.id);
       }
 
-      clearMfaLoginAttempts(user.id);
+      if (hasRecoveryCode) {
+        if (!consumeMfaRecoveryLoginAttempt(user.id)) {
+          return { type: 'mfaUnavailable' };
+        }
+
+        const isRecoveryCodeValid = await this.mfaRecoveryCodes.consumeValidCode(user.id, recoveryCode ?? '');
+
+        if (!isRecoveryCodeValid) {
+          return { type: 'mfaUnavailable' };
+        }
+
+        clearMfaLoginAttempts(user.id);
+        clearMfaRecoveryLoginAttempts(user.id);
+      }
     }
 
     return {
@@ -241,6 +275,50 @@ export class AuthService {
 
     clearMfaEnableAttempts(user.id);
     return { ok: true };
+  }
+
+  async generateMfaRecoveryCodes(userId: string) {
+    const user = await this.prisma.user.findFirst({
+      where: {
+        id: userId,
+        isActive: true,
+        role: { in: [UserRole.OWNER, UserRole.ADMIN] },
+        passwordResetRequired: false,
+        mfaEnabled: true,
+      },
+      select: {
+        id: true,
+      },
+    });
+
+    if (!user) {
+      return null;
+    }
+
+    return this.mfaRecoveryCodes.generateForUser(user.id);
+  }
+
+  async getMfaRecoveryCodeStatus(userId: string) {
+    const user = await this.prisma.user.findFirst({
+      where: {
+        id: userId,
+        isActive: true,
+        role: { in: [UserRole.OWNER, UserRole.ADMIN] },
+        passwordResetRequired: false,
+        mfaEnabled: true,
+      },
+      select: {
+        id: true,
+      },
+    });
+
+    if (!user) {
+      return null;
+    }
+
+    return {
+      unusedCount: await this.mfaRecoveryCodes.getUnusedCount(user.id),
+    };
   }
 
   async findActiveSessionIdentity(userId: string): Promise<SessionIdentityResult | null> {

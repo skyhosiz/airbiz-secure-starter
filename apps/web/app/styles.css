@@ -7,6 +7,7 @@
 @import './styles/forms.css';
 @import './styles/features/customers.css';
 @import './styles/features/jobs.css';
+@import './styles/features/security.css';
 @import './styles/features/customer-detail.css';
 @import './styles/features/technician.css';
 @import './styles/features/dashboard.css';

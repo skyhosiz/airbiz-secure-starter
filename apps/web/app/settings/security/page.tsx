@@ -3,6 +3,7 @@
 import { redirect } from 'next/navigation';
 import { AppShell } from '../../../components/AppShell';
 import { getCurrentAuthIdentity } from '../../auth/session';
+import { MfaRecoveryCodesCard } from './MfaRecoveryCodesCard';
 import { MfaSetupCard } from './MfaSetupCard';
 
 const MFA_SETTINGS_ALLOWED_ROLES = new Set(['OWNER', 'ADMIN']);
@@ -54,6 +55,7 @@ export default async function SecuritySettingsPage() {
       </section>
 
       <MfaSetupCard initialMfaEnabled={identity.mfaEnabled} />
+      <MfaRecoveryCodesCard mfaEnabled={identity.mfaEnabled} />
     </AppShell>
   );
 }

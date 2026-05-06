@@ -1,9 +1,33 @@
 # Current Project Status
 
-Updated: 2026-05-06
+Updated: 2026-05-07
 
 ## Current Checkpoint
-- Latest verified checkpoint: [RUNTIME VERIFIED LOCAL] Commit 6 adds MFA setup UI and passed all required focused E2E gates with `0 failed` and `0 skipped`.
+- Commit 6 final amend checkpoint on 2026-05-07: full web Playwright reporter evidence is `64 passed, 2 skipped, 0 failed`; no failed browser UI test remains in the latest recorded run.
+- The two skipped tests were:
+  - `e2e\technician-api-auth.spec.ts:52:5 › technician receives 403 for another technician workflow` skipped with reason `Requires at least two technicians for cross-technician ownership coverage`.
+  - `e2e\technician-route-auth.spec.ts:11:5 › technician cannot open another technician workload route` skipped with reason `Requires at least two technicians for cross-technician route coverage`.
+- Commit 6 final amend fixes include removing the browser hydration visual lock from login/MFA setup controls, moving hydration protection into submit/click handlers, fixing browser API URL fallback to use the current loopback host, adding `allowedDevOrigins: ['127.0.0.1']`, and updating customer/technician mutation forms to use the same browser-aware API URL resolution.
+- Commit 6 deferred items remain QR rendering, recovery codes, MFA disable flow, and MFA audit logging; skipped tests are not recorded as passed.
+- Latest verified checkpoint: [SOURCE VERIFIED LOCAL / RUNTIME BLOCKED] Commit 7 MFA recovery codes source is implemented locally, but focused/runtime E2E proof is not recorded in this process because required runtime env values were not visible to the Playwright process.
+- Commit 7 source adds separate `MfaRecoveryCode` schema/model and migration `prisma/migrations/20260507093000_add_mfa_recovery_codes/migration.sql`.
+- Commit 7 source stores recovery codes as Argon2id PHC hashes only, generates 10 crypto-random grouped recovery codes, displays plaintext codes once from API/UI state, and uses bounded hash concurrency to avoid hashing all 10 codes in parallel.
+- Commit 7 source adds authenticated OWNER/ADMIN `POST /auth/mfa/recovery-codes/generate` and `GET /auth/mfa/recovery-codes/status`; status returns only `unusedCount`.
+- Commit 7 source extends `/auth/login` with optional `recoveryCode` fallback for MFA-enabled OWNER/ADMIN users while preserving password-first validation, reset-required priority, no session before second factor, generic failure for invalid/used recovery codes, and unchanged DISPATCHER/TECHNICIAN password-only login.
+- Commit 7 source adds a separate in-memory recovery-code limiter key space `mfa-recovery-login:<userId>`; existing in-memory multi-instance limiter risk remains.
+- Commit 7 source adds minimal `/settings/security` recovery code UI and login MFA challenge recovery-code input; recovery codes live only in React state and no localStorage/sessionStorage/query-string persistence was added.
+- Commit 7 source adds focused `apps/web/e2e/mfa-recovery-codes.spec.ts` coverage for generation, one-time display, hashed DB storage, status endpoint, regenerate invalidation, recovery login, reuse failure, invalid failure, reset-required priority, and DISPATCHER/TECHNICIAN unchanged behavior.
+- Verification in this process:
+  - Initial `pnpm.cmd run db:generate` attempts failed with Windows `EPERM` while renaming a Prisma query engine DLL.
+  - `netstat -ano` identified local listeners on ports `3000` and `4000`; those two local runtime processes were stopped, then `pnpm.cmd run db:generate` passed.
+  - `pnpm.cmd --filter api build` passed.
+  - `pnpm.cmd --filter web exec tsc --noEmit` passed.
+  - `git diff --check` passed.
+  - `git diff --cached --check` passed.
+  - Runtime env visibility check before stopping local runtime reported `NODE_ENV Present=False`, `DATABASE_URL Present=False`, `MFA_TOTP_ENCRYPTION_KEY Present=False`, `PLAYWRIGHT_API_URL Present=False`, and `PLAYWRIGHT_BASE_URL Present=False`; no env values were printed.
+  - Focused recovery-code E2E and the four regression specs have not passed yet after Commit 7 source in this process.
+- Commit 7 runtime proof still requires migration applied to the local/dev/test DB, API/Web running with the new source, and exact Playwright reporter output for recovery plus the four regression specs.
+- [Previous runtime verified checkpoint] Commit 6 adds MFA setup UI and passed all required focused E2E gates with `0 failed` and `0 skipped`.
 - Commit 6 source includes safe `mfaEnabled: boolean` in authenticated identity responses, protected `/settings/security`, client `MfaSetupCard`, frontend browser API host fallback for local loopback, API CORS support for `127.0.0.1:3000`, and CSP `connect-src` support for `http://127.0.0.1:4000`.
 - Commit 6 source also includes hydration gates for browser login and MFA setup controls so Playwright/user clicks do not land on static pre-hydration HTML.
 - Commit 6 focused setup UI proof verified `/settings/security`, OWNER setup UI, ADMIN setup page access, DISPATCHER/TECHNICIAN access denied, manual setup UX, valid TOTP enable, same-session `/auth/me` after enable, `mfaEnabled` safe identity response, browser storage safety, frontend browser API host fallback, and post-setup password-only login requiring MFA.
@@ -67,7 +91,7 @@ Running 7 tests using 1 worker
 
   7 passed (1.5s)
 ```
-- QR rendering, recovery codes, disable flow, MFA audit logging, and rollout/enforcement policy remain deferred.
+- QR rendering, MFA disable flow, MFA audit logging, and rollout/enforcement policy remain deferred.
 - In-memory limiter multi-instance risk remains.
 - Commit 5 runtime preconditions verified user-side: `NODE_ENV=test`, `DATABASE_URL` present for local/dev/test postgres without recording or printing the value, `MFA_TOTP_ENCRYPTION_KEY` present with length `44` and value not printed, API `/health` returned HTTP 200, and Web `/login` returned HTTP 200.
 - Commit 5 focused MFA proof command `pnpm.cmd --filter web exec playwright test e2e/mfa-totp-auth.spec.ts --workers=1 --reporter=list` passed with exact result `7 passed (2.7s), 0 skipped, 0 failed`.

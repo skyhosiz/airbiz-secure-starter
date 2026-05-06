@@ -68,6 +68,18 @@ model User {
   branch                  Branch      @relation(fields: [branchId], references: [id])
   assignedJobs            Job[]       @relation("TechnicianJobs")
   auditLogs               AuditLog[]
+  mfaRecoveryCodes        MfaRecoveryCode[]
+}
+
+model MfaRecoveryCode {
+  id        String    @id @default(cuid())
+  userId    String
+  codeHash  String
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, usedAt])
 }
 
 model Customer {

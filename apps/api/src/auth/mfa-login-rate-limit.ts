@@ -55,6 +55,14 @@ export function clearMfaLoginAttempts(userId: string) {
   clearMfaAttempts(`mfa-login:${userId}`);
 }
 
+export function consumeMfaRecoveryLoginAttempt(userId: string) {
+  return consumeMfaAttempt(`mfa-recovery-login:${userId}`);
+}
+
+export function clearMfaRecoveryLoginAttempts(userId: string) {
+  clearMfaAttempts(`mfa-recovery-login:${userId}`);
+}
+
 export function consumeMfaEnableAttempt(userId: string) {
   return consumeMfaAttempt(`mfa-enable:${userId}`);
 }

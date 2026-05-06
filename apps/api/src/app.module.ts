@@ -6,6 +6,7 @@ import { AuthService } from './auth/auth.service';
 import { ResetRequiredAuditService } from './auth/reset-required-audit.service';
 import { RolesGuard } from './auth/roles.guard';
 import { SessionAuthGuard } from './auth/session-auth.guard';
+import { MfaRecoveryCodesService } from './auth/mfa-recovery-codes.service';
 import { TotpMfaService } from './auth/totp-mfa.service';
 import { LineController } from './line/line.controller';
 import { CustomersController } from './customers/customers.controller';
@@ -29,6 +30,7 @@ import { validateRuntimeEnv } from './config/env.validation';
     AuthService,
     ResetRequiredAuditService,
     TotpMfaService,
+    MfaRecoveryCodesService,
     SessionAuthGuard,
     RolesGuard,
     TechnicianReadAccessGuard,
