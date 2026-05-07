@@ -8,6 +8,7 @@ export function Nav() {
       <div style={{ display: 'flex', gap: 12 }}>
         <a href="/customers">Customers</a>
         <a href="/jobs">Jobs</a>
+        <a href="/reports/service-jobs-summary">Reports</a>
         <a href="/login">Login</a>
         <a href="/dashboard">Dashboard</a>
       </div>

@@ -3,6 +3,14 @@
 Updated: 2026-05-07
 
 ## Current Checkpoint
+- Reporting slice on 2026-05-07 implements a read-only Service Jobs Summary Report with `GET /reports/service-jobs-summary` and frontend route `/reports/service-jobs-summary`.
+- Reporting RBAC is OWNER/ADMIN/DISPATCHER only; TECHNICIAN is denied, unauthenticated requests are rejected, and report branch scope comes only from the session identity (`request.user.branchId`) with no `branchId` query accepted.
+- Reporting verification in this process:
+  - `pnpm.cmd --filter web exec playwright test e2e/reports-service-jobs-summary.spec.ts --workers=1 --reporter=list` ran against local runtime and reported `6 passed, 0 failed, 0 skipped`.
+  - `pnpm.cmd --filter api build` passed.
+  - `pnpm.cmd --filter web exec tsc --noEmit` passed.
+  - `git diff --check` passed.
+  - No PDF/export, charts, invoice/revenue reporting, branch selector, GitHub, push, remote action, or secret/env value output was added.
 - Latest user-side full E2E checkpoint on 2026-05-07: `pnpm.cmd --filter web exec playwright test --workers=1 --reporter=list` was reported as 66/66 passed with 0 failures after the E2E fixture pipeline was moved away from rate-limited API mutation setup.
 - The final E2E stability patch keeps backend rate limiting unchanged and creates customer, service location, aircon unit, and technician job fixture rows through safety-gated Prisma setup inside `apps/web/e2e/helpers/test-fixtures.ts`.
 - E2E auth setup now supports reusing an authenticated session/cookie for browser context setup to reduce duplicate seed-user login calls during the full suite.

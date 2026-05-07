@@ -3808,3 +3808,38 @@ Running 7 tests using 1 worker
   - no GitHub, push, PR, fetch, merge, secret, password, password hash, cookie, token, or raw env value was printed or recorded
 - next step:
   - commit the local E2E stabilization and move to the next roadmap task
+
+### 2026-05-07
+- งานที่ทำ:
+  - implemented read-only Service Jobs Summary Report
+- ไฟล์ที่แก้:
+  - `apps/api/src/app.module.ts`
+  - `apps/api/src/reports/reports.controller.ts`
+  - `apps/api/src/reports/reports.service.ts`
+  - `apps/web/components/Nav.tsx`
+  - `apps/web/app/reports/service-jobs-summary/page.tsx`
+  - `apps/web/e2e/reports-service-jobs-summary.spec.ts`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- ผลลัพธ์:
+  - added read-only `GET /reports/service-jobs-summary`
+  - added frontend route `/reports/service-jobs-summary` and Reports nav link
+  - report allows OWNER/ADMIN/DISPATCHER and denies TECHNICIAN
+  - report branch scope comes only from session identity; no `branchId` query is accepted
+  - no PDF/export, charts, invoice/revenue reporting, or branch selector was added
+- หลักฐาน:
+  - คำสั่ง:
+    - `pnpm.cmd --filter web exec playwright test e2e/reports-service-jobs-summary.spec.ts --workers=1 --reporter=list`
+    - `pnpm.cmd --filter api build`
+    - `pnpm.cmd --filter web exec tsc --noEmit`
+    - `git diff --check`
+  - output/log:
+    - focused reporting E2E reported `6 passed, 0 failed, 0 skipped`
+    - API build passed
+    - web `tsc --noEmit` passed
+    - `git diff --check` passed
+- สิ่งที่ยังไม่ได้ทำ:
+  - no commit or push had been performed at the time of this status entry
+  - no secret, env value, password, token, cookie, or database URL was printed or recorded
+- next step:
+  - stage status docs with the approved reporting files and commit the reporting slice locally
