@@ -10,3 +10,5 @@ pnpm-lock.yaml
 .DS_Store
 .vscode/settings.json
 .idea
+*.tsbuildinfo
+apps/web/test-results/

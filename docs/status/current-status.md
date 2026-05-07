@@ -3,6 +3,16 @@
 Updated: 2026-05-08
 
 ## Current Checkpoint
+- Workflow automation slice adds safe local PowerShell helpers for generated-artifact cleanup, worktree safety checks, validation, PR summary scaffolding, and a branch-only local commit gate.
+- `.gitignore` now covers generated `*.tsbuildinfo` files and `apps/web/test-results/`; no tracked files were untracked.
+- No application source behavior, API/frontend behavior, DB behavior, migration, `.env`, auto-push, or auto-merge behavior changed.
+- Auto-commit helper behavior is local-only, forbidden on `main`, validation-gated, and allow-list staged only.
+- Workflow automation verification in this process:
+  - `powershell -ExecutionPolicy Bypass -File scripts/clean-generated.ps1` passed.
+  - `powershell -ExecutionPolicy Bypass -File scripts/verify-worktree-safe.ps1` passed.
+  - `powershell -ExecutionPolicy Bypass -File scripts/run-validation.ps1` passed with Playwright not attempted.
+  - `powershell -ExecutionPolicy Bypass -File scripts/run-workflow-gate.ps1 -Mode Validate` passed with Playwright not attempted.
+  - `git diff --check` passed.
 - Reporting drilldown slice implements a read-only Service Jobs Drilldown Table with `GET /reports/service-jobs-summary/jobs`.
 - Drilldown rows are branch-scoped from the session only and reuse the same date/status filters as the Service Jobs Summary Report.
 - No export/PDF/chart/revenue reporting or branch selector was added.
