@@ -19,6 +19,8 @@
 - Do not print env values or secrets during preflight.
 - Report exact command results as passed, failed, skipped, blocked หรือ not attempted.
 - If shared auth/jobs/security helpers are touched, run relevant regression tests.
+- Large E2E specs should not be split only because they exceed a line threshold.
+- E2E helper extraction requires a separate focused refactor plan and must preserve runtime proof.
 
 Before commit, prefer:
 

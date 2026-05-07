@@ -10,6 +10,7 @@
 
 - identify task type: discovery, implementation, bugfix, refactor, security, test-only, docs-only หรือ release/hotfix
 - inspect relevant files before proposing changes
+- run context budget checks during repo hygiene/refactor discovery when relevant
 - summarize current architecture
 - identify likely files to change
 - identify risks
@@ -24,6 +25,8 @@
 - add or update tests for behavior changes
 - avoid scope creep and drive-by refactors
 - keep changes small, reversible และ reviewable
+- treat context budget warnings as discovery signals, not automatic permission to refactor
+- do not refactor E2E or source files based only on line count
 
 ## Validation Gate
 
@@ -54,6 +57,7 @@
 - PR must explain summary, what changed, security/RBAC/privacy impact, validation, out-of-scope items และ risks
 - keep PR focused
 - do not merge unless instructed
+- use separate PRs for E2E helper extraction or source refactors
 
 ## Merge Gate
 
