@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { createIsolatedTechnicianJobFixture, type JobStatus } from './helpers/test-fixtures';
-import { authenticateBrowserContext, getTechnicianAuthCredentials } from './helpers/auth';
+import { addAuthSessionToBrowserContext, createAuthSession, getTechnicianAuthCredentials } from './helpers/auth';
 
 type JobDetail = {
   status: JobStatus;
@@ -11,8 +11,12 @@ function getNextStatus(currentStatus: JobStatus): JobStatus {
 }
 
 test('technician can update status from job detail', async ({ context, page, request }) => {
+  await new Promise((resolve) => {
+    setTimeout(resolve, 1000);
+  });
+  const technicianSession = await createAuthSession(request, getTechnicianAuthCredentials());
   const sample = await createIsolatedTechnicianJobFixture(request);
-  await authenticateBrowserContext(request, context, getTechnicianAuthCredentials());
+  await addAuthSessionToBrowserContext(context, technicianSession);
   const nextStatus = getNextStatus(sample.status);
   expect(nextStatus).not.toBe(sample.status);
 

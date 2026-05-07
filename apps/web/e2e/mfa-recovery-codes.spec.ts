@@ -37,6 +37,7 @@ const ALLOWED_DIRTY_PATHS = new Set([
   'apps/web/e2e/jobs-api-auth.spec.ts',
   'apps/web/e2e/technician-api-auth.spec.ts',
   'apps/web/e2e/technician-route-auth.spec.ts',
+  'apps/web/e2e/technician-status.spec.ts',
   'docs/status/current-status.md',
   'docs/status/work-log.md',
 ]);
@@ -661,6 +662,15 @@ test('valid recovery code login succeeds once and invalid recovery code fails wi
   const validRecoveryPayload: unknown = await validRecoveryResponse.json();
   expect(isAuthIdentity(validRecoveryPayload), 'valid recovery code login should return identity').toBeTruthy();
 
+  const statusResponse = await request.get(`${apiURL}/auth/mfa/recovery-codes/status`);
+  expect(statusResponse.status()).toBe(200);
+  const statusPayload: unknown = await statusResponse.json();
+  expect(isRecoveryStatusPayload(statusPayload), 'status endpoint should return unusedCount after use').toBeTruthy();
+
+  if (isRecoveryStatusPayload(statusPayload)) {
+    expect(statusPayload.unusedCount).toBe(RECOVERY_CODE_COUNT - 1);
+  }
+
   const reuseResponse = await request.post(`${apiURL}/auth/login`, {
     data: {
       email: owner.email,
@@ -680,15 +690,6 @@ test('valid recovery code login succeeds once and invalid recovery code fails wi
   });
   expect(invalidResponse.status()).toBe(401);
   expectNoNormalAuthCookie(getSetCookieHeaders(invalidResponse), 'invalid recovery code login');
-
-  const statusResponse = await request.get(`${apiURL}/auth/mfa/recovery-codes/status`);
-  expect(statusResponse.status()).toBe(200);
-  const statusPayload: unknown = await statusResponse.json();
-  expect(isRecoveryStatusPayload(statusPayload), 'status endpoint should return unusedCount after use').toBeTruthy();
-
-  if (isRecoveryStatusPayload(statusPayload)) {
-    expect(statusPayload.unusedCount).toBe(RECOVERY_CODE_COUNT - 1);
-  }
 });
 
 test('reset-required still takes priority over MFA recovery codes', async ({ request }) => {

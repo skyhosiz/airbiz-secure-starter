@@ -43,6 +43,7 @@ const ALLOWED_DIRTY_PATHS = new Set([
   'apps/web/e2e/reset-required-auth.spec.ts',
   'apps/web/e2e/technician-api-auth.spec.ts',
   'apps/web/e2e/technician-route-auth.spec.ts',
+  'apps/web/e2e/technician-status.spec.ts',
   'docs/status/current-status.md',
   'docs/status/work-log.md',
 ]);

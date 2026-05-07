@@ -35,6 +35,11 @@ export type AuthIdentity = {
   branchId: string;
 };
 
+export type AuthSession = {
+  identity: AuthIdentity;
+  setCookieHeaders: string[];
+};
+
 function requireAuthEnv(primaryName: string, fallbackName: string) {
   const value = process.env[primaryName]?.trim() || process.env[fallbackName]?.trim();
 
@@ -59,7 +64,7 @@ export function getTechnicianAuthCredentials(): AuthCredentials {
   };
 }
 
-async function loginApiRequest(request: APIRequestContext, credentials: AuthCredentials) {
+async function loginApiRequest(request: APIRequestContext, credentials: AuthCredentials): Promise<AuthSession> {
   const apiURL = getApiURL();
   const loginBody: { email: string; password: string; totpCode?: string; recoveryCode?: string } = {
     email: credentials.email,
@@ -113,6 +118,10 @@ export async function authenticateApiRequest(request: APIRequestContext, credent
   return identity;
 }
 
+export async function createAuthSession(request: APIRequestContext, credentials = getAuthCredentials()) {
+  return loginApiRequest(request, credentials);
+}
+
 function parseSetCookieHeader(header: string, webURL: string): LoginCookie {
   const [cookiePair, ...attributes] = header.split(';').map((part) => part.trim());
   const separatorIndex = cookiePair.indexOf('=');
@@ -147,8 +156,13 @@ export async function authenticateBrowserContext(
   context: BrowserContext,
   credentials = getAuthCredentials(),
 ) {
-  const { identity, setCookieHeaders } = await loginApiRequest(request, credentials);
+  const { identity, setCookieHeaders } = await createAuthSession(request, credentials);
 
-  await context.addCookies(setCookieHeaders.map((header) => parseSetCookieHeader(header, getWebURL())));
+  await addAuthSessionToBrowserContext(context, { identity, setCookieHeaders });
   return identity;
+}
+
+export async function addAuthSessionToBrowserContext(context: BrowserContext, session: AuthSession) {
+  await context.addCookies(session.setCookieHeaders.map((header) => parseSetCookieHeader(header, getWebURL())));
+  return session.identity;
 }

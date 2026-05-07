@@ -49,6 +49,58 @@ export type SecondaryTechnicianFixture = {
 };
 
 type PrismaClientLike = {
+  customer: {
+    create(args: {
+      data: {
+        branchId: string;
+        fullName: string;
+        phone: string;
+        notes: string;
+      };
+      select: { id: true; branchId: true };
+    }): Promise<{ id: string; branchId: string }>;
+  };
+  serviceLocation: {
+    create(args: {
+      data: {
+        customerId: string;
+        label: string;
+        addressLine1: string;
+        district: string;
+        province: string;
+        postalCode: string;
+      };
+      select: { id: true };
+    }): Promise<{ id: string }>;
+  };
+  airconUnit: {
+    create(args: {
+      data: {
+        customerId: string;
+        serviceLocationId: string;
+        brand: string;
+        model: string;
+        serialNumber: string;
+        btu: number;
+        notes: string;
+      };
+      select: { id: true };
+    }): Promise<{ id: string }>;
+  };
+  job: {
+    create(args: {
+      data: {
+        branchId: string;
+        customerId: string;
+        serviceLocationId: string;
+        airconUnitId: string;
+        technicianId: string;
+        serviceType: string;
+        scheduledStart: Date;
+      };
+      select: { id: true; status: true };
+    }): Promise<{ id: string; status: JobStatus }>;
+  };
   user: {
     create(args: {
       data: {
@@ -82,11 +134,15 @@ export function getApiURL() {
 }
 
 function uniqueSuffix() {
-  return Date.now().toString();
+  return `${Date.now()}-${Math.floor(Math.random() * 10000)}`;
 }
 
 function uniqueRandomSuffix() {
   return `${Date.now()}-${randomBytes(6).toString('hex')}`;
+}
+
+function uniqueThaiMobileNumber() {
+  return `08${Math.floor(10000000 + Math.random() * 90000000)}`;
 }
 
 function readEnv(name: string) {
@@ -232,58 +288,59 @@ export async function createIsolatedCustomerFixture(request: APIRequestContext):
   const dispatcherIdentity = await authenticateApiRequest(request);
 
   const apiURL = getApiURL();
-  const suffix = uniqueSuffix();
+  const suffix = uniqueRandomSuffix();
   const branchId = dispatcherIdentity.branchId;
+  const prisma = createPrismaClient();
 
-  const customerResponse = await request.post(`${apiURL}/customers`, {
-    data: {
+  try {
+    const customer = await prisma.customer.create({
+      data: {
+        branchId,
+        fullName: `E2E Customer ${suffix}`,
+        phone: uniqueThaiMobileNumber(),
+        notes: `E2E isolated customer ${suffix}`,
+      },
+      select: { id: true, branchId: true },
+    });
+    expect(customer.id, 'created customer should include id').toBeTruthy();
+
+    const serviceLocation = await prisma.serviceLocation.create({
+      data: {
+        customerId: customer.id,
+        label: `E2E Location ${suffix}`,
+        addressLine1: `E2E Address ${suffix}`,
+        district: 'Bang Rak',
+        province: 'Bangkok',
+        postalCode: '10500',
+      },
+      select: { id: true },
+    });
+    expect(serviceLocation.id, 'created service location should include id').toBeTruthy();
+
+    const airconUnit = await prisma.airconUnit.create({
+      data: {
+        customerId: customer.id,
+        serviceLocationId: serviceLocation.id,
+        brand: `E2EBrand${suffix}`,
+        model: `E2EModel${suffix}`,
+        serialNumber: `E2ESN${suffix}`,
+        btu: 12000,
+        notes: `E2E isolated unit ${suffix}`,
+      },
+      select: { id: true },
+    });
+    expect(airconUnit.id, 'created aircon unit should include id').toBeTruthy();
+
+    return {
+      apiURL,
       branchId,
-      fullName: `E2E Customer ${suffix}`,
-      phone: `+668${suffix.slice(-8)}`,
-      notes: `E2E isolated customer ${suffix}`,
-    },
-  });
-  expect(customerResponse.ok(), `POST ${apiURL}/customers should create isolated customer`).toBeTruthy();
-
-  const customer = (await customerResponse.json()) as CreatedCustomer;
-  expect(customer.id, 'created customer should include id').toBeTruthy();
-
-  const locationResponse = await request.post(`${apiURL}/customers/${customer.id}/service-locations`, {
-    data: {
-      label: `E2E Location ${suffix}`,
-      addressLine1: `E2E Address ${suffix}`,
-      district: 'Bang Rak',
-      province: 'Bangkok',
-      postalCode: '10500',
-    },
-  });
-  expect(locationResponse.ok(), `POST ${apiURL}/customers/${customer.id}/service-locations should create isolated location`).toBeTruthy();
-
-  const serviceLocation = (await locationResponse.json()) as CreatedServiceLocation;
-  expect(serviceLocation.id, 'created service location should include id').toBeTruthy();
-
-  const unitResponse = await request.post(`${apiURL}/customers/${customer.id}/aircon-units`, {
-    data: {
+      customerId: customer.id,
       serviceLocationId: serviceLocation.id,
-      brand: `E2EBrand${suffix}`,
-      model: `E2EModel${suffix}`,
-      serialNumber: `E2ESN${suffix}`,
-      btu: '12000',
-      notes: `E2E isolated unit ${suffix}`,
-    },
-  });
-  expect(unitResponse.ok(), `POST ${apiURL}/customers/${customer.id}/aircon-units should create isolated unit`).toBeTruthy();
-
-  const airconUnit = (await unitResponse.json()) as CreatedAirconUnit;
-  expect(airconUnit.id, 'created aircon unit should include id').toBeTruthy();
-
-  return {
-    apiURL,
-    branchId,
-    customerId: customer.id,
-    serviceLocationId: serviceLocation.id,
-    airconUnitId: airconUnit.id,
-  };
+      airconUnitId: airconUnit.id,
+    };
+  } finally {
+    await prisma.$disconnect();
+  }
 }
 
 export async function createIsolatedTechnicianJobFixture(
@@ -293,30 +350,34 @@ export async function createIsolatedTechnicianJobFixture(
   expect(technicianIdentity.role, 'technician fixture owner should be authenticated as TECHNICIAN').toBe('TECHNICIAN');
 
   const customerFixture = await createIsolatedCustomerFixture(request);
-  const suffix = uniqueSuffix();
+  const suffix = uniqueRandomSuffix();
   const technicianId = technicianIdentity.id;
 
-  const jobResponse = await request.post(`${customerFixture.apiURL}/jobs`, {
-    data: {
-      branchId: customerFixture.branchId,
-      customerId: customerFixture.customerId,
-      serviceLocationId: customerFixture.serviceLocationId,
-      airconUnitId: customerFixture.airconUnitId,
+  const prisma = createPrismaClient();
+
+  try {
+    const job = await prisma.job.create({
+      data: {
+        branchId: customerFixture.branchId,
+        customerId: customerFixture.customerId,
+        serviceLocationId: customerFixture.serviceLocationId,
+        airconUnitId: customerFixture.airconUnitId,
+        technicianId,
+        serviceType: `E2E technician job ${suffix}`,
+        scheduledStart: new Date(Date.now() + 60 * 60 * 1000),
+      },
+      select: { id: true, status: true },
+    });
+    expect(job.id, 'created job should include id').toBeTruthy();
+    expect(JOB_STATUSES.includes(job.status), 'created job should include a known status').toBeTruthy();
+
+    return {
+      ...customerFixture,
       technicianId,
-      serviceType: `E2E technician job ${suffix}`,
-      scheduledStart: new Date(Date.now() + 60 * 60 * 1000).toISOString(),
-    },
-  });
-  expect(jobResponse.ok(), `POST ${customerFixture.apiURL}/jobs should create isolated technician job`).toBeTruthy();
-
-  const job = (await jobResponse.json()) as CreatedJob;
-  expect(job.id, 'created job should include id').toBeTruthy();
-  expect(JOB_STATUSES.includes(job.status), 'created job should include a known status').toBeTruthy();
-
-  return {
-    ...customerFixture,
-    technicianId,
-    jobId: job.id,
-    status: job.status,
-  };
+      jobId: job.id,
+      status: job.status,
+    };
+  } finally {
+    await prisma.$disconnect();
+  }
 }

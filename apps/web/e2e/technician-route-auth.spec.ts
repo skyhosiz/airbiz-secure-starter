@@ -1,7 +1,12 @@
 // RTE: Verifies technician web route authorization states for dispatcher read-only and technician ownership access.
 // Boundary: UI authorization only; API status matrix is covered by technician-api-auth.spec.ts.
 import { expect, test } from '@playwright/test';
-import { authenticateApiRequest, authenticateBrowserContext, getTechnicianAuthCredentials } from './helpers/auth';
+import {
+  addAuthSessionToBrowserContext,
+  authenticateBrowserContext,
+  createAuthSession,
+  getTechnicianAuthCredentials,
+} from './helpers/auth';
 import {
   createIsolatedTechnicianJobFixture,
   createSecondaryTechnicianFixture,
@@ -41,8 +46,8 @@ test('technician own job detail shows mutation forms', async ({ context, page, r
 
 test('dispatcher can open technician job detail without mutation forms', async ({ context, page, request }) => {
   const sample = await createIsolatedTechnicianJobFixture(request);
-  await authenticateApiRequest(request);
-  await authenticateBrowserContext(request, context);
+  const dispatcherSession = await createAuthSession(request);
+  await addAuthSessionToBrowserContext(context, dispatcherSession);
 
   await page.goto(`/technician/jobs/${sample.technicianId}/${sample.jobId}`);
   await expect(page.getByText('Access denied')).toHaveCount(0);

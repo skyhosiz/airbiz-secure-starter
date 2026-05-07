@@ -3771,3 +3771,40 @@ Running 7 tests using 1 worker
   - no commit amend was performed in this patch
 - next step:
   - rerun full Playwright from the user's prepared PowerShell runtime and amend only after exact `66 passed, 0 skipped, 0 failed`
+
+### 2026-05-07
+- งานที่ทำ:
+  - stabilize the full E2E suite after repeated local runs hit rate limits and dirty-tree skips
+- ไฟล์ที่แก้:
+  - `apps/web/e2e/helpers/auth.ts`
+  - `apps/web/e2e/helpers/test-fixtures.ts`
+  - `apps/web/e2e/jobs-api-auth.spec.ts`
+  - `apps/web/e2e/mfa-recovery-codes.spec.ts`
+  - `apps/web/e2e/mfa-setup-ui.spec.ts`
+  - `apps/web/e2e/mfa-totp-auth.spec.ts`
+  - `apps/web/e2e/reset-required-auth.spec.ts`
+  - `apps/web/e2e/technician-route-auth.spec.ts`
+  - `apps/web/e2e/technician-status.spec.ts`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- ผลลัพธ์:
+  - added reusable E2E auth session/cookie support so specs can avoid redundant seed-user login calls
+  - changed isolated customer/location/aircon/job fixture setup to use safety-gated Prisma writes instead of rate-limited API mutation setup
+  - kept API auth/login/RBAC/rate-limiter production behavior unchanged
+  - kept cross-technician coverage deterministic with a same-branch secondary technician fixture and cleanup
+  - kept the technician photo view assertion host-tolerant by matching the protected file path suffix
+  - updated safety-gated specs to allow the relevant dirty E2E helper/spec paths while this local commit is being prepared
+- หลักฐาน:
+  - คำสั่ง:
+    - `pnpm.cmd --filter web exec tsc --noEmit`
+    - `git diff --check`
+    - user-side `pnpm.cmd --filter web exec playwright test --workers=1 --reporter=list`
+  - output/log:
+    - `pnpm.cmd --filter web exec tsc --noEmit` passed in this process after moving fixture setup to Prisma
+    - `git diff --check` passed in this process after moving fixture setup to Prisma
+    - user reported the final full E2E run as 66/66 passed with 0 failures
+- สิ่งที่ยังไม่ได้ทำ:
+  - no backend/rate-limiter/schema/migration behavior was changed for this E2E stabilization
+  - no GitHub, push, PR, fetch, merge, secret, password, password hash, cookie, token, or raw env value was printed or recorded
+- next step:
+  - commit the local E2E stabilization and move to the next roadmap task

@@ -3,6 +3,10 @@
 Updated: 2026-05-07
 
 ## Current Checkpoint
+- Latest user-side full E2E checkpoint on 2026-05-07: `pnpm.cmd --filter web exec playwright test --workers=1 --reporter=list` was reported as 66/66 passed with 0 failures after the E2E fixture pipeline was moved away from rate-limited API mutation setup.
+- The final E2E stability patch keeps backend rate limiting unchanged and creates customer, service location, aircon unit, and technician job fixture rows through safety-gated Prisma setup inside `apps/web/e2e/helpers/test-fixtures.ts`.
+- E2E auth setup now supports reusing an authenticated session/cookie for browser context setup to reduce duplicate seed-user login calls during the full suite.
+- Existing dirty-tree safety gates were updated only for the currently changed E2E helper/spec files; generated Playwright artifacts and TypeScript build info remain excluded from commits.
 - Commit 6/7 local follow-up source patch on 2026-05-07 adds a same-branch secondary technician E2E fixture so the cross-technician ownership/route tests no longer need to skip when seed data has only one technician.
 - The secondary technician fixture is E2E-only, uses the same branchId as the primary technician fixture, creates no jobs, and cleanup targets only related AuditLog rows and the secondary User row.
 - Verification in this process after the secondary fixture patch:
