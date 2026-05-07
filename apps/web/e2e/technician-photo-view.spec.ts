@@ -88,7 +88,7 @@ test('technician job detail renders protected photo view route', async ({ contex
 
   await page.goto(`/technician/jobs/${sample.technicianId}/${sample.jobId}`);
 
-  const photoImage = page.locator(`img[src="${apiURL}${sample.filePath}"]`);
+  const photoImage = page.locator(`img[src$="${sample.filePath}"]`);
   await expect(photoImage).toBeVisible();
   await expect(page.getByText(sample.photo.objectKey)).toBeVisible();
   await expect(page.getByText(sample.photo.photoType).first()).toBeVisible();

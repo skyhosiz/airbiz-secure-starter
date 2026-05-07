@@ -2,29 +2,28 @@
 // Boundary: UI authorization only; API status matrix is covered by technician-api-auth.spec.ts.
 import { expect, test } from '@playwright/test';
 import { authenticateApiRequest, authenticateBrowserContext, getTechnicianAuthCredentials } from './helpers/auth';
-import { createIsolatedTechnicianJobFixture } from './helpers/test-fixtures';
+import {
+  createIsolatedTechnicianJobFixture,
+  createSecondaryTechnicianFixture,
+  deleteSecondaryTechnicianFixture,
+  type SecondaryTechnicianFixture,
+} from './helpers/test-fixtures';
 
-type TechnicianOption = {
-  id: string;
-};
+let secondaryTechnicianFixture: SecondaryTechnicianFixture | null = null;
+
+test.afterAll(async () => {
+  await deleteSecondaryTechnicianFixture(secondaryTechnicianFixture);
+});
 
 test('technician cannot open another technician workload route', async ({ context, page, request }) => {
   const sample = await createIsolatedTechnicianJobFixture(request);
-
-  const optionsResponse = await request.get(`${sample.apiURL}/jobs/form-options`);
-  expect(optionsResponse.ok(), `GET ${sample.apiURL}/jobs/form-options should succeed`).toBeTruthy();
-
-  const options = (await optionsResponse.json()) as { technicians: TechnicianOption[] };
-  const otherTechnician = options.technicians.find((technician) => technician.id !== sample.technicianId);
-
-  test.skip(!otherTechnician, 'Requires at least two technicians for cross-technician route coverage');
-  if (!otherTechnician) {
-    return;
-  }
+  secondaryTechnicianFixture = await createSecondaryTechnicianFixture(sample.branchId);
+  expect(secondaryTechnicianFixture.branchId).toBe(sample.branchId);
+  expect(secondaryTechnicianFixture.userId).not.toBe(sample.technicianId);
 
   await authenticateBrowserContext(request, context, getTechnicianAuthCredentials());
 
-  await page.goto(`/technician/jobs/${otherTechnician.id}`);
+  await page.goto(`/technician/jobs/${secondaryTechnicianFixture.userId}`);
   await expect(page.getByRole('heading', { name: 'Access denied' })).toBeVisible();
   await expect(page.getByText('This account cannot view this technician workload.')).toBeVisible();
 });

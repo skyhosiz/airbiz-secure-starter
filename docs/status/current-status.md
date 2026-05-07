@@ -3,6 +3,17 @@
 Updated: 2026-05-07
 
 ## Current Checkpoint
+- Commit 6/7 local follow-up source patch on 2026-05-07 adds a same-branch secondary technician E2E fixture so the cross-technician ownership/route tests no longer need to skip when seed data has only one technician.
+- The secondary technician fixture is E2E-only, uses the same branchId as the primary technician fixture, creates no jobs, and cleanup targets only related AuditLog rows and the secondary User row.
+- Verification in this process after the secondary fixture patch:
+  - `pnpm.cmd --filter api build` passed.
+  - `pnpm.cmd --filter web exec tsc --noEmit` passed.
+  - `git diff --check` passed.
+  - `git diff --cached --check` passed with no staged diff.
+  - Full Playwright was attempted but is not runtime proof in this process: the first run was blocked by sandbox `spawn EPERM`; the escalated run failed because this process had no E2E auth env and API/Web runtime was unreachable (`ECONNREFUSED`), and dirty-tree safety gates skipped some specs.
+- No `66 passed, 0 skipped, 0 failed` proof is recorded for the secondary fixture patch yet, and no amend should be made from this patch until user-side/runtime E2E confirms it.
+- Follow-up patch allows the secondary fixture dirty paths in the existing safety-gated specs and relaxes the technician photo view image assertion to match the protected file path regardless of `localhost` versus `127.0.0.1` host rendering.
+- User-side E2E before this follow-up showed the secondary technician tests passing, but still had `27 skipped` from safety-gate dirty paths and `1 failed` from strict image host matching; a fresh `66 passed, 0 skipped, 0 failed` run is still required.
 - Commit 6 final amend checkpoint on 2026-05-07: full web Playwright reporter evidence is `64 passed, 2 skipped, 0 failed`; no failed browser UI test remains in the latest recorded run.
 - The two skipped tests were:
   - `e2e\technician-api-auth.spec.ts:52:5 › technician receives 403 for another technician workflow` skipped with reason `Requires at least two technicians for cross-technician ownership coverage`.

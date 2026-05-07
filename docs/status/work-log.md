@@ -3709,3 +3709,65 @@ Running 7 tests using 1 worker
   - no GitHub, push, PR, fetch, merge, schema, migration, or API backend contract change was performed in this final amend scope
 - next step:
   - stage only the approved Commit 6 files and amend the local commit if no generated or unapproved files are staged
+
+### 2026-05-07
+- งานที่ทำ:
+  - add same-branch secondary technician fixture for cross-technician E2E coverage
+- ไฟล์ที่แก้:
+  - `apps/web/e2e/helpers/test-fixtures.ts`
+  - `apps/web/e2e/technician-api-auth.spec.ts`
+  - `apps/web/e2e/technician-route-auth.spec.ts`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- ผลลัพธ์:
+  - added `createSecondaryTechnicianFixture()` for E2E-only creation of a second active `TECHNICIAN` user in the same branch as the primary technician fixture
+  - added `deleteSecondaryTechnicianFixture()` cleanup that deletes AuditLog rows related to the secondary user and then deletes only that User row
+  - updated the API ownership test to assert `403` against the secondary same-branch technician instead of skipping when seed data has only one technician
+  - updated the route authorization test to assert access denied against the secondary same-branch technician instead of skipping when seed data has only one technician
+  - no backend/API contract, schema, migration, RBAC enforcement, GitHub, push, PR, fetch, or merge action was performed
+- หลักฐาน:
+  - คำสั่ง:
+    - `pnpm.cmd --filter api build`
+    - `pnpm.cmd --filter web exec tsc --noEmit`
+    - `git diff --check`
+    - `git diff --cached --check`
+    - `pnpm.cmd --filter web exec playwright test --workers=1 --reporter=list`
+  - output/log:
+    - `pnpm.cmd --filter api build` passed
+    - `pnpm.cmd --filter web exec tsc --noEmit` passed
+    - `git diff --check` passed
+    - `git diff --cached --check` passed with no staged diff
+    - non-escalated Playwright run failed with sandbox `spawn EPERM`
+    - escalated Playwright run is not valid runtime proof because this process lacked E2E auth env and API/Web runtime was unreachable; it failed with missing auth env and `ECONNREFUSED`
+- สิ่งที่ยังไม่ได้ทำ:
+  - no `66 passed, 0 skipped, 0 failed` proof is recorded for this secondary fixture patch
+  - no commit amend was performed for this patch
+  - no secret, password, password hash, cookie, token, database URL, or raw env value was printed or recorded
+- next step:
+  - rerun full Playwright from the user's PowerShell session with DB/API/Web and E2E auth env available, then amend only if the result is exactly `66 passed, 0 skipped, 0 failed`
+
+### 2026-05-07
+- งานที่ทำ:
+  - remove remaining dirty-tree skips and strict photo host assertion from the final E2E loop
+- ไฟล์ที่แก้:
+  - `apps/web/e2e/jobs-api-auth.spec.ts`
+  - `apps/web/e2e/mfa-recovery-codes.spec.ts`
+  - `apps/web/e2e/mfa-setup-ui.spec.ts`
+  - `apps/web/e2e/mfa-totp-auth.spec.ts`
+  - `apps/web/e2e/reset-required-auth.spec.ts`
+  - `apps/web/e2e/technician-photo-view.spec.ts`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- ผลลัพธ์:
+  - allowed the secondary technician fixture/spec dirty paths in the existing safety-gated E2E specs
+  - changed the protected photo image assertion to match the file path suffix instead of the exact host
+  - this keeps the test focused on the protected photo route while tolerating local `localhost` versus `127.0.0.1` rendering differences
+- หลักฐาน:
+  - output/log:
+    - user-side E2E before this patch showed the secondary technician API and route tests passing
+    - that same run still had `27 skipped` from dirty-tree safety gates and `1 failed` from strict photo image host matching
+- สิ่งที่ยังไม่ได้ทำ:
+  - no new `66 passed, 0 skipped, 0 failed` proof is recorded after this follow-up patch yet
+  - no commit amend was performed in this patch
+- next step:
+  - rerun full Playwright from the user's prepared PowerShell runtime and amend only after exact `66 passed, 0 skipped, 0 failed`

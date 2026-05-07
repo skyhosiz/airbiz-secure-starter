@@ -2,13 +2,21 @@
 // Boundary: API authorization checks only; UI read-only behavior is covered by technician route specs.
 import { expect, test } from '@playwright/test';
 import { authenticateApiRequest, getApiURL, getTechnicianAuthCredentials } from './helpers/auth';
-import { createIsolatedTechnicianJobFixture, type JobStatus } from './helpers/test-fixtures';
+import {
+  createIsolatedTechnicianJobFixture,
+  createSecondaryTechnicianFixture,
+  deleteSecondaryTechnicianFixture,
+  type JobStatus,
+  type SecondaryTechnicianFixture,
+} from './helpers/test-fixtures';
 
 const NEXT_STATUS: JobStatus = 'IN_PROGRESS';
 
-type TechnicianOption = {
-  id: string;
-};
+let secondaryTechnicianFixture: SecondaryTechnicianFixture | null = null;
+
+test.afterAll(async () => {
+  await deleteSecondaryTechnicianFixture(secondaryTechnicianFixture);
+});
 
 test('technician workflow API rejects unauthenticated reads', async ({ request }) => {
   const apiURL = getApiURL();
@@ -51,25 +59,20 @@ test('technician can read and mutate only own technician workflow', async ({ req
 
 test('technician receives 403 for another technician workflow', async ({ request }) => {
   const sample = await createIsolatedTechnicianJobFixture(request);
-
-  const optionsResponse = await request.get(`${sample.apiURL}/jobs/form-options`);
-  expect(optionsResponse.ok(), `GET ${sample.apiURL}/jobs/form-options should succeed`).toBeTruthy();
-
-  const options = (await optionsResponse.json()) as { technicians: TechnicianOption[] };
-  const otherTechnician = options.technicians.find((technician) => technician.id !== sample.technicianId);
-
-  test.skip(!otherTechnician, 'Requires at least two technicians for cross-technician ownership coverage');
-  if (!otherTechnician) {
-    return;
-  }
+  secondaryTechnicianFixture = await createSecondaryTechnicianFixture(sample.branchId);
+  expect(secondaryTechnicianFixture.branchId).toBe(sample.branchId);
+  expect(secondaryTechnicianFixture.userId).not.toBe(sample.technicianId);
 
   await authenticateApiRequest(request, getTechnicianAuthCredentials());
 
-  const readResponse = await request.get(`${sample.apiURL}/jobs/technician/${otherTechnician.id}`);
+  const readResponse = await request.get(`${sample.apiURL}/jobs/technician/${secondaryTechnicianFixture.userId}`);
   expect(readResponse.status()).toBe(403);
 
-  const mutationResponse = await request.patch(`${sample.apiURL}/jobs/technician/${otherTechnician.id}/${sample.jobId}/status`, {
-    data: { status: NEXT_STATUS },
-  });
+  const mutationResponse = await request.patch(
+    `${sample.apiURL}/jobs/technician/${secondaryTechnicianFixture.userId}/${sample.jobId}/status`,
+    {
+      data: { status: NEXT_STATUS },
+    },
+  );
   expect(mutationResponse.status()).toBe(403);
 });
