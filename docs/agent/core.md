@@ -83,6 +83,16 @@
 - ห้ามทำ relation ให้หลวมเพื่อความเร็ว
 - ต้องคิดถึง data consistency ระหว่าง customer, serviceLocation และ job เสมอ
 - ถ้ามีหลายทางเลือก ให้เลือกทางที่ปลอดภัยกว่า แม้จะช้ากว่า
+- Treat every task as production-impacting unless the user explicitly marks it as spike/discovery.
+- ใช้ least privilege และ deny-by-default สำหรับ protected API/route ใหม่
+- response payload ต้องเล็กและปลอดภัยเท่าที่งานต้องใช้
+- ห้าม trust client-provided `branchId` หรือ `userId` สำหรับ scoped access
+- ต้องรักษา tenant/branch isolation เป็น default
+- หลีกเลี่ยง hidden coupling กับ local env หรือ seed data
+- ห้ามใส่ secrets ใน logs, docs, tests, screenshots หรือ commits
+- ห้ามเก็บ sensitive values ใน URL query strings, localStorage หรือ sessionStorage เว้นแต่มี review และเหตุผลชัดเจน
+- ทำ change ให้ focused, reversible และ reviewable
+- ห้ามใส่ unrelated cleanup ใน feature work
 
 ## Project Context
 

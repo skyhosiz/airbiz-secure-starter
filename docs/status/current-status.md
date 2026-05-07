@@ -3,6 +3,9 @@
 Updated: 2026-05-07
 
 ## Current Checkpoint
+- Agent workflow guardrails branch `chore/codex-senior-workflow-guardrails` adds senior Codex operating rules to existing guidance files only.
+- This guardrail docs/process slice changes no application source behavior, no DB/migration behavior, no `.env` values, and creates no new folders.
+- Verification for this docs/process slice: `git diff --check` passed.
 - Reporting slice on 2026-05-07 implements a read-only Service Jobs Summary Report with `GET /reports/service-jobs-summary` and frontend route `/reports/service-jobs-summary`.
 - Reporting RBAC is OWNER/ADMIN/DISPATCHER only; TECHNICIAN is denied, unauthenticated requests are rejected, and report branch scope comes only from the session identity (`request.user.branchId`) with no `branchId` query accepted.
 - Reporting verification in this process:

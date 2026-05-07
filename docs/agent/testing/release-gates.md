@@ -49,6 +49,17 @@
 
 ถ้าพบว่าต้องขยาย scope ไปยังรายการเหล่านี้ ให้หยุดและเสนอ scope ใหม่ก่อน
 
+## Commit / Push / Merge Gates
+
+- ห้าม commit ก่อน validation ที่เกี่ยวข้องผ่านและ diff ถูก review แล้ว
+- ห้าม commit secrets, generated junk, test artifacts หรือ unrelated files
+- ห้าม push เว้นแต่ผู้ใช้สั่งชัดเจน
+- ห้าม push `main` โดยตรง
+- ห้าม force push เว้นแต่ผู้ใช้ authorize ชัดเจน
+- ห้าม merge จนกว่า PR scope สะอาดและมี validation proof
+- หลัง merge ต้อง sync local `main` ก่อนเริ่มงานใหม่
+- ลบ feature branch ได้เฉพาะหลังยืนยันว่า merge แล้วและ cleanup ปลอดภัย
+
 ## Release Readiness Language
 
 ห้ามพูดว่า “ระบบพร้อม production” ถ้ายังมี risk หลัก เช่น:

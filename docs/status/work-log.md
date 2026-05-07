@@ -3843,3 +3843,30 @@ Running 7 tests using 1 worker
   - no secret, env value, password, token, cookie, or database URL was printed or recorded
 - next step:
   - stage status docs with the approved reporting files and commit the reporting slice locally
+
+### 2026-05-07
+- งานที่ทำ:
+  - added senior Codex workflow guardrails to existing agent guidance files
+- ไฟล์ที่แก้:
+  - `AGENTS.md`
+  - `docs/agent/core.md`
+  - `docs/agent/workflow-rules.md`
+  - `docs/agent/testing-and-verification-rules.md`
+  - `docs/agent/frontend-ui-rules.md`
+  - `docs/agent/release-gates-and-approval-rules.md`
+  - `docs/agent/testing/release-gates.md`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- ผลลัพธ์:
+  - documented task classification, discovery, implementation, validation, commit, push, PR, and merge guardrails
+  - clarified no weakening of auth/RBAC/branch scope/privacy/testing and no secret/env value output
+  - no source code behavior, DB behavior, migration, `.env`, new folder, or new documentation structure changed
+- หลักฐาน:
+  - คำสั่ง:
+    - `git diff --check`
+  - output/log:
+    - `git diff --check` passed
+- สิ่งที่ยังไม่ได้ทำ:
+  - not pushed
+- next step:
+  - run `git diff --check`, review docs-only diff, then commit locally
