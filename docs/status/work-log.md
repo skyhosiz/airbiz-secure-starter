@@ -3901,3 +3901,41 @@ Running 7 tests using 1 worker
   - not pushed
 - next step:
   - commit the approved drilldown slice locally
+
+### 2026-05-08
+- งานที่ทำ:
+  - added safe local workflow automation scripts
+- ไฟล์ที่แก้:
+  - `.gitignore`
+  - `scripts/clean-generated.ps1`
+  - `scripts/verify-worktree-safe.ps1`
+  - `scripts/run-validation.ps1`
+  - `scripts/prepare-pr-summary.ps1`
+  - `scripts/run-workflow-gate.ps1`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- ผลลัพธ์:
+  - added `.gitignore` coverage for generated artifacts
+  - added safe cleanup, worktree safety, validation, PR summary, and workflow gate helpers
+  - auto-commit helper is local-only, branch-only, validation-gated, and allow-list staged
+  - no app source behavior, DB behavior, migration, auto-push, or auto-merge behavior changed
+- หลักฐาน:
+  - คำสั่ง:
+    - `powershell -ExecutionPolicy Bypass -File scripts/clean-generated.ps1`
+    - `powershell -ExecutionPolicy Bypass -File scripts/verify-worktree-safe.ps1`
+    - `powershell -ExecutionPolicy Bypass -File scripts/run-validation.ps1`
+    - `powershell -ExecutionPolicy Bypass -File scripts/run-workflow-gate.ps1 -Mode Validate`
+    - `git diff --check`
+  - output/log:
+    - cleanup script passed
+    - worktree safety script passed
+    - validation script passed with Playwright not attempted
+    - workflow gate validate mode passed with Playwright not attempted
+    - `git diff --check` passed
+- สิ่งที่ยังไม่ได้ทำ:
+  - no push
+  - no PR creation
+  - no package.json shortcuts
+  - no CI/GitHub Actions changes
+- next step:
+  - commit the approved workflow automation slice locally
