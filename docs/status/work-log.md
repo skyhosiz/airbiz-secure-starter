@@ -3870,3 +3870,34 @@ Running 7 tests using 1 worker
   - not pushed
 - next step:
   - run `git diff --check`, review docs-only diff, then commit locally
+
+### 2026-05-08
+- งานที่ทำ:
+  - implemented Service Jobs Drilldown Table
+- ไฟล์ที่แก้:
+  - `apps/api/src/reports/reports.controller.ts`
+  - `apps/api/src/reports/reports.service.ts`
+  - `apps/web/app/reports/service-jobs-summary/page.tsx`
+  - `apps/web/e2e/reports-service-jobs-summary.spec.ts`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- ผลลัพธ์:
+  - added `GET /reports/service-jobs-summary/jobs`
+  - added read-only branch-scoped report rows
+  - reused the same filters as the summary report
+  - no export/PDF/chart/revenue reporting or branch selector was added
+- หลักฐาน:
+  - คำสั่ง:
+    - `pnpm.cmd --filter web exec playwright test e2e/reports-service-jobs-summary.spec.ts --workers=1 --reporter=list`
+    - `pnpm.cmd --filter api build`
+    - `pnpm.cmd --filter web exec tsc --noEmit`
+    - `git diff --check`
+  - output/log:
+    - focused E2E reported `6 passed, 0 failed, 0 skipped`
+    - API build passed
+    - web `tsc --noEmit` passed
+    - `git diff --check` passed
+- สิ่งที่ยังไม่ได้ทำ:
+  - not pushed
+- next step:
+  - commit the approved drilldown slice locally

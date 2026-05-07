@@ -1,8 +1,16 @@
 # Current Project Status
 
-Updated: 2026-05-07
+Updated: 2026-05-08
 
 ## Current Checkpoint
+- Reporting drilldown slice implements a read-only Service Jobs Drilldown Table with `GET /reports/service-jobs-summary/jobs`.
+- Drilldown rows are branch-scoped from the session only and reuse the same date/status filters as the Service Jobs Summary Report.
+- No export/PDF/chart/revenue reporting or branch selector was added.
+- Drilldown verification in this process:
+  - focused E2E reported `6 passed, 0 failed, 0 skipped`.
+  - `pnpm.cmd --filter api build` passed.
+  - `pnpm.cmd --filter web exec tsc --noEmit` passed.
+  - `git diff --check` passed.
 - Agent workflow guardrails branch `chore/codex-senior-workflow-guardrails` adds senior Codex operating rules to existing guidance files only.
 - This guardrail docs/process slice changes no application source behavior, no DB/migration behavior, no `.env` values, and creates no new folders.
 - Verification for this docs/process slice: `git diff --check` passed.
