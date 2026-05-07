@@ -101,3 +101,10 @@
 - สิ่งที่ควรเห็น
 - กรณีผ่าน
 - กรณีไม่ผ่าน
+
+## Context Budget Verification
+
+สำหรับ repo hygiene หรือ refactor discovery ให้รัน warning-only context budget check เมื่อเกี่ยวข้อง
+
+ห้ามถือ line-count warning เป็นเหตุผลพอสำหรับ refactor โดยลำพัง
+E2E หรือ source refactor ต้องมี discovery, scope แยก, และ validation proof ที่เหมาะสม

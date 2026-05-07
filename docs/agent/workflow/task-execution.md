@@ -17,6 +17,8 @@
 
 สำหรับ frontend ให้อ่าน page/component ที่เกี่ยวข้อง จุดเรียก API จริง route และ type/interface ที่ page ใช้อยู่จริง
 
+สำหรับ repo hygiene หรือ refactor discovery ให้ดู `docs/agent/context-budget-rules.md` และรัน context budget check เมื่อเกี่ยวข้อง
+
 ห้ามแก้จากการเดาโครงสร้าง
 
 ## Mandatory Pre-Change Summary
@@ -54,8 +56,16 @@
 - endpoint ใหม่ที่กระทบกว้าง
 - large refactor
 - behavior change ของ route เดิมที่กระทบหลาย flow
+- E2E helper extraction หรือ source split ที่เกิดจาก context budget warning
 
 ถ้างานไหลไปถึงเรื่องเหล่านี้ ให้หยุดและขออนุมัติ
+
+## Context Hygiene
+
+- ห้าม append status docs indefinitely; ถ้าไฟล์ active ใหญ่เกิน threshold ให้เสนอ archive
+- archive ดีกว่า delete history
+- line-count warnings เป็น discovery signals เท่านั้น
+- E2E/source refactor ต้องแยก PR และต้องมี validation proof ที่เหมาะสม
 
 ## Compile vs Runtime vs Smoke Test
 
