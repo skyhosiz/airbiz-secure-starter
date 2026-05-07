@@ -1,4 +1,64 @@
-﻿# Workflow & Anti-Hallucination Rules
+# Workflow Rules
 
-ไฟล์นี้ย้ายรายละเอียดไปที่ `docs/agent/workflow/anti-hallucination.md`
-ให้ใช้ไฟล์นั้นเป็นแหล่งอ้างอิงหลัก
+ไฟล์นี้เป็น compatibility summary สำหรับ workflow gates
+รายละเอียด canonical อยู่ที่:
+
+- `docs/agent/workflow/task-execution.md`
+- `docs/agent/workflow/anti-hallucination.md`
+
+## Discovery Gate
+
+- identify task type: discovery, implementation, bugfix, refactor, security, test-only, docs-only หรือ release/hotfix
+- inspect relevant files before proposing changes
+- summarize current architecture
+- identify likely files to change
+- identify risks
+- propose validation plan
+- do not edit files yet when approval is required
+
+## Implementation Gate
+
+- stay inside approved scope
+- reuse existing architecture patterns
+- preserve auth, RBAC, branch scope, validation, audit logging และ privacy boundaries
+- add or update tests for behavior changes
+- avoid scope creep and drive-by refactors
+- keep changes small, reversible และ reviewable
+
+## Validation Gate
+
+- run focused tests first
+- run build/typecheck where relevant
+- run `git diff --check`
+- skipped tests are not proof
+- report passed, failed, skipped, blocked และ not-attempted counts explicitly
+- explain blocked commands honestly
+
+## Commit Gate
+
+- review full diff before staging
+- stage only intended files
+- ensure validation passed
+- use a clear conventional commit message
+- do not commit secrets, generated junk, test artifacts หรือ unrelated files
+
+## Push Gate
+
+- push only the intended branch
+- never push `main` directly
+- never force push unless explicitly authorized
+- stop and summarize after push
+
+## PR Gate
+
+- PR must explain summary, what changed, security/RBAC/privacy impact, validation, out-of-scope items และ risks
+- keep PR focused
+- do not merge unless instructed
+
+## Merge Gate
+
+- confirm no conflicts
+- confirm validation proof
+- prefer squash merge for small single-scope PRs when appropriate
+- delete remote feature branch after merge only when safe and instructed/confirmed
+- sync local `main` after merge before starting new work

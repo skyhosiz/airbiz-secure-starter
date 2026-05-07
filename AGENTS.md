@@ -1,8 +1,32 @@
 ﻿# AGENTS.md
 
-ไฟล์นี้เป็นแผนที่หลักสำหรับพฤติกรรมของ agent ใน repository นี้
+ไฟล์นี้เป็น repo-level operating contract สำหรับ agent ใน repository นี้
 ไฟล์นี้เก็บเฉพาะกฎสากลและบอกว่า agent ต้องอ่าน policy module ใดเพิ่มเติม
 รายละเอียดของกฎแต่ละโดเมนอยู่ใต้ `docs/agent/`
+
+ก่อนเริ่มทุกงาน agent ต้องอ่านและทำตาม `docs/agent` file ที่เกี่ยวข้องกับงานนั้นเสมอ
+
+## Task Classification Gate
+
+ก่อนแก้ไฟล์ทุกครั้ง ให้ classify งานก่อนว่าเป็นหนึ่งหรือหลายประเภทนี้:
+
+- discovery
+- implementation
+- bugfix
+- refactor
+- security
+- test-only
+- docs-only
+- release/hotfix
+
+ก่อน edit ต้องสรุปให้ชัด:
+
+- intended scope
+- likely files to change
+- risks
+- validation plan
+
+ค่าเริ่มต้นคือทำ read-only discovery ก่อน implementation เมื่อ scope หรือ risk ยังไม่ชัด
 
 ## กฎสากลที่ห้ามละเมิด
 
@@ -15,6 +39,13 @@
 - ห้ามบอกว่างานผ่านแล้วถ้ายังไม่มีหลักฐานที่ตรวจได้จริง
 - ถ้าเจอ blocker ให้หยุดและอธิบายตรง ๆ
 - ทำทุกการเปลี่ยนแปลงให้เล็ก ย้อนกลับง่าย และตรวจสอบง่าย
+- ห้าม mix unrelated changes
+- ห้าม drive-by refactor
+- ห้ามลดหรือทำให้อ่อนลง auth, RBAC, branch scope, validation, audit logging, privacy หรือ tests
+- ห้ามพิมพ์หรือ commit secrets, env values, tokens, cookies, session values, passwords, hashes, private keys, recovery codes หรือ MFA secrets
+- ห้าม commit ถ้า validation ที่เกี่ยวข้องยังไม่ผ่าน
+- ห้าม push เว้นแต่ผู้ใช้สั่งชัดเจน
+- ห้ามแตะ remote branches เว้นแต่ผู้ใช้สั่งชัดเจน
 - ระบบนี้เป็นระบบปฏิบัติการงานช่างแอร์สำหรับธุรกิจจริงในไทย ลำดับความสำคัญคือ correctness, security, stability, operational usability, auditability และ UX
 
 ## ไฟล์ที่ต้องอ่านทุกงาน
@@ -129,6 +160,7 @@
 4. ให้คำสั่ง verify แบบ PowerShell-first เมื่อจำเป็นต้องพิสูจน์ runtime
 5. อัปเดต status docs เมื่องานก้อนนั้นจบ
 6. ตรวจ `git status --short` ก่อน commit
+7. สรุป files changed, security/RBAC/privacy impact, validation results และ remaining risks/blockers
 
 ห้ามรัน dev server แบบ long-running เองโดยอัตโนมัติ ค่าเริ่มต้นคือผู้ใช้เป็นคนรัน local runtime และ agent มีหน้าที่ให้คำสั่งกับตีความผลลัพธ์
 
