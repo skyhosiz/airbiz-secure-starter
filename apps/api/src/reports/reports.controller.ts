@@ -30,6 +30,18 @@ class ServiceJobsSummaryQueryDto {
 export class ReportsController {
   constructor(private readonly reports: ReportsService) {}
 
+  @Get('service-jobs-summary/jobs')
+  @UseGuards(SessionAuthGuard, RolesGuard)
+  @Roles(...REPORT_ROLES)
+  getServiceJobsSummaryJobs(@Req() request: AuthenticatedRequest, @Query() query: ServiceJobsSummaryQueryDto) {
+    return this.reports.getServiceJobsSummaryJobs({
+      branchId: request.user!.branchId,
+      from: query.from,
+      to: query.to,
+      status: query.status as JobStatus | undefined,
+    });
+  }
+
   @Get('service-jobs-summary')
   @UseGuards(SessionAuthGuard, RolesGuard)
   @Roles(...REPORT_ROLES)

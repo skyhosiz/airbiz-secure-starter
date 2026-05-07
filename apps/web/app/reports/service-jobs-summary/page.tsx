@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation';
 import { AppShell } from '../../../components/AppShell';
 import { SummaryCards } from '../../../components/SummaryCards';
 import { getCurrentAuthIdentity } from '../../auth/session';
+import { formatAirconUnit, formatDate } from '../../shared/job-formatters';
 import { JOB_STATUSES } from '../../shared/job-status';
 
 type ReportStatus = (typeof JOB_STATUSES)[number];
@@ -21,6 +22,29 @@ type ServiceJobsSummary = {
   completedJobs: number;
   cancelledJobs: number;
   upcomingJobs: number;
+};
+
+type ServiceJobDrilldownRow = {
+  id: string;
+  scheduledStart: string;
+  scheduledEnd: string | null;
+  status: ReportStatus;
+  serviceType: string;
+  customer: {
+    fullName: string;
+  };
+  technician: {
+    fullName: string;
+  } | null;
+  serviceLocation: {
+    label: string;
+  };
+  airconUnit: {
+    brand: string | null;
+    model: string | null;
+    serialNumber: string | null;
+    btu: number | null;
+  } | null;
 };
 
 type ReportsPageProps = {
@@ -84,6 +108,23 @@ async function getServiceJobsSummary(searchParams: { from?: string; to?: string;
   return response.json() as Promise<ServiceJobsSummary>;
 }
 
+async function getServiceJobsSummaryJobs(searchParams: { from?: string; to?: string; status?: string }) {
+  const apiUrl = process.env.API_URL ?? 'http://localhost:4000';
+  const query = buildReportQuery(searchParams);
+  const response = await fetch(`${apiUrl}/reports/service-jobs-summary/jobs${query ? `?${query}` : ''}`, {
+    cache: 'no-store',
+    headers: {
+      Cookie: await getCookieHeader(),
+    },
+  });
+
+  if (!response.ok) {
+    return null;
+  }
+
+  return response.json() as Promise<ServiceJobDrilldownRow[]>;
+}
+
 function buildMetrics(summary: ServiceJobsSummary) {
   return [
     { title: 'งานทั้งหมด', value: summary.totalJobs },
@@ -92,6 +133,59 @@ function buildMetrics(summary: ServiceJobsSummary) {
     { title: 'ยังไม่ระบุช่าง', value: summary.unassignedJobs },
     { title: 'งานที่กำลังจะถึง', value: summary.upcomingJobs },
   ];
+}
+
+function formatShortJobReference(id: string) {
+  return id.slice(-8);
+}
+
+function ServiceJobsDrilldownTable({ jobs }: { jobs: ServiceJobDrilldownRow[] }) {
+  if (jobs.length === 0) {
+    return (
+      <section className="card">
+        <h2>Service job drilldown</h2>
+        <p className="muted">No jobs match the selected report filters.</p>
+      </section>
+    );
+  }
+
+  return (
+    <section className="card jobs-table-card">
+      <h2>Service job drilldown</h2>
+      <table className="jobs-table">
+        <thead>
+          <tr>
+            <th className="jobs-table__header">Ref</th>
+            <th className="jobs-table__header">Scheduled</th>
+            <th className="jobs-table__header">Status</th>
+            <th className="jobs-table__header">Service</th>
+            <th className="jobs-table__header">Customer</th>
+            <th className="jobs-table__header">Technician</th>
+            <th className="jobs-table__header">Location / unit</th>
+          </tr>
+        </thead>
+        <tbody>
+          {jobs.map((job) => (
+            <tr key={job.id}>
+              <td className="jobs-table__cell">{formatShortJobReference(job.id)}</td>
+              <td className="jobs-table__cell">
+                <div>{formatDate(job.scheduledStart)}</div>
+                {job.scheduledEnd ? <div className="jobs-table__secondary">End: {formatDate(job.scheduledEnd)}</div> : null}
+              </td>
+              <td className="jobs-table__cell">{job.status}</td>
+              <td className="jobs-table__cell">{job.serviceType}</td>
+              <td className="jobs-table__cell">{job.customer.fullName}</td>
+              <td className="jobs-table__cell">{job.technician?.fullName ?? 'Unassigned'}</td>
+              <td className="jobs-table__cell">
+                <div>{job.serviceLocation.label}</div>
+                <div className="jobs-table__secondary">{formatAirconUnit(job.airconUnit)}</div>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+  );
 }
 
 export default async function ServiceJobsSummaryPage({ searchParams }: ReportsPageProps) {
@@ -122,7 +216,10 @@ export default async function ServiceJobsSummaryPage({ searchParams }: ReportsPa
 
   const resolvedSearchParams = (await searchParams) ?? {};
   const statusValue = isReportStatus(resolvedSearchParams.status) ? resolvedSearchParams.status : '';
-  const summary = await getServiceJobsSummary(resolvedSearchParams);
+  const [summary, drilldownJobs] = await Promise.all([
+    getServiceJobsSummary(resolvedSearchParams),
+    getServiceJobsSummaryJobs(resolvedSearchParams),
+  ]);
 
   return (
     <AppShell>
@@ -182,6 +279,15 @@ export default async function ServiceJobsSummaryPage({ searchParams }: ReportsPa
           </section>
 
           <SummaryCards items={buildMetrics(summary)} />
+
+          {drilldownJobs ? (
+            <ServiceJobsDrilldownTable jobs={drilldownJobs} />
+          ) : (
+            <section className="card">
+              <h2>Service job drilldown unavailable</h2>
+              <p className="muted">The summary is available, but the matching jobs table could not be loaded.</p>
+            </section>
+          )}
 
           <section className="card jobs-table-card">
             <h2>Breakdown by status</h2>

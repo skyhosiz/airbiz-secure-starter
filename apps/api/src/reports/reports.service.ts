@@ -19,6 +19,31 @@ type ServiceJobsSummaryInput = {
   status?: JobStatus;
 };
 
+const SERVICE_JOB_DRILLDOWN_SELECT = {
+  id: true,
+  scheduledStart: true,
+  scheduledEnd: true,
+  status: true,
+  serviceType: true,
+  customer: {
+    select: { fullName: true },
+  },
+  technician: {
+    select: { fullName: true },
+  },
+  serviceLocation: {
+    select: { label: true },
+  },
+  airconUnit: {
+    select: {
+      brand: true,
+      model: true,
+      serialNumber: true,
+      btu: true,
+    },
+  },
+} satisfies Prisma.JobSelect;
+
 function parseDateOnly(value: string, fieldName: string) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
     throw new BadRequestException(`${fieldName} must be YYYY-MM-DD`);
@@ -51,33 +76,45 @@ function getDefaultRange() {
   return { from, to };
 }
 
+function buildServiceJobReportWhere(input: ServiceJobsSummaryInput) {
+  const defaultRange = getDefaultRange();
+  const fromStart = input.from ? parseDateOnly(input.from, 'from') : defaultRange.from;
+  const toDate = input.to ? parseDateOnly(input.to, 'to') : defaultRange.to;
+  const toNextDay = addUtcDays(toDate, 1);
+
+  if (fromStart >= toNextDay) {
+    throw new BadRequestException('from must be on or before to');
+  }
+
+  const scheduledStartFilter = {
+    gte: fromStart,
+    lt: toNextDay,
+  };
+
+  const where: Prisma.JobWhereInput = {
+    branchId: input.branchId,
+    scheduledStart: scheduledStartFilter,
+  };
+
+  if (input.status) {
+    where.status = input.status;
+  }
+
+  return {
+    fromStart,
+    toDate,
+    toNextDay,
+    scheduledStartFilter,
+    where,
+  };
+}
+
 @Injectable()
 export class ReportsService {
   constructor(private readonly prisma: PrismaService) {}
 
   async getServiceJobsSummary(input: ServiceJobsSummaryInput) {
-    const defaultRange = getDefaultRange();
-    const fromStart = input.from ? parseDateOnly(input.from, 'from') : defaultRange.from;
-    const toDate = input.to ? parseDateOnly(input.to, 'to') : defaultRange.to;
-    const toNextDay = addUtcDays(toDate, 1);
-
-    if (fromStart >= toNextDay) {
-      throw new BadRequestException('from must be on or before to');
-    }
-
-    const scheduledStartFilter = {
-      gte: fromStart,
-      lt: toNextDay,
-    };
-
-    const where: Prisma.JobWhereInput = {
-      branchId: input.branchId,
-      scheduledStart: scheduledStartFilter,
-    };
-
-    if (input.status) {
-      where.status = input.status;
-    }
+    const { fromStart, toDate, toNextDay, where } = buildServiceJobReportWhere(input);
 
     const now = new Date();
     const upcomingStart = fromStart > now ? fromStart : now;
@@ -131,5 +168,15 @@ export class ReportsService {
       cancelledJobs: byStatus.CANCELLED,
       upcomingJobs,
     };
+  }
+
+  getServiceJobsSummaryJobs(input: ServiceJobsSummaryInput) {
+    const { where } = buildServiceJobReportWhere(input);
+
+    return this.prisma.job.findMany({
+      where,
+      orderBy: { scheduledStart: 'asc' },
+      select: SERVICE_JOB_DRILLDOWN_SELECT,
+    });
   }
 }

@@ -19,6 +19,8 @@ const ALLOWED_DIRTY_PATHS = new Set([
   'apps/web/app/reports/service-jobs-summary/page.tsx',
   'apps/web/components/Nav.tsx',
   'apps/web/e2e/reports-service-jobs-summary.spec.ts',
+  'docs/status/current-status.md',
+  'docs/status/work-log.md',
 ]);
 
 type UserRole = 'DISPATCHER' | 'TECHNICIAN';
@@ -48,6 +50,23 @@ type ServiceJobsSummary = {
   completedJobs: number;
   cancelledJobs: number;
   upcomingJobs: number;
+};
+
+type ServiceJobDrilldownRow = {
+  id: string;
+  scheduledStart: string;
+  scheduledEnd: string | null;
+  status: JobStatus;
+  serviceType: string;
+  customer: { fullName: string };
+  technician: { fullName: string } | null;
+  serviceLocation: { label: string };
+  airconUnit: {
+    brand: string | null;
+    model: string | null;
+    serialNumber: string | null;
+    btu: number | null;
+  } | null;
 };
 
 type SetupState = {
@@ -612,6 +631,10 @@ function expectBaseSummary(summary: ServiceJobsSummary) {
   expect(summary.upcomingJobs).toBe(1);
 }
 
+function shortJobReference(id: string) {
+  return id.slice(-8);
+}
+
 test.beforeAll(async () => {
   const safetyBlocker = await assertFixtureSafetyGate();
 
@@ -642,6 +665,11 @@ test('service jobs summary API rejects unauthenticated requests', async ({ reque
   const response = await request.get(`${apiURL}/reports/service-jobs-summary?from=2030-01-10&to=2030-01-12`);
 
   expect(response.status()).toBe(401);
+
+  const drilldownResponse = await request.get(
+    `${apiURL}/reports/service-jobs-summary/jobs?from=2030-01-10&to=2030-01-12`,
+  );
+  expect(drilldownResponse.status()).toBe(401);
 });
 
 test('service jobs summary API rejects technician requests', async ({ request }) => {
@@ -651,6 +679,11 @@ test('service jobs summary API rejects technician requests', async ({ request })
 
   const response = await request.get(`${apiURL}/reports/service-jobs-summary?from=2030-01-10&to=2030-01-12`);
   expect(response.status()).toBe(403);
+
+  const drilldownResponse = await request.get(
+    `${apiURL}/reports/service-jobs-summary/jobs?from=2030-01-10&to=2030-01-12`,
+  );
+  expect(drilldownResponse.status()).toBe(403);
 });
 
 test('service jobs summary API returns branch-scoped dispatcher counts', async ({ request }) => {
@@ -666,6 +699,17 @@ test('service jobs summary API returns branch-scoped dispatcher counts', async (
   expectBaseSummary(summary);
   expect(summary.totalJobs, 'Branch B fixture job must not be counted in Branch A report').not.toBe(4);
   expect(fixture.branchBJobId, 'Branch B fixture exists for branch-scope regression').toBeTruthy();
+
+  const drilldownResponse = await request.get(
+    `${apiURL}/reports/service-jobs-summary/jobs?from=2030-01-10&to=2030-01-12`,
+  );
+  expect(drilldownResponse.status()).toBe(200);
+  const rows = (await drilldownResponse.json()) as ServiceJobDrilldownRow[];
+  expect(rows).toHaveLength(3);
+  expect(rows.map((row) => row.id)).toEqual([fixture.scheduledJobId, fixture.completedJobId, fixture.cancelledJobId]);
+  expect(rows.some((row) => row.id === fixture.branchBJobId), 'Branch B job must not appear in drilldown').toBeFalsy();
+  expect(rows.every((row) => row.customer.fullName && row.serviceLocation.label && row.serviceType)).toBeTruthy();
+  expect(rows.some((row) => row.technician === null), 'drilldown should include unassigned display state').toBeTruthy();
 });
 
 test('service jobs summary API applies status and date range filters', async ({ request }) => {
@@ -683,6 +727,14 @@ test('service jobs summary API applies status and date range filters', async ({ 
   expect(statusSummary.byStatus.COMPLETED).toBe(0);
   expect(statusSummary.byStatus.CANCELLED).toBe(0);
 
+  const statusDrilldownResponse = await request.get(
+    `${apiURL}/reports/service-jobs-summary/jobs?from=2030-01-10&to=2030-01-12&status=SCHEDULED`,
+  );
+  expect(statusDrilldownResponse.status()).toBe(200);
+  const statusRows = (await statusDrilldownResponse.json()) as ServiceJobDrilldownRow[];
+  expect(statusRows.map((row) => row.id)).toEqual([fixture.scheduledJobId]);
+  expect(statusRows.every((row) => row.status === 'SCHEDULED')).toBeTruthy();
+
   const dateResponse = await request.get(`${apiURL}/reports/service-jobs-summary?from=2030-01-11&to=2030-01-11`);
   expect(dateResponse.status()).toBe(200);
   const dateSummary = (await dateResponse.json()) as ServiceJobsSummary;
@@ -691,6 +743,14 @@ test('service jobs summary API applies status and date range filters', async ({ 
   expect(dateSummary.byStatus.COMPLETED).toBe(1);
   expect(dateSummary.byStatus.SCHEDULED).toBe(0);
   expect(dateSummary.byStatus.CANCELLED).toBe(0);
+
+  const dateDrilldownResponse = await request.get(
+    `${apiURL}/reports/service-jobs-summary/jobs?from=2030-01-11&to=2030-01-11`,
+  );
+  expect(dateDrilldownResponse.status()).toBe(200);
+  const dateRows = (await dateDrilldownResponse.json()) as ServiceJobDrilldownRow[];
+  expect(dateRows.map((row) => row.id)).toEqual([fixture.completedJobId]);
+  expect(dateRows.every((row) => row.scheduledStart.startsWith('2030-01-11'))).toBeTruthy();
 });
 
 test('dispatcher UI renders service jobs summary cards', async ({ context, page, request }) => {
@@ -707,6 +767,7 @@ test('dispatcher UI renders service jobs summary cards', async ({ context, page,
 
   await expect(page.getByRole('heading', { name: 'Service Jobs Summary' })).toBeVisible();
   await expect(page.getByText(`Branch scope: ${fixture.branchId}`)).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Service job drilldown' })).toBeVisible();
 
   for (const metric of [
     { title: 'งานทั้งหมด', value: summary.totalJobs },
@@ -719,6 +780,12 @@ test('dispatcher UI renders service jobs summary cards', async ({ context, page,
     await expect(metricCard).toBeVisible();
     await expect(metricCard.locator('.summary-card__value')).toHaveText(metric.value.toString());
   }
+
+  await expect(page.getByText(shortJobReference(fixture.scheduledJobId))).toBeVisible();
+  await expect(page.getByText(shortJobReference(fixture.completedJobId))).toBeVisible();
+  await expect(page.getByText(shortJobReference(fixture.cancelledJobId))).toBeVisible();
+  await expect(page.getByText(shortJobReference(fixture.branchBJobId))).toHaveCount(0);
+  await expect(page.getByText('Unassigned')).toBeVisible();
 });
 
 test('technician UI receives report access denied state', async ({ context, page, request }) => {
