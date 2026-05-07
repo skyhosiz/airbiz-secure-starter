@@ -11,12 +11,14 @@ import { TotpMfaService } from './auth/totp-mfa.service';
 import { LineController } from './line/line.controller';
 import { CustomersController } from './customers/customers.controller';
 import { JobsController } from './jobs/jobs.controller';
+import { ReportsController } from './reports/reports.controller';
 import { PrismaService } from './prisma/prisma.service';
 import { CustomersService } from './customers/customers.service';
 import { JobPhotosService } from './jobs/job-photos.service';
 import { JobsReadService } from './jobs/jobs-read.service';
 import { JobsService } from './jobs/jobs.service';
 import { JobsWriteService } from './jobs/jobs-write.service';
+import { ReportsService } from './reports/reports.service';
 import { TechnicianAccessService } from './jobs/technician-access.service';
 import { TechnicianJobsService } from './jobs/technician-jobs.service';
 import { TechnicianMutationAccessGuard, TechnicianReadAccessGuard } from './jobs/technician-ownership.guard';
@@ -24,7 +26,7 @@ import { validateRuntimeEnv } from './config/env.validation';
 
 @Module({
   imports: [ConfigModule.forRoot({ isGlobal: true, envFilePath: ['.env', '../../.env'], validate: validateRuntimeEnv })],
-  controllers: [HealthController, AuthController, LineController, CustomersController, JobsController],
+  controllers: [HealthController, AuthController, LineController, CustomersController, JobsController, ReportsController],
   providers: [
     PrismaService,
     AuthService,
@@ -39,6 +41,7 @@ import { validateRuntimeEnv } from './config/env.validation';
     JobsService,
     JobsReadService,
     JobsWriteService,
+    ReportsService,
     TechnicianAccessService,
     TechnicianJobsService,
     JobPhotosService,
