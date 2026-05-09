@@ -141,3 +141,33 @@
   - no push
 - next step:
   - commit the approved context hygiene slice locally
+
+### 2026-05-10
+- งานที่ทำ:
+  - extracted shared E2E safety-gate helper
+- ไฟล์ที่แก้:
+  - `apps/web/e2e/helpers/safety-gate.ts`
+  - `apps/web/e2e/mfa-setup-ui.spec.ts`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- ผลลัพธ์:
+  - moved repo-root lookup, git status parsing, allowed dirty path filtering, local/dev DB guard, API health reachability, and web login reachability primitives into a shared helper
+  - updated only `mfa-setup-ui.spec.ts`
+  - no app behavior changed
+  - no DB schema or migration changed
+- หลักฐาน:
+  - คำสั่ง:
+    - `git diff --check`
+    - `pnpm.cmd --filter api build`
+    - `pnpm.cmd --filter web exec tsc --noEmit`
+    - `powershell -ExecutionPolicy Bypass -File scripts/run-validation.ps1 -PlaywrightSpec e2e/mfa-setup-ui.spec.ts`
+  - output/log:
+    - `git diff --check` passed
+    - API build passed
+    - web `tsc --noEmit` passed
+    - focused E2E reported `4 passed, 0 failed, 0 skipped`
+- สิ่งที่ยังไม่ได้ทำ:
+  - no push
+  - no other E2E specs updated
+- next step:
+  - commit the focused E2E helper extraction locally
