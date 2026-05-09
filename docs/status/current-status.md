@@ -8,6 +8,7 @@ Updated: 2026-05-10
 - This slice extracts shared E2E safety-gate primitives into `apps/web/e2e/helpers/safety-gate.ts`.
 - `apps/web/e2e/mfa-setup-ui.spec.ts`, `apps/web/e2e/mfa-totp-auth.spec.ts`, `apps/web/e2e/mfa-recovery-codes.spec.ts`, and `apps/web/e2e/reports-service-jobs-summary.spec.ts` now use the helper.
 - No application behavior, API/frontend behavior, DB schema, migrations, Prisma fixture builders, MFA assertions, or cookie/session assertions changed.
+- `AGENTS.md` now requires PR descriptions to use plain human language that non-developers can understand.
 
 ## Validation Baseline
 - `git diff --check` passed.
@@ -21,6 +22,7 @@ Updated: 2026-05-10
 - Focused Playwright proof: `5 passed, 0 failed, 0 skipped`.
 - `scripts/run-validation.ps1 -PlaywrightSpec e2e/reports-service-jobs-summary.spec.ts` passed.
 - Focused Playwright proof: `6 passed, 0 failed, 0 skipped`.
+- `git diff --check` passed for the AGENTS.md PR-description rule update.
 
 ## Active Risks
 - Large E2E specs still contain repeated Prisma, auth-cookie, MFA, report, and job fixture patterns.

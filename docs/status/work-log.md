@@ -246,3 +246,22 @@
   - no other E2E specs updated
 - next step:
   - continue one-spec-at-a-time safety-gate extraction only after approval
+
+### 2026-05-10
+- งานที่ทำ:
+  - added plain human language rule for PR descriptions
+- ไฟล์ที่แก้:
+  - `AGENTS.md`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- ผลลัพธ์:
+  - PR descriptions must explain what changed, why it matters, and what was not touched in language non-developers can understand
+- หลักฐาน:
+  - คำสั่ง:
+    - `git diff --check`
+  - output/log:
+    - `git diff --check` passed
+- สิ่งที่ยังไม่ได้ทำ:
+  - no push
+- next step:
+  - continue one-spec-at-a-time safety-gate extraction

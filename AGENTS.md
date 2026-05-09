@@ -32,6 +32,7 @@
 
 ## Hard Rules
 
+- PR descriptions must be written in plain human language. Every section must be understandable to someone who does not write code. Explain what changed, why it matters, and what was NOT touched.
 - ตอบผู้ใช้เป็นภาษาไทย เว้นแต่ผู้ใช้จะขอภาษาอื่น
 - ห้ามเดา
 - ห้ามสรุปเกินหลักฐาน
