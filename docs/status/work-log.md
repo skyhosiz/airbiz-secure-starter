@@ -171,3 +171,26 @@
   - no other E2E specs updated
 - next step:
   - commit the focused E2E helper extraction locally
+
+### 2026-05-10
+- งานที่ทำ:
+  - applied shared E2E safety-gate helper to `mfa-totp-auth.spec.ts`
+- ไฟล์ที่แก้:
+  - `apps/web/e2e/mfa-totp-auth.spec.ts`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- ผลลัพธ์:
+  - replaced duplicated inline safety-gate code with shared helper calls
+  - kept `ALLOWED_DIRTY_PATHS` visible in the spec
+  - no MFA assertions, fixture builders, cookie/session assertions, app behavior, DB schema, or migrations changed
+- หลักฐาน:
+  - คำสั่ง:
+    - `powershell -ExecutionPolicy Bypass -File scripts/run-validation.ps1 -PlaywrightSpec e2e/mfa-totp-auth.spec.ts`
+  - output/log:
+    - validation passed
+    - focused E2E reported `7 passed, 0 failed, 0 skipped`
+- สิ่งที่ยังไม่ได้ทำ:
+  - no push
+  - no other E2E specs updated
+- next step:
+  - continue one-spec-at-a-time safety-gate extraction only after approval

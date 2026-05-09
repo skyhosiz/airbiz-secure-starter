@@ -6,7 +6,7 @@ Updated: 2026-05-10
 - Current branch for this work: `main`.
 - Latest main baseline before this slice: `4063570 chore(repo): reduce agent context bloat`.
 - This slice extracts shared E2E safety-gate primitives into `apps/web/e2e/helpers/safety-gate.ts`.
-- Only `apps/web/e2e/mfa-setup-ui.spec.ts` was updated to use the helper.
+- `apps/web/e2e/mfa-setup-ui.spec.ts` and `apps/web/e2e/mfa-totp-auth.spec.ts` now use the helper.
 - No application behavior, API/frontend behavior, DB schema, migrations, Prisma fixture builders, MFA assertions, or cookie/session assertions changed.
 
 ## Validation Baseline
@@ -15,6 +15,8 @@ Updated: 2026-05-10
 - `pnpm.cmd --filter web exec tsc --noEmit` passed.
 - `scripts/run-validation.ps1 -PlaywrightSpec e2e/mfa-setup-ui.spec.ts` passed.
 - Focused Playwright proof: `4 passed, 0 failed, 0 skipped`.
+- `scripts/run-validation.ps1 -PlaywrightSpec e2e/mfa-totp-auth.spec.ts` passed.
+- Focused Playwright proof: `7 passed, 0 failed, 0 skipped`.
 
 ## Active Risks
 - Large E2E specs still contain repeated Prisma, auth-cookie, MFA, report, and job fixture patterns.
