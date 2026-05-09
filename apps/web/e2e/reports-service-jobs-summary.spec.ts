@@ -1,12 +1,18 @@
 // RTE: Verifies the service jobs summary report through self-contained local/dev fixtures.
 // Boundary: focused report API/UI coverage only; must not rely on seed credentials or mutate production-like databases.
-import { execFileSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
-import { existsSync } from 'node:fs';
-import { dirname, join, relative } from 'node:path';
+import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
 import * as argon2 from '../../api/node_modules/argon2';
 import { authenticateApiRequest, authenticateBrowserContext, getApiURL } from './helpers/auth';
+import {
+  assertAllowedDirtyPaths,
+  assertApiReachable,
+  assertWebReachable,
+  getGitStatusPaths,
+  getRepoRoot,
+  requireLocalDatabaseUrl,
+} from './helpers/safety-gate';
 
 test.describe.configure({ mode: 'serial' });
 
@@ -18,6 +24,7 @@ const ALLOWED_DIRTY_PATHS = new Set([
   'apps/web/app/reports',
   'apps/web/app/reports/service-jobs-summary/page.tsx',
   'apps/web/components/Nav.tsx',
+  'apps/web/e2e/helpers/safety-gate.ts',
   'apps/web/e2e/reports-service-jobs-summary.spec.ts',
   'docs/status/current-status.md',
   'docs/status/work-log.md',
@@ -184,118 +191,15 @@ function readEnv(name: string) {
   return process.env[name]?.trim() ?? '';
 }
 
-function findRepoRoot() {
-  let current = process.cwd();
-
-  for (let index = 0; index < 8; index += 1) {
-    if (
-      existsSync(join(current, '.git')) ||
-      (existsSync(join(current, 'pnpm-workspace.yaml')) && existsSync(join(current, 'apps')))
-    ) {
-      return current;
-    }
-
-    const parent = dirname(current);
-
-    if (parent === current) {
-      break;
-    }
-
-    current = parent;
-  }
-
-  return process.cwd();
-}
-
-function normalizeGitStatusPath(pathValue: string) {
-  return pathValue.replace(/\\/g, '/').replace(/^"\s*/, '').replace(/"\s*$/, '');
-}
-
-function parseGitStatusPath(line: string) {
-  const renamedPath = line.includes(' -> ') ? line.split(' -> ').at(-1) ?? line : line;
-
-  if (renamedPath.length >= 4 && renamedPath[2] === ' ') {
-    return renamedPath.slice(3);
-  }
-
-  return renamedPath.slice(2).trimStart();
-}
-
-function isIgnoredGeneratedPath(pathValue: string) {
-  return (
-    pathValue === 'apps/api/tsconfig.tsbuildinfo' ||
-    pathValue === 'apps/web/tsconfig.tsbuildinfo' ||
-    pathValue === 'apps/web/test-results/.last-run.json' ||
-    pathValue.startsWith('apps/web/test-results/')
-  );
-}
-
-function getGitStatusPaths() {
-  const repoRoot = findRepoRoot();
-
-  let output = '';
-  try {
-    output = execFileSync('git', ['status', '--short'], {
-      cwd: repoRoot,
-      encoding: 'utf8',
-    }).trimEnd();
-  } catch {
-    return ['git-status-unavailable'];
-  }
-
-  if (!output.trim()) {
-    return [];
-  }
-
-  return output
-    .split(/\r?\n/)
-    .map((line) => {
-      const rawPath = normalizeGitStatusPath(parseGitStatusPath(line));
-      const repoRelativePath = normalizeGitStatusPath(relative(repoRoot, join(repoRoot, rawPath)));
-
-      return repoRelativePath && !repoRelativePath.startsWith('..') ? repoRelativePath : rawPath;
-    })
-    .filter(Boolean);
-}
-
 function getDisallowedGitStatusPaths() {
-  return getGitStatusPaths().filter(
-    (pathValue) => !ALLOWED_DIRTY_PATHS.has(pathValue) && !isIgnoredGeneratedPath(pathValue),
-  );
+  return assertAllowedDirtyPaths(getGitStatusPaths(getRepoRoot()), ALLOWED_DIRTY_PATHS);
 }
 
 function createPrismaClient(): PrismaClientLike {
-  const prismaModulePath = join(findRepoRoot(), 'apps/api/node_modules/@prisma/client');
+  const prismaModulePath = join(getRepoRoot(), 'apps/api/node_modules/@prisma/client');
   const prismaModule = require(prismaModulePath) as { PrismaClient: new () => PrismaClientLike };
 
   return new prismaModule.PrismaClient();
-}
-
-function hasLocalDevDatabaseUrl() {
-  const databaseUrl = readEnv('DATABASE_URL');
-
-  if (!databaseUrl) {
-    return false;
-  }
-
-  const lowerDatabaseUrl = databaseUrl.toLowerCase();
-
-  return (
-    lowerDatabaseUrl.includes('localhost') ||
-    lowerDatabaseUrl.includes('127.0.0.1') ||
-    lowerDatabaseUrl.includes('host.docker.internal') ||
-    lowerDatabaseUrl.includes('dev') ||
-    lowerDatabaseUrl.includes('test')
-  );
-}
-
-async function endpointReachable(url: string) {
-  try {
-    const response = await fetch(url);
-    return response.ok;
-  } catch {
-    return false;
-  }
 }
 
 async function assertFixtureSafetyGate() {
@@ -305,24 +209,17 @@ async function assertFixtureSafetyGate() {
     return `git-status-blocked: ${disallowedPaths.join(', ')}`;
   }
 
-  if (!readEnv('DATABASE_URL')) {
-    return 'database-url-missing';
+  const databaseSafetyBlocker = requireLocalDatabaseUrl(readEnv('DATABASE_URL'), readEnv('NODE_ENV'));
+  if (databaseSafetyBlocker) {
+    return databaseSafetyBlocker;
   }
 
-  if (readEnv('NODE_ENV') === 'production') {
-    return 'node-env-production';
-  }
-
-  if (!hasLocalDevDatabaseUrl()) {
-    return 'db-confidence-low';
-  }
-
-  if (!(await endpointReachable(`${getApiURL()}/health`))) {
+  if (!(await assertApiReachable(getApiURL()))) {
     return 'api-health-unreachable';
   }
 
   const webURL = readEnv('PLAYWRIGHT_BASE_URL') || 'http://localhost:3000';
-  if (!(await endpointReachable(`${webURL}/login`))) {
+  if (!(await assertWebReachable(webURL))) {
     return 'web-login-unreachable';
   }
 
