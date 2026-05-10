@@ -643,3 +643,28 @@
   - full E2E has not yet passed from a clean working tree
 - next step:
   - commit or otherwise clean the working tree, then restart the API runtime with test env and rerun full Playwright
+
+### 2026-05-10
+- งานที่ทำ:
+  - recorded final clean-tree E2E proof for the stabilization commit
+- ไฟล์ที่แก้:
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- ผลลัพธ์:
+  - latest stabilization commit is `b7a3f81 test(e2e): stabilize invoice create flow`
+  - focused `e2e/invoice-create-ui.spec.ts` proof passed with `4 passed, 0 failed, 0 skipped`
+  - clean-tree full Playwright E2E passed with `94 passed`
+  - working tree was clean before this status-doc update
+  - corrected the note to MFA/TOTP, not MCP
+  - no source code, tests, API config, schema, migrations, package files, or dependencies were changed in this status-doc update
+- runtime note:
+  - successful full E2E used `API_RATE_LIMIT_MAX=3000`
+  - API/Web/Playwright hosts were kept consistent with `127.0.0.1`
+  - MFA/TOTP was not enabled for the non-MFA run path where it interfered with the test environment
+  - no secret/env values were recorded
+- สิ่งที่ยังไม่ได้ทำ:
+  - no push
+  - no merge
+  - no PR opened
+- next step:
+  - commit the status-doc update only

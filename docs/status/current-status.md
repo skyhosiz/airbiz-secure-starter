@@ -4,11 +4,12 @@ Updated: 2026-05-10
 
 ## Current Checkpoint
 - Current branch for this work: `main`.
-- Latest main baseline before this slice: `7e2190c docs: refresh product README and demo package`.
-- This slice fixes full E2E stability after the invoice/payment/reminder product-core work.
+- Latest stabilization commit: `b7a3f81 test(e2e): stabilize invoice create flow`.
+- This slice fixed full E2E stability after the invoice/payment/reminder product-core work.
 - The invoice creation UI test now scopes the issued-invoice total assertion to the invoice summary so the Thai payment instruction card does not create an ambiguous locator.
 - The API global rate-limit default remains `300` outside test mode, while `NODE_ENV=test` gets a higher default to avoid false 429 failures during the local full Playwright suite.
 - No Prisma schema, migrations, package files, dependencies, or product feature behavior changed.
+- Working tree was clean before this status-doc update.
 
 ## Validation Baseline
 - User-provided full E2E output before the fix showed locator ambiguity in `invoice-create-ui.spec.ts` and global 429 rate-limit failures later in the suite.
@@ -21,12 +22,14 @@ Updated: 2026-05-10
 - The same rerun still showed 429 responses later in technician tests, which indicates the API runtime likely did not load the new test-mode rate-limit default or was started with a lower explicit `API_RATE_LIMIT_MAX`.
 - A later focused validation debug run showed the stuck-on-job-page failure was a validation environment host mismatch: the browser POST to `/invoices` returned 401 when the Playwright cookie host did not match the API host used by the running web client.
 - The final focused validation loaded local env values without printing them and aligned `PLAYWRIGHT_API_URL` / `PLAYWRIGHT_BASE_URL` to `127.0.0.1`; `invoice-create-ui.spec.ts` then passed with `4 passed, 0 failed, 0 skipped`.
+- Clean-tree full E2E passed with `94 passed`.
+- Successful full E2E runtime used `API_RATE_LIMIT_MAX=3000`, consistent `127.0.0.1` hosts, and did not enable MFA/TOTP for the non-MFA run path where it interfered with the test environment.
 - `scripts/check-context-budget.ps1` passed as warning-only; latest summary: `OK=160, WARN=7, HIGH WARN=1`.
 - `scripts/auto-cleanup.ps1` passed and remained report-only.
 
 ## Active Risks
-- Full E2E must be rerun from a clean working tree to avoid safety-gate skips.
-- The API runtime must be restarted with test env and without a low `API_RATE_LIMIT_MAX` override before rerunning full E2E so the changed rate-limit default is loaded.
+- No push, merge, or PR has been opened yet for the stabilization commit/status-doc update.
+- If full E2E is rerun, keep API/Web/Playwright hosts consistent and keep test runtime env separate from production.
 - E2E line-count cleanup remains explicitly deferred to a separate discovery/PR.
 - `apps/web/e2e/invoices-ui.spec.ts` is now WARN by line count and may need future helper extraction discovery.
 - `apps/web/e2e/invoices-api-auth.spec.ts` is WARN by line count and may need future helper extraction discovery.
