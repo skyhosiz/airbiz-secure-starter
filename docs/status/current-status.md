@@ -4,12 +4,14 @@ Updated: 2026-05-10
 
 ## Current Checkpoint
 - Current branch for this work: `main`.
-- Latest stabilization commit: `b7a3f81 test(e2e): stabilize invoice create flow`.
-- This slice fixed full E2E stability after the invoice/payment/reminder product-core work.
+- Latest merged commit: `09201dd test(e2e): stabilize invoice create flow`.
+- Current cleanup slice is repo hygiene only: generated E2E artifact tracking and local E2E runbook notes.
+- The previous stabilization slice fixed full E2E stability after the invoice/payment/reminder product-core work.
 - The invoice creation UI test now scopes the issued-invoice total assertion to the invoice summary so the Thai payment instruction card does not create an ambiguous locator.
 - The API global rate-limit default remains `300` outside test mode, while `NODE_ENV=test` gets a higher default to avoid false 429 failures during the local full Playwright suite.
 - No Prisma schema, migrations, package files, dependencies, or product feature behavior changed.
-- Working tree was clean before this status-doc update.
+- `apps/web/test-results/.last-run.json` is being removed from git tracking only because it is a generated Playwright artifact.
+- `apps/web/debug.log` is being added to `.gitignore` as a scoped local runtime artifact.
 
 ## Validation Baseline
 - User-provided full E2E output before the fix showed locator ambiguity in `invoice-create-ui.spec.ts` and global 429 rate-limit failures later in the suite.
@@ -28,8 +30,8 @@ Updated: 2026-05-10
 - `scripts/auto-cleanup.ps1` passed and remained report-only.
 
 ## Active Risks
-- No push, merge, or PR has been opened yet for the stabilization commit/status-doc update.
 - If full E2E is rerun, keep API/Web/Playwright hosts consistent and keep test runtime env separate from production.
+- Generated E2E artifacts should remain unstaged and cleaned after local runs.
 - E2E line-count cleanup remains explicitly deferred to a separate discovery/PR.
 - `apps/web/e2e/invoices-ui.spec.ts` is now WARN by line count and may need future helper extraction discovery.
 - `apps/web/e2e/invoices-api-auth.spec.ts` is WARN by line count and may need future helper extraction discovery.
