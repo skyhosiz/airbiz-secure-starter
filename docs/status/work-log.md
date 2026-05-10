@@ -323,3 +323,25 @@
   - no other E2E specs updated
 - next step:
   - commit the focused `reset-required-auth.spec.ts` safety-gate migration locally
+
+### 2026-05-10
+- งานที่ทำ:
+  - resolved status-doc merge conflicts for `refactor/e2e-safety-gate-migration`
+- ไฟล์ที่แก้:
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- ผลลัพธ์:
+  - preserved the 6-spec E2E safety-gate migration status and proof
+  - no app code, E2E spec/helper, DB schema, or migration changed
+- หลักฐาน:
+  - คำสั่ง:
+    - `git diff --check`
+    - `powershell -ExecutionPolicy Bypass -File scripts/check-context-budget.ps1`
+    - `pnpm.cmd --filter api build`
+    - `pnpm.cmd --filter web exec tsc --noEmit`
+  - output/log:
+    - checks passed; context budget remained warning-only
+- สิ่งที่ยังไม่ได้ทำ:
+  - no merge
+- next step:
+  - push the conflict-resolution commit to the PR branch

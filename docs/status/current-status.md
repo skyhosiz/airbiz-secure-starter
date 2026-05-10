@@ -32,6 +32,7 @@ Updated: 2026-05-10
 ## Active Risks
 - Large E2E specs still contain repeated Prisma, auth-cookie, MFA, report, and job fixture patterns.
 - Further helper extraction should remain separate and must preserve runtime proof.
+- `reset-required-auth.spec.ts` remains HIGH WARN by line count and is deferred to a separate discovery/refactor PR.
 
 ## Archive Pointers
 - Historical work-log sections are stored under `docs/status/archive/`.
@@ -40,5 +41,5 @@ Updated: 2026-05-10
 - Older existing archive remains at `docs/status/archive/work-log-2026-04-20-to-2026-04-22.md`.
 
 ## Safest Next Step
-- Commit the focused `reset-required-auth.spec.ts` safety-gate helper migration locally.
-- Do not push until explicitly requested.
+- Resolve status-doc merge conflicts from `origin/main`, then push the PR branch normally.
+- Do not merge until explicitly requested.
