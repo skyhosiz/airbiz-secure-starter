@@ -694,6 +694,38 @@
 - next step:
   - run `git diff --check`, context-budget report, auto-cleanup report, and `git status --short`
 
+### 2026-05-11
+- งานที่ทำ:
+  - implemented Phase 2.2 local full E2E validation helper
+- ไฟล์ที่แก้:
+  - `scripts/full-e2e-local.ps1`
+  - `docs/testing-runbook.md`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- ผลลัพธ์:
+  - added a default dry-run helper for local full E2E prerequisites
+  - helper verifies required env variable names without printing values
+  - helper normalizes local process host/rate-limit env names to `127.0.0.1` and `API_RATE_LIMIT_MAX=3000`
+  - helper blocks the default non-MFA full run path when MFA/TOTP env is set unless explicitly overridden
+  - helper checks API/Web reachability before allowing `-Run`
+  - helper runs full Playwright only when `-Run` is explicitly passed
+  - helper calls `scripts/clean-generated.ps1` after a real run when available
+  - updated the testing runbook with helper usage and manual fallback
+  - did not modify app/API behavior, tests, safety gates, auth/MFA/session/RBAC/branch scope, package files, Prisma schema, or migrations
+- หลักฐาน:
+  - `git diff --check`: passed
+  - `scripts/check-context-budget.ps1`: passed warning-only; latest summary after script addition was `OK=161, WARN=7, HIGH WARN=1`
+  - `scripts/auto-cleanup.ps1`: passed report-only
+  - `scripts/full-e2e-local.ps1 -DryRun`: passed as prerequisite check only and did not run full E2E
+- สิ่งที่ยังไม่ได้ทำ:
+  - full E2E was not run in this tooling slice
+  - no commit
+  - no push
+  - no merge
+  - no PR opened
+- next step:
+  - review diff and wait for commit approval
+
 ### 2026-05-10
 - งานที่ทำ:
   - started docs-only v1 demo release-readiness update
