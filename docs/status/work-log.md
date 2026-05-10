@@ -312,3 +312,40 @@
   - no push
 - next step:
   - commit the invoice/payment API foundation locally
+
+### 2026-05-10
+- งานที่ทำ:
+  - added staff-facing invoice payment review UI
+- ไฟล์ที่แก้:
+  - `apps/web/app/invoices/page.tsx`
+  - `apps/web/app/invoices/[id]/page.tsx`
+  - `apps/web/app/invoices/invoices.api.ts`
+  - `apps/web/app/invoices/invoice-status.ts`
+  - `apps/web/app/invoices/InvoicePaymentSlipForm.tsx`
+  - `apps/web/app/invoices/InvoicePaymentReviewActions.tsx`
+  - `apps/web/e2e/invoices-ui.spec.ts`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- ผลลัพธ์:
+  - added protected staff invoice list and detail pages
+  - added slip object key/metadata submission form
+  - added verify/reject controls for pending payments
+  - no API, Prisma schema, migration, invoice creation UI, real upload, PromptPay QR, bank API, OCR, public portal, receipt, or tax invoice logic changed
+- หลักฐาน:
+  - คำสั่ง:
+    - `git diff --check`
+    - `pnpm.cmd --filter api build`
+    - `pnpm.cmd --filter web exec tsc --noEmit`
+    - `powershell -ExecutionPolicy Bypass -File scripts/run-validation.ps1 -PlaywrightSpec e2e/invoices-ui.spec.ts`
+    - `powershell -ExecutionPolicy Bypass -File scripts/check-context-budget.ps1`
+    - `powershell -ExecutionPolicy Bypass -File scripts/auto-cleanup.ps1`
+  - output/log:
+    - validation passed
+    - focused E2E reported `5 passed, 0 failed, 0 skipped`
+    - context budget remained warning-only with latest `OK=153, WARN=5, HIGH WARN=1`
+- สิ่งที่ยังไม่ได้ทำ:
+  - no invoice creation UI
+  - no real upload, PromptPay QR, bank API, OCR, public portal, receipt, or tax invoice logic
+  - no push
+- next step:
+  - commit the staff invoice UI locally
