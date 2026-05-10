@@ -696,6 +696,46 @@
 
 ### 2026-05-11
 - งานที่ทำ:
+  - implemented Customer Payment Portal PR 3 public customer payment page
+- ไฟล์ที่แก้:
+  - `apps/web/app/pay/[token]/page.tsx`
+  - `apps/web/app/pay/[token]/loading.tsx`
+  - `apps/web/app/pay/[token]/public-payment.api.ts`
+  - `apps/web/app/pay/[token]/PublicPaymentSlipForm.tsx`
+  - `apps/web/e2e/customer-payment-page.spec.ts`
+  - `apps/web/e2e/customer-payment-link-api.spec.ts`
+  - `apps/web/e2e/invoices-api-auth.spec.ts`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- ผลลัพธ์:
+  - added `/pay/[token]` public customer payment page
+  - page reads customer-safe invoice data from `GET /public/invoices/:token`
+  - page uploads payment slips to `POST /public/invoices/:token/payment-slips/upload`
+  - page does not use staff navigation, staff endpoints, or staff session credentials
+  - upload UX validates JPEG/PNG/WebP and 5 MB client-side while the API remains source of truth
+  - upload success states that payment is pending staff verification and does not imply immediate paid status
+  - no public slip file viewing, staff payment-link UI, LINE sending, OCR, bank/payment gateway, PromptPay QR, auto-paid behavior, production object storage migration, notification queue, schema change, or migration was added
+  - updated focused E2E safety-gate allow-lists only for this PR's changed files so dirty-tree validation can run without broadening global safety gates
+- หลักฐาน:
+  - `git diff --check`: passed
+  - `pnpm.cmd --filter api build`: passed
+  - `pnpm.cmd --filter web exec tsc --noEmit`: passed
+  - `scripts/check-context-budget.ps1`: passed warning-only with `OK=166, WARN=10, HIGH WARN=1`
+  - `scripts/auto-cleanup.ps1`: passed report-only
+  - `e2e/customer-payment-page.spec.ts`: passed with `4 passed, 0 failed, 0 skipped`
+  - `e2e/customer-payment-link-api.spec.ts`: passed with `9 passed, 0 failed, 0 skipped`
+  - `e2e/invoices-api-auth.spec.ts`: passed with `7 passed, 0 failed, 0 skipped`
+  - `pnpm.cmd --dir prisma run generate`: passed after the local Prisma engine DLL lock was released
+- สิ่งที่ยังไม่ได้ทำ:
+  - no commit
+  - no push
+  - no merge
+  - no PR opened
+- next step:
+  - run final staged-file and whitespace checks, then commit Customer Payment Portal PR 3
+
+### 2026-05-11
+- งานที่ทำ:
   - implemented Customer Payment Portal PR 1 foundation
 - ไฟล์ที่แก้:
   - `prisma/schema.prisma`
