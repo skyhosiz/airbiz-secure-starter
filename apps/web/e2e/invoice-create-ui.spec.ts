@@ -17,6 +17,7 @@ import {
 test.describe.configure({ mode: 'serial' });
 
 const ALLOWED_DIRTY_PATHS = new Set([
+  'apps/api/src/main.ts',
   'apps/web/app/jobs/[id]/page.tsx',
   'apps/web/app/invoices/CreateInvoiceFromJobForm.tsx',
   'apps/web/app/invoices/create-invoice-api.ts',
@@ -462,7 +463,8 @@ test('owner creates invoice from job detail and lands on issued invoice detail',
 
   await expect(page).toHaveURL(/\/invoices\/[^/]+$/);
   await expect(page.getByText('ISSUED', { exact: true })).toBeVisible();
-  await expect(page.getByText(/1,070\.00/)).toBeVisible();
+  const invoiceSummary = page.locator('section.card').filter({ has: page.getByRole('heading', { name: 'Invoice summary' }) });
+  await expect(invoiceSummary.getByText(/1,070\.00/)).toBeVisible();
 });
 
 test('job detail shows existing invoice link instead of create form after invoice exists', async ({ context, page, request }) => {
