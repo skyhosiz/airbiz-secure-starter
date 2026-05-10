@@ -1,12 +1,12 @@
 # Current Project Status
 
-Updated: 2026-05-10
+Updated: 2026-05-11
 
 ## Current Checkpoint
 - Current branch for this work: `main`.
-- Current HEAD before this docs update: `0662df1 chore(repo): ignore generated e2e artifacts`.
-- Working tree was clean before this docs-only release-readiness update.
-- Current slice prepares v1 demo release notes and README links only.
+- Current HEAD before this docs wording cleanup: `5d3e658 docs(release): prepare v1 demo release notes`.
+- Working tree was clean before this docs-only release wording cleanup.
+- Current slice removes Portfolio wording from the v1 demo release positioning.
 - Candidate v1 demo tag under review: `v1.0.0-demo`.
 - The generated E2E artifact cleanup is merged: `apps/web/test-results/.last-run.json` is no longer tracked and `apps/web/debug.log` is ignored.
 - The stabilization slice fixed full E2E stability after the invoice/payment/reminder product-core work.
@@ -29,7 +29,7 @@ Updated: 2026-05-10
 - Successful full E2E runtime used `API_RATE_LIMIT_MAX=3000`, consistent `127.0.0.1` hosts, and did not enable MFA/TOTP for the non-MFA run path where it interfered with the test environment.
 - `scripts/check-context-budget.ps1` passed as warning-only; latest summary: `OK=160, WARN=7, HIGH WARN=1`.
 - `scripts/auto-cleanup.ps1` passed and remained report-only.
-- This release-readiness docs update does not claim a new full E2E run.
+- This release wording cleanup does not claim a new full E2E run.
 
 ## Active Risks
 - If full E2E is rerun, keep API/Web/Playwright hosts consistent and keep test runtime env separate from production.
@@ -48,4 +48,4 @@ Updated: 2026-05-10
 - Older existing archive remains at `docs/status/archive/work-log-2026-04-20-to-2026-04-22.md`.
 
 ## Safest Next Step
-- Finish the docs-only v1 demo release-readiness update, run docs validation, and wait for commit approval.
+- Commit the docs-only v1 demo release wording cleanup after staged validation passes.

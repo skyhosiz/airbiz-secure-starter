@@ -1,8 +1,8 @@
-# Airbiz Service OS v1 Demo/Portfolio Release
+# Airbiz Service OS v1 Demo Release
 
 Candidate tag: `v1.0.0-demo`
 
-This release is a demo/portfolio release for the Airbiz Service OS product core. It is suitable for showing the current MVP/internal-tool workflow and engineering discipline. It is not a production SaaS launch, customer-facing payment launch, or production notification launch.
+This release is a demo release for the Airbiz Service OS product core. It is suitable for showing the current MVP/internal-tool workflow and engineering discipline. It is not a production SaaS launch, customer-facing payment launch, or production notification launch.
 
 ## Completed Product Core
 
