@@ -417,3 +417,42 @@
   - no real upload, bank API, payment gateway, OCR, public portal, receipt, or tax invoice logic
 - next step:
   - commit the Thai payment instructions locally
+
+### 2026-05-10
+- งานที่ทำ:
+  - added real staff payment slip image upload and protected slip viewing for invoices
+- ไฟล์ที่แก้:
+  - `apps/api/src/invoices/invoices.controller.ts`
+  - `apps/api/src/invoices/invoices.service.ts`
+  - `apps/api/src/invoices/invoice-slip.rules.ts`
+  - `apps/web/app/invoices/InvoicePaymentSlipForm.tsx`
+  - `apps/web/app/invoices/[id]/page.tsx`
+  - `apps/web/e2e/invoices-ui.spec.ts`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- ผลลัพธ์:
+  - added `POST /invoices/:id/payment-slips/upload`
+  - added `GET /invoices/:id/payments/:paymentId/slip-file`
+  - staff invoice detail now uploads image slip proof instead of manually entering a slip object key
+  - payment history shows a protected `View slip` link without exposing filesystem paths
+  - uploaded slip files use generated object keys under local `UPLOAD_LOCAL_DIR`
+  - `Payment.slipObjectKey` is reused; no raw file content or base64 data is stored in DB
+  - no Prisma schema, migration, OCR, automatic verification, bank API, payment gateway, public portal, receipt, or tax invoice logic changed
+- หลักฐาน:
+  - คำสั่ง:
+    - `git diff --check`
+    - `pnpm.cmd --filter api build`
+    - `pnpm.cmd --filter web exec tsc --noEmit`
+    - `powershell -ExecutionPolicy Bypass -File scripts/run-validation.ps1 -PlaywrightSpec e2e/invoices-ui.spec.ts`
+    - `powershell -ExecutionPolicy Bypass -File scripts/check-context-budget.ps1`
+    - `powershell -ExecutionPolicy Bypass -File scripts/auto-cleanup.ps1`
+  - output/log:
+    - validation passed
+    - focused E2E reported `7 passed, 0 failed, 0 skipped`
+    - context budget remained warning-only with latest `OK=157, WARN=6, HIGH WARN=1`
+- สิ่งที่ยังไม่ได้ทำ:
+  - no push
+  - no production signed URL/object storage
+  - no OCR, automatic verification, bank API, payment gateway, public portal, receipt, or tax invoice logic
+- next step:
+  - commit the payment slip upload slice locally

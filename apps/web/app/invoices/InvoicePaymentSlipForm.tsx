@@ -1,7 +1,7 @@
 'use client';
 
-// RTE: Submits manual payment slip metadata for a staff-visible invoice.
-// Boundary: object-key metadata only; does not upload files, render QR codes, run OCR, or send branch scope.
+// RTE: Uploads a manual payment slip image for a staff-visible invoice.
+// Boundary: staff proof upload only; does not render QR codes, run OCR, verify payment, or send branch scope.
 import { FormEvent, useState } from 'react';
 import { useRouter } from 'next/navigation';
 
@@ -10,11 +10,42 @@ type InvoicePaymentSlipFormProps = {
   disabled?: boolean;
 };
 
+function getApiUrl() {
+  const configuredApiUrl = process.env.NEXT_PUBLIC_API_URL;
+
+  if (configuredApiUrl) {
+    if (typeof window !== 'undefined') {
+      try {
+        const parsedApiUrl = new URL(configuredApiUrl);
+        const browserHost = window.location.hostname;
+        const apiHost = parsedApiUrl.hostname;
+        const localhostMismatch =
+          (apiHost === 'localhost' && browserHost === '127.0.0.1') ||
+          (apiHost === '127.0.0.1' && browserHost === 'localhost');
+
+        if (localhostMismatch) {
+          parsedApiUrl.hostname = browserHost;
+          return parsedApiUrl.toString().replace(/\/$/, '');
+        }
+      } catch {
+        // Keep configured URL when parsing fails.
+      }
+    }
+
+    return configuredApiUrl;
+  }
+
+  if (typeof window !== 'undefined') {
+    return `${window.location.protocol}//${window.location.hostname}:4000`;
+  }
+
+  return 'http://localhost:4000';
+}
+
 export function InvoicePaymentSlipForm({ invoiceId, disabled = false }: InvoicePaymentSlipFormProps) {
   const router = useRouter();
   const [amount, setAmount] = useState('');
   const [method, setMethod] = useState<'PROMPTPAY' | 'TRANSFER'>('PROMPTPAY');
-  const [slipObjectKey, setSlipObjectKey] = useState('');
   const [reference, setReference] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -26,18 +57,20 @@ export function InvoicePaymentSlipForm({ invoiceId, disabled = false }: InvoiceP
     setMessage(null);
     setError(null);
 
+    const form = event.currentTarget;
+    const formData = new FormData(form);
+    formData.set('amount', amount);
+    formData.set('method', method);
+
+    if (!reference.trim()) {
+      formData.delete('reference');
+    }
+
     try {
-      const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000';
-      const response = await fetch(`${apiUrl}/invoices/${invoiceId}/payment-slips`, {
+      const response = await fetch(`${getApiUrl()}/invoices/${invoiceId}/payment-slips/upload`, {
         method: 'POST',
         credentials: 'include',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          amount: Number(amount),
-          method,
-          slipObjectKey,
-          reference: reference.trim() || undefined,
-        }),
+        body: formData,
       });
       const result = await response.json();
 
@@ -46,8 +79,9 @@ export function InvoicePaymentSlipForm({ invoiceId, disabled = false }: InvoiceP
         throw new Error(responseMessage || 'บันทึกหลักฐานการชำระเงินไม่สำเร็จ');
       }
 
+      form.reset();
       setAmount('');
-      setSlipObjectKey('');
+      setMethod('PROMPTPAY');
       setReference('');
       setMessage('บันทึกหลักฐานเป็นสถานะรอตรวจสอบแล้ว');
       router.refresh();
@@ -62,7 +96,7 @@ export function InvoicePaymentSlipForm({ invoiceId, disabled = false }: InvoiceP
     <section className="card">
       <h2>ส่งหลักฐานการชำระเงิน</h2>
       <p className="muted">
-        กรอก object key หรือ metadata ของสลิปที่ถูกเก็บไว้แล้ว ฟอร์มนี้ยังไม่ใช่ระบบอัปโหลดไฟล์และยังไม่มี OCR
+        อัปโหลดรูปสลิปการชำระเงินเพื่อให้ staff ตรวจสอบด้วยตนเอง ระบบนี้ยังไม่มี OCR หรือการยืนยันอัตโนมัติ
       </p>
       <form className="grid" onSubmit={handleSubmit}>
         <label>
@@ -91,14 +125,13 @@ export function InvoicePaymentSlipForm({ invoiceId, disabled = false }: InvoiceP
           </select>
         </label>
         <label>
-          Slip object key / metadata
+          Payment slip image
           <input
-            name="slipObjectKey"
-            type="text"
-            value={slipObjectKey}
-            onChange={(event) => setSlipObjectKey(event.target.value)}
+            name="slip"
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
             disabled={disabled || isSubmitting}
-            placeholder="payment-slips/branch/invoice/slip.jpg"
+            data-testid="invoice-slip-file-input"
             required
           />
         </label>
@@ -115,7 +148,7 @@ export function InvoicePaymentSlipForm({ invoiceId, disabled = false }: InvoiceP
         </label>
         <div>
           <button type="submit" disabled={disabled || isSubmitting} data-testid="invoice-slip-submit">
-            Save payment proof
+            Upload payment proof
           </button>
         </div>
       </form>
