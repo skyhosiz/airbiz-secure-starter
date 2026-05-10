@@ -456,3 +456,44 @@
   - no OCR, automatic verification, bank API, payment gateway, public portal, receipt, or tax invoice logic
 - next step:
   - commit the payment slip upload slice locally
+
+### 2026-05-10
+- งานที่ทำ:
+  - added protected invoice reminder dry-run preview foundation
+- ไฟล์ที่แก้:
+  - `apps/api/src/app.module.ts`
+  - `apps/api/src/reminders/reminders.controller.ts`
+  - `apps/api/src/reminders/reminders.service.ts`
+  - `apps/web/e2e/reminders-api-auth.spec.ts`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- ผลลัพธ์:
+  - added `GET /reminders/dry-run?type=invoice`
+  - endpoint is protected by existing session auth and role guards
+  - allowed roles are `OWNER` and `ADMIN`
+  - reminder candidates are scoped to the session branch only
+  - unpaid `ISSUED` and `OVERDUE` invoices are included; `PAID` invoices are excluded
+  - Thai message preview reminds customers that payment status changes only after staff verifies the real bank/account transaction
+  - recipient LINE ID and phone are masked in the dry-run response
+  - no real LINE send, LINE token usage, queue persistence, schema migration, job reminder, customer LINE linking, payment automation, OCR, bank API, public portal, receipt, or tax invoice logic was added
+- หลักฐาน:
+  - คำสั่ง:
+    - `git diff --check`
+    - `pnpm.cmd --filter api build`
+    - `pnpm.cmd --filter web exec tsc --noEmit`
+    - `powershell -ExecutionPolicy Bypass -File scripts/run-validation.ps1 -PlaywrightSpec e2e/reminders-api-auth.spec.ts`
+  - output/log:
+    - validation passed
+    - focused E2E reported `3 passed, 0 failed, 0 skipped`
+    - context budget remained warning-only with latest `OK=159, WARN=7, HIGH WARN=1`
+    - auto cleanup remained report-only
+- สิ่งที่ยังไม่ได้ทำ:
+  - no push
+  - no real LINE sending
+  - no LINE token usage
+  - no reminder queue persistence
+  - no job reminder implementation
+  - no customer LINE linking flow
+  - no payment automation or auto-verification
+- next step:
+  - commit the invoice reminder dry-run slice locally
