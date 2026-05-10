@@ -497,3 +497,45 @@
   - no payment automation or auto-verification
 - next step:
   - commit the invoice reminder dry-run slice locally
+
+### 2026-05-10
+- งานที่ทำ:
+  - added protected job appointment reminder dry-run preview support
+- ไฟล์ที่แก้:
+  - `apps/api/src/reminders/reminders.controller.ts`
+  - `apps/api/src/reminders/reminders.service.ts`
+  - `apps/web/e2e/reminders-api-auth.spec.ts`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- ผลลัพธ์:
+  - existing `GET /reminders/dry-run?type=invoice` behavior remains supported
+  - added `GET /reminders/dry-run?type=job`
+  - job dry-run is protected by existing session auth and role guards
+  - allowed roles remain `OWNER` and `ADMIN`
+  - reminder candidates are scoped to the session branch only
+  - upcoming `SCHEDULED` jobs are included
+  - completed, cancelled, en-route, in-progress, past scheduled, and cross-branch jobs are excluded
+  - Thai job appointment message preview is generated with service type, scheduled time, service location, and reschedule guidance
+  - recipient LINE ID and phone are masked in the dry-run response
+  - no real LINE send, LINE token usage, queue persistence, scheduler, retry worker, schema migration, customer LINE linking, payment automation, OCR, bank API, public portal, receipt, or tax invoice logic was added
+- หลักฐาน:
+  - คำสั่ง:
+    - `git diff --check`
+    - `pnpm.cmd --filter api build`
+    - `pnpm.cmd --filter web exec tsc --noEmit`
+  - output/log:
+    - static validation passed
+    - focused E2E reported `4 passed, 0 failed, 0 skipped`
+    - context budget remained warning-only with latest `OK=159, WARN=7, HIGH WARN=1`
+    - auto cleanup remained report-only
+- สิ่งที่ยังไม่ได้ทำ:
+  - no push
+  - no real LINE sending
+  - no LINE token usage
+  - no reminder queue persistence
+  - no scheduler or retry worker
+  - no customer LINE linking flow
+  - no payment automation
+  - no E2E line-count cleanup; deferred to a separate discovery/PR
+- next step:
+  - commit the job reminder dry-run slice locally

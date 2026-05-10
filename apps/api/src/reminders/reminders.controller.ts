@@ -17,8 +17,8 @@ export class RemindersController {
 
   @Get('dry-run')
   dryRun(@Req() request: AuthenticatedRequest, @Query('type') type?: string) {
-    if (type !== 'invoice') {
-      throw new BadRequestException('type must be invoice');
+    if (type !== 'invoice' && type !== 'job') {
+      throw new BadRequestException('type must be invoice or job');
     }
 
     return this.reminders.buildDryRun(request.user!.branchId, type);
