@@ -1,9 +1,7 @@
 // RTE: Verifies invoice reminder dry-run auth, branch scope, and sanitized output.
 // Boundary: API proof only; does not call LINE APIs, persist queues, or verify payments.
 import { randomBytes } from 'node:crypto';
-import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
-import * as argon2 from '../../api/node_modules/argon2';
 import { createAuthSession, getApiURL } from './helpers/auth';
 import {
   assertAllowedDirtyPaths,
@@ -13,6 +11,13 @@ import {
   getRepoRoot,
   requireLocalDatabaseUrl,
 } from './helpers/safety-gate';
+import {
+  buildCredentials,
+  createPrismaClient,
+  hashPassword,
+  uniqueSuffix,
+  type LoginCredentials,
+} from './helpers/self-contained-fixtures';
 
 test.describe.configure({ mode: 'serial' });
 
@@ -21,6 +26,7 @@ const ALLOWED_DIRTY_PATHS = new Set([
   'apps/api/src/reminders',
   'apps/api/src/reminders/reminders.controller.ts',
   'apps/api/src/reminders/reminders.service.ts',
+  'apps/web/e2e/helpers/self-contained-fixtures.ts',
   'apps/web/e2e/reminders-api-auth.spec.ts',
   'docs/status/current-status.md',
   'docs/status/work-log.md',
@@ -29,11 +35,6 @@ const ALLOWED_DIRTY_PATHS = new Set([
 type UserRole = 'OWNER' | 'ADMIN' | 'TECHNICIAN';
 type InvoiceStatus = 'ISSUED' | 'PAID' | 'OVERDUE';
 type JobStatus = 'SCHEDULED' | 'EN_ROUTE' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED';
-
-type LoginCredentials = {
-  email: string;
-  password: string;
-};
 
 type ReminderCandidate = {
   invoiceId: string;
@@ -232,13 +233,6 @@ function setSetupBlocker(reason: string): void {
   console.warn(`[reminders-api-auth] skipped: ${reason}`);
 }
 
-function createPrismaClient(): PrismaClientLike {
-  const prismaModulePath = join(getRepoRoot(), 'apps/api/node_modules/@prisma/client');
-  const prismaModule = require(prismaModulePath) as { PrismaClient: new () => PrismaClientLike };
-
-  return new prismaModule.PrismaClient();
-}
-
 async function assertFixtureSafetyGate() {
   const repoRoot = getRepoRoot();
   const disallowedPaths = assertAllowedDirtyPaths(getGitStatusPaths(repoRoot), ALLOWED_DIRTY_PATHS);
@@ -263,34 +257,6 @@ async function assertFixtureSafetyGate() {
   }
 
   return null;
-}
-
-async function hashPassword(password: string) {
-  const passwordHash = await argon2.hash(password, {
-    type: argon2.argon2id,
-    memoryCost: 19456,
-    timeCost: 2,
-    parallelism: 1,
-  });
-
-  if (!passwordHash.startsWith('$argon2id$')) {
-    throw new Error('password hash unavailable');
-  }
-
-  return passwordHash;
-}
-
-function uniqueSuffix() {
-  return `${Date.now()}-${randomBytes(6).toString('hex')}`;
-}
-
-function buildCredentials(prefix: string): LoginCredentials {
-  const suffix = uniqueSuffix();
-
-  return {
-    email: `${prefix}-${suffix}@example.com`,
-    password: `RemindersApi-${suffix}-Aa1!`,
-  };
 }
 
 function getFixturesOrFail() {
@@ -484,7 +450,7 @@ async function createSelfContainedFixtures() {
   const technicianCredentials = buildCredentials('technician-reminders-api');
   const fullLineUserId = `U${randomBytes(16).toString('hex')}`;
   const fullPhone = `089${randomBytes(4).toString('hex').slice(0, 7)}`;
-  const prisma = createPrismaClient();
+  const prisma = createPrismaClient<PrismaClientLike>();
 
   setupState.fullLineUserId = fullLineUserId;
   setupState.fullPhone = fullPhone;
@@ -611,7 +577,7 @@ async function deactivateCreatedUsers() {
     return;
   }
 
-  const prisma = createPrismaClient();
+  const prisma = createPrismaClient<PrismaClientLike>();
 
   try {
     await prisma.user.updateMany({
@@ -626,7 +592,7 @@ async function deactivateCreatedUsers() {
 }
 
 async function teardownSelfContainedFixtures() {
-  const prisma = createPrismaClient();
+  const prisma = createPrismaClient<PrismaClientLike>();
 
   try {
     const createdEntityIds = [

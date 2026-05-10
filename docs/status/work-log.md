@@ -539,3 +539,38 @@
   - no E2E line-count cleanup; deferred to a separate discovery/PR
 - next step:
   - commit the job reminder dry-run slice locally
+
+### 2026-05-10
+- งานที่ทำ:
+  - extracted generic self-contained E2E fixture primitives for reminder dry-run tests
+- ไฟล์ที่แก้:
+  - `apps/web/e2e/helpers/self-contained-fixtures.ts`
+  - `apps/web/e2e/reminders-api-auth.spec.ts`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- ผลลัพธ์:
+  - added generic helper exports for Prisma client creation, password hashing, unique suffix generation, and credential building
+  - updated only `reminders-api-auth.spec.ts` to use those primitives
+  - kept reminder dry-run assertions, auth/RBAC assertions, branch-scope assertions, safety gate, and setup/cleanup flow visible in the spec
+  - did not touch reset, MFA, invoice, jobs, or report specs
+  - did not change app/API code, Prisma schema, migrations, or runtime behavior
+- หลักฐาน:
+  - คำสั่ง:
+    - `git diff --check`
+    - `pnpm.cmd --filter api build`
+    - `pnpm.cmd --filter web exec tsc --noEmit`
+    - `powershell -ExecutionPolicy Bypass -File scripts/run-validation.ps1 -PlaywrightSpec e2e/reminders-api-auth.spec.ts`
+    - `powershell -ExecutionPolicy Bypass -File scripts/check-context-budget.ps1`
+    - `powershell -ExecutionPolicy Bypass -File scripts/auto-cleanup.ps1`
+  - output/log:
+    - static validation passed
+    - focused E2E reported `4 passed, 0 failed, 0 skipped`
+    - context budget remained warning-only with latest `OK=160, WARN=7, HIGH WARN=1`
+    - auto cleanup remained report-only
+- สิ่งที่ยังไม่ได้ทำ:
+  - no push
+  - no broad E2E line-count cleanup
+  - no security/RBAC/branch-scope assertion extraction
+  - no cleanup primitive extraction
+- next step:
+  - commit the reminder fixture primitive refactor locally
