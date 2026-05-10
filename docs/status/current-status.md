@@ -4,10 +4,10 @@ Updated: 2026-05-11
 
 ## Current Checkpoint
 - Current branch for this work: `main`.
-- Current HEAD before this docs wording cleanup: `5d3e658 docs(release): prepare v1 demo release notes`.
-- Working tree was clean before this docs-only release wording cleanup.
-- Current slice removes Portfolio wording from the v1 demo release positioning.
-- Candidate v1 demo tag under review: `v1.0.0-demo`.
+- Current HEAD before this tooling update: `efeb80f docs(release): use demo release wording`.
+- Working tree was clean before this Phase 2.2 tooling update.
+- `v1.0.0-demo` is the final Airbiz Service OS v1 Demo Release tag.
+- Current slice adds a safe local full E2E helper and updates the testing runbook/status docs.
 - The generated E2E artifact cleanup is merged: `apps/web/test-results/.last-run.json` is no longer tracked and `apps/web/debug.log` is ignored.
 - The stabilization slice fixed full E2E stability after the invoice/payment/reminder product-core work.
 - The invoice creation UI test now scopes the issued-invoice total assertion to the invoice summary so the Thai payment instruction card does not create an ambiguous locator.
@@ -29,10 +29,11 @@ Updated: 2026-05-11
 - Successful full E2E runtime used `API_RATE_LIMIT_MAX=3000`, consistent `127.0.0.1` hosts, and did not enable MFA/TOTP for the non-MFA run path where it interfered with the test environment.
 - `scripts/check-context-budget.ps1` passed as warning-only; latest summary: `OK=160, WARN=7, HIGH WARN=1`.
 - `scripts/auto-cleanup.ps1` passed and remained report-only.
-- This release wording cleanup does not claim a new full E2E run.
+- This Phase 2.2 tooling update does not claim a new full E2E run.
 
 ## Active Risks
 - If full E2E is rerun, keep API/Web/Playwright hosts consistent and keep test runtime env separate from production.
+- Use `scripts/full-e2e-local.ps1 -DryRun` before local full E2E; run the suite only with explicit `-Run`.
 - Generated E2E artifacts should remain unstaged and cleaned after local runs.
 - Actual screenshot image files are not included yet; `docs/screenshots-checklist.md` is a manual capture checklist.
 - E2E line-count cleanup remains explicitly deferred to a separate discovery/PR.
@@ -48,4 +49,4 @@ Updated: 2026-05-11
 - Older existing archive remains at `docs/status/archive/work-log-2026-04-20-to-2026-04-22.md`.
 
 ## Safest Next Step
-- Commit the docs-only v1 demo release wording cleanup after staged validation passes.
+- Finish the Phase 2.2 full E2E helper docs/tooling update, run dry-run validation, and wait for commit approval.

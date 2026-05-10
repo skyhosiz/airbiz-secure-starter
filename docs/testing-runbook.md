@@ -2,6 +2,36 @@
 
 ## Full E2E Local Run
 
+### Safer helper
+
+Use the helper first so local full E2E does not depend on manual env guessing:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/full-e2e-local.ps1 -DryRun
+```
+
+`-DryRun` is the default behavior. It checks prerequisites, normalizes local process host/rate-limit env names, and never prints secret values. It does not run Playwright.
+
+When the dry-run reports that prerequisites are ready and API/Web are already running, run the suite explicitly:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/full-e2e-local.ps1 -Run
+```
+
+The helper:
+
+- requires a clean working tree before `-Run`
+- verifies required env variable names are present without printing values
+- uses `127.0.0.1` consistently for API, Web, and Playwright URLs
+- sets local process defaults for `PLAYWRIGHT_API_URL`, `PLAYWRIGHT_BASE_URL`, `NEXT_PUBLIC_API_URL`, and `API_RATE_LIMIT_MAX=3000`
+- blocks the default non-MFA full run path when `MFA_TOTP_ENCRYPTION_KEY` is set, unless `-AllowMfaTotp` is passed for an MFA-specific run
+- checks API reachability at `http://127.0.0.1:4000`
+- checks Web reachability at `http://127.0.0.1:3000`
+- calls `scripts/clean-generated.ps1` after a real `-Run` when available
+- prints `git status --short` at the end
+
+Manual fallback remains:
+
 ใช้ runbook นี้สำหรับ full Playwright E2E ในเครื่อง local เท่านั้น ห้ามบันทึกหรือพิมพ์ค่า secret/env values ลง log, docs, screenshot หรือ commit
 
 ก่อนรัน:
