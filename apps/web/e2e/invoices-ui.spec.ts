@@ -23,6 +23,7 @@ const ALLOWED_DIRTY_PATHS = new Set([
   'apps/web/app/invoices/invoices.api.ts',
   'apps/web/app/invoices/InvoicePaymentSlipForm.tsx',
   'apps/web/app/invoices/InvoicePaymentReviewActions.tsx',
+  'apps/web/app/invoices/InvoicePaymentInstructions.tsx',
   'apps/web/app/invoices/invoice-status.ts',
   'apps/web/e2e/invoices-ui.spec.ts',
   'docs/status/current-status.md',
@@ -484,6 +485,13 @@ test('accountant can open invoice list and detail', async ({ context, page, requ
   await expect(page).toHaveURL(new RegExp(`/invoices/${primaryInvoice.invoiceId}$`));
   await expect(page.getByRole('heading', { name: primaryInvoice.invoiceNumber })).toBeVisible();
   await expect(page.getByText('Invoice summary')).toBeVisible();
+  await expect(page.getByTestId('thai-payment-instructions')).toBeVisible();
+  await expect(page.getByTestId('thai-payment-instructions').getByText('฿1,070.00')).toBeVisible();
+  await expect(page.getByTestId('thai-payment-instructions').getByText(primaryInvoice.invoiceNumber)).toBeVisible();
+  await expect(page.getByText('ชำระผ่าน PromptPay หรือโอนธนาคาร')).toBeVisible();
+  await expect(page.getByText(/K PLUS, Krungthai NEXT, SCB EASY, Bangkok Bank/)).toBeVisible();
+  await expect(page.getByText('ระบบนี้ยังไม่ตรวจสอบการชำระเงินอัตโนมัติ')).toBeVisible();
+  await expect(page.getByText('ยังไม่ได้ตั้งค่าข้อมูลรับชำระเงิน')).toBeVisible();
 });
 
 test('staff can submit slip metadata and verify payment', async ({ context, page, request }) => {
@@ -501,6 +509,8 @@ test('staff can submit slip metadata and verify payment', async ({ context, page
 
   await expect(page.getByText('VERIFIED', { exact: true })).toBeVisible();
   await expect(page.getByText('PAID', { exact: true })).toBeVisible();
+  await expect(page.getByTestId('thai-payment-instructions').getByText('ใบแจ้งหนี้นี้ชำระเงินแล้ว')).toBeVisible();
+  await expect(page.getByTestId('thai-payment-instructions').getByText('หลังโอนแล้ว ให้ส่งหลักฐานสลิปให้ทีมงานตรวจสอบ')).toHaveCount(0);
 });
 
 test('staff can reject payment while invoice remains issued', async ({ context, page, request }) => {

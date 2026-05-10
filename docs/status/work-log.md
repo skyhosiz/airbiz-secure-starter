@@ -384,3 +384,36 @@
   - no invoice line items, discounts, PromptPay QR, real upload, bank API, OCR, public portal, receipt, or tax invoice logic
 - next step:
   - commit the invoice creation UI locally
+
+### 2026-05-10
+- งานที่ทำ:
+  - added Thai manual payment instruction card on invoice detail
+- ไฟล์ที่แก้:
+  - `apps/web/app/invoices/InvoicePaymentInstructions.tsx`
+  - `apps/web/app/invoices/[id]/page.tsx`
+  - `apps/web/e2e/invoices-ui.spec.ts`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- ผลลัพธ์:
+  - `/invoices/[id]` now shows invoice total, invoice number as payment reference, due date when available, Thai bank app/manual transfer wording, and manual staff verification wording
+  - paid invoices show a paid-state message instead of encouraging another payment
+  - no API, Prisma schema, migration, PromptPay QR, real payment destination details, real upload, bank API, OCR, public portal, receipt, or tax invoice logic changed
+- หลักฐาน:
+  - คำสั่ง:
+    - `git diff --check`
+    - `pnpm.cmd --filter api build`
+    - `pnpm.cmd --filter web exec tsc --noEmit`
+    - `powershell -ExecutionPolicy Bypass -File scripts/run-validation.ps1 -PlaywrightSpec e2e/invoices-ui.spec.ts`
+    - `powershell -ExecutionPolicy Bypass -File scripts/check-context-budget.ps1`
+    - `powershell -ExecutionPolicy Bypass -File scripts/auto-cleanup.ps1`
+  - output/log:
+    - validation passed
+    - focused E2E reported `5 passed, 0 failed, 0 skipped`
+    - context budget remained warning-only with latest `OK=157, WARN=5, HIGH WARN=1`
+- สิ่งที่ยังไม่ได้ทำ:
+  - no push
+  - no PromptPay QR
+  - no real payment destination config
+  - no real upload, bank API, payment gateway, OCR, public portal, receipt, or tax invoice logic
+- next step:
+  - commit the Thai payment instructions locally

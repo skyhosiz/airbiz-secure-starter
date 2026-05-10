@@ -3,26 +3,26 @@
 Updated: 2026-05-10
 
 ## Current Checkpoint
-- Current branch for this work: `feat/invoice-create-from-job-ui`.
-- Latest main baseline before this slice: `3f01057 feat(invoices): add staff payment review UI`.
-- This slice adds owner/admin invoice creation from `/jobs/[id]`.
-- Dispatchers can still view job detail but do not see the create invoice action.
-- If an invoice already exists for a job, job detail shows a `View invoice` link instead of the create form.
-- No API, Prisma schema, migration, `/invoices/new` job picker, accountant job-detail access, PromptPay QR, real upload, bank API, OCR, public portal, receipt, or tax invoice logic changed.
+- Current branch for this work: `feat/thai-payment-instructions`.
+- Latest main baseline before this slice: `6252d28 feat(invoices): add create invoice action from job detail`.
+- This slice adds a Thai manual payment instruction card on `/invoices/[id]`.
+- The card shows invoice total, invoice number as payment reference, Thai bank app/manual transfer wording, and manual staff verification wording.
+- Paid invoices show a paid-state message instead of encouraging another payment.
+- No API, Prisma schema, migration, PromptPay QR, real payment destination details, real upload, bank API, OCR, public portal, receipt, or tax invoice logic changed.
 
 ## Validation Baseline
 - `git diff --check` passed.
 - `pnpm.cmd --filter api build` passed.
 - `pnpm.cmd --filter web exec tsc --noEmit` passed.
-- `scripts/run-validation.ps1 -PlaywrightSpec e2e/invoice-create-ui.spec.ts` passed.
-- Focused Playwright proof: `4 passed, 0 failed, 0 skipped`.
-- `scripts/check-context-budget.ps1` passed as warning-only; latest summary: `OK=156, WARN=5, HIGH WARN=1`.
+- `scripts/run-validation.ps1 -PlaywrightSpec e2e/invoices-ui.spec.ts` passed.
+- Focused Playwright proof: `5 passed, 0 failed, 0 skipped`.
+- `scripts/check-context-budget.ps1` passed as warning-only; latest summary: `OK=157, WARN=5, HIGH WARN=1`.
 - `scripts/auto-cleanup.ps1` passed and remained report-only.
 
 ## Active Risks
 - `apps/web/e2e/invoices-api-auth.spec.ts` is WARN by line count and may need future helper extraction discovery.
 - `reset-required-auth.spec.ts` remains HIGH WARN by line count and needs separate discovery before any refactor.
-- Accountant job-detail invoice creation remains deferred because accountant access to job detail was not changed.
+- Real payment destination configuration, PromptPay QR, and real slip upload/storage remain deferred.
 
 ## Archive Pointers
 - Historical work-log sections are stored under `docs/status/archive/`.
@@ -31,5 +31,5 @@ Updated: 2026-05-10
 - Older existing archive remains at `docs/status/archive/work-log-2026-04-20-to-2026-04-22.md`.
 
 ## Safest Next Step
-- Commit the invoice creation UI locally.
+- Commit the Thai payment instructions locally.
 - Do not push until explicitly requested.
