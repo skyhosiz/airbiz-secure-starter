@@ -197,7 +197,11 @@ repo นี้เน้นหลักฐานที่ตรวจได้จ
 - [Current status](docs/status/current-status.md)
 - [Work log](docs/status/work-log.md)
 - [Security and validation notes](docs/security-and-validation-notes.md)
+- [Testing runbook](docs/testing-runbook.md)
 - [Screenshots checklist](docs/screenshots-checklist.md)
+- [V1 demo release notes](docs/release-notes-v1-demo.md)
+
+Screenshots are currently documented as a manual capture checklist only. Actual screenshot image files should not be implied unless they are captured and committed later.
 
 ## Current Project Status
 

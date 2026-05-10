@@ -4,14 +4,15 @@ Updated: 2026-05-10
 
 ## Current Checkpoint
 - Current branch for this work: `main`.
-- Latest merged commit: `09201dd test(e2e): stabilize invoice create flow`.
-- Current cleanup slice is repo hygiene only: generated E2E artifact tracking and local E2E runbook notes.
-- The previous stabilization slice fixed full E2E stability after the invoice/payment/reminder product-core work.
+- Current HEAD before this docs update: `0662df1 chore(repo): ignore generated e2e artifacts`.
+- Working tree was clean before this docs-only release-readiness update.
+- Current slice prepares v1 demo release notes and README links only.
+- Candidate v1 demo tag under review: `v1.0.0-demo`.
+- The generated E2E artifact cleanup is merged: `apps/web/test-results/.last-run.json` is no longer tracked and `apps/web/debug.log` is ignored.
+- The stabilization slice fixed full E2E stability after the invoice/payment/reminder product-core work.
 - The invoice creation UI test now scopes the issued-invoice total assertion to the invoice summary so the Thai payment instruction card does not create an ambiguous locator.
 - The API global rate-limit default remains `300` outside test mode, while `NODE_ENV=test` gets a higher default to avoid false 429 failures during the local full Playwright suite.
 - No Prisma schema, migrations, package files, dependencies, or product feature behavior changed.
-- `apps/web/test-results/.last-run.json` is being removed from git tracking only because it is a generated Playwright artifact.
-- `apps/web/debug.log` is being added to `.gitignore` as a scoped local runtime artifact.
 
 ## Validation Baseline
 - User-provided full E2E output before the fix showed locator ambiguity in `invoice-create-ui.spec.ts` and global 429 rate-limit failures later in the suite.
@@ -28,10 +29,12 @@ Updated: 2026-05-10
 - Successful full E2E runtime used `API_RATE_LIMIT_MAX=3000`, consistent `127.0.0.1` hosts, and did not enable MFA/TOTP for the non-MFA run path where it interfered with the test environment.
 - `scripts/check-context-budget.ps1` passed as warning-only; latest summary: `OK=160, WARN=7, HIGH WARN=1`.
 - `scripts/auto-cleanup.ps1` passed and remained report-only.
+- This release-readiness docs update does not claim a new full E2E run.
 
 ## Active Risks
 - If full E2E is rerun, keep API/Web/Playwright hosts consistent and keep test runtime env separate from production.
 - Generated E2E artifacts should remain unstaged and cleaned after local runs.
+- Actual screenshot image files are not included yet; `docs/screenshots-checklist.md` is a manual capture checklist.
 - E2E line-count cleanup remains explicitly deferred to a separate discovery/PR.
 - `apps/web/e2e/invoices-ui.spec.ts` is now WARN by line count and may need future helper extraction discovery.
 - `apps/web/e2e/invoices-api-auth.spec.ts` is WARN by line count and may need future helper extraction discovery.
@@ -45,4 +48,4 @@ Updated: 2026-05-10
 - Older existing archive remains at `docs/status/archive/work-log-2026-04-20-to-2026-04-22.md`.
 
 ## Safest Next Step
-- Do not commit or push unless explicitly requested.
+- Finish the docs-only v1 demo release-readiness update, run docs validation, and wait for commit approval.

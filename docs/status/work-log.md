@@ -693,3 +693,29 @@
   - no PR opened
 - next step:
   - run `git diff --check`, context-budget report, auto-cleanup report, and `git status --short`
+
+### 2026-05-10
+- งานที่ทำ:
+  - started docs-only v1 demo release-readiness update
+- ไฟล์ที่แก้:
+  - `README.md`
+  - `docs/release-notes-v1-demo.md`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- ผลลัพธ์:
+  - added v1 demo/portfolio release notes with candidate tag `v1.0.0-demo`
+  - documented completed product core, known validation proof, generated artifact cleanup, screenshot status, and deferred production-only features
+  - added README links to `docs/testing-runbook.md` and `docs/release-notes-v1-demo.md`
+  - refreshed current status so it references current HEAD `0662df1 chore(repo): ignore generated e2e artifacts`
+  - did not add screenshots or claim a new full E2E run
+  - did not modify app/API code, tests, safety gates, auth/MFA/session/RBAC/branch scope, package files, Prisma schema, or migrations
+- หลักฐาน:
+  - implementation approved by user after v1 demo release-readiness audit
+- สิ่งที่ยังไม่ได้ทำ:
+  - validation not yet run for this docs-only release-readiness slice
+  - no commit
+  - no push
+  - no merge
+  - no PR opened
+- next step:
+  - run `git diff --check`, context-budget report, auto-cleanup report, and `git status --short`
