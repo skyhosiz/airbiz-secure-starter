@@ -668,3 +668,28 @@
   - no PR opened
 - next step:
   - commit the status-doc update only
+
+### 2026-05-10
+- งานที่ทำ:
+  - started approved repo hygiene cleanup for generated E2E artifacts and local E2E runbook notes
+- ไฟล์ที่แก้:
+  - `.gitignore`
+  - `docs/testing-runbook.md`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+  - `apps/web/test-results/.last-run.json` removed from git tracking only
+- ผลลัพธ์:
+  - removed the generated Playwright `.last-run.json` marker from git tracking without deleting unrelated local test artifacts
+  - added scoped ignore coverage for `apps/web/debug.log`
+  - documented clean working tree, `API_RATE_LIMIT_MAX=3000`, consistent `127.0.0.1` hosts, non-MFA run-path note, generated artifact cleanup, and secret-safe local E2E practice
+  - did not modify app/API behavior, tests, safety gates, auth/MFA/session/RBAC/branch scope, package files, Prisma schema, or migrations
+- หลักฐาน:
+  - implementation approved by user after Phase A audit and workflow gate
+- สิ่งที่ยังไม่ได้ทำ:
+  - validation not yet run for this cleanup slice
+  - no commit
+  - no push
+  - no merge
+  - no PR opened
+- next step:
+  - run `git diff --check`, context-budget report, auto-cleanup report, and `git status --short`

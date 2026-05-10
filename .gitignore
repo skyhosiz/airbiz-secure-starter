@@ -12,3 +12,4 @@ pnpm-lock.yaml
 .idea
 *.tsbuildinfo
 apps/web/test-results/
+apps/web/debug.log
