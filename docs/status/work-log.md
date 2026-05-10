@@ -349,3 +349,38 @@
   - no push
 - next step:
   - commit the staff invoice UI locally
+
+### 2026-05-10
+- งานที่ทำ:
+  - added owner/admin invoice creation action from job detail
+- ไฟล์ที่แก้:
+  - `apps/web/app/jobs/[id]/page.tsx`
+  - `apps/web/app/invoices/CreateInvoiceFromJobForm.tsx`
+  - `apps/web/app/invoices/create-invoice-api.ts`
+  - `apps/web/e2e/invoice-create-ui.spec.ts`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- ผลลัพธ์:
+  - `/jobs/[id]` shows a create invoice form only for `OWNER` and `ADMIN`
+  - `DISPATCHER` can still view job detail but cannot see invoice creation controls
+  - successful invoice creation redirects to `/invoices/[id]`
+  - existing invoices show a `View invoice` link instead of the create form
+  - no API, Prisma schema, migration, `/invoices/new` job picker, accountant job-detail access, PromptPay QR, real upload, bank API, OCR, public portal, receipt, or tax invoice logic changed
+- หลักฐาน:
+  - คำสั่ง:
+    - `git diff --check`
+    - `pnpm.cmd --filter api build`
+    - `pnpm.cmd --filter web exec tsc --noEmit`
+    - `powershell -ExecutionPolicy Bypass -File scripts/run-validation.ps1 -PlaywrightSpec e2e/invoice-create-ui.spec.ts`
+    - `powershell -ExecutionPolicy Bypass -File scripts/check-context-budget.ps1`
+    - `powershell -ExecutionPolicy Bypass -File scripts/auto-cleanup.ps1`
+  - output/log:
+    - validation passed
+    - focused E2E reported `4 passed, 0 failed, 0 skipped`
+    - context budget remained warning-only with latest `OK=156, WARN=5, HIGH WARN=1`
+- สิ่งที่ยังไม่ได้ทำ:
+  - no push
+  - no accountant job-detail create flow
+  - no invoice line items, discounts, PromptPay QR, real upload, bank API, OCR, public portal, receipt, or tax invoice logic
+- next step:
+  - commit the invoice creation UI locally
