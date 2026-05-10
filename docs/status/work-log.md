@@ -703,7 +703,7 @@
   - `docs/status/current-status.md`
   - `docs/status/work-log.md`
 - ผลลัพธ์:
-  - added v1 demo/portfolio release notes with candidate tag `v1.0.0-demo`
+  - added v1 demo release notes with candidate tag `v1.0.0-demo`
   - documented completed product core, known validation proof, generated artifact cleanup, screenshot status, and deferred production-only features
   - added README links to `docs/testing-runbook.md` and `docs/release-notes-v1-demo.md`
   - refreshed current status so it references current HEAD `0662df1 chore(repo): ignore generated e2e artifacts`

@@ -209,6 +209,6 @@ Screenshots are currently documented as a manual capture checklist only. Actual 
 
 ดูสถานะล่าสุดที่ [docs/status/current-status.md](docs/status/current-status.md)
 
-## Portfolio Summary
+## Demo Summary
 
 Airbiz Service OS is a Thailand-first service operations MVP for air-conditioning businesses. It demonstrates secure branch-scoped job, invoice, manual payment proof, staff verification, and reminder-preview workflows without overstating production SaaS readiness.
