@@ -744,6 +744,44 @@
 
 ### 2026-05-11
 - งานที่ทำ:
+  - implemented Customer Payment Portal PR 2 foundation for public slip upload by token
+- ไฟล์ที่แก้:
+  - `apps/api/src/invoices/public-invoices.controller.ts`
+  - `apps/api/src/invoices/invoices.service.ts`
+  - `apps/web/e2e/customer-payment-link-api.spec.ts`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- ผลลัพธ์:
+  - added `POST /public/invoices/:token/payment-slips/upload`
+  - public upload validates the existing public payment token and rejects invalid, expired, or revoked tokens with the same generic not-found behavior as public invoice read
+  - public upload derives invoice scope from the token-resolved invoice and does not accept or trust public `branchId`
+  - public upload reuses existing slip MIME, size, and safe file-write behavior
+  - public upload creates `PENDING_VERIFICATION` payment evidence only and does not update invoice status
+  - staff `verifyPayment()` remains the path that marks an invoice `PAID`
+  - protected staff slip file viewing remains staff-authenticated
+  - focused API/security spec now includes valid upload, missing slip, invalid/expired/revoked token, unsupported MIME, oversized file, unsafe response fields, branchId injection, staff verification after upload, and protected slip-view checks
+  - no public customer web page, staff payment-link UI, real LINE sending, OCR, bank API/payment gateway, PromptPay QR, auto-paid behavior, production object storage migration, notification queue, schema change, or broad refactor was added
+- หลักฐาน:
+  - `git diff --check`: passed
+  - `pnpm.cmd --dir prisma run generate`: passed
+  - `pnpm.cmd --filter api build`: passed
+  - `pnpm.cmd --filter web exec tsc --noEmit`: passed
+  - `scripts/check-context-budget.ps1`: passed warning-only; latest summary `OK=161, WARN=10, HIGH WARN=1`
+  - `scripts/auto-cleanup.ps1`: passed report-only
+  - `e2e/customer-payment-link-api.spec.ts`: passed with `9 passed, 0 failed, 0 skipped` after API runtime was reachable and the focused spec was adjusted so valid upload does not send forbidden `branchId` in multipart body
+  - earlier `e2e/customer-payment-link-api.spec.ts` attempts were not valid proof; first attempt skipped `8 skipped` due `database-url-missing`, second attempt skipped `8 skipped` due `api-health-unreachable`
+  - `e2e/invoices-api-auth.spec.ts`: not valid proof yet; attempted and skipped `7 skipped` due dirty-working-tree safety gate blocking current PR files
+- สิ่งที่ยังไม่ได้ทำ:
+  - `e2e/invoices-api-auth.spec.ts` still needs a clean-tree rerun after commit
+  - no commit
+  - no push
+  - no merge
+  - no PR opened
+- next step:
+  - start or verify API at `http://127.0.0.1:4000`, then rerun `e2e/customer-payment-link-api.spec.ts`
+
+### 2026-05-11
+- งานที่ทำ:
   - revised and amended the Phase 2.3 docs-only staging and business-use readiness plan
 - ไฟล์ที่แก้:
   - `docs/staging-deployment-plan.md`

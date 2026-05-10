@@ -71,6 +71,8 @@ const PUBLIC_INVOICE_INCLUDE = {
   },
 } satisfies Prisma.InvoiceInclude;
 
+type PublicInvoiceRecord = Prisma.InvoiceGetPayload<{ include: typeof PUBLIC_INVOICE_INCLUDE }>;
+
 function requirePositiveMoney(value: number, fieldName: string) {
   if (!Number.isFinite(value) || value <= 0) {
     throw new BadRequestException(`${fieldName} must be greater than 0`);
@@ -249,27 +251,7 @@ export class InvoicesService {
   }
 
   async getPublicInvoiceByToken(token: string) {
-    const normalizedToken = token.trim();
-
-    if (!normalizedToken) {
-      throw new NotFoundException('invoice payment link does not exist');
-    }
-
-    const tokenHash = hashPublicPaymentToken(normalizedToken);
-    const invoice = await this.prisma.invoice.findUnique({
-      where: { publicPaymentTokenHash: tokenHash },
-      include: PUBLIC_INVOICE_INCLUDE,
-    });
-
-    if (
-      !invoice?.publicPaymentTokenHash ||
-      !isPublicPaymentTokenHashMatch(normalizedToken, invoice.publicPaymentTokenHash) ||
-      invoice.publicPaymentTokenRevokedAt ||
-      !invoice.publicPaymentTokenExpiresAt ||
-      invoice.publicPaymentTokenExpiresAt <= new Date()
-    ) {
-      throw new NotFoundException('invoice payment link does not exist');
-    }
+    const invoice = await this.findPublicPaymentInvoiceByToken(token);
 
     return {
       invoiceNumber: invoice.invoiceNumber,
@@ -292,6 +274,58 @@ export class InvoicesService {
         name: invoice.job.branch.name,
       },
     };
+  }
+
+  async uploadPublicPaymentSlipByToken(token: string, input: UploadPaymentSlipInput) {
+    requirePositiveMoney(input.amount, 'amount');
+    const invoice = await this.findPublicPaymentInvoiceByToken(token);
+
+    if (invoice.status === InvoiceStatus.PAID) {
+      throw new BadRequestException('invoice is already paid');
+    }
+
+    const method = input.method ?? PaymentMethod.PROMPTPAY;
+
+    if (!PAYMENT_SLIP_METHODS.has(method)) {
+      throw new BadRequestException('payment slip method must be PROMPTPAY or TRANSFER');
+    }
+
+    const { objectKey, targetPath } = await this.writeSlipFile(invoice.id, input.slip);
+
+    try {
+      const payment = await this.prisma.payment.create({
+        data: {
+          invoiceId: invoice.id,
+          method,
+          status: PaymentStatus.PENDING_VERIFICATION,
+          amount: input.amount,
+          reference: input.reference?.trim() || null,
+          slipObjectKey: objectKey,
+          submittedAt: new Date(),
+          paidAt: parseOptionalDate(input.paidAt, 'paidAt') ?? new Date(),
+        },
+        select: {
+          status: true,
+          method: true,
+          amount: true,
+          reference: true,
+          submittedAt: true,
+          paidAt: true,
+        },
+      });
+
+      return {
+        paymentStatus: payment.status,
+        method: payment.method,
+        amount: payment.amount,
+        reference: payment.reference,
+        submittedAt: payment.submittedAt,
+        paidAt: payment.paidAt,
+      };
+    } catch (caught) {
+      await rm(targetPath, { force: true }).catch(() => undefined);
+      throw caught;
+    }
   }
 
   async submitPaymentSlip(branchId: string, invoiceId: string, input: SubmitPaymentSlipInput) {
@@ -483,7 +517,33 @@ export class InvoicesService {
     return invoice;
   }
 
-  private getCustomerSafePaymentStatus(invoice: Prisma.InvoiceGetPayload<{ include: typeof PUBLIC_INVOICE_INCLUDE }>) {
+  private async findPublicPaymentInvoiceByToken(token: string) {
+    const normalizedToken = token.trim();
+
+    if (!normalizedToken) {
+      throw new NotFoundException('invoice payment link does not exist');
+    }
+
+    const tokenHash = hashPublicPaymentToken(normalizedToken);
+    const invoice = await this.prisma.invoice.findUnique({
+      where: { publicPaymentTokenHash: tokenHash },
+      include: PUBLIC_INVOICE_INCLUDE,
+    });
+
+    if (
+      !invoice?.publicPaymentTokenHash ||
+      !isPublicPaymentTokenHashMatch(normalizedToken, invoice.publicPaymentTokenHash) ||
+      invoice.publicPaymentTokenRevokedAt ||
+      !invoice.publicPaymentTokenExpiresAt ||
+      invoice.publicPaymentTokenExpiresAt <= new Date()
+    ) {
+      throw new NotFoundException('invoice payment link does not exist');
+    }
+
+    return invoice;
+  }
+
+  private getCustomerSafePaymentStatus(invoice: PublicInvoiceRecord) {
     if (invoice.status === InvoiceStatus.PAID) {
       return 'PAID';
     }
