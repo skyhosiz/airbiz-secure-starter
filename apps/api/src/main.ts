@@ -24,10 +24,14 @@ function readPositiveIntegerEnv(name: string, fallback: number) {
   return parsedValue;
 }
 
+function getDefaultRateLimitMax() {
+  return process.env.NODE_ENV === 'test' ? 3000 : 300;
+}
+
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   const rateLimitWindowMs = readPositiveIntegerEnv('API_RATE_LIMIT_WINDOW_MS', 15 * 60 * 1000);
-  const rateLimitMax = readPositiveIntegerEnv('API_RATE_LIMIT_MAX', 300);
+  const rateLimitMax = readPositiveIntegerEnv('API_RATE_LIMIT_MAX', getDefaultRateLimitMax());
 
   app.use('/line/webhook', raw({ type: '*/*' }));
   app.use(json({ limit: '1mb' }));

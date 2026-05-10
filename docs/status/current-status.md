@@ -4,21 +4,29 @@ Updated: 2026-05-10
 
 ## Current Checkpoint
 - Current branch for this work: `main`.
-- Latest main baseline before this slice: `476f548 test(e2e): extract reminder fixture primitives`.
-- This slice is a docs-only refresh that rewrites the root README from starter-template language into a product-oriented Airbiz Service OS overview.
-- Added demo, screenshot checklist, and security/validation notes docs for the current MVP/internal product core.
-- The documented product scope reflects the current customer/job/invoice/manual payment/slip/reminder dry-run flow.
-- No app/API behavior, Prisma schema, migrations, tests, fixtures, package files, dependencies, or config changed.
+- Latest main baseline before this slice: `7e2190c docs: refresh product README and demo package`.
+- This slice fixes full E2E stability after the invoice/payment/reminder product-core work.
+- The invoice creation UI test now scopes the issued-invoice total assertion to the invoice summary so the Thai payment instruction card does not create an ambiguous locator.
+- The API global rate-limit default remains `300` outside test mode, while `NODE_ENV=test` gets a higher default to avoid false 429 failures during the local full Playwright suite.
+- No Prisma schema, migrations, package files, dependencies, or product feature behavior changed.
 
 ## Validation Baseline
+- User-provided full E2E output before the fix showed locator ambiguity in `invoice-create-ui.spec.ts` and global 429 rate-limit failures later in the suite.
 - `git diff --check` passed.
+- `pnpm.cmd --filter api build` passed.
+- `pnpm.cmd --filter web exec tsc --noEmit` passed.
+- Focused Playwright through `scripts/run-validation.ps1 -PlaywrightSpec e2e/invoice-create-ui.spec.ts` passed with `4 passed, 0 failed, 0 skipped`.
+- User reran the full Playwright suite after the fix; result was `43 passed, 1 failed, 47 skipped, 3 did not run`, so the run is not full-suite proof.
+- The full-suite attempt was blocked by dirty working-tree safety gates for `apps/api/src/main.ts` and `apps/web/e2e/invoice-create-ui.spec.ts`; the invoice-create UI tests did pass in that run.
+- The same rerun still showed 429 responses later in technician tests, which indicates the API runtime likely did not load the new test-mode rate-limit default or was started with a lower explicit `API_RATE_LIMIT_MAX`.
+- A later focused validation debug run showed the stuck-on-job-page failure was a validation environment host mismatch: the browser POST to `/invoices` returned 401 when the Playwright cookie host did not match the API host used by the running web client.
+- The final focused validation loaded local env values without printing them and aligned `PLAYWRIGHT_API_URL` / `PLAYWRIGHT_BASE_URL` to `127.0.0.1`; `invoice-create-ui.spec.ts` then passed with `4 passed, 0 failed, 0 skipped`.
 - `scripts/check-context-budget.ps1` passed as warning-only; latest summary: `OK=160, WARN=7, HIGH WARN=1`.
 - `scripts/auto-cleanup.ps1` passed and remained report-only.
-- `git status --short` showed only docs changes.
 
 ## Active Risks
-- README/docs must remain precise and avoid claiming production SaaS readiness.
-- README/docs must not claim unimplemented features such as real outbound LINE, QR, OCR, bank API, payment gateway, public portal, receipt/tax invoice, production object storage, monitoring, or deployment.
+- Full E2E must be rerun from a clean working tree to avoid safety-gate skips.
+- The API runtime must be restarted with test env and without a low `API_RATE_LIMIT_MAX` override before rerunning full E2E so the changed rate-limit default is loaded.
 - E2E line-count cleanup remains explicitly deferred to a separate discovery/PR.
 - `apps/web/e2e/invoices-ui.spec.ts` is now WARN by line count and may need future helper extraction discovery.
 - `apps/web/e2e/invoices-api-auth.spec.ts` is WARN by line count and may need future helper extraction discovery.

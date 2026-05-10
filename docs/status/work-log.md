@@ -610,3 +610,36 @@
   - no fake screenshots
 - next step:
   - run docs-only validation commands
+
+### 2026-05-10
+- งานที่ทำ:
+  - started a focused E2E stability bugfix after full Playwright suite output showed invoice total locator ambiguity and later global 429 rate-limit failures
+- ไฟล์ที่แก้:
+  - `apps/api/src/main.ts`
+  - `apps/web/e2e/invoice-create-ui.spec.ts`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- ผลลัพธ์:
+  - kept the global API rate-limit default at `300` outside test mode
+  - raised only the `NODE_ENV=test` default rate-limit ceiling so the local full E2E suite does not false-fail after many requests
+  - scoped the invoice-create UI total assertion to the invoice summary to avoid matching the same total in the Thai payment instruction card
+  - did not change Prisma schema, migrations, package files, dependencies, or product feature behavior
+- หลักฐาน:
+  - user-provided full E2E output before the fix showed `invoice-create-ui.spec.ts` strict locator ambiguity for `1,070.00`
+  - user-provided full E2E output before the fix showed 429 responses from the API later in the suite
+  - `git diff --check` passed
+  - `pnpm.cmd --filter api build` passed
+  - `pnpm.cmd --filter web exec tsc --noEmit` passed
+  - `powershell -ExecutionPolicy Bypass -File scripts/run-validation.ps1 -PlaywrightSpec e2e/invoice-create-ui.spec.ts` passed with `4 passed, 0 failed, 0 skipped`
+  - `powershell -ExecutionPolicy Bypass -File scripts/check-context-budget.ps1` passed warning-only with latest `OK=160, WARN=7, HIGH WARN=1`
+  - `powershell -ExecutionPolicy Bypass -File scripts/auto-cleanup.ps1` passed report-only
+  - user reran the full Playwright suite after the fix; result was `43 passed, 1 failed, 47 skipped, 3 did not run`
+  - the full-suite attempt is not claimed as proof because safety gates blocked on dirty working-tree paths: `apps/api/src/main.ts`, `apps/web/e2e/invoice-create-ui.spec.ts`
+  - invoice-create UI tests passed during that blocked full-suite attempt
+  - the same rerun still showed 429 responses later in technician tests, indicating the API runtime likely did not load the new test-mode rate-limit default or was started with a lower explicit `API_RATE_LIMIT_MAX`
+  - a focused validation debug run showed the stuck-on-job-page failure was a validation environment host mismatch: POST `/invoices` returned 401 when the browser API host and Playwright cookie host did not match
+  - final focused validation loaded local env values without printing them, aligned `PLAYWRIGHT_API_URL` and `PLAYWRIGHT_BASE_URL` to `127.0.0.1`, and passed with `4 passed, 0 failed, 0 skipped`
+- สิ่งที่ยังไม่ได้ทำ:
+  - full E2E has not yet passed from a clean working tree
+- next step:
+  - commit or otherwise clean the working tree, then restart the API runtime with test env and rerun full Playwright
