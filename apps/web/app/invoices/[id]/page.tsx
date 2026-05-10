@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { AppShell } from '../../../components/AppShell';
 import { getCurrentAuthIdentity } from '../../auth/session';
+import { InvoicePaymentInstructions } from '../InvoicePaymentInstructions';
 import { InvoicePaymentReviewActions } from '../InvoicePaymentReviewActions';
 import { InvoicePaymentSlipForm } from '../InvoicePaymentSlipForm';
 import { formatDateTime, formatMoney, getInvoiceStatusBadgeClass, getPaymentStatusBadgeClass } from '../invoice-status';
@@ -184,6 +185,13 @@ export default async function InvoiceDetailPage({ params }: InvoiceDetailPagePro
           </div>
         </dl>
       </section>
+
+      <InvoicePaymentInstructions
+        invoiceNumber={invoice.invoiceNumber}
+        total={invoice.total}
+        dueAt={invoice.dueAt}
+        status={invoice.status}
+      />
 
       <InvoicePaymentSlipForm invoiceId={invoice.id} disabled={isPaid} />
       {isPaid ? (
