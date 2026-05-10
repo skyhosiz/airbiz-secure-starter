@@ -88,7 +88,7 @@ Airbiz ออกแบบสำหรับวัฒนธรรมการช�
 - public customer payment portal
 - receipt/tax invoice logic
 - production object storage/S3
-- staging/demo deployment URL
+- controlled staging/business-use deployment URL
 - monitoring/incident operations
 
 ## Tech Stack
@@ -198,6 +198,7 @@ repo นี้เน้นหลักฐานที่ตรวจได้จ
 - [Work log](docs/status/work-log.md)
 - [Security and validation notes](docs/security-and-validation-notes.md)
 - [Testing runbook](docs/testing-runbook.md)
+- [Staging and business-use readiness plan](docs/staging-deployment-plan.md)
 - [Screenshots checklist](docs/screenshots-checklist.md)
 - [V1 demo release notes](docs/release-notes-v1-demo.md)
 

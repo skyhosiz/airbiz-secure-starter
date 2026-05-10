@@ -696,6 +696,40 @@
 
 ### 2026-05-11
 - งานที่ทำ:
+  - revised and amended the Phase 2.3 docs-only staging and business-use readiness plan
+- ไฟล์ที่แก้:
+  - `docs/staging-deployment-plan.md`
+  - `README.md`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- ผลลัพธ์:
+  - documented the recommended single VPS + Docker Compose path for controlled staging/business-readiness
+  - compared VPS, PaaS, Vercel+separate API, and local tunnel options
+  - listed required env variable names only, without values
+  - documented business-use readiness gates for customer portal, persistent slip storage, LINE controls, public access restriction, HTTPS/TLS, backup/restore, account separation, and deferred payment automation claims
+  - amended notification and alerting readiness as first-class requirements across customer notifications, staff/operations notifications, and system/incident alerts
+  - documented LINE/notification implementation rules: dry-run baseline, queue/retry/idempotency/audit, no request-handler sends, no real sends in tests, no token values in logs/docs, masked recipients, and owner/admin alert responsibility
+  - documented the recommended implementation order: customer payment portal, notification event model/reminder queue, staff notification center, controlled LINE outbound sending, monitoring/incident alerts, then controlled business deployment
+  - documented staging security concerns, acceptance checklist, explicit defers, and Go/No-Go criteria
+  - added a README link to the staging and business-use readiness plan
+  - did not modify app/API behavior, CORS, cookies/session, tests, safety gates, package files, Prisma schema, migrations, or Docker production files
+  - did not create cloud resources or claim production SaaS readiness
+- หลักฐาน:
+  - implementation approved by user after Phase 2.3 report-only audit
+  - `git diff --check`: passed after business-use readiness revision
+  - `scripts/check-context-budget.ps1`: passed warning-only; latest summary `OK=161, WARN=7, HIGH WARN=1`
+  - `scripts/auto-cleanup.ps1`: passed report-only
+- สิ่งที่ยังไม่ได้ทำ:
+  - no runtime validation claimed for this docs-only planning slice
+  - no commit
+  - no push
+  - no merge
+  - no PR opened
+- next step:
+  - review diff and wait for commit approval
+
+### 2026-05-11
+- งานที่ทำ:
   - implemented Phase 2.2 local full E2E validation helper
 - ไฟล์ที่แก้:
   - `scripts/full-e2e-local.ps1`
