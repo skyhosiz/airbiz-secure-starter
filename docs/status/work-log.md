@@ -574,3 +574,39 @@
   - no cleanup primitive extraction
 - next step:
   - commit the reminder fixture primitive refactor locally
+
+### 2026-05-10
+- งานที่ทำ:
+  - rewrote project documentation from starter-template language into current Airbiz Service OS product documentation
+- ไฟล์ที่แก้:
+  - `README.md`
+  - `docs/demo-script-3-min.md`
+  - `docs/screenshots-checklist.md`
+  - `docs/security-and-validation-notes.md`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- ผลลัพธ์:
+  - README now describes the repo as a Thailand-first MVP/internal service business OS for air-conditioning operations
+  - documented the current customer/job/invoice/payment slip/manual verification/LINE reminder dry-run flow
+  - added a 3-minute Thai demo script
+  - added a manual screenshot checklist without creating images
+  - added security and validation notes covering session source of truth, RBAC, branch scope, protected slip access, manual payment verification, dry-run reminders, and E2E proof discipline
+  - clearly documented deferred features: real LINE sending, queue/retry/scheduler, LINE linking, PromptPay QR, bank API/payment gateway, OCR, automatic verification, public portal, receipt/tax invoice, production object storage, monitoring, and deployment URL
+  - no app/API/test/schema/config/package/dependency changes were made
+- หลักฐาน:
+  - คำสั่ง:
+    - `git diff --check`
+    - `powershell -ExecutionPolicy Bypass -File scripts/check-context-budget.ps1`
+    - `powershell -ExecutionPolicy Bypass -File scripts/auto-cleanup.ps1`
+    - `git status --short`
+  - output/log:
+    - `git diff --check` passed
+    - context budget remained warning-only with latest `OK=160, WARN=7, HIGH WARN=1`
+    - auto cleanup remained report-only
+    - git status showed only docs changes
+- สิ่งที่ยังไม่ได้ทำ:
+  - no commit
+  - no push
+  - no fake screenshots
+- next step:
+  - run docs-only validation commands
