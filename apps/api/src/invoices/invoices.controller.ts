@@ -1,11 +1,16 @@
 // RTE: Exposes branch-scoped invoice and manual payment verification endpoints.
-// Boundary: HTTP validation and authorization only; payment integration/storage stays outside this API foundation.
-import { Body, Controller, Get, Param, Patch, Post, Req, UseGuards } from '@nestjs/common';
+// Boundary: HTTP validation and authorization only; payment automation/storage policy stays in service code.
+import { Body, Controller, Get, Param, Patch, Post, Req, Res, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { Type } from 'class-transformer';
 import { IsEnum, IsISO8601, IsNumber, IsOptional, IsString, Min, MinLength } from 'class-validator';
 import { PaymentMethod, UserRole } from '@prisma/client';
+import { createReadStream } from 'fs';
+import type { Response } from 'express';
 import { Roles } from '../auth/roles.decorator';
 import { RolesGuard } from '../auth/roles.guard';
 import { AuthenticatedRequest, SessionAuthGuard } from '../auth/session-auth.guard';
+import { INVOICE_SLIP_SIZE_LIMIT_BYTES, UploadInvoiceSlipFile } from './invoice-slip.rules';
 import { InvoicesService } from './invoices.service';
 
 const INVOICE_ROLES = [UserRole.OWNER, UserRole.ADMIN, UserRole.ACCOUNTANT];
@@ -43,6 +48,25 @@ class SubmitPaymentSlipDto {
   @IsString()
   @MinLength(1)
   slipObjectKey!: string;
+
+  @IsOptional()
+  @IsString()
+  reference?: string;
+
+  @IsOptional()
+  @IsISO8601()
+  paidAt?: string;
+}
+
+class UploadPaymentSlipDto {
+  @Type(() => Number)
+  @IsNumber()
+  @Min(0.01)
+  amount!: number;
+
+  @IsOptional()
+  @IsEnum(PAYMENT_SLIP_METHODS)
+  method?: PaymentSlipMethodInput;
 
   @IsOptional()
   @IsString()
@@ -94,6 +118,37 @@ export class InvoicesController {
       reference: dto.reference,
       paidAt: dto.paidAt,
     });
+  }
+
+  @Post(':id/payment-slips/upload')
+  @UseInterceptors(FileInterceptor('slip', { limits: { fileSize: INVOICE_SLIP_SIZE_LIMIT_BYTES } }))
+  uploadPaymentSlip(
+    @Req() request: AuthenticatedRequest,
+    @Param('id') id: string,
+    @Body() dto: UploadPaymentSlipDto,
+    @UploadedFile() slip?: UploadInvoiceSlipFile,
+  ) {
+    return this.invoices.uploadPaymentSlip(request.user!.branchId, id, {
+      amount: dto.amount,
+      method: dto.method as PaymentMethod | undefined,
+      reference: dto.reference,
+      paidAt: dto.paidAt,
+      slip,
+    });
+  }
+
+  @Get(':id/payments/:paymentId/slip-file')
+  async getPaymentSlipFile(
+    @Req() request: AuthenticatedRequest,
+    @Param('id') id: string,
+    @Param('paymentId') paymentId: string,
+    @Res() response: Response,
+  ) {
+    const slipFile = await this.invoices.getPaymentSlipFile(request.user!.branchId, id, paymentId);
+
+    response.setHeader('Content-Type', slipFile.contentType);
+    response.setHeader('Cache-Control', 'no-store');
+    return createReadStream(slipFile.filePath).pipe(response);
   }
 
   @Patch(':id/payments/:paymentId/verify')

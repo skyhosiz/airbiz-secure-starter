@@ -22,6 +22,10 @@ function canAccessInvoices(role: string) {
   return INVOICE_ALLOWED_ROLES.has(role);
 }
 
+function getBrowserApiUrl() {
+  return process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000';
+}
+
 function PaymentHistory({ invoiceId, payments }: { invoiceId: string; payments: InvoicePayment[] }) {
   if (payments.length === 0) {
     return (
@@ -39,7 +43,7 @@ function PaymentHistory({ invoiceId, payments }: { invoiceId: string; payments: 
           <tr>
             <th className="jobs-table__header">Status</th>
             <th className="jobs-table__header">Method / amount</th>
-            <th className="jobs-table__header">Slip metadata</th>
+            <th className="jobs-table__header">Slip proof</th>
             <th className="jobs-table__header">Submitted / verified</th>
             <th className="jobs-table__header">Review</th>
           </tr>
@@ -57,7 +61,19 @@ function PaymentHistory({ invoiceId, payments }: { invoiceId: string; payments: 
                 {payment.reference ? <div className="jobs-table__secondary">Ref: {payment.reference}</div> : null}
               </td>
               <td className="jobs-table__cell">
-                <code>{payment.slipObjectKey ?? '-'}</code>
+                {payment.slipObjectKey ? (
+                  <a
+                    className="button"
+                    href={`${getBrowserApiUrl()}/invoices/${invoiceId}/payments/${payment.id}/slip-file`}
+                    target="_blank"
+                    rel="noreferrer"
+                    data-testid="invoice-slip-view"
+                  >
+                    View slip
+                  </a>
+                ) : (
+                  <span className="muted">No slip file</span>
+                )}
               </td>
               <td className="jobs-table__cell">
                 <div>Submitted: {formatDateTime(payment.submittedAt)}</div>
