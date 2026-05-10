@@ -274,3 +274,41 @@
   - no cleanup apply/archive mode
 - next step:
   - commit the report-only helper locally
+
+### 2026-05-10
+- งานที่ทำ:
+  - added invoice/payment API foundation for Thailand-first manual payment verification
+- ไฟล์ที่แก้:
+  - `prisma/schema.prisma`
+  - `prisma/migrations/20260510090000_add_payment_verification_fields/migration.sql`
+  - `apps/api/src/app.module.ts`
+  - `apps/api/src/invoices/invoices.controller.ts`
+  - `apps/api/src/invoices/invoices.service.ts`
+  - `apps/web/e2e/invoices-api-auth.spec.ts`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- ผลลัพธ์:
+  - added `PaymentStatus` and manual payment verification metadata fields
+  - added branch-scoped invoice create/list/detail endpoints
+  - added PromptPay/transfer slip submission, verify, and reject endpoints
+  - kept branch scope from session user only; no client `branchId` is accepted
+  - no UI, direct bank API integration, OCR, public payment portal, receipt, or tax invoice logic added
+- หลักฐาน:
+  - คำสั่ง:
+    - `git diff --check`
+    - `pnpm.cmd --filter api build`
+    - `pnpm.cmd --filter web exec tsc --noEmit`
+    - `powershell -ExecutionPolicy Bypass -File scripts/run-validation.ps1 -PlaywrightSpec e2e/invoices-api-auth.spec.ts`
+    - `powershell -ExecutionPolicy Bypass -File scripts/check-context-budget.ps1`
+    - `powershell -ExecutionPolicy Bypass -File scripts/auto-cleanup.ps1`
+  - output/log:
+    - validation passed
+    - focused E2E reported `7 passed, 0 failed, 0 skipped`
+    - context budget remained warning-only with latest `OK=146, WARN=5, HIGH WARN=1`
+- สิ่งที่ยังไม่ได้ทำ:
+  - no UI
+  - no direct bank API integration
+  - no OCR, public payment portal, receipt, or tax invoice logic
+  - no push
+- next step:
+  - commit the invoice/payment API foundation locally

@@ -12,8 +12,10 @@ import { LineController } from './line/line.controller';
 import { CustomersController } from './customers/customers.controller';
 import { JobsController } from './jobs/jobs.controller';
 import { ReportsController } from './reports/reports.controller';
+import { InvoicesController } from './invoices/invoices.controller';
 import { PrismaService } from './prisma/prisma.service';
 import { CustomersService } from './customers/customers.service';
+import { InvoicesService } from './invoices/invoices.service';
 import { JobPhotosService } from './jobs/job-photos.service';
 import { JobsReadService } from './jobs/jobs-read.service';
 import { JobsService } from './jobs/jobs.service';
@@ -26,7 +28,15 @@ import { validateRuntimeEnv } from './config/env.validation';
 
 @Module({
   imports: [ConfigModule.forRoot({ isGlobal: true, envFilePath: ['.env', '../../.env'], validate: validateRuntimeEnv })],
-  controllers: [HealthController, AuthController, LineController, CustomersController, JobsController, ReportsController],
+  controllers: [
+    HealthController,
+    AuthController,
+    LineController,
+    CustomersController,
+    JobsController,
+    ReportsController,
+    InvoicesController,
+  ],
   providers: [
     PrismaService,
     AuthService,
@@ -38,6 +48,7 @@ import { validateRuntimeEnv } from './config/env.validation';
     TechnicianReadAccessGuard,
     TechnicianMutationAccessGuard,
     CustomersService,
+    InvoicesService,
     JobsService,
     JobsReadService,
     JobsWriteService,

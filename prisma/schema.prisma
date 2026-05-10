@@ -38,6 +38,12 @@ enum PaymentMethod {
   CARD
 }
 
+enum PaymentStatus {
+  PENDING_VERIFICATION
+  VERIFIED
+  REJECTED
+}
+
 model Branch {
   id          String     @id @default(cuid())
   name        String
@@ -199,13 +205,20 @@ model Payment {
   id             String       @id @default(cuid())
   invoiceId       String
   method          PaymentMethod
+  status          PaymentStatus @default(PENDING_VERIFICATION)
   amount          Decimal
   reference       String?
+  slipObjectKey   String?
+  submittedAt     DateTime?
   paidAt          DateTime
+  verifiedAt      DateTime?
+  verifiedById    String?
+  rejectionReason String?
   createdAt       DateTime     @default(now())
   invoice         Invoice      @relation(fields: [invoiceId], references: [id])
 
   @@index([invoiceId])
+  @@index([status, submittedAt])
 }
 
 model AuditLog {
