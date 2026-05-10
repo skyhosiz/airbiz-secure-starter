@@ -293,3 +293,33 @@
   - no other E2E specs updated
 - next step:
   - commit the focused `jobs-api-auth.spec.ts` safety-gate migration locally
+
+### 2026-05-10
+- งานที่ทำ:
+  - applied shared E2E safety-gate helper to `reset-required-auth.spec.ts`
+- ไฟล์ที่แก้:
+  - `apps/web/e2e/reset-required-auth.spec.ts`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- ผลลัพธ์:
+  - replaced duplicated inline safety-gate code with shared helper calls
+  - kept `ALLOWED_DIRTY_PATHS` visible in the spec
+  - no MFA/reset/auth/security assertions, cookie/session assertions, fixture builders, cleanup logic, app behavior, DB schema, or migrations changed
+- หลักฐาน:
+  - คำสั่ง:
+    - `git diff --check`
+    - `pnpm.cmd --filter api build`
+    - `pnpm.cmd --filter web exec tsc --noEmit`
+    - `powershell -ExecutionPolicy Bypass -File scripts/run-validation.ps1 -PlaywrightSpec e2e/reset-required-auth.spec.ts`
+    - `powershell -ExecutionPolicy Bypass -File scripts/check-context-budget.ps1`
+  - output/log:
+    - `git diff --check` passed
+    - API build passed
+    - web `tsc --noEmit` passed
+    - focused E2E reported `5 passed, 0 failed, 0 skipped`
+    - context budget check passed as warning-only with `OK=143, WARN=4, HIGH WARN=1`
+- สิ่งที่ยังไม่ได้ทำ:
+  - no push
+  - no other E2E specs updated
+- next step:
+  - commit the focused `reset-required-auth.spec.ts` safety-gate migration locally
