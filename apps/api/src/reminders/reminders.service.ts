@@ -1,10 +1,10 @@
-// RTE: Builds branch-scoped invoice reminder dry-run previews.
+// RTE: Builds branch-scoped reminder dry-run previews.
 // Boundary: dry-run preview only; does not send LINE messages, use LINE tokens, persist queues, or verify payments.
 import { BadRequestException, Injectable } from '@nestjs/common';
-import { InvoiceStatus } from '@prisma/client';
+import { InvoiceStatus, JobStatus } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 
-type ReminderType = 'invoice';
+type ReminderType = 'invoice' | 'job';
 type RecipientStatus = 'ready' | 'missing_line_user_id';
 
 const UNPAID_INVOICE_STATUSES = [InvoiceStatus.ISSUED, InvoiceStatus.OVERDUE];
@@ -31,6 +31,20 @@ function formatDueDate(value: Date | null) {
     year: 'numeric',
     month: 'short',
     day: 'numeric',
+  });
+}
+
+function formatScheduledStart(value: Date | null) {
+  if (!value) {
+    return 'ยังไม่ได้ระบุ';
+  }
+
+  return value.toLocaleString('th-TH', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
   });
 }
 
@@ -64,15 +78,37 @@ function buildInvoiceReminderMessage(input: { invoiceNumber: string; total: unkn
   ].join('\n');
 }
 
+function buildJobReminderMessage(input: {
+  serviceType: string;
+  scheduledStart: Date | null;
+  serviceLocationLabel: string | null;
+}) {
+  return [
+    'แจ้งเตือนนัดหมายบริการแอร์',
+    `บริการ: ${input.serviceType}`,
+    `วันเวลา: ${formatScheduledStart(input.scheduledStart)}`,
+    `สถานที่: ${input.serviceLocationLabel?.trim() || 'ยังไม่ได้ระบุ'}`,
+    'หากต้องการเปลี่ยนเวลานัด กรุณาติดต่อทีมงาน',
+  ].join('\n');
+}
+
 @Injectable()
 export class RemindersService {
   constructor(private readonly prisma: PrismaService) {}
 
   async buildDryRun(branchId: string, type: ReminderType) {
-    if (type !== 'invoice') {
-      throw new BadRequestException('type must be invoice');
+    if (type === 'invoice') {
+      return this.buildInvoiceDryRun(branchId);
     }
 
+    if (type === 'job') {
+      return this.buildJobDryRun(branchId);
+    }
+
+    throw new BadRequestException('type must be invoice or job');
+  }
+
+  private async buildInvoiceDryRun(branchId: string) {
     const invoices = await this.prisma.invoice.findMany({
       where: {
         status: { in: UNPAID_INVOICE_STATUSES },
@@ -101,7 +137,7 @@ export class RemindersService {
     });
 
     return {
-      type,
+      type: 'invoice',
       mode: 'dry_run',
       sent: false,
       candidates: invoices.map((invoice) => {
@@ -127,4 +163,61 @@ export class RemindersService {
       }),
     };
   }
+
+  private async buildJobDryRun(branchId: string) {
+    const jobs = await this.prisma.job.findMany({
+      where: {
+        branchId,
+        status: JobStatus.SCHEDULED,
+        scheduledStart: { gte: new Date() },
+      },
+      orderBy: { scheduledStart: 'asc' },
+      select: {
+        id: true,
+        serviceType: true,
+        scheduledStart: true,
+        status: true,
+        customer: {
+          select: {
+            phone: true,
+            lineUserId: true,
+          },
+        },
+        serviceLocation: {
+          select: {
+            label: true,
+          },
+        },
+      },
+    });
+
+    return {
+      type: 'job',
+      mode: 'dry_run',
+      sent: false,
+      candidates: jobs.map((job) => {
+        const maskedLineUserId = maskLineUserId(job.customer.lineUserId);
+        const recipientStatus: RecipientStatus = maskedLineUserId ? 'ready' : 'missing_line_user_id';
+
+        return {
+          jobId: job.id,
+          jobStatus: job.status,
+          serviceType: job.serviceType,
+          scheduledStart: job.scheduledStart,
+          serviceLocationLabel: job.serviceLocation.label,
+          recipientStatus,
+          recipient: {
+            lineUserIdMasked: maskedLineUserId,
+            phoneMasked: maskPhone(job.customer.phone),
+          },
+          messagePreview: buildJobReminderMessage({
+            serviceType: job.serviceType,
+            scheduledStart: job.scheduledStart,
+            serviceLocationLabel: job.serviceLocation.label,
+          }),
+        };
+      }),
+    };
+  }
+
 }

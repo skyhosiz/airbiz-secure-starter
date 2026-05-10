@@ -28,6 +28,7 @@ const ALLOWED_DIRTY_PATHS = new Set([
 
 type UserRole = 'OWNER' | 'ADMIN' | 'TECHNICIAN';
 type InvoiceStatus = 'ISSUED' | 'PAID' | 'OVERDUE';
+type JobStatus = 'SCHEDULED' | 'EN_ROUTE' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED';
 
 type LoginCredentials = {
   email: string;
@@ -47,11 +48,32 @@ type ReminderCandidate = {
   messagePreview: string;
 };
 
-type ReminderResponse = {
+type InvoiceReminderResponse = {
   type: 'invoice';
   mode: 'dry_run';
   sent: false;
   candidates: ReminderCandidate[];
+};
+
+type JobReminderCandidate = {
+  jobId: string;
+  jobStatus: JobStatus;
+  serviceType: string;
+  scheduledStart: string;
+  serviceLocationLabel: string;
+  recipientStatus: 'ready' | 'missing_line_user_id';
+  recipient: {
+    lineUserIdMasked: string | null;
+    phoneMasked: string | null;
+  };
+  messagePreview: string;
+};
+
+type JobReminderResponse = {
+  type: 'job';
+  mode: 'dry_run';
+  sent: false;
+  candidates: JobReminderCandidate[];
 };
 
 type SetupState = {
@@ -66,6 +88,16 @@ type SetupState = {
   branchAOverdueInvoiceId: string | null;
   branchAPaidInvoiceId: string | null;
   branchBInvoiceNumber: string | null;
+  branchAUpcomingJobId: string | null;
+  branchAMissingLineJobId: string | null;
+  branchACompletedJobId: string | null;
+  branchACancelledJobId: string | null;
+  branchAEnRouteJobId: string | null;
+  branchAInProgressJobId: string | null;
+  branchAPastScheduledJobId: string | null;
+  branchBJobServiceType: string | null;
+  branchAUpcomingJobServiceType: string | null;
+  branchAUpcomingJobLocationLabel: string | null;
   fullLineUserId: string | null;
   fullPhone: string | null;
   createdBranchIds: string[];
@@ -119,6 +151,7 @@ type PrismaClientLike = {
         serviceLocationId: string;
         serviceType: string;
         scheduledStart: Date;
+        status?: JobStatus;
       };
       select: { id: true };
     }): Promise<{ id: string }>;
@@ -170,6 +203,16 @@ const setupState: SetupState = {
   branchAOverdueInvoiceId: null,
   branchAPaidInvoiceId: null,
   branchBInvoiceNumber: null,
+  branchAUpcomingJobId: null,
+  branchAMissingLineJobId: null,
+  branchACompletedJobId: null,
+  branchACancelledJobId: null,
+  branchAEnRouteJobId: null,
+  branchAInProgressJobId: null,
+  branchAPastScheduledJobId: null,
+  branchBJobServiceType: null,
+  branchAUpcomingJobServiceType: null,
+  branchAUpcomingJobLocationLabel: null,
   fullLineUserId: null,
   fullPhone: null,
   createdBranchIds: [],
@@ -260,6 +303,16 @@ function getFixturesOrFail() {
   expect(setupState.branchAOverdueInvoiceId, 'overdue invoice should be created by setup').not.toBeNull();
   expect(setupState.branchAPaidInvoiceId, 'paid invoice should be created by setup').not.toBeNull();
   expect(setupState.branchBInvoiceNumber, 'branch B invoice should be created by setup').not.toBeNull();
+  expect(setupState.branchAUpcomingJobId, 'upcoming job should be created by setup').not.toBeNull();
+  expect(setupState.branchAMissingLineJobId, 'missing-line job should be created by setup').not.toBeNull();
+  expect(setupState.branchACompletedJobId, 'completed job should be created by setup').not.toBeNull();
+  expect(setupState.branchACancelledJobId, 'cancelled job should be created by setup').not.toBeNull();
+  expect(setupState.branchAEnRouteJobId, 'en-route job should be created by setup').not.toBeNull();
+  expect(setupState.branchAInProgressJobId, 'in-progress job should be created by setup').not.toBeNull();
+  expect(setupState.branchAPastScheduledJobId, 'past scheduled job should be created by setup').not.toBeNull();
+  expect(setupState.branchBJobServiceType, 'branch B job service type should be created by setup').not.toBeNull();
+  expect(setupState.branchAUpcomingJobServiceType, 'upcoming job service type should be created by setup').not.toBeNull();
+  expect(setupState.branchAUpcomingJobLocationLabel, 'upcoming job location should be created by setup').not.toBeNull();
   expect(setupState.fullLineUserId, 'full LINE user id should be created by setup').not.toBeNull();
   expect(setupState.fullPhone, 'full phone should be created by setup').not.toBeNull();
 
@@ -272,6 +325,16 @@ function getFixturesOrFail() {
     branchAOverdueInvoiceId: setupState.branchAOverdueInvoiceId as string,
     branchAPaidInvoiceId: setupState.branchAPaidInvoiceId as string,
     branchBInvoiceNumber: setupState.branchBInvoiceNumber as string,
+    branchAUpcomingJobId: setupState.branchAUpcomingJobId as string,
+    branchAMissingLineJobId: setupState.branchAMissingLineJobId as string,
+    branchACompletedJobId: setupState.branchACompletedJobId as string,
+    branchACancelledJobId: setupState.branchACancelledJobId as string,
+    branchAEnRouteJobId: setupState.branchAEnRouteJobId as string,
+    branchAInProgressJobId: setupState.branchAInProgressJobId as string,
+    branchAPastScheduledJobId: setupState.branchAPastScheduledJobId as string,
+    branchBJobServiceType: setupState.branchBJobServiceType as string,
+    branchAUpcomingJobServiceType: setupState.branchAUpcomingJobServiceType as string,
+    branchAUpcomingJobLocationLabel: setupState.branchAUpcomingJobLocationLabel as string,
     fullLineUserId: setupState.fullLineUserId as string,
     fullPhone: setupState.fullPhone as string,
   };
@@ -363,6 +426,55 @@ async function createInvoiceFixture(
   return invoice;
 }
 
+async function createJobReminderFixture(
+  prisma: PrismaClientLike,
+  branchId: string,
+  suffix: string,
+  label: string,
+  status: JobStatus,
+  scheduledStart: Date,
+  lineUserId: string | null,
+) {
+  const phone = label === 'upcoming' && setupState.fullPhone ? setupState.fullPhone : `088${randomBytes(4).toString('hex').slice(0, 7)}`;
+  const customer = await prisma.customer.create({
+    data: {
+      branchId,
+      fullName: `Job Reminder Customer ${label} ${suffix}`,
+      phone,
+      lineUserId,
+    },
+    select: { id: true },
+  });
+  setupState.createdCustomerIds.push(customer.id);
+
+  const locationLabel = `Job Reminder Location ${label}`;
+  const serviceLocation = await prisma.serviceLocation.create({
+    data: {
+      customerId: customer.id,
+      label: locationLabel,
+      addressLine1: `Job Reminder Address ${suffix}`,
+    },
+    select: { id: true },
+  });
+  setupState.createdServiceLocationIds.push(serviceLocation.id);
+
+  const serviceType = `Job Reminder Service ${label} ${suffix}`;
+  const job = await prisma.job.create({
+    data: {
+      branchId,
+      customerId: customer.id,
+      serviceLocationId: serviceLocation.id,
+      serviceType,
+      scheduledStart,
+      status,
+    },
+    select: { id: true },
+  });
+  setupState.createdJobIds.push(job.id);
+
+  return { id: job.id, serviceType, locationLabel };
+}
+
 async function createSelfContainedFixtures() {
   const suffix = uniqueSuffix();
   const branchAId = `reminder-branch-a-${suffix}`;
@@ -397,12 +509,94 @@ async function createSelfContainedFixtures() {
       const overdueInvoice = await createInvoiceFixture(transaction, branchA.id, suffix, 'missing-line', 'OVERDUE', null);
       const paidInvoice = await createInvoiceFixture(transaction, branchA.id, suffix, 'paid', 'PAID', fullLineUserId);
       const branchBInvoice = await createInvoiceFixture(transaction, branchB.id, suffix, 'branch-b', 'ISSUED', fullLineUserId);
+      const upcomingJob = await createJobReminderFixture(
+        transaction,
+        branchA.id,
+        suffix,
+        'upcoming',
+        'SCHEDULED',
+        new Date(Date.now() + 2 * 60 * 60 * 1000),
+        fullLineUserId,
+      );
+      const missingLineJob = await createJobReminderFixture(
+        transaction,
+        branchA.id,
+        suffix,
+        'missing-line',
+        'SCHEDULED',
+        new Date(Date.now() + 3 * 60 * 60 * 1000),
+        null,
+      );
+      const completedJob = await createJobReminderFixture(
+        transaction,
+        branchA.id,
+        suffix,
+        'completed',
+        'COMPLETED',
+        new Date(Date.now() + 4 * 60 * 60 * 1000),
+        fullLineUserId,
+      );
+      const cancelledJob = await createJobReminderFixture(
+        transaction,
+        branchA.id,
+        suffix,
+        'cancelled',
+        'CANCELLED',
+        new Date(Date.now() + 5 * 60 * 60 * 1000),
+        fullLineUserId,
+      );
+      const enRouteJob = await createJobReminderFixture(
+        transaction,
+        branchA.id,
+        suffix,
+        'en-route',
+        'EN_ROUTE',
+        new Date(Date.now() + 6 * 60 * 60 * 1000),
+        fullLineUserId,
+      );
+      const inProgressJob = await createJobReminderFixture(
+        transaction,
+        branchA.id,
+        suffix,
+        'in-progress',
+        'IN_PROGRESS',
+        new Date(Date.now() + 7 * 60 * 60 * 1000),
+        fullLineUserId,
+      );
+      const pastScheduledJob = await createJobReminderFixture(
+        transaction,
+        branchA.id,
+        suffix,
+        'past',
+        'SCHEDULED',
+        new Date(Date.now() - 60 * 60 * 1000),
+        fullLineUserId,
+      );
+      const branchBJob = await createJobReminderFixture(
+        transaction,
+        branchB.id,
+        suffix,
+        'branch-b',
+        'SCHEDULED',
+        new Date(Date.now() + 2 * 60 * 60 * 1000),
+        fullLineUserId,
+      );
 
       setupState.branchAIssuedInvoiceId = issuedInvoice.id;
       setupState.branchAIssuedInvoiceNumber = issuedInvoice.invoiceNumber;
       setupState.branchAOverdueInvoiceId = overdueInvoice.id;
       setupState.branchAPaidInvoiceId = paidInvoice.id;
       setupState.branchBInvoiceNumber = branchBInvoice.invoiceNumber;
+      setupState.branchAUpcomingJobId = upcomingJob.id;
+      setupState.branchAMissingLineJobId = missingLineJob.id;
+      setupState.branchACompletedJobId = completedJob.id;
+      setupState.branchACancelledJobId = cancelledJob.id;
+      setupState.branchAEnRouteJobId = enRouteJob.id;
+      setupState.branchAInProgressJobId = inProgressJob.id;
+      setupState.branchAPastScheduledJobId = pastScheduledJob.id;
+      setupState.branchBJobServiceType = branchBJob.serviceType;
+      setupState.branchAUpcomingJobServiceType = upcomingJob.serviceType;
+      setupState.branchAUpcomingJobLocationLabel = upcomingJob.locationLabel;
       setupState.ownerCredentials = ownerCredentials;
       setupState.adminCredentials = adminCredentials;
       setupState.technicianCredentials = technicianCredentials;
@@ -503,10 +697,14 @@ test('reminder dry-run rejects unauthenticated and technician requests', async (
 
   const unauthenticatedResponse = await request.get(`${apiURL}/reminders/dry-run?type=invoice`);
   expect(unauthenticatedResponse.status()).toBe(401);
+  const unauthenticatedJobResponse = await request.get(`${apiURL}/reminders/dry-run?type=job`);
+  expect(unauthenticatedJobResponse.status()).toBe(401);
 
   await createAuthSession(request, technicianCredentials);
   const technicianResponse = await request.get(`${apiURL}/reminders/dry-run?type=invoice`);
   expect(technicianResponse.status()).toBe(403);
+  const technicianJobResponse = await request.get(`${apiURL}/reminders/dry-run?type=job`);
+  expect(technicianJobResponse.status()).toBe(403);
 });
 
 test('owner can dry-run invoice reminders with branch scope and sanitized recipients', async ({ request }) => {
@@ -526,7 +724,7 @@ test('owner can dry-run invoice reminders with branch scope and sanitized recipi
   const response = await request.get(`${apiURL}/reminders/dry-run?type=invoice`);
   expect(response.status()).toBe(200);
 
-  const body = (await response.json()) as ReminderResponse;
+  const body = (await response.json()) as InvoiceReminderResponse;
   const serializedBody = JSON.stringify(body);
   const candidateIds = body.candidates.map((candidate) => candidate.invoiceId);
   const issuedCandidate = body.candidates.find((candidate) => candidate.invoiceId === branchAIssuedInvoiceId);
@@ -560,15 +758,84 @@ test('owner can dry-run invoice reminders with branch scope and sanitized recipi
   expect(missingLineCandidate?.messagePreview).toContain('กำหนดชำระ: ยังไม่ได้ระบุ');
 });
 
+test('owner can dry-run job reminders with branch scope and sanitized recipients', async ({ request }) => {
+  const {
+    ownerCredentials,
+    branchAUpcomingJobId,
+    branchAMissingLineJobId,
+    branchACompletedJobId,
+    branchACancelledJobId,
+    branchAEnRouteJobId,
+    branchAInProgressJobId,
+    branchAPastScheduledJobId,
+    branchBJobServiceType,
+    branchAUpcomingJobServiceType,
+    branchAUpcomingJobLocationLabel,
+    fullLineUserId,
+    fullPhone,
+  } = getFixturesOrFail();
+  const apiURL = getApiURL();
+
+  await createAuthSession(request, ownerCredentials);
+  const response = await request.get(`${apiURL}/reminders/dry-run?type=job`);
+  expect(response.status()).toBe(200);
+
+  const body = (await response.json()) as JobReminderResponse;
+  const serializedBody = JSON.stringify(body);
+  const candidateIds = body.candidates.map((candidate) => candidate.jobId);
+  const upcomingCandidate = body.candidates.find((candidate) => candidate.jobId === branchAUpcomingJobId);
+  const missingLineCandidate = body.candidates.find((candidate) => candidate.jobId === branchAMissingLineJobId);
+
+  expect(body.type).toBe('job');
+  expect(body.mode).toBe('dry_run');
+  expect(body.sent).toBe(false);
+  expect(candidateIds).toContain(branchAUpcomingJobId);
+  expect(candidateIds).toContain(branchAMissingLineJobId);
+  expect(candidateIds).not.toContain(branchACompletedJobId);
+  expect(candidateIds).not.toContain(branchACancelledJobId);
+  expect(candidateIds).not.toContain(branchAEnRouteJobId);
+  expect(candidateIds).not.toContain(branchAInProgressJobId);
+  expect(candidateIds).not.toContain(branchAPastScheduledJobId);
+  expect(serializedBody).not.toContain(branchBJobServiceType);
+  expect(serializedBody).not.toContain(fullLineUserId);
+  expect(serializedBody).not.toContain(fullPhone);
+  expect(serializedBody).not.toContain('LINE_CHANNEL_ACCESS_TOKEN');
+  expect(serializedBody).not.toContain('LINE_CHANNEL_SECRET');
+  expect(serializedBody).not.toContain('token');
+
+  expect(upcomingCandidate).toBeTruthy();
+  expect(upcomingCandidate?.jobStatus).toBe('SCHEDULED');
+  expect(upcomingCandidate?.serviceType).toBe(branchAUpcomingJobServiceType);
+  expect(upcomingCandidate?.serviceLocationLabel).toBe(branchAUpcomingJobLocationLabel);
+  expect(upcomingCandidate?.recipientStatus).toBe('ready');
+  expect(upcomingCandidate?.recipient.lineUserIdMasked).toMatch(/^U[a-f0-9]{3}\.\.\.[a-f0-9]{4}$/);
+  expect(upcomingCandidate?.messagePreview).toContain('แจ้งเตือนนัดหมายบริการแอร์');
+  expect(upcomingCandidate?.messagePreview).toContain(`บริการ: ${branchAUpcomingJobServiceType}`);
+  expect(upcomingCandidate?.messagePreview).toContain('วันเวลา:');
+  expect(upcomingCandidate?.messagePreview).toContain(`สถานที่: ${branchAUpcomingJobLocationLabel}`);
+  expect(upcomingCandidate?.messagePreview).toContain('หากต้องการเปลี่ยนเวลานัด กรุณาติดต่อทีมงาน');
+
+  expect(missingLineCandidate).toBeTruthy();
+  expect(missingLineCandidate?.recipientStatus).toBe('missing_line_user_id');
+  expect(missingLineCandidate?.recipient.lineUserIdMasked).toBeNull();
+});
+
 test('admin can dry-run invoice reminders', async ({ request }) => {
-  const { adminCredentials, branchAIssuedInvoiceId } = getFixturesOrFail();
+  const { adminCredentials, branchAIssuedInvoiceId, branchAUpcomingJobId } = getFixturesOrFail();
   const apiURL = getApiURL();
 
   await createAuthSession(request, adminCredentials);
   const response = await request.get(`${apiURL}/reminders/dry-run?type=invoice`);
   expect(response.status()).toBe(200);
 
-  const body = (await response.json()) as ReminderResponse;
+  const body = (await response.json()) as InvoiceReminderResponse;
   expect(body.sent).toBe(false);
   expect(body.candidates.some((candidate) => candidate.invoiceId === branchAIssuedInvoiceId)).toBeTruthy();
+
+  const jobResponse = await request.get(`${apiURL}/reminders/dry-run?type=job`);
+  expect(jobResponse.status()).toBe(200);
+
+  const jobBody = (await jobResponse.json()) as JobReminderResponse;
+  expect(jobBody.sent).toBe(false);
+  expect(jobBody.candidates.some((candidate) => candidate.jobId === branchAUpcomingJobId)).toBeTruthy();
 });
