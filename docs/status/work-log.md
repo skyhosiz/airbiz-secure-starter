@@ -265,3 +265,31 @@
   - no push
 - next step:
   - continue one-spec-at-a-time safety-gate extraction
+
+### 2026-05-10
+- งานที่ทำ:
+  - applied shared E2E safety-gate helper to `jobs-api-auth.spec.ts`
+- ไฟล์ที่แก้:
+  - `apps/web/e2e/jobs-api-auth.spec.ts`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- ผลลัพธ์:
+  - replaced duplicated inline safety-gate code with shared helper calls
+  - kept `ALLOWED_DIRTY_PATHS` visible in the spec
+  - no auth/RBAC/branch-scope assertions, fixture builders, cleanup logic, app behavior, DB schema, or migrations changed
+- หลักฐาน:
+  - คำสั่ง:
+    - `git diff --check`
+    - `pnpm.cmd --filter api build`
+    - `pnpm.cmd --filter web exec tsc --noEmit`
+    - `powershell -ExecutionPolicy Bypass -File scripts/run-validation.ps1 -PlaywrightSpec e2e/jobs-api-auth.spec.ts`
+  - output/log:
+    - `git diff --check` passed
+    - API build passed
+    - web `tsc --noEmit` passed
+    - focused E2E reported `7 passed, 0 failed, 0 skipped`
+- สิ่งที่ยังไม่ได้ทำ:
+  - no push
+  - no other E2E specs updated
+- next step:
+  - commit the focused `jobs-api-auth.spec.ts` safety-gate migration locally
