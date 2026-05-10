@@ -3,16 +3,19 @@
 Updated: 2026-05-10
 
 ## Current Checkpoint
-- Current branch for this work: `main`.
-- Latest main baseline before this slice: `4063570 chore(repo): reduce agent context bloat`.
-- This slice extracts shared E2E safety-gate primitives into `apps/web/e2e/helpers/safety-gate.ts`.
-- `apps/web/e2e/mfa-setup-ui.spec.ts`, `apps/web/e2e/mfa-totp-auth.spec.ts`, `apps/web/e2e/mfa-recovery-codes.spec.ts`, and `apps/web/e2e/reports-service-jobs-summary.spec.ts` now use the helper.
-- No application behavior, API/frontend behavior, DB schema, migrations, Prisma fixture builders, MFA assertions, or cookie/session assertions changed.
+- Current branch for this work: `chore/report-only-auto-cleanup`.
+- Latest main baseline before this slice: `6c03143 refactor(e2e): extract shared safety-gate helper across large specs (#6)`.
+- This slice adds `scripts/auto-cleanup.ps1` as a report-only repo hygiene helper.
+- The script reports branch/status, context budget, status-doc line counts, and cleanup recommendations only.
+- No files are edited, deleted, moved, staged, committed, pushed, merged, reset, archived, or trimmed by the script.
+- No application behavior, E2E specs/helpers, DB schema, or migrations changed.
 
 ## Validation Baseline
 - `git diff --check` passed.
 - `pnpm.cmd --filter api build` passed.
 - `pnpm.cmd --filter web exec tsc --noEmit` passed.
+- `scripts/auto-cleanup.ps1` passed and remained report-only.
+- `scripts/check-context-budget.ps1` passed as warning-only; latest summary: `OK=144, WARN=4, HIGH WARN=1`.
 - `scripts/run-validation.ps1 -PlaywrightSpec e2e/mfa-setup-ui.spec.ts` passed.
 - Focused Playwright proof: `4 passed, 0 failed, 0 skipped`.
 - `scripts/run-validation.ps1 -PlaywrightSpec e2e/mfa-totp-auth.spec.ts` passed.
@@ -24,7 +27,8 @@ Updated: 2026-05-10
 
 ## Active Risks
 - Large E2E specs still contain repeated Prisma, auth-cookie, MFA, report, and job fixture patterns.
-- Further helper extraction should remain separate and must preserve runtime proof.
+- `reset-required-auth.spec.ts` remains HIGH WARN by line count and needs separate discovery before any refactor.
+- Future cleanup apply/archive mode must require explicit approval and must move whole dated sections only.
 
 ## Archive Pointers
 - Historical work-log sections are stored under `docs/status/archive/`.
@@ -33,5 +37,5 @@ Updated: 2026-05-10
 - Older existing archive remains at `docs/status/archive/work-log-2026-04-20-to-2026-04-22.md`.
 
 ## Safest Next Step
-- Commit the focused safety-gate helper extraction locally.
+- Commit the report-only auto-cleanup helper locally.
 - Do not push until explicitly requested.
