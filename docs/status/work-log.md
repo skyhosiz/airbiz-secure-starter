@@ -246,3 +246,31 @@
   - no other E2E specs updated
 - next step:
   - continue one-spec-at-a-time safety-gate extraction only after approval
+
+### 2026-05-10
+- งานที่ทำ:
+  - added report-only repo hygiene helper
+- ไฟล์ที่แก้:
+  - `scripts/auto-cleanup.ps1`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- ผลลัพธ์:
+  - added a PowerShell report that shows branch/status, context budget, status-doc line counts, and cleanup recommendations
+  - script is report-only and does not edit, delete, move, archive, stage, commit, push, merge, reset, or print env values
+  - no app code, E2E specs/helpers, DB schema, or migrations changed
+- หลักฐาน:
+  - คำสั่ง:
+    - `git diff --check`
+    - `powershell -ExecutionPolicy Bypass -File scripts/auto-cleanup.ps1`
+    - `powershell -ExecutionPolicy Bypass -File scripts/check-context-budget.ps1`
+    - `pnpm.cmd --filter api build`
+    - `pnpm.cmd --filter web exec tsc --noEmit`
+  - output/log:
+    - checks passed
+    - auto-cleanup remained report-only
+    - context budget remained warning-only with latest `OK=144, WARN=4, HIGH WARN=1`
+- สิ่งที่ยังไม่ได้ทำ:
+  - no push
+  - no cleanup apply/archive mode
+- next step:
+  - commit the report-only helper locally
