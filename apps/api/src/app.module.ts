@@ -13,6 +13,7 @@ import { CustomersController } from './customers/customers.controller';
 import { JobsController } from './jobs/jobs.controller';
 import { ReportsController } from './reports/reports.controller';
 import { InvoicesController } from './invoices/invoices.controller';
+import { RemindersController } from './reminders/reminders.controller';
 import { PrismaService } from './prisma/prisma.service';
 import { CustomersService } from './customers/customers.service';
 import { InvoicesService } from './invoices/invoices.service';
@@ -21,6 +22,7 @@ import { JobsReadService } from './jobs/jobs-read.service';
 import { JobsService } from './jobs/jobs.service';
 import { JobsWriteService } from './jobs/jobs-write.service';
 import { ReportsService } from './reports/reports.service';
+import { RemindersService } from './reminders/reminders.service';
 import { TechnicianAccessService } from './jobs/technician-access.service';
 import { TechnicianJobsService } from './jobs/technician-jobs.service';
 import { TechnicianMutationAccessGuard, TechnicianReadAccessGuard } from './jobs/technician-ownership.guard';
@@ -36,6 +38,7 @@ import { validateRuntimeEnv } from './config/env.validation';
     JobsController,
     ReportsController,
     InvoicesController,
+    RemindersController,
   ],
   providers: [
     PrismaService,
@@ -53,6 +56,7 @@ import { validateRuntimeEnv } from './config/env.validation';
     JobsReadService,
     JobsWriteService,
     ReportsService,
+    RemindersService,
     TechnicianAccessService,
     TechnicianJobsService,
     JobPhotosService,
