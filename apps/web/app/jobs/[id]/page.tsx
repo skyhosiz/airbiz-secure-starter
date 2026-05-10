@@ -3,6 +3,9 @@ import { cookies } from 'next/headers';
 import { notFound, redirect } from 'next/navigation';
 import { Nav } from '../../../components/Nav';
 import { getCurrentAuthIdentity } from '../../auth/session';
+import { CreateInvoiceFromJobForm } from '../../invoices/CreateInvoiceFromJobForm';
+import { getInvoiceStatusBadgeClass } from '../../invoices/invoice-status';
+import { getInvoices, type StaffInvoice } from '../../invoices/invoices.api';
 import { formatAirconUnit, formatDate } from '../../shared/job-formatters';
 
 type JobDetailPageProps = {
@@ -39,9 +42,14 @@ type JobDetail = {
 };
 
 const JOB_DETAIL_ALLOWED_ROLES = new Set(['OWNER', 'ADMIN', 'DISPATCHER']);
+const INVOICE_CREATE_ROLES = new Set(['OWNER', 'ADMIN']);
 
 function canAccessJobDetail(role: string) {
   return JOB_DETAIL_ALLOWED_ROLES.has(role);
+}
+
+function canCreateInvoiceFromJob(role: string) {
+  return INVOICE_CREATE_ROLES.has(role);
 }
 
 async function getCookieHeader() {
@@ -74,6 +82,16 @@ async function getJobDetail(id: string): Promise<JobDetail | null | 'unavailable
   } catch {
     return 'unavailable';
   }
+}
+
+async function getInvoiceForJob(jobId: string): Promise<StaffInvoice | null | 'unavailable'> {
+  const invoices = await getInvoices();
+
+  if (!invoices) {
+    return 'unavailable';
+  }
+
+  return invoices.find((invoice) => invoice.jobId === jobId) ?? null;
 }
 
 export default async function JobDetailPage({ params }: JobDetailPageProps) {
@@ -122,6 +140,8 @@ export default async function JobDetailPage({ params }: JobDetailPageProps) {
 
   const hasTechnicianNotes = Boolean(job.technicianNotes?.trim());
   const photoCount = job._count.photos;
+  const canCreateInvoice = canCreateInvoiceFromJob(identity.role);
+  const jobInvoice = canCreateInvoice ? await getInvoiceForJob(id) : null;
 
   return (
     <main className="container">
@@ -162,6 +182,41 @@ export default async function JobDetailPage({ params }: JobDetailPageProps) {
             <dd style={{ margin: 0 }}>{job.technician?.fullName ?? 'ยังไม่ระบุช่าง'}</dd>
           </div>
         </dl>
+      </section>
+
+      <section className="card">
+        <h2>Invoice</h2>
+        {canCreateInvoice ? (
+          jobInvoice === 'unavailable' ? (
+            <p className="muted">Invoice status is temporarily unavailable. Try again after the API is available.</p>
+          ) : jobInvoice ? (
+            <>
+              <p className="muted">This job already has an invoice.</p>
+              <dl className="grid">
+                <div>
+                  <dt className="muted">Invoice</dt>
+                  <dd style={{ margin: 0 }}>{jobInvoice.invoiceNumber}</dd>
+                </div>
+                <div>
+                  <dt className="muted">Status</dt>
+                  <dd style={{ margin: 0 }}>
+                    <span className={getInvoiceStatusBadgeClass(jobInvoice.status)}>{jobInvoice.status}</span>
+                  </dd>
+                </div>
+              </dl>
+              <Link href={`/invoices/${jobInvoice.id}`} className="button" data-testid="view-invoice-link">
+                View invoice
+              </Link>
+            </>
+          ) : (
+            <>
+              <p className="muted">Create an invoice for this service job. Branch scope is enforced by the API.</p>
+              <CreateInvoiceFromJobForm jobId={job.id} />
+            </>
+          )
+        ) : (
+          <p className="muted">Invoice creation is available to owner and admin accounts.</p>
+        )}
       </section>
 
       <section className="card">
