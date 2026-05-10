@@ -13,6 +13,7 @@ import {
   INVOICE_SLIP_SIZE_LIMIT_BYTES,
   UploadInvoiceSlipFile,
 } from './invoice-slip.rules';
+import { generatePublicPaymentToken, hashPublicPaymentToken, isPublicPaymentTokenHashMatch } from './public-payment-token';
 
 type CreateInvoiceInput = {
   jobId: string;
@@ -37,6 +38,7 @@ type RejectPaymentInput = {
   rejectionReason: string;
 };
 
+const PUBLIC_PAYMENT_LINK_TTL_DAYS = 30;
 const PAYMENT_SLIP_METHODS = new Set<PaymentMethod>([PaymentMethod.PROMPTPAY, PaymentMethod.TRANSFER]);
 
 const INVOICE_INCLUDE = {
@@ -50,6 +52,21 @@ const INVOICE_INCLUDE = {
     },
   },
   payments: {
+    orderBy: { createdAt: 'desc' },
+  },
+} satisfies Prisma.InvoiceInclude;
+
+const PUBLIC_INVOICE_INCLUDE = {
+  job: {
+    select: {
+      serviceType: true,
+      branch: { select: { name: true } },
+      customer: { select: { fullName: true } },
+      serviceLocation: { select: { label: true } },
+    },
+  },
+  payments: {
+    select: { status: true },
     orderBy: { createdAt: 'desc' },
   },
 } satisfies Prisma.InvoiceInclude;
@@ -86,6 +103,10 @@ function getInvoiceDateSegment(now = new Date()) {
 
 function generateInvoiceNumber() {
   return `INV-${getInvoiceDateSegment()}-${randomBytes(4).toString('hex').toUpperCase()}`;
+}
+
+function getPublicPaymentTokenExpiry(now = new Date()) {
+  return new Date(now.getTime() + PUBLIC_PAYMENT_LINK_TTL_DAYS * 24 * 60 * 60 * 1000);
 }
 
 function normalizeSlipObjectKey(value: string) {
@@ -163,6 +184,114 @@ export class InvoicesService {
     }
 
     return invoice;
+  }
+
+  async generatePublicPaymentLink(branchId: string, invoiceId: string) {
+    await this.findBranchScopedInvoice(branchId, invoiceId);
+
+    const token = generatePublicPaymentToken();
+    const expiresAt = getPublicPaymentTokenExpiry();
+
+    await this.prisma.invoice.update({
+      where: { id: invoiceId },
+      data: {
+        publicPaymentTokenHash: hashPublicPaymentToken(token),
+        publicPaymentTokenCreatedAt: new Date(),
+        publicPaymentTokenExpiresAt: expiresAt,
+        publicPaymentTokenRevokedAt: null,
+      },
+      select: { id: true },
+    });
+
+    const publicPath = `/pay/${token}`;
+    const appUrl = this.config.get<string>('APP_URL')?.trim().replace(/\/$/, '') || null;
+
+    return {
+      token,
+      publicPath,
+      publicUrl: appUrl ? `${appUrl}${publicPath}` : null,
+      expiresAt,
+    };
+  }
+
+  async getPublicPaymentLinkMetadata(branchId: string, invoiceId: string) {
+    const invoice = await this.findBranchScopedInvoice(branchId, invoiceId);
+
+    const now = new Date();
+    const hasToken = Boolean(invoice.publicPaymentTokenHash);
+    const isExpired = Boolean(invoice.publicPaymentTokenExpiresAt && invoice.publicPaymentTokenExpiresAt <= now);
+    const isRevoked = Boolean(invoice.publicPaymentTokenRevokedAt);
+
+    return {
+      enabled: hasToken && !isExpired && !isRevoked,
+      status: !hasToken ? 'NOT_CREATED' : isRevoked ? 'REVOKED' : isExpired ? 'EXPIRED' : 'ACTIVE',
+      createdAt: invoice.publicPaymentTokenCreatedAt,
+      expiresAt: invoice.publicPaymentTokenExpiresAt,
+      revokedAt: invoice.publicPaymentTokenRevokedAt,
+    };
+  }
+
+  async revokePublicPaymentLink(branchId: string, invoiceId: string) {
+    await this.findBranchScopedInvoice(branchId, invoiceId);
+    const revokedAt = new Date();
+
+    await this.prisma.invoice.update({
+      where: { id: invoiceId },
+      data: { publicPaymentTokenRevokedAt: revokedAt },
+      select: { id: true },
+    });
+
+    return {
+      enabled: false,
+      status: 'REVOKED',
+      revokedAt,
+    };
+  }
+
+  async getPublicInvoiceByToken(token: string) {
+    const normalizedToken = token.trim();
+
+    if (!normalizedToken) {
+      throw new NotFoundException('invoice payment link does not exist');
+    }
+
+    const tokenHash = hashPublicPaymentToken(normalizedToken);
+    const invoice = await this.prisma.invoice.findUnique({
+      where: { publicPaymentTokenHash: tokenHash },
+      include: PUBLIC_INVOICE_INCLUDE,
+    });
+
+    if (
+      !invoice?.publicPaymentTokenHash ||
+      !isPublicPaymentTokenHashMatch(normalizedToken, invoice.publicPaymentTokenHash) ||
+      invoice.publicPaymentTokenRevokedAt ||
+      !invoice.publicPaymentTokenExpiresAt ||
+      invoice.publicPaymentTokenExpiresAt <= new Date()
+    ) {
+      throw new NotFoundException('invoice payment link does not exist');
+    }
+
+    return {
+      invoiceNumber: invoice.invoiceNumber,
+      total: invoice.total,
+      dueAt: invoice.dueAt,
+      paymentStatus: this.getCustomerSafePaymentStatus(invoice),
+      paymentInstructions: {
+        invoiceNumber: invoice.invoiceNumber,
+        total: invoice.total,
+        dueAt: invoice.dueAt,
+      },
+      customer: {
+        fullName: invoice.job.customer.fullName,
+      },
+      service: {
+        type: invoice.job.serviceType,
+        locationLabel: invoice.job.serviceLocation.label,
+      },
+      business: {
+        name: invoice.job.branch.name,
+      },
+    };
   }
 
   async submitPaymentSlip(branchId: string, invoiceId: string, input: SubmitPaymentSlipInput) {
@@ -333,6 +462,41 @@ export class InvoicesService {
     }
 
     return invoice;
+  }
+
+  private async findBranchScopedInvoice(branchId: string, invoiceId: string) {
+    const invoice = await this.prisma.invoice.findFirst({
+      where: { id: invoiceId, job: { branchId } },
+      select: {
+        id: true,
+        publicPaymentTokenHash: true,
+        publicPaymentTokenCreatedAt: true,
+        publicPaymentTokenExpiresAt: true,
+        publicPaymentTokenRevokedAt: true,
+      },
+    });
+
+    if (!invoice) {
+      throw new NotFoundException('invoice id does not exist');
+    }
+
+    return invoice;
+  }
+
+  private getCustomerSafePaymentStatus(invoice: Prisma.InvoiceGetPayload<{ include: typeof PUBLIC_INVOICE_INCLUDE }>) {
+    if (invoice.status === InvoiceStatus.PAID) {
+      return 'PAID';
+    }
+
+    if (invoice.payments.some((payment) => payment.status === PaymentStatus.PENDING_VERIFICATION)) {
+      return 'PENDING_VERIFICATION';
+    }
+
+    if (invoice.status === InvoiceStatus.VOID) {
+      return 'CLOSED';
+    }
+
+    return 'AWAITING_PAYMENT';
   }
 
   private getUploadRoot(action: 'upload' | 'view') {

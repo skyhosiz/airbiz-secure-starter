@@ -696,6 +696,54 @@
 
 ### 2026-05-11
 - งานที่ทำ:
+  - implemented Customer Payment Portal PR 1 foundation
+- ไฟล์ที่แก้:
+  - `prisma/schema.prisma`
+  - `prisma/migrations/20260511033000_add_invoice_public_payment_token_fields/migration.sql`
+  - `apps/api/src/app.module.ts`
+  - `apps/api/src/invoices/invoices.controller.ts`
+  - `apps/api/src/invoices/invoices.service.ts`
+  - `apps/api/src/invoices/public-invoices.controller.ts`
+  - `apps/api/src/invoices/public-payment-token.ts`
+  - `apps/web/e2e/customer-payment-link-api.spec.ts`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- ผลลัพธ์:
+  - added invoice public payment token metadata fields and migration
+  - added high-entropy public payment token generation and SHA-256 token hash storage helper
+  - added staff-authenticated, branch-scoped public payment link generate/read metadata/revoke API routes for `OWNER`, `ADMIN`, and `ACCOUNTANT`
+  - added separate public invoice controller for customer-safe read by token without weakening staff invoice controller guards
+  - public read returns allowlisted invoice number, total, due date, safe payment status, Thai payment instruction data, minimal customer/service summary, and branch business display name
+  - public read does not implement slip upload, public web page, customer upload UI, staff payment-link UI, OCR, bank API/payment gateway, PromptPay QR, auto-paid behavior, real LINE sending, notification queue, or production object storage
+  - endpoint-specific public rate limiting remains follow-up; current foundation relies on existing global API rate limit only
+- หลักฐาน:
+  - `git diff --check`: passed
+  - `pnpm.cmd --dir prisma run generate`: blocked by Windows `EPERM` on Prisma query engine rename, likely because a Node process has the engine loaded
+  - `pnpm.cmd --dir prisma exec prisma generate --no-engine`: passed
+  - `pnpm.cmd --dir prisma exec prisma migrate deploy`: applied `20260511033000_add_invoice_public_payment_token_fields`
+  - `pnpm.cmd --filter api build`: passed
+  - `pnpm.cmd --filter web exec tsc --noEmit`: passed
+  - `scripts/check-context-budget.ps1`: passed warning-only; latest summary `OK=162, WARN=9, HIGH WARN=1`
+  - `scripts/auto-cleanup.ps1`: passed report-only
+  - initial `pnpm.cmd --filter web exec playwright test e2e/customer-payment-link-api.spec.ts --workers=1 --reporter=list`: not valid proof; skipped `6` tests because API health was unreachable
+  - root cause of `api-health-unreachable`: no API process was listening on `127.0.0.1:4000`; the first built-runtime start also exposed a Prisma client generated with `--no-engine`, which was fixed by rerunning normal Prisma generate without printing env values
+  - after API health was reachable on `127.0.0.1:4000`, focused `e2e/customer-payment-link-api.spec.ts` passed with `6 passed, 0 failed, 0 skipped`
+  - related regression attempt `pnpm.cmd --filter web exec playwright test e2e/invoices-api-auth.spec.ts --workers=1 --reporter=list` was not valid proof; it skipped `7` tests because its safety gate does not allow the current Customer Payment Portal PR 1 changed files
+- สิ่งที่ยังไม่ได้ทำ:
+  - no public slip upload by token
+  - no public customer web page
+  - no customer upload UI
+  - no staff invoice UI payment-link section
+  - no full customer portal E2E
+  - no commit
+  - no push
+  - no merge
+  - no PR opened
+- next step:
+  - review diff and wait for commit approval
+
+### 2026-05-11
+- งานที่ทำ:
   - revised and amended the Phase 2.3 docs-only staging and business-use readiness plan
 - ไฟล์ที่แก้:
   - `docs/staging-deployment-plan.md`
