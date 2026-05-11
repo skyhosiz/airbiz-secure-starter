@@ -4,14 +4,14 @@ Updated: 2026-05-12
 
 ## Current Checkpoint
 
-- Current branch for this work: `chore/reset-required-auth-e2e-helpers`.
-- Base state before this test refactor: `main` matched `origin/main` at `9142ffa chore(docs): archive and compact status work log`.
-- Working tree was clean before this test-only helper extraction.
+- Current branch for this work: `chore/reset-required-auth-fixture-helpers`.
+- Base state before this test refactor: `main` matched `origin/main` at `93fd0d5 chore(test): extract reset-required auth e2e helpers`.
+- Working tree was clean before this test-only fixture helper extraction.
 - `v1.0.0-demo` is the original Airbiz Service OS v1 Demo Release tag and must not be moved.
-- Current scope is test-only reset-required auth E2E helper extraction:
-  - extract reset-required auth, cookie, and audit assertion helpers
+- Current scope is test-only reset-required auth fixture helper extraction:
+  - extract reset-required fixture types, credential readers, identity builders, role enum check, and explicit user fixture helper
   - keep setup/cleanup graph unchanged
-  - keep fixture graph unchanged
+  - keep fixture graph order unchanged
 - No app/API/schema/UI/prisma/script/package behavior change is included.
 
 ## Product Baseline
@@ -63,6 +63,12 @@ Updated: 2026-05-12
   - `scripts/check-context-budget.ps1`: passed warning-only.
   - `scripts/auto-cleanup.ps1`: passed report-only.
   - `pnpm.cmd --filter web exec playwright test e2e/reset-required-auth.spec.ts --workers=1 --reporter=list`: `5 passed, 0 failed, 0 skipped`.
+- Reset-required fixture helper extraction validation passed:
+  - `git diff --check`: passed.
+  - `pnpm.cmd --filter web exec tsc --noEmit`: passed.
+  - `scripts/check-context-budget.ps1`: passed warning-only.
+  - `scripts/auto-cleanup.ps1`: passed report-only.
+  - `pnpm.cmd --filter web exec playwright test e2e/reset-required-auth.spec.ts --workers=1 --reporter=list`: `5 passed, 0 failed, 0 skipped`.
 
 ## Active Risks
 
@@ -72,7 +78,7 @@ Updated: 2026-05-12
 - Generated E2E artifacts should remain unstaged and cleaned after local runs.
 - Actual screenshot image files are not included yet; `docs/screenshots-checklist.md` is a manual capture checklist.
 - Broader E2E line-count cleanup remains explicitly deferred to separate discovery/PRs.
-- `apps/web/e2e/reset-required-auth.spec.ts` was reduced from 1126 to 719 lines and remains above the warning threshold, but no longer above the high-warning threshold.
+- `apps/web/e2e/reset-required-auth.spec.ts` was reduced from 1126 to 626 lines and remains above the warning threshold, but no longer above the high-warning threshold.
 
 ## Archive Pointers
 
@@ -83,4 +89,4 @@ Updated: 2026-05-12
 
 ## Safest Next Step
 
-- Commit the focused reset-required auth E2E helper extraction after hook-required status docs are staged.
+- Commit the focused reset-required auth fixture helper extraction after hook-required status docs are staged.

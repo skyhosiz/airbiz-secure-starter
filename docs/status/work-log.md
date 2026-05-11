@@ -69,3 +69,23 @@
   - no push
 - next step:
   - commit the focused test refactor
+
+---
+### 2026-05-12
+- งานที่ทำ:
+  - chore(test): extract reset-required auth fixture helpers
+- ไฟล์ที่แก้:
+  - `apps/web/e2e/reset-required-auth.spec.ts`
+  - `apps/web/e2e/helpers/reset-required-auth-fixtures.ts`
+  - `docs/status/work-log.md`
+- ผลลัพธ์:
+  - extracted reset-required fixture types, credential readers, identity builders, role enum check, and explicit user fixture helper
+  - reduced `reset-required-auth.spec.ts` from 719 to 626 lines
+  - setup/cleanup graph and fixture graph order unchanged
+  - no app/API/schema/UI/prisma/script/package changes
+- หลักฐาน:
+  - `pnpm.cmd --filter web exec playwright test e2e/reset-required-auth.spec.ts --workers=1 --reporter=list`: 5 passed, 0 failed, 0 skipped
+- สิ่งที่ยังไม่ได้ทำ:
+  - no push
+- next step:
+  - commit the focused fixture helper extraction

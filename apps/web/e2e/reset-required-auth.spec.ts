@@ -1,6 +1,5 @@
 // RTE: Verifies the reset-required owner/admin auth contract added for bootstrap password recovery.
 // Boundary: E2E auth/reset behavior only; creates safety-gated local/dev fixtures and must not touch shared users.
-import { join } from 'node:path';
 import { expect, test, type APIRequestContext } from '@playwright/test';
 import { getApiURL } from './helpers/auth';
 import {
@@ -11,7 +10,7 @@ import {
   getRepoRoot,
   requireLocalDatabaseUrl,
 } from './helpers/safety-gate';
-import { createPrismaClient, hashPassword, type LoginCredentials, uniqueSuffix } from './helpers/self-contained-fixtures';
+import { createPrismaClient, type LoginCredentials } from './helpers/self-contained-fixtures';
 import {
   AUTH_COOKIE_NAME,
   expectAuthCookieCleared,
@@ -27,6 +26,17 @@ import {
   requireAuditRow,
   type AuditLogRow,
 } from './helpers/reset-required-auth';
+import {
+  buildUniqueLoginFixtureIdentity,
+  buildUniqueResetFixtureIdentity,
+  createUserFixture,
+  readDispatcherEnvCredentials,
+  readTechnicianEnvCredentials,
+  verifyRequiredRoleEnumValues,
+  type LoginFixture,
+  type ResetFixture,
+  type UserRole,
+} from './helpers/reset-required-auth-fixtures';
 
 test.describe.configure({ mode: 'serial' });
 
@@ -56,6 +66,7 @@ const ALLOWED_DIRTY_PATHS = new Set([
   'apps/web/app/styles/features/security.css',
   'apps/web/e2e/helpers/auth.ts',
   'apps/web/e2e/helpers/reset-required-auth.ts',
+  'apps/web/e2e/helpers/reset-required-auth-fixtures.ts',
   'apps/web/e2e/helpers/test-fixtures.ts',
   'apps/web/e2e/mfa-recovery-codes.spec.ts',
   'apps/web/e2e/jobs-api-auth.spec.ts',
@@ -68,24 +79,6 @@ const ALLOWED_DIRTY_PATHS = new Set([
   'docs/status/current-status.md',
   'docs/status/work-log.md',
 ]);
-
-type UserRole = 'OWNER' | 'DISPATCHER' | 'TECHNICIAN';
-
-type ResetFixture = {
-  userId: string;
-  email: string;
-  temporaryPassword: string;
-  newPassword: string;
-  staleCookieHeader: string;
-  staleCookieBrowserValue: string;
-};
-
-type LoginFixture = {
-  userId: string;
-  email: string;
-  password: string;
-  role: Extract<UserRole, 'DISPATCHER' | 'TECHNICIAN'>;
-};
 
 type ResetAuditAction = (typeof RESET_AUDIT_ACTIONS)[keyof typeof RESET_AUDIT_ACTIONS];
 
@@ -205,56 +198,6 @@ async function readResetAuditRows(userId: string) {
   }
 }
 
-function readPrismaUserRoles() {
-  const prismaModulePath = join(getRepoRoot(), 'apps/api/node_modules/@prisma/client');
-  const prismaModule = require(prismaModulePath) as { UserRole?: Record<string, string> };
-
-  return prismaModule.UserRole ?? {};
-}
-
-function isPlaceholderValue(value: string) {
-  const trimmed = value.trim();
-  return !trimmed || (trimmed.startsWith('<') && trimmed.endsWith('>'));
-}
-
-function isValidEmailValue(value: string) {
-  return !isPlaceholderValue(value) && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
-}
-
-function readOptionalCredentials(
-  primaryEmailName: string,
-  fallbackEmailName: string,
-  primaryPasswordName: string,
-  fallbackPasswordName: string,
-): LoginCredentials | null {
-  const email = readEnv(primaryEmailName) || readEnv(fallbackEmailName);
-  const password = readEnv(primaryPasswordName) || readEnv(fallbackPasswordName);
-
-  if (!isValidEmailValue(email) || isPlaceholderValue(password)) {
-    return null;
-  }
-
-  return { email, password };
-}
-
-function readDispatcherEnvCredentials() {
-  return readOptionalCredentials(
-    'PLAYWRIGHT_AUTH_EMAIL',
-    'AUTH_SEED_DISPATCHER_EMAIL',
-    'PLAYWRIGHT_AUTH_PASSWORD',
-    'AUTH_SEED_DISPATCHER_TEMP_PASSWORD',
-  );
-}
-
-function readTechnicianEnvCredentials() {
-  return readOptionalCredentials(
-    'PLAYWRIGHT_TECHNICIAN_AUTH_EMAIL',
-    'AUTH_SEED_TECHNICIAN_EMAIL',
-    'PLAYWRIGHT_TECHNICIAN_AUTH_PASSWORD',
-    'AUTH_SEED_TECHNICIAN_TEMP_PASSWORD',
-  );
-}
-
 async function assertFixtureSafetyGate() {
   const repoRoot = getRepoRoot();
   const disallowedPaths = assertAllowedDirtyPaths(getGitStatusPaths(repoRoot), ALLOWED_DIRTY_PATHS);
@@ -278,25 +221,6 @@ async function assertFixtureSafetyGate() {
   }
 
   return null;
-}
-
-function buildUniqueResetFixtureIdentity() {
-  const suffix = uniqueSuffix();
-
-  return {
-    email: `reset-owner-e2e-${suffix}@example.com`,
-    temporaryPassword: `Tmp-${suffix}-Aa1!`,
-    newPassword: `New-${suffix}-Bb2!`,
-  };
-}
-
-function buildUniqueLoginFixtureIdentity(prefix: 'reset-dispatcher-e2e' | 'reset-technician-e2e') {
-  const suffix = uniqueSuffix();
-
-  return {
-    email: `${prefix}-${suffix}@example.com`,
-    password: `Login-${suffix}-Aa1!`,
-  };
 }
 
 function webCookieBaseURL() {
@@ -333,48 +257,6 @@ function getTechnicianCredentialsOrSkip() {
   const credentials = readTechnicianEnvCredentials();
   test.skip(!credentials, 'Requires spec-created technician fixture or valid technician env credentials');
   return credentials as LoginCredentials;
-}
-
-function verifyRequiredRoleEnumValues() {
-  const roles = readPrismaUserRoles();
-  const requiredRoles: UserRole[] = ['OWNER', 'DISPATCHER', 'TECHNICIAN'];
-  const missingRoles = requiredRoles.filter((role) => roles[role] !== role);
-
-  if (missingRoles.length > 0) {
-    return `role-enum-missing: ${missingRoles.join(', ')}`;
-  }
-
-  return null;
-}
-
-async function createUserFixture(
-  prisma: PrismaClientLike,
-  branchId: string,
-  role: UserRole,
-  email: string,
-  password: string,
-  fullName: string,
-) {
-  const passwordHash = await hashPassword(password);
-  const user = await prisma.user.create({
-    data: {
-      branchId,
-      fullName,
-      email,
-      passwordHash,
-      passwordResetRequired: false,
-      passwordChangedAt: null,
-      passwordResetRequiredAt: null,
-      passwordResetExpiresAt: null,
-      role,
-      isActive: true,
-    },
-    select: { id: true, email: true },
-  });
-
-  setupState.createdUserIds.push(user.id);
-
-  return user;
 }
 
 async function loginAndExpectRole(request: APIRequestContext, credentials: LoginCredentials, role: UserRole) {
@@ -446,6 +328,7 @@ test.beforeAll(async ({ request }) => {
 
     const user = await createUserFixture(
       prisma,
+      setupState.createdUserIds,
       branch.id,
       'OWNER',
       identity.email,
@@ -454,6 +337,7 @@ test.beforeAll(async ({ request }) => {
     );
     const dispatcherUser = await createUserFixture(
       prisma,
+      setupState.createdUserIds,
       branch.id,
       'DISPATCHER',
       dispatcherIdentity.email,
@@ -462,6 +346,7 @@ test.beforeAll(async ({ request }) => {
     );
     const technicianUser = await createUserFixture(
       prisma,
+      setupState.createdUserIds,
       branch.id,
       'TECHNICIAN',
       technicianIdentity.email,
