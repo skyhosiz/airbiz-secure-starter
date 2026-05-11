@@ -911,3 +911,45 @@
   - no PR opened
 - next step:
   - run `git diff --check`, context-budget report, auto-cleanup report, and `git status --short`
+
+### 2026-05-11
+- งานที่ทำ:
+  - started Customer Payment Portal PR 4 staff payment-link controls
+- ไฟล์ที่แก้:
+  - `apps/web/app/invoices/[id]/page.tsx`
+  - `apps/web/app/invoices/InvoicePublicPaymentLinkControls.tsx`
+  - `apps/web/e2e/staff-payment-link-controls.spec.ts`
+  - `apps/web/e2e/customer-payment-link-api.spec.ts`
+  - `apps/web/e2e/customer-payment-page.spec.ts`
+  - `apps/web/e2e/invoices-api-auth.spec.ts`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- ผลลัพธ์:
+  - added planned staff-only invoice detail controls to generate/regenerate, copy, and revoke customer payment links with existing staff APIs only
+  - plaintext payment links are intended to appear only immediately after generate/regenerate and are not reconstructed from metadata after reload
+  - public customer flow remains verification-only; public slip upload remains `PENDING_VERIFICATION`; invoice `PAID` still requires staff verification
+  - added focused staff payment-link UI/security E2E coverage
+  - existing focused specs changed only to allow intended PR4 dirty paths during local safety-gated validation
+  - recorded future epic `Payment Trust & Auto Reconciliation`
+  - future epic principle: slip image is evidence only; future source of truth should be bank/payment-gateway-confirmed transaction; uncertain cases fail closed to manual review
+  - future topics recorded: payment intent, webhook confirmation, duplicate/fake slip handling, wrong amount/account handling, dispute/audit trail, and exception queue
+  - did not add public slip viewing, LINE sending, OCR, bank/payment gateway integration, PromptPay QR generation, auto-paid behavior, production object storage migration, notification queue work, Prisma schema, or migration changes
+- หลักฐาน:
+  - implementation in progress after user approval
+  - `git diff --check`: passed
+  - `pnpm.cmd --dir prisma run generate`: passed after stopping the local Web/API runtime that held the Prisma engine DLL lock
+  - `pnpm.cmd --filter api build`: passed
+  - `pnpm.cmd --filter web exec tsc --noEmit`: passed
+  - `scripts/check-context-budget.ps1`: passed warning-only with `OK=168, WARN=10, HIGH WARN=1`
+  - `scripts/auto-cleanup.ps1`: passed report-only
+  - `e2e/staff-payment-link-controls.spec.ts`: `4 passed, 0 failed, 0 skipped`
+  - `e2e/customer-payment-link-api.spec.ts`: `9 passed, 0 failed, 0 skipped`
+  - `e2e/customer-payment-page.spec.ts`: `4 passed, 0 failed, 0 skipped`
+  - `e2e/invoices-api-auth.spec.ts`: `7 passed, 0 failed, 0 skipped`
+- สิ่งที่ยังไม่ได้ทำ:
+  - no commit
+  - no push
+  - no merge
+  - no PR opened
+- next step:
+  - review diff and wait for commit approval

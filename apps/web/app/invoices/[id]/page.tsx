@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { AppShell } from '../../../components/AppShell';
 import { getCurrentAuthIdentity } from '../../auth/session';
+import { InvoicePublicPaymentLinkControls } from '../InvoicePublicPaymentLinkControls';
 import { InvoicePaymentInstructions } from '../InvoicePaymentInstructions';
 import { InvoicePaymentReviewActions } from '../InvoicePaymentReviewActions';
 import { InvoicePaymentSlipForm } from '../InvoicePaymentSlipForm';
@@ -209,6 +210,7 @@ export default async function InvoiceDetailPage({ params }: InvoiceDetailPagePro
         status={invoice.status}
       />
 
+      <InvoicePublicPaymentLinkControls invoiceId={invoice.id} disabled={isPaid} />
       <InvoicePaymentSlipForm invoiceId={invoice.id} disabled={isPaid} />
       {isPaid ? (
         <section className="card">
