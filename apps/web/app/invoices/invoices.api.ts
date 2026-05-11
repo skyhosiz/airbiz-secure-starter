@@ -5,6 +5,7 @@ import { cookies } from 'next/headers';
 export type InvoiceStatus = 'DRAFT' | 'ISSUED' | 'PAID' | 'VOID' | 'OVERDUE';
 export type PaymentStatus = 'PENDING_VERIFICATION' | 'VERIFIED' | 'REJECTED';
 export type PaymentMethod = 'CASH' | 'TRANSFER' | 'PROMPTPAY' | 'CARD';
+export type PaymentIntentStatus = 'ACTIVE' | 'EXPIRED' | 'CANCELLED';
 
 export type InvoicePayment = {
   id: string;
@@ -20,6 +21,14 @@ export type InvoicePayment = {
   verifiedById: string | null;
   rejectionReason: string | null;
   createdAt: string;
+};
+
+export type StaffPaymentIntent = {
+  reference: string;
+  expectedAmount: string;
+  currency: string;
+  status: PaymentIntentStatus;
+  expiresAt: string;
 };
 
 export type StaffInvoice = {
@@ -49,6 +58,7 @@ export type StaffInvoice = {
     };
   };
   payments: InvoicePayment[];
+  paymentIntents: StaffPaymentIntent[];
 };
 
 async function getCookieHeader() {

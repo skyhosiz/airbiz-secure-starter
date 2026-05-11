@@ -48,9 +48,11 @@ Current foundation scope:
 - Staff link lifecycle paths lazily mark stale active intents as expired.
 - `EXPIRED` means the expected payment window expired; it is not proof that money arrived or did not arrive.
 - Staff and customer UI may surface a safe payment reference as operational metadata only.
+- A staff pending payment review queue helps staff find `PENDING_VERIFICATION` payment evidence and navigate to invoice detail for the existing manual review actions.
 - Public invoice read may expose safe reference metadata only.
 - Public slip upload is not linked to a payment intent yet.
 - No matching or reconciliation exists yet.
+- The pending review queue is not the future exception queue, not bank/gateway confirmation, and not auto-verification.
 
 ## External Confirmation
 
