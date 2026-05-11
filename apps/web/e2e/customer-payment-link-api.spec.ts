@@ -32,6 +32,7 @@ const ALLOWED_DIRTY_PATHS = new Set([
   'apps/api/src/invoices/invoices.service.ts',
   'apps/api/src/invoices/payment-intent-lifecycle.service.ts',
   'apps/api/src/invoices/payment-link-lifecycle.service.ts',
+  'apps/api/src/invoices/payment-review.service.ts',
   'apps/api/src/invoices/payment-slip-storage.service.ts',
   'apps/api/src/invoices/public-invoices.controller.ts',
   'apps/api/src/invoices/public-payment-token.ts',

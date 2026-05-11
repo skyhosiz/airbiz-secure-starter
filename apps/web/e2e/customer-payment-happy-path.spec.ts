@@ -20,6 +20,7 @@ const ALLOWED_DIRTY_PATHS = new Set([
   'apps/api/src/invoices/invoices.service.ts',
   'apps/api/src/invoices/payment-intent-lifecycle.service.ts',
   'apps/api/src/invoices/payment-link-lifecycle.service.ts',
+  'apps/api/src/invoices/payment-review.service.ts',
   'apps/api/src/invoices/payment-slip-storage.service.ts',
   'prisma/schema.prisma',
   'prisma/migrations/20260511160000_add_notification_event_outbox',

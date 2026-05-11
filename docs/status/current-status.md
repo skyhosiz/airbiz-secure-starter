@@ -4,8 +4,8 @@ Updated: 2026-05-11
 
 ## Current Checkpoint
 
-- Current branch for this work: `chore/payment-intent-lifecycle-service`.
-- Current main before this refactor slice: `9ee6b0f chore(payments): extract payment link lifecycle service`.
+- Current branch for this work: `chore/payment-review-service`.
+- Current main before this refactor slice: `1c11795 chore(payments): extract payment intent lifecycle service`.
 - Working tree was clean before this implementation slice.
 - `v1.0.0-demo` is the original Airbiz Service OS v1 Demo Release tag and must not be moved.
 - Customer Payment Portal foundation is merged:
@@ -19,8 +19,9 @@ Updated: 2026-05-11
 - Payment Trust & Auto Reconciliation roadmap is merged.
 - Payment Intent foundation is merged as expected-payment metadata for the existing staff payment-link lifecycle.
 - Staff pending payment review queue is merged.
-- Current slice extracts Payment Intent lifecycle helpers into a dedicated service with no intended behavior, schema, API, or UI change.
-- `InvoicesService` remains the branch-scope, transaction, public token lookup, payment-link facade, notification event, and payment state orchestration facade.
+- Current slice extracts payment review write helpers into a dedicated service with no intended behavior, schema, API, or UI change.
+- `InvoicesService` remains the branch-scope, transaction, public token lookup, payment-link facade, slip storage cleanup, protected slip lookup, and pending review queue facade.
+- `PaymentReviewService` owns payment review writes inside caller-owned transactions: pending-verification payment creation, staff verify/reject transitions, and submitted/reviewed notification event payload/dedupe helpers.
 - `PaymentIntentLifecycleService` owns Payment Intent reference generation, active intent create/update, stale active intent expiry, active non-expired intent cancellation on revoke, and customer-safe active intent metadata mapping.
 - `PaymentLinkLifecycleService` owns token generation orchestration, token update payload construction, APP_URL public path/URL response mapping, staff metadata response mapping, and revoke metadata response mapping only.
 - Public token lookup remains in `InvoicesService` to preserve the existing generic invalid/expired/revoked token behavior.
@@ -140,11 +141,28 @@ Updated: 2026-05-11
   - `e2e/pending-payment-review-queue.spec.ts`: `4 passed, 0 failed, 0 skipped`.
   - `e2e/payment-slip-storage-hardening.spec.ts`: `3 passed, 0 failed, 0 skipped`.
   - `e2e/invoices-api-auth.spec.ts`: `7 passed, 0 failed, 0 skipped`.
+- Payment review service extraction partial validation:
+  - API `/health`: `200`.
+  - Web `/login`: `200`.
+  - `git diff --check`: passed.
+  - `pnpm.cmd --filter api build`: passed.
+  - `pnpm.cmd --filter web exec tsc --noEmit`: passed.
+  - `scripts/check-context-budget.ps1`: passed warning-only with `OK=175, WARN=13, HIGH WARN=2`.
+  - `scripts/auto-cleanup.ps1`: passed report-only.
+  - `e2e/invoices-api-auth.spec.ts`: `7 passed, 0 failed, 0 skipped`.
+  - `e2e/customer-payment-happy-path.spec.ts`: `1 passed, 0 failed, 0 skipped`.
+  - `e2e/payment-notification-outbox.spec.ts`: `6 passed, 0 failed, 0 skipped`.
+  - `e2e/payment-slip-storage-hardening.spec.ts`: `3 passed, 0 failed, 0 skipped`.
+  - `e2e/pending-payment-review-queue.spec.ts`: `4 passed, 0 failed, 0 skipped`.
+  - `e2e/customer-payment-link-api.spec.ts`: `9 passed, 0 failed, 0 skipped`.
+  - `e2e/payment-intent-foundation.spec.ts`: `6 passed, 0 failed, 0 skipped`.
+  - `e2e/staff-payment-link-controls.spec.ts`: `5 passed, 0 failed, 0 skipped`.
+  - `pnpm.cmd --dir prisma run generate`: user reported passed after local rerun; Codex rerun still hit a Windows Prisma engine DLL lock while local runtime was active.
 
 ## Active Risks
 
 - Payment automation, OCR, bank API/payment gateway claims, PromptPay QR generation, public slip viewing, and auto-paid behavior remain deferred.
-- Payment Intent lifecycle service extraction needs final diff review and commit approval.
+- Payment review service extraction needs final diff review and commit approval.
 - Actual staging/business-use deployment remains blocked until notification strategy, monitoring/alerting plan, persistent slip storage, hosting target, domains, CORS/cookie strategy, TLS, secrets handling, backup/restore alert path, account separation, and access restriction are decided.
 - Endpoint-specific public rate limiting, real LINE sending, notification worker/scheduler, production object storage, and Payment Trust implementation remain future work.
 - Generated E2E artifacts should remain unstaged and cleaned after local runs.
@@ -161,4 +179,4 @@ Updated: 2026-05-11
 
 ## Safest Next Step
 
-- Review the Payment Intent lifecycle extraction diff and wait for commit approval.
+- Review the Payment Review service extraction diff before commit approval.

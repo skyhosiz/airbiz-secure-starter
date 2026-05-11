@@ -8,6 +8,7 @@ import { NotificationEventsService } from '../notifications/notification-events.
 import { UploadInvoiceSlipFile } from './invoice-slip.rules';
 import { PaymentIntentLifecycleService } from './payment-intent-lifecycle.service';
 import { PaymentLinkLifecycleService } from './payment-link-lifecycle.service';
+import { PaymentReviewService } from './payment-review.service';
 import { PaymentSlipStorageService } from './payment-slip-storage.service';
 import { hashPublicPaymentToken, isPublicPaymentTokenHashMatch } from './public-payment-token';
 
@@ -147,6 +148,7 @@ export class InvoicesService {
     private readonly notificationEvents: NotificationEventsService,
     private readonly paymentIntentLifecycle: PaymentIntentLifecycleService,
     private readonly paymentLinkLifecycle: PaymentLinkLifecycleService,
+    private readonly paymentReview: PaymentReviewService,
     private readonly paymentSlipStorage: PaymentSlipStorageService,
   ) {}
 
@@ -332,37 +334,16 @@ export class InvoicesService {
 
     try {
       const payment = await this.prisma.$transaction(async (transaction) => {
-        const createdPayment = await transaction.payment.create({
-          data: {
-            invoiceId: invoice.id,
-            method,
-            status: PaymentStatus.PENDING_VERIFICATION,
-            amount: input.amount,
-            reference: input.reference?.trim() || null,
-            slipObjectKey: objectKey,
-            submittedAt: new Date(),
-            paidAt: parseOptionalDate(input.paidAt, 'paidAt') ?? new Date(),
-          },
-          select: {
-            id: true,
-            invoiceId: true,
-            status: true,
-            method: true,
-            amount: true,
-            reference: true,
-            submittedAt: true,
-            paidAt: true,
-          },
-        });
-
-        await this.createPaymentSlipSubmittedEvent(transaction, {
+        return this.paymentReview.createPublicPendingVerificationPayment(transaction, {
           branchId: invoice.job.branchId,
           invoiceId: invoice.id,
           invoiceStatus: invoice.status,
-          payment: createdPayment,
+          method,
+          amount: input.amount,
+          reference: input.reference,
+          slipObjectKey: objectKey,
+          paidAt: parseOptionalDate(input.paidAt, 'paidAt'),
         });
-
-        return createdPayment;
       });
 
       return {
@@ -390,28 +371,17 @@ export class InvoicesService {
     }
 
     return this.prisma.$transaction(async (transaction) => {
-      const payment = await transaction.payment.create({
-        data: {
-          invoiceId,
-          method,
-          status: PaymentStatus.PENDING_VERIFICATION,
-          amount: input.amount,
-          reference: input.reference?.trim() || null,
-          slipObjectKey: normalizeSlipObjectKey(input.slipObjectKey),
-          submittedAt: new Date(),
-          paidAt: parseOptionalDate(input.paidAt, 'paidAt') ?? new Date(),
-        },
-      });
-
-      await this.createPaymentSlipSubmittedEvent(transaction, {
+      return this.paymentReview.createManualPendingVerificationPayment(transaction, {
         branchId,
         invoiceId,
         invoiceStatus: invoice.status,
-        payment,
+        method,
+        amount: input.amount,
+        reference: input.reference,
+        slipObjectKey: normalizeSlipObjectKey(input.slipObjectKey),
+        paidAt: parseOptionalDate(input.paidAt, 'paidAt'),
         createdByUserId,
       });
-
-      return payment;
     });
   }
 
@@ -429,42 +399,17 @@ export class InvoicesService {
 
     try {
       return await this.prisma.$transaction(async (transaction) => {
-        const payment = await transaction.payment.create({
-          data: {
-            invoiceId,
-            method,
-            status: PaymentStatus.PENDING_VERIFICATION,
-            amount: input.amount,
-            reference: input.reference?.trim() || null,
-            slipObjectKey: objectKey,
-            submittedAt: new Date(),
-            paidAt: parseOptionalDate(input.paidAt, 'paidAt') ?? new Date(),
-          },
-          select: {
-            id: true,
-            invoiceId: true,
-            method: true,
-            status: true,
-            amount: true,
-            reference: true,
-            submittedAt: true,
-            paidAt: true,
-            verifiedAt: true,
-            verifiedById: true,
-            rejectionReason: true,
-            createdAt: true,
-          },
-        });
-
-        await this.createPaymentSlipSubmittedEvent(transaction, {
+        return this.paymentReview.createUploadedPendingVerificationPayment(transaction, {
           branchId,
           invoiceId,
           invoiceStatus: invoice.status,
-          payment,
+          method,
+          amount: input.amount,
+          reference: input.reference,
+          slipObjectKey: objectKey,
+          paidAt: parseOptionalDate(input.paidAt, 'paidAt'),
           createdByUserId,
         });
-
-        return payment;
       });
     } catch (caught) {
       await this.paymentSlipStorage.removeWrittenSlipFile(targetPath);
@@ -505,34 +450,16 @@ export class InvoicesService {
     const verifiedAt = new Date();
 
     return this.prisma.$transaction(async (transaction) => {
-      const verifiedPayment = await transaction.payment.update({
-        where: { id: payment.id },
-        data: {
-          status: PaymentStatus.VERIFIED,
-          verifiedAt,
-          verifiedById,
-          rejectionReason: null,
-        },
-      });
-
-      await transaction.invoice.update({
-        where: { id: invoiceId },
-        data: {
-          status: InvoiceStatus.PAID,
-          paidAt: payment.paidAt ?? verifiedAt,
-        },
-      });
-
-      await this.createPaymentReviewedEvent(transaction, {
+      return this.paymentReview.verifyPendingPayment(transaction, {
         branchId,
         invoiceId,
         invoiceStatus: InvoiceStatus.PAID,
-        payment: verifiedPayment,
-        type: NotificationEventType.PAYMENT_VERIFIED,
+        paymentId: payment.id,
+        paidAt: payment.paidAt,
+        verifiedAt,
+        verifiedById,
         createdByUserId: verifiedById,
       });
-
-      return verifiedPayment;
     });
   }
 
@@ -549,24 +476,14 @@ export class InvoicesService {
     }
 
     return this.prisma.$transaction(async (transaction) => {
-      const rejectedPayment = await transaction.payment.update({
-        where: { id: payment.id },
-        data: {
-          status: PaymentStatus.REJECTED,
-          rejectionReason,
-        },
-      });
-
-      await this.createPaymentReviewedEvent(transaction, {
+      return this.paymentReview.rejectPendingPayment(transaction, {
         branchId,
         invoiceId,
         invoiceStatus: payment.invoice.status,
-        payment: rejectedPayment,
-        type: NotificationEventType.PAYMENT_REJECTED,
+        paymentId: payment.id,
+        rejectionReason,
         createdByUserId: rejectedByUserId,
       });
-
-      return rejectedPayment;
     });
   }
 
@@ -664,89 +581,6 @@ export class InvoicesService {
     }
 
     return 'AWAITING_PAYMENT';
-  }
-
-  private createPaymentSlipSubmittedEvent(
-    transaction: Prisma.TransactionClient,
-    input: {
-      branchId: string;
-      invoiceId: string;
-      invoiceStatus: InvoiceStatus;
-      payment: {
-        id: string;
-        invoiceId: string;
-        status: PaymentStatus;
-        method: PaymentMethod;
-        amount: unknown;
-        submittedAt: Date | null;
-        paidAt: Date;
-      };
-      createdByUserId?: string | null;
-    },
-  ) {
-    return this.notificationEvents.createPaymentEvent(transaction, {
-      branchId: input.branchId,
-      type: NotificationEventType.PAYMENT_SLIP_SUBMITTED,
-      entityType: 'PAYMENT',
-      entityId: input.payment.id,
-      dedupeKey: `payment:${input.payment.id}:submitted`,
-      createdByUserId: input.createdByUserId,
-      payload: {
-        eventVersion: 1,
-        invoiceId: input.invoiceId,
-        invoiceStatus: input.invoiceStatus,
-        paymentId: input.payment.id,
-        paymentStatus: input.payment.status,
-        amount: String(input.payment.amount),
-        method: input.payment.method,
-        submittedAt: input.payment.submittedAt?.toISOString() ?? null,
-        paidAt: input.payment.paidAt.toISOString(),
-      },
-    });
-  }
-
-  private createPaymentReviewedEvent(
-    transaction: Prisma.TransactionClient,
-    input: {
-      branchId: string;
-      invoiceId: string;
-      invoiceStatus: InvoiceStatus;
-      payment: {
-        id: string;
-        invoiceId: string;
-        status: PaymentStatus;
-        method: PaymentMethod;
-        amount: unknown;
-        submittedAt: Date | null;
-        paidAt: Date;
-        verifiedAt?: Date | null;
-      };
-      type: NotificationEventType;
-      createdByUserId?: string | null;
-    },
-  ) {
-    const finalStatus = input.type === NotificationEventType.PAYMENT_VERIFIED ? 'verified' : 'rejected';
-
-    return this.notificationEvents.createPaymentEvent(transaction, {
-      branchId: input.branchId,
-      type: input.type,
-      entityType: 'PAYMENT',
-      entityId: input.payment.id,
-      dedupeKey: `payment:${input.payment.id}:${finalStatus}`,
-      createdByUserId: input.createdByUserId,
-      payload: {
-        eventVersion: 1,
-        invoiceId: input.invoiceId,
-        invoiceStatus: input.invoiceStatus,
-        paymentId: input.payment.id,
-        paymentStatus: input.payment.status,
-        amount: String(input.payment.amount),
-        method: input.payment.method,
-        submittedAt: input.payment.submittedAt?.toISOString() ?? null,
-        paidAt: input.payment.paidAt.toISOString(),
-        verifiedAt: input.payment.verifiedAt?.toISOString() ?? null,
-      },
-    });
   }
 
   private createPaymentLinkEvent(
