@@ -111,7 +111,7 @@ export class InvoicesController {
 
   @Post(':id/public-payment-link')
   generatePublicPaymentLink(@Req() request: AuthenticatedRequest, @Param('id') id: string) {
-    return this.invoices.generatePublicPaymentLink(request.user!.branchId, id);
+    return this.invoices.generatePublicPaymentLink(request.user!.branchId, id, request.user!.id);
   }
 
   @Get(':id/public-payment-link')
@@ -121,7 +121,7 @@ export class InvoicesController {
 
   @Patch(':id/public-payment-link/revoke')
   revokePublicPaymentLink(@Req() request: AuthenticatedRequest, @Param('id') id: string) {
-    return this.invoices.revokePublicPaymentLink(request.user!.branchId, id);
+    return this.invoices.revokePublicPaymentLink(request.user!.branchId, id, request.user!.id);
   }
 
   @Post(':id/payment-slips')

@@ -26,7 +26,7 @@ Future payment automation should treat a bank/payment-gateway-confirmed transact
 
 ## Payment Intent
 
-A future Payment Intent should represent what Airbiz expects to receive before the customer pays. It should be created by the system and scoped to one invoice.
+The Payment Intent foundation represents what Airbiz expects to receive before the customer pays. It is expected-payment metadata only. It is not proof that money arrived, not a bank/gateway confirmation, and not authorization to mark an invoice `PAID`.
 
 Minimum future fields and concepts:
 
@@ -39,6 +39,15 @@ Minimum future fields and concepts:
 - Current status such as pending, expired, confirmed, failed, cancelled, or needs review.
 
 The intent should not trust customer-provided invoice id, amount, destination account, or branch scope. It should be generated from server-side invoice/payment state.
+
+Current foundation scope:
+
+- Payment intents are created from the existing staff payment-link lifecycle.
+- Staff link generation creates or refreshes an active intent for one invoice.
+- Staff link revoke cancels the active intent for that invoice.
+- Public invoice read may expose safe reference metadata only.
+- Public slip upload is not linked to a payment intent yet.
+- No matching or reconciliation exists yet.
 
 ## External Confirmation
 
@@ -137,9 +146,10 @@ Phase A: Documentation and risk model
 
 Phase B: Payment intent data model
 
-- Design server-owned payment intent records.
-- Define expected amount, destination account, expiry, unique reference, and status lifecycle.
-- Review schema and migration risk before implementation.
+- Add server-owned payment intent records.
+- Define expected amount, expiry, unique reference, currency, and status lifecycle.
+- Keep it as expected-payment metadata only.
+- Do not treat an intent as money received.
 
 Phase C: Provider/gateway discovery
 

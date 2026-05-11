@@ -5,7 +5,7 @@ import { mkdir, rm, stat, writeFile } from 'node:fs/promises';
 import { dirname, extname, normalize, resolve, sep } from 'node:path';
 import { BadRequestException, ConflictException, Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { InvoiceStatus, PaymentMethod, PaymentStatus, Prisma } from '@prisma/client';
+import { InvoiceStatus, PaymentIntentStatus, PaymentMethod, PaymentStatus, Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import {
   INVOICE_SLIP_EXTENSION_TO_MIME,
@@ -70,6 +70,17 @@ const PUBLIC_INVOICE_INCLUDE = {
     select: { status: true },
     orderBy: { createdAt: 'desc' },
   },
+  paymentIntents: {
+    where: { status: PaymentIntentStatus.ACTIVE },
+    select: {
+      reference: true,
+      expectedAmount: true,
+      currency: true,
+      expiresAt: true,
+    },
+    orderBy: { createdAt: 'desc' },
+    take: 1,
+  },
 } satisfies Prisma.InvoiceInclude;
 
 type PublicInvoiceRecord = Prisma.InvoiceGetPayload<{ include: typeof PUBLIC_INVOICE_INCLUDE }>;
@@ -106,6 +117,10 @@ function getInvoiceDateSegment(now = new Date()) {
 
 function generateInvoiceNumber() {
   return `INV-${getInvoiceDateSegment()}-${randomBytes(4).toString('hex').toUpperCase()}`;
+}
+
+function generatePaymentIntentReference() {
+  return `PI-${randomUUID()}`;
 }
 
 function getPublicPaymentTokenExpiry(now = new Date()) {
@@ -189,21 +204,31 @@ export class InvoicesService {
     return invoice;
   }
 
-  async generatePublicPaymentLink(branchId: string, invoiceId: string) {
-    await this.findBranchScopedInvoice(branchId, invoiceId);
-
+  async generatePublicPaymentLink(branchId: string, invoiceId: string, createdByUserId?: string) {
     const token = generatePublicPaymentToken();
     const expiresAt = getPublicPaymentTokenExpiry();
 
-    await this.prisma.invoice.update({
-      where: { id: invoiceId },
-      data: {
-        publicPaymentTokenHash: hashPublicPaymentToken(token),
-        publicPaymentTokenCreatedAt: new Date(),
-        publicPaymentTokenExpiresAt: expiresAt,
-        publicPaymentTokenRevokedAt: null,
-      },
-      select: { id: true },
+    await this.prisma.$transaction(async (transaction) => {
+      const invoice = await this.findBranchScopedInvoice(branchId, invoiceId, transaction);
+
+      await transaction.invoice.update({
+        where: { id: invoiceId },
+        data: {
+          publicPaymentTokenHash: hashPublicPaymentToken(token),
+          publicPaymentTokenCreatedAt: new Date(),
+          publicPaymentTokenExpiresAt: expiresAt,
+          publicPaymentTokenRevokedAt: null,
+        },
+        select: { id: true },
+      });
+
+      await this.createOrRefreshActivePaymentIntent(transaction, {
+        branchId,
+        invoiceId: invoice.id,
+        expectedAmount: invoice.total,
+        expiresAt,
+        createdByUserId,
+      });
     });
 
     const publicPath = `/pay/${token}`;
@@ -224,6 +249,9 @@ export class InvoicesService {
     const hasToken = Boolean(invoice.publicPaymentTokenHash);
     const isExpired = Boolean(invoice.publicPaymentTokenExpiresAt && invoice.publicPaymentTokenExpiresAt <= now);
     const isRevoked = Boolean(invoice.publicPaymentTokenRevokedAt);
+    const activeIntent = invoice.paymentIntents.find((paymentIntent) => paymentIntent.status === PaymentIntentStatus.ACTIVE);
+    const safeIntentStatus =
+      activeIntent && activeIntent.expiresAt <= now ? PaymentIntentStatus.EXPIRED : activeIntent?.status ?? null;
 
     return {
       enabled: hasToken && !isExpired && !isRevoked,
@@ -231,17 +259,42 @@ export class InvoicesService {
       createdAt: invoice.publicPaymentTokenCreatedAt,
       expiresAt: invoice.publicPaymentTokenExpiresAt,
       revokedAt: invoice.publicPaymentTokenRevokedAt,
+      paymentIntent: activeIntent
+        ? {
+            status: safeIntentStatus,
+            reference: activeIntent.reference,
+            expectedAmount: activeIntent.expectedAmount,
+            currency: activeIntent.currency,
+            expiresAt: activeIntent.expiresAt,
+          }
+        : null,
     };
   }
 
-  async revokePublicPaymentLink(branchId: string, invoiceId: string) {
-    await this.findBranchScopedInvoice(branchId, invoiceId);
+  async revokePublicPaymentLink(branchId: string, invoiceId: string, cancelledByUserId?: string) {
     const revokedAt = new Date();
 
-    await this.prisma.invoice.update({
-      where: { id: invoiceId },
-      data: { publicPaymentTokenRevokedAt: revokedAt },
-      select: { id: true },
+    await this.prisma.$transaction(async (transaction) => {
+      await this.findBranchScopedInvoice(branchId, invoiceId, transaction);
+
+      await transaction.invoice.update({
+        where: { id: invoiceId },
+        data: { publicPaymentTokenRevokedAt: revokedAt },
+        select: { id: true },
+      });
+
+      await transaction.paymentIntent.updateMany({
+        where: {
+          branchId,
+          invoiceId,
+          status: PaymentIntentStatus.ACTIVE,
+        },
+        data: {
+          status: PaymentIntentStatus.CANCELLED,
+          cancelledAt: revokedAt,
+          cancelledByUserId: cancelledByUserId ?? null,
+        },
+      });
     });
 
     return {
@@ -274,6 +327,7 @@ export class InvoicesService {
       business: {
         name: invoice.job.branch.name,
       },
+      paymentIntent: this.getCustomerSafePaymentIntent(invoice),
     };
   }
 
@@ -513,15 +567,32 @@ export class InvoicesService {
     return invoice;
   }
 
-  private async findBranchScopedInvoice(branchId: string, invoiceId: string) {
-    const invoice = await this.prisma.invoice.findFirst({
+  private async findBranchScopedInvoice(
+    branchId: string,
+    invoiceId: string,
+    transaction: Prisma.TransactionClient = this.prisma,
+  ) {
+    const invoice = await transaction.invoice.findFirst({
       where: { id: invoiceId, job: { branchId } },
       select: {
         id: true,
+        total: true,
         publicPaymentTokenHash: true,
         publicPaymentTokenCreatedAt: true,
         publicPaymentTokenExpiresAt: true,
         publicPaymentTokenRevokedAt: true,
+        paymentIntents: {
+          where: { status: PaymentIntentStatus.ACTIVE },
+          select: {
+            reference: true,
+            expectedAmount: true,
+            currency: true,
+            status: true,
+            expiresAt: true,
+          },
+          orderBy: { createdAt: 'desc' },
+          take: 1,
+        },
       },
     });
 
@@ -572,6 +643,70 @@ export class InvoicesService {
     }
 
     return 'AWAITING_PAYMENT';
+  }
+
+  private getCustomerSafePaymentIntent(invoice: PublicInvoiceRecord) {
+    const activeIntent = invoice.paymentIntents.find((paymentIntent) => paymentIntent.expiresAt > new Date());
+
+    if (!activeIntent) {
+      return null;
+    }
+
+    return {
+      reference: activeIntent.reference,
+      expectedAmount: activeIntent.expectedAmount,
+      currency: activeIntent.currency,
+      expiresAt: activeIntent.expiresAt,
+    };
+  }
+
+  private async createOrRefreshActivePaymentIntent(
+    transaction: Prisma.TransactionClient,
+    input: {
+      branchId: string;
+      invoiceId: string;
+      expectedAmount: Prisma.Decimal;
+      expiresAt: Date;
+      createdByUserId?: string;
+    },
+  ) {
+    const activeIntent = await transaction.paymentIntent.findFirst({
+      where: {
+        branchId: input.branchId,
+        invoiceId: input.invoiceId,
+        status: PaymentIntentStatus.ACTIVE,
+      },
+      select: { id: true },
+      orderBy: { createdAt: 'desc' },
+    });
+
+    if (activeIntent) {
+      return transaction.paymentIntent.update({
+        where: { id: activeIntent.id },
+        data: {
+          expectedAmount: input.expectedAmount,
+          currency: 'THB',
+          expiresAt: input.expiresAt,
+          destinationAccountLabel: null,
+        },
+        select: { id: true },
+      });
+    }
+
+    return transaction.paymentIntent.create({
+      data: {
+        branchId: input.branchId,
+        invoiceId: input.invoiceId,
+        expectedAmount: input.expectedAmount,
+        currency: 'THB',
+        status: PaymentIntentStatus.ACTIVE,
+        reference: generatePaymentIntentReference(),
+        destinationAccountLabel: null,
+        expiresAt: input.expiresAt,
+        createdByUserId: input.createdByUserId ?? null,
+      },
+      select: { id: true },
+    });
   }
 
   private getUploadRoot(action: 'upload' | 'view') {
