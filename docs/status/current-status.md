@@ -3,15 +3,14 @@
 Updated: 2026-05-11
 
 ## Current Checkpoint
-- Current branch for this work: `feat/customer-staff-payment-link-controls`.
-- Current HEAD before this Customer Payment Portal PR 4 slice: `0852668 feat(customer-payments): add public payment page`.
-- Working tree was clean before this Customer Payment Portal PR 4 update.
+- Current branch for this work: `test/customer-payment-happy-path`.
+- Current HEAD before this customer payment happy-path E2E slice: `bf8903f feat(customer-payments): add staff payment-link controls`.
+- Working tree was clean before this test-only update.
 - `v1.0.0-demo` is the final Airbiz Service OS v1 Demo Release tag and must not be moved.
-- Current slice adds staff-only payment-link controls on the invoice detail page.
-- Staff can generate/regenerate, copy, and revoke customer payment links from invoice detail using existing staff APIs only.
-- Plaintext payment links are shown only immediately after generate/regenerate and are not reconstructed from metadata after reload.
-- Public customer flow remains verification-only: public slip upload creates `PENDING_VERIFICATION`, and staff verification remains required before an invoice becomes `PAID`.
-- No public slip viewing, LINE sending, OCR, bank/payment gateway integration, PromptPay QR generation, auto-paid behavior, production object storage migration, notification queue work, Prisma schema, or migration changes are included in this PR 4 slice.
+- Customer Payment Portal foundation now includes staff payment-link controls, public `/pay/[token]`, public slip upload by token, and staff verification/rejection.
+- Current slice adds a focused full customer payment happy-path E2E spec.
+- The target proof covers staff link generation, public customer page access, customer slip upload, `PENDING_VERIFICATION`, staff evidence review, staff verification, and invoice `PAID` only after staff verification.
+- No app/API behavior, Prisma schema, migration, public slip viewing, LINE sending, OCR, bank/payment gateway integration, PromptPay QR generation, auto-paid behavior, production object storage migration, or notification queue work is included in this test-only slice.
 
 ## Future Epic: Payment Trust & Auto Reconciliation
 - Future payment automation remains deferred and is not implemented in this PR.
@@ -29,22 +28,17 @@ Updated: 2026-05-11
   - `e2e/customer-payment-page.spec.ts`: `4 passed, 0 failed, 0 skipped`.
   - `e2e/customer-payment-link-api.spec.ts`: `9 passed, 0 failed, 0 skipped`.
   - `e2e/invoices-api-auth.spec.ts`: `7 passed, 0 failed, 0 skipped`.
-- Current PR 4 validation:
-  - `git diff --check`: passed.
-  - `pnpm.cmd --dir prisma run generate`: passed after stopping the local Web/API runtime that held the Prisma engine DLL lock.
-  - `pnpm.cmd --filter api build`: passed.
-  - `pnpm.cmd --filter web exec tsc --noEmit`: passed.
-  - `scripts/check-context-budget.ps1`: passed warning-only with `OK=168, WARN=10, HIGH WARN=1`.
-  - `scripts/auto-cleanup.ps1`: passed report-only.
-  - `e2e/staff-payment-link-controls.spec.ts`: passed with `4 passed, 0 failed, 0 skipped`.
-  - `e2e/customer-payment-link-api.spec.ts`: passed with `9 passed, 0 failed, 0 skipped`.
-  - `e2e/customer-payment-page.spec.ts`: passed with `4 passed, 0 failed, 0 skipped`.
-  - `e2e/invoices-api-auth.spec.ts`: passed with `7 passed, 0 failed, 0 skipped`.
+- Customer Payment Portal PR 4 staff payment-link controls previously passed:
+  - `e2e/staff-payment-link-controls.spec.ts`: `4 passed, 0 failed, 0 skipped`.
+  - `e2e/customer-payment-link-api.spec.ts`: `9 passed, 0 failed, 0 skipped`.
+  - `e2e/customer-payment-page.spec.ts`: `4 passed, 0 failed, 0 skipped`.
+  - `e2e/invoices-api-auth.spec.ts`: `7 passed, 0 failed, 0 skipped`.
+- Current happy-path E2E validation is pending.
 
 ## Active Risks
 - If focused E2E is rerun, keep API/Web/Playwright hosts consistent and keep test runtime env separate from production.
 - Use `scripts/full-e2e-local.ps1 -DryRun` before local full E2E; run the suite only with explicit `-Run`.
-- Actual staging/business-use deployment remains blocked until customer payment portal scope, notification strategy, monitoring/alerting plan, persistent slip storage, hosting target, domains, CORS/cookie strategy, TLS, secrets handling, backup/restore alert path, account separation, and access restriction are decided.
+- Actual staging/business-use deployment remains blocked until notification strategy, monitoring/alerting plan, persistent slip storage, hosting target, domains, CORS/cookie strategy, TLS, secrets handling, backup/restore alert path, account separation, and access restriction are decided.
 - Endpoint-specific public rate limiting, real LINE sending, notification sending, payment automation, OCR, bank API claims, PromptPay QR generation, public slip viewing, and production object storage remain deferred.
 - Generated E2E artifacts should remain unstaged and cleaned after local runs.
 - Actual screenshot image files are not included yet; `docs/screenshots-checklist.md` is a manual capture checklist.
@@ -57,4 +51,4 @@ Updated: 2026-05-11
 - Older existing archive remains at `docs/status/archive/work-log-2026-04-20-to-2026-04-22.md`.
 
 ## Safest Next Step
-- Review Customer Payment Portal PR 4 diff and wait for commit approval.
+- Run focused validation for the customer payment happy-path E2E slice before commit.
