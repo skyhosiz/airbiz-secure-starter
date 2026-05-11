@@ -784,6 +784,45 @@
 
 ### 2026-05-11
 - งานที่ทำ:
+  - started payment slip evidence storage hardening foundation
+- ไฟล์ที่แก้:
+  - `apps/api/src/invoices/invoice-slip.rules.ts`
+  - `apps/api/src/invoices/invoices.controller.ts`
+  - `apps/api/src/invoices/invoices.service.ts`
+  - `apps/web/e2e/payment-slip-storage-hardening.spec.ts`
+  - `apps/web/e2e/customer-payment-happy-path.spec.ts`
+  - `apps/web/e2e/customer-payment-link-api.spec.ts`
+  - `apps/web/e2e/invoices-api-auth.spec.ts`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- ผลลัพธ์:
+  - added server-side byte-signature validation for uploaded payment slip evidence so MIME headers alone are not trusted
+  - kept the existing JPEG/PNG/WebP allowlist and 5 MB size limit
+  - changed new slip uploads to use more opaque object keys that do not include the invoice id or original filename
+  - changed new slip writes to use exclusive create behavior and preserved cleanup when DB creation fails
+  - kept backward compatibility for existing stored object keys through the existing protected resolver
+  - added `X-Content-Type-Options: nosniff` to the protected staff slip file route
+  - staff upload response no longer returns `slipObjectKey`
+  - added focused storage-hardening API/E2E coverage for valid images, spoofed MIME rejection, oversized rejection, protected staff view headers, unauthenticated view rejection, no public slip viewing, and verification-only payment state
+  - updated existing focused specs only for intended dirty-path allow-list coverage
+  - public upload remains `PENDING_VERIFICATION` only and invoice `PAID` still requires staff verification
+  - did not add public slip viewing, OCR, bank/payment gateway integration, PromptPay QR generation, auto-paid behavior, production object storage migration, notification queue work, Prisma schema, or migration changes
+- หลักฐาน:
+  - `git diff --check`: passed
+  - `pnpm.cmd --filter api build`: passed
+  - `pnpm.cmd --filter web exec tsc --noEmit`: passed
+  - `e2e/payment-slip-storage-hardening.spec.ts`: `3 passed, 0 failed, 0 skipped`
+- สิ่งที่ยังไม่ได้ทำ:
+  - final requested regression set still needs to be rerun before commit
+  - no commit
+  - no push
+  - no merge
+  - no PR opened
+- next step:
+  - run Prisma generate, context-budget report, auto-cleanup report, and the requested focused/regression specs
+
+### 2026-05-11
+- งานที่ทำ:
   - started test-only customer payment happy-path E2E proof
 - ไฟล์ที่แก้:
   - `apps/web/e2e/customer-payment-happy-path.spec.ts`

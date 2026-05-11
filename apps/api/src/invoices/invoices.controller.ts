@@ -163,6 +163,7 @@ export class InvoicesController {
 
     response.setHeader('Content-Type', slipFile.contentType);
     response.setHeader('Cache-Control', 'no-store');
+    response.setHeader('X-Content-Type-Options', 'nosniff');
     return createReadStream(slipFile.filePath).pipe(response);
   }
 

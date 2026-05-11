@@ -3,14 +3,16 @@
 Updated: 2026-05-11
 
 ## Current Checkpoint
-- Current branch for this work: `test/customer-payment-happy-path`.
-- Current HEAD before this customer payment happy-path E2E slice: `bf8903f feat(customer-payments): add staff payment-link controls`.
-- Working tree was clean before this test-only update.
+- Current branch for this work: `feat/payments-slip-evidence-storage-hardening`.
+- Current HEAD before this storage-hardening slice: `83f0fbc test(customer-payments): add full payment happy path e2e`.
+- Working tree was clean before this implementation slice.
 - `v1.0.0-demo` is the final Airbiz Service OS v1 Demo Release tag and must not be moved.
-- Customer Payment Portal foundation now includes staff payment-link controls, public `/pay/[token]`, public slip upload by token, and staff verification/rejection.
-- Current slice adds a focused full customer payment happy-path E2E spec.
-- The target proof covers staff link generation, public customer page access, customer slip upload, `PENDING_VERIFICATION`, staff evidence review, staff verification, and invoice `PAID` only after staff verification.
-- No app/API behavior, Prisma schema, migration, public slip viewing, LINE sending, OCR, bank/payment gateway integration, PromptPay QR generation, auto-paid behavior, production object storage migration, or notification queue work is included in this test-only slice.
+- Customer Payment Portal foundation now includes staff payment-link controls, public `/pay/[token]`, public slip upload by token, staff verification/rejection, and full customer payment happy-path E2E coverage.
+- Current slice hardens payment slip evidence storage without changing the payment flow.
+- New upload hardening includes server-side byte-signature validation, exclusive local file creation, more opaque object keys for new slip uploads, and `X-Content-Type-Options: nosniff` on the protected staff slip file route.
+- Public upload remains `PENDING_VERIFICATION` only.
+- Invoice `PAID` still requires staff verification.
+- No public slip viewing, OCR, bank/payment gateway integration, PromptPay QR generation, auto-paid behavior, production object storage migration, notification queue work, Prisma schema, or migration is included in this slice.
 
 ## Future Epic: Payment Trust & Auto Reconciliation
 - Future payment automation remains deferred and is not implemented in this PR.
@@ -33,9 +35,15 @@ Updated: 2026-05-11
   - `e2e/customer-payment-link-api.spec.ts`: `9 passed, 0 failed, 0 skipped`.
   - `e2e/customer-payment-page.spec.ts`: `4 passed, 0 failed, 0 skipped`.
   - `e2e/invoices-api-auth.spec.ts`: `7 passed, 0 failed, 0 skipped`.
-- Current happy-path E2E validation is pending.
+- Full customer payment happy-path E2E was merged after passing `e2e/customer-payment-happy-path.spec.ts` with `1 passed, 0 failed, 0 skipped`.
+- Current storage-hardening focused validation has passed:
+  - `git diff --check`: passed.
+  - `pnpm.cmd --filter api build`: passed.
+  - `pnpm.cmd --filter web exec tsc --noEmit`: passed.
+  - `e2e/payment-slip-storage-hardening.spec.ts`: `3 passed, 0 failed, 0 skipped`.
 
 ## Active Risks
+- Final validation for this storage-hardening slice still needs the full requested regression set before commit.
 - If focused E2E is rerun, keep API/Web/Playwright hosts consistent and keep test runtime env separate from production.
 - Use `scripts/full-e2e-local.ps1 -DryRun` before local full E2E; run the suite only with explicit `-Run`.
 - Actual staging/business-use deployment remains blocked until notification strategy, monitoring/alerting plan, persistent slip storage, hosting target, domains, CORS/cookie strategy, TLS, secrets handling, backup/restore alert path, account separation, and access restriction are decided.
@@ -51,4 +59,4 @@ Updated: 2026-05-11
 - Older existing archive remains at `docs/status/archive/work-log-2026-04-20-to-2026-04-22.md`.
 
 ## Safest Next Step
-- Run focused validation for the customer payment happy-path E2E slice before commit.
+- Run the requested storage-hardening regression set, review the diff, and wait for commit approval.
