@@ -4,15 +4,15 @@ Updated: 2026-05-12
 
 ## Current Checkpoint
 
-- Current branch for this work: `chore/status-docs-context-cleanup`.
-- Base state before this docs cleanup: `main` matched `origin/main` at `4117ae1 chore(test): extract shared payment e2e helpers`.
-- Working tree was clean before this docs-only context hygiene slice.
+- Current branch for this work: `chore/reset-required-auth-e2e-helpers`.
+- Base state before this test refactor: `main` matched `origin/main` at `9142ffa chore(docs): archive and compact status work log`.
+- Working tree was clean before this test-only helper extraction.
 - `v1.0.0-demo` is the original Airbiz Service OS v1 Demo Release tag and must not be moved.
-- R6 scope is docs-only status cleanup:
-  - archive old active work-log sections into `docs/status/archive/2026-05.md`
-  - compact `docs/status/work-log.md` to template plus current/recent work
-  - compact `docs/status/current-status.md` to current snapshot only
-- No app/API/schema/UI/prisma/test behavior change is included in R6.
+- Current scope is test-only reset-required auth E2E helper extraction:
+  - extract reset-required auth, cookie, and audit assertion helpers
+  - keep setup/cleanup graph unchanged
+  - keep fixture graph unchanged
+- No app/API/schema/UI/prisma/script/package behavior change is included.
 
 ## Product Baseline
 
@@ -57,6 +57,12 @@ Updated: 2026-05-12
   - `scripts/check-context-budget.ps1`: passed warning-only with status docs back to OK thresholds.
   - `scripts/auto-cleanup.ps1`: passed report-only.
   - `git status --short`: docs-only changes in `docs/status/archive/2026-05.md`, `docs/status/current-status.md`, and `docs/status/work-log.md`.
+- Reset-required auth helper extraction validation passed:
+  - `git diff --check`: passed.
+  - `pnpm.cmd --filter web exec tsc --noEmit`: passed.
+  - `scripts/check-context-budget.ps1`: passed warning-only.
+  - `scripts/auto-cleanup.ps1`: passed report-only.
+  - `pnpm.cmd --filter web exec playwright test e2e/reset-required-auth.spec.ts --workers=1 --reporter=list`: `5 passed, 0 failed, 0 skipped`.
 
 ## Active Risks
 
@@ -65,8 +71,8 @@ Updated: 2026-05-12
 - Endpoint-specific public rate limiting, real LINE sending, notification worker/scheduler, production object storage, and Payment Trust implementation remain future work.
 - Generated E2E artifacts should remain unstaged and cleaned after local runs.
 - Actual screenshot image files are not included yet; `docs/screenshots-checklist.md` is a manual capture checklist.
-- E2E line-count cleanup remains explicitly deferred to a separate discovery/PR.
-- `apps/web/e2e/reset-required-auth.spec.ts` remains above the context-budget high warning threshold and should be handled in a separate E2E refactor PR.
+- Broader E2E line-count cleanup remains explicitly deferred to separate discovery/PRs.
+- `apps/web/e2e/reset-required-auth.spec.ts` was reduced from 1126 to 719 lines and remains above the warning threshold, but no longer above the high-warning threshold.
 
 ## Archive Pointers
 
@@ -77,4 +83,4 @@ Updated: 2026-05-12
 
 ## Safest Next Step
 
-- Review the R6 docs-only diff before commit approval.
+- Commit the focused reset-required auth E2E helper extraction after hook-required status docs are staged.

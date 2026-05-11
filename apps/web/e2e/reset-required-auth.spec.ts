@@ -1,16 +1,35 @@
 // RTE: Verifies the reset-required owner/admin auth contract added for bootstrap password recovery.
 // Boundary: E2E auth/reset behavior only; creates safety-gated local/dev fixtures and must not touch shared users.
-import { execFileSync } from 'node:child_process';
-import { existsSync } from 'node:fs';
-import { dirname, join, relative } from 'node:path';
-import { randomBytes } from 'node:crypto';
+import { join } from 'node:path';
 import { expect, test, type APIRequestContext } from '@playwright/test';
-import * as argon2 from '../../api/node_modules/argon2';
 import { getApiURL } from './helpers/auth';
+import {
+  assertAllowedDirtyPaths,
+  assertApiReachable,
+  assertWebReachable,
+  getGitStatusPaths,
+  getRepoRoot,
+  requireLocalDatabaseUrl,
+} from './helpers/safety-gate';
+import { createPrismaClient, hashPassword, type LoginCredentials, uniqueSuffix } from './helpers/self-contained-fixtures';
+import {
+  AUTH_COOKIE_NAME,
+  expectAuthCookieCleared,
+  expectNoNormalAuthCookie,
+  expectResetAuditRow,
+  expectSafeAuditMetadata,
+  expectWhitelistOnlyMetadata,
+  isAuthIdentity,
+  isNormalAuthCookieSetHeader,
+  isResetRequiredPayload,
+  parseAuthSetCookie,
+  requireAuditMetadata,
+  requireAuditRow,
+  type AuditLogRow,
+} from './helpers/reset-required-auth';
 
 test.describe.configure({ mode: 'serial' });
 
-const AUTH_COOKIE_NAME = 'airbiz_session';
 const RESET_OWNER_BRANCH_ID = 'dev-test-branch';
 const RESET_EXPIRES_MS = 60 * 60 * 1000;
 const RESET_AUDIT_ACTIONS = {
@@ -19,20 +38,6 @@ const RESET_AUDIT_ACTIONS = {
   failed: 'PASSWORD_RESET_FAILED',
 } as const;
 const RESET_AUDIT_ACTION_LIST = Object.values(RESET_AUDIT_ACTIONS);
-const FORBIDDEN_AUDIT_KEY_PARTS = [
-  'email',
-  'currentpassword',
-  'newpassword',
-  'password',
-  'passwordhash',
-  'cookie',
-  'session',
-  'token',
-  'header',
-  'requestbody',
-  'body',
-] as const;
-
 const ALLOWED_DIRTY_PATHS = new Set([
   'prisma/schema.prisma',
   'prisma/migrations/20260507093000_add_mfa_recovery_codes/migration.sql',
@@ -50,6 +55,7 @@ const ALLOWED_DIRTY_PATHS = new Set([
   'apps/web/app/styles.css',
   'apps/web/app/styles/features/security.css',
   'apps/web/e2e/helpers/auth.ts',
+  'apps/web/e2e/helpers/reset-required-auth.ts',
   'apps/web/e2e/helpers/test-fixtures.ts',
   'apps/web/e2e/mfa-recovery-codes.spec.ts',
   'apps/web/e2e/jobs-api-auth.spec.ts',
@@ -62,21 +68,6 @@ const ALLOWED_DIRTY_PATHS = new Set([
   'docs/status/current-status.md',
   'docs/status/work-log.md',
 ]);
-
-type ResetRequiredPayload = {
-  resetRequired: true;
-  email: string;
-  role: 'OWNER' | 'ADMIN';
-  passwordResetExpiresAt: string;
-};
-
-type AuthIdentity = {
-  id: string;
-  email: string;
-  fullName: string;
-  role: string;
-  branchId: string;
-};
 
 type UserRole = 'OWNER' | 'DISPATCHER' | 'TECHNICIAN';
 
@@ -96,20 +87,7 @@ type LoginFixture = {
   role: Extract<UserRole, 'DISPATCHER' | 'TECHNICIAN'>;
 };
 
-type LoginCredentials = {
-  email: string;
-  password: string;
-};
-
 type ResetAuditAction = (typeof RESET_AUDIT_ACTIONS)[keyof typeof RESET_AUDIT_ACTIONS];
-
-type AuditLogRow = {
-  action: string;
-  entityType: string;
-  entityId: string;
-  userId: string | null;
-  metadataJson: unknown;
-};
 
 type SetupState = {
   resetFixture: ResetFixture | null;
@@ -203,95 +181,8 @@ function setSetupBlocker(reason: string): void {
   console.warn(`[reset-required-auth] skipped: ${reason}`);
 }
 
-function findRepoRoot() {
-  let current = process.cwd();
-
-  for (let index = 0; index < 8; index += 1) {
-    if (
-      existsSync(join(current, '.git')) ||
-      (existsSync(join(current, 'pnpm-workspace.yaml')) && existsSync(join(current, 'apps')))
-    ) {
-      return current;
-    }
-
-    const parent = dirname(current);
-
-    if (parent === current) {
-      break;
-    }
-
-    current = parent;
-  }
-
-  return process.cwd();
-}
-
-function normalizeGitStatusPath(pathValue: string) {
-  return pathValue.replace(/\\/g, '/').replace(/^"\s*/, '').replace(/"\s*$/, '');
-}
-
-function isIgnoredGeneratedPath(pathValue: string) {
-  return (
-    pathValue === 'apps/api/tsconfig.tsbuildinfo' ||
-    pathValue === 'apps/web/tsconfig.tsbuildinfo' ||
-    pathValue === 'apps/web/test-results/.last-run.json' ||
-    pathValue.startsWith('apps/web/test-results/')
-  );
-}
-
-function parseGitStatusPath(line: string) {
-  const renamedPath = line.includes(' -> ') ? line.split(' -> ').at(-1) ?? line : line;
-
-  if (renamedPath.length >= 4 && renamedPath[2] === ' ') {
-    return renamedPath.slice(3);
-  }
-
-  return renamedPath.slice(2).trimStart();
-}
-
-function getGitStatusPaths() {
-  const repoRoot = findRepoRoot();
-
-  let output = '';
-  try {
-    output = execFileSync('git', ['status', '--short'], {
-      cwd: repoRoot,
-      encoding: 'utf8',
-    }).trimEnd();
-  } catch {
-    return ['git-status-unavailable'];
-  }
-
-  if (!output.trim()) {
-    return [];
-  }
-
-  return output
-    .split(/\r?\n/)
-    .map((line) => {
-      const rawPath = normalizeGitStatusPath(parseGitStatusPath(line));
-      const repoRelativePath = normalizeGitStatusPath(relative(repoRoot, join(repoRoot, rawPath)));
-
-      return repoRelativePath && !repoRelativePath.startsWith('..') ? repoRelativePath : rawPath;
-    })
-    .filter(Boolean);
-}
-
-function getDisallowedGitStatusPaths() {
-  return getGitStatusPaths().filter(
-    (pathValue) => !ALLOWED_DIRTY_PATHS.has(pathValue) && !isIgnoredGeneratedPath(pathValue),
-  );
-}
-
-function createPrismaClient(): PrismaClientLike {
-  const prismaModulePath = join(findRepoRoot(), 'apps/api/node_modules/@prisma/client');
-  const prismaModule = require(prismaModulePath) as { PrismaClient: new () => PrismaClientLike };
-
-  return new prismaModule.PrismaClient();
-}
-
 async function readResetAuditRows(userId: string) {
-  const prisma = createPrismaClient();
+  const prisma = createPrismaClient<PrismaClientLike>();
 
   try {
     return await prisma.auditLog.findMany({
@@ -315,28 +206,10 @@ async function readResetAuditRows(userId: string) {
 }
 
 function readPrismaUserRoles() {
-  const prismaModulePath = join(findRepoRoot(), 'apps/api/node_modules/@prisma/client');
+  const prismaModulePath = join(getRepoRoot(), 'apps/api/node_modules/@prisma/client');
   const prismaModule = require(prismaModulePath) as { UserRole?: Record<string, string> };
 
   return prismaModule.UserRole ?? {};
-}
-
-function hasLocalDevDatabaseUrl() {
-  const databaseUrl = readEnv('DATABASE_URL');
-
-  if (!databaseUrl) {
-    return false;
-  }
-
-  const lowerDatabaseUrl = databaseUrl.toLowerCase();
-
-  return (
-    lowerDatabaseUrl.includes('localhost') ||
-    lowerDatabaseUrl.includes('127.0.0.1') ||
-    lowerDatabaseUrl.includes('host.docker.internal') ||
-    lowerDatabaseUrl.includes('dev') ||
-    lowerDatabaseUrl.includes('test')
-  );
 }
 
 function isPlaceholderValue(value: string) {
@@ -382,63 +255,33 @@ function readTechnicianEnvCredentials() {
   );
 }
 
-async function endpointReachable(url: string) {
-  try {
-    const response = await fetch(url);
-    return response.ok;
-  } catch {
-    return false;
-  }
-}
-
 async function assertFixtureSafetyGate() {
-  const disallowedPaths = getDisallowedGitStatusPaths();
+  const repoRoot = getRepoRoot();
+  const disallowedPaths = assertAllowedDirtyPaths(getGitStatusPaths(repoRoot), ALLOWED_DIRTY_PATHS);
 
   if (disallowedPaths.length > 0) {
     return `git-status-blocked: ${disallowedPaths.join(', ')}`;
   }
 
-  if (!readEnv('DATABASE_URL')) {
-    return 'database-url-missing';
+  const databaseBlocker = requireLocalDatabaseUrl(process.env.DATABASE_URL, process.env.NODE_ENV);
+  if (databaseBlocker) {
+    return databaseBlocker;
   }
 
-  if (readEnv('NODE_ENV') === 'production') {
-    return 'node-env-production';
-  }
-
-  if (!hasLocalDevDatabaseUrl()) {
-    return 'db-confidence-low';
-  }
-
-  if (!(await endpointReachable(`${getApiURL()}/health`))) {
+  if (!(await assertApiReachable(getApiURL()))) {
     return 'api-health-unreachable';
   }
 
   const webURL = readEnv('PLAYWRIGHT_BASE_URL') || 'http://localhost:3000';
-  if (!(await endpointReachable(`${webURL}/login`))) {
+  if (!(await assertWebReachable(webURL))) {
     return 'web-login-unreachable';
   }
 
   return null;
 }
 
-async function hashPassword(password: string) {
-  const passwordHash = await argon2.hash(password, {
-    type: argon2.argon2id,
-    memoryCost: 19456,
-    timeCost: 2,
-    parallelism: 1,
-  });
-
-  if (!passwordHash.startsWith('$argon2id$')) {
-    throw new Error('password hash unavailable');
-  }
-
-  return passwordHash;
-}
-
 function buildUniqueResetFixtureIdentity() {
-  const suffix = `${Date.now()}-${randomBytes(6).toString('hex')}`;
+  const suffix = uniqueSuffix();
 
   return {
     email: `reset-owner-e2e-${suffix}@example.com`,
@@ -448,152 +291,12 @@ function buildUniqueResetFixtureIdentity() {
 }
 
 function buildUniqueLoginFixtureIdentity(prefix: 'reset-dispatcher-e2e' | 'reset-technician-e2e') {
-  const suffix = `${Date.now()}-${randomBytes(6).toString('hex')}`;
+  const suffix = uniqueSuffix();
 
   return {
     email: `${prefix}-${suffix}@example.com`,
     password: `Login-${suffix}-Aa1!`,
   };
-}
-
-function isAuthIdentity(value: unknown): value is AuthIdentity {
-  if (!value || typeof value !== 'object') {
-    return false;
-  }
-
-  const identity = value as Partial<AuthIdentity>;
-  return (
-    typeof identity.id === 'string' &&
-    typeof identity.email === 'string' &&
-    typeof identity.fullName === 'string' &&
-    typeof identity.role === 'string' &&
-    typeof identity.branchId === 'string'
-  );
-}
-
-function parseAuthSetCookie(setCookieHeaders: string[]) {
-  const authCookie = setCookieHeaders.find((header) => header.startsWith(`${AUTH_COOKIE_NAME}=`));
-
-  if (!authCookie) {
-    throw new Error('login did not return auth cookie');
-  }
-
-  const cookiePair = authCookie.split(';')[0];
-  const separatorIndex = cookiePair.indexOf('=');
-
-  if (separatorIndex <= 0) {
-    throw new Error('login returned malformed auth cookie');
-  }
-
-  const encodedValue = cookiePair.slice(separatorIndex + 1);
-
-  return {
-    staleCookieHeader: cookiePair,
-    staleCookieBrowserValue: decodeURIComponent(encodedValue),
-  };
-}
-
-function isResetRequiredPayload(value: unknown): value is ResetRequiredPayload {
-  if (!value || typeof value !== 'object') {
-    return false;
-  }
-
-  const payload = value as Partial<ResetRequiredPayload>;
-  return (
-    payload.resetRequired === true &&
-    typeof payload.email === 'string' &&
-    (payload.role === 'OWNER' || payload.role === 'ADMIN') &&
-    typeof payload.passwordResetExpiresAt === 'string'
-  );
-}
-
-function requireAuditRow(rows: AuditLogRow[], action: ResetAuditAction) {
-  const row = rows.find((candidate) => candidate.action === action);
-
-  if (!row) {
-    throw new Error(`missing reset audit action: ${action}`);
-  }
-
-  return row;
-}
-
-function requireAuditMetadata(row: AuditLogRow) {
-  expect(row.metadataJson, `${row.action} metadata should exist`).toBeTruthy();
-  expect(Array.isArray(row.metadataJson), `${row.action} metadata should not be an array`).toBeFalsy();
-  expect(typeof row.metadataJson, `${row.action} metadata should be an object`).toBe('object');
-
-  return row.metadataJson as Record<string, unknown>;
-}
-
-function collectMetadataKeys(value: unknown): string[] {
-  if (!value || typeof value !== 'object') {
-    return [];
-  }
-
-  if (Array.isArray(value)) {
-    return value.flatMap((entry) => collectMetadataKeys(entry));
-  }
-
-  return Object.entries(value as Record<string, unknown>).flatMap(([key, nestedValue]) => [
-    key,
-    ...collectMetadataKeys(nestedValue),
-  ]);
-}
-
-function expectWhitelistOnlyMetadata(metadata: Record<string, unknown>, expectedKeys: string[]) {
-  expect(Object.keys(metadata).sort()).toEqual([...expectedKeys].sort());
-}
-
-function expectSafeAuditMetadata(metadata: Record<string, unknown>, fixture: ResetFixture) {
-  const metadataText = JSON.stringify(metadata).toLowerCase();
-  const metadataKeys = collectMetadataKeys(metadata).map((key) => key.toLowerCase().replace(/[^a-z0-9]/g, ''));
-
-  expect(metadataText.includes(fixture.email.toLowerCase()), 'audit metadata must not contain full email').toBeFalsy();
-  expect(
-    metadataText.includes(fixture.temporaryPassword.toLowerCase()),
-    'audit metadata must not contain current/temp password',
-  ).toBeFalsy();
-  expect(metadataText.includes(fixture.newPassword.toLowerCase()), 'audit metadata must not contain new password').toBeFalsy();
-
-  for (const keyPart of FORBIDDEN_AUDIT_KEY_PARTS) {
-    expect(
-      metadataKeys.some((key) => key.includes(keyPart)),
-      `audit metadata must not contain key part ${keyPart}`,
-    ).toBeFalsy();
-  }
-}
-
-function expectResetAuditRow(row: AuditLogRow, fixture: ResetFixture) {
-  expect(row.entityType).toBe('User');
-  expect(row.entityId).toBe(fixture.userId);
-  expect(row.userId).toBeNull();
-}
-
-function isAuthCookieClearHeader(header: string) {
-  const lowerHeader = header.toLowerCase();
-
-  return (
-    lowerHeader.startsWith(`${AUTH_COOKIE_NAME}=`) &&
-    (lowerHeader.includes('max-age=0') || lowerHeader.includes('expires=thu, 01 jan 1970'))
-  );
-}
-
-function isNormalAuthCookieSetHeader(header: string) {
-  return header.startsWith(`${AUTH_COOKIE_NAME}=`) && !isAuthCookieClearHeader(header);
-}
-
-function expectAuthCookieCleared(setCookieHeaders: string[], context: string) {
-  expect(
-    setCookieHeaders.some((header) => isAuthCookieClearHeader(header)),
-    `${context} should clear ${AUTH_COOKIE_NAME}`,
-  ).toBeTruthy();
-}
-
-function expectNoNormalAuthCookie(setCookieHeaders: string[], context: string) {
-  expect(
-    setCookieHeaders.some((header) => isNormalAuthCookieSetHeader(header)),
-    `${context} should not issue a normal ${AUTH_COOKIE_NAME}`,
-  ).toBeFalsy();
 }
 
 function webCookieBaseURL() {
@@ -719,7 +422,7 @@ test.beforeAll(async ({ request }) => {
     return;
   }
 
-  const prisma = createPrismaClient();
+  const prisma = createPrismaClient<PrismaClientLike>();
   const identity = buildUniqueResetFixtureIdentity();
   const dispatcherIdentity = buildUniqueLoginFixtureIdentity('reset-dispatcher-e2e');
   const technicianIdentity = buildUniqueLoginFixtureIdentity('reset-technician-e2e');
@@ -849,7 +552,7 @@ test.afterAll(async () => {
   let prisma: PrismaClientLike | null = null;
 
   try {
-    prisma = createPrismaClient();
+    prisma = createPrismaClient<PrismaClientLike>();
 
     await prisma.auditLog.deleteMany({
       where: {
