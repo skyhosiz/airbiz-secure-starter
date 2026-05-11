@@ -1,0 +1,178 @@
+# Payment Trust & Auto Reconciliation Roadmap
+
+This document defines the future payment-trust roadmap for Airbiz Service OS. It is a design and risk model only. It does not implement bank integration, payment gateway integration, PromptPay QR generation, OCR, automatic verification, public slip viewing, notification queue work, API changes, UI changes, Prisma schema changes, or migrations.
+
+## Current State
+
+The current Customer Payment Portal foundation supports a verification-only payment flow:
+
+- Staff can generate, copy, and revoke customer payment links.
+- Customers can open `/pay/[token]` without staff login.
+- Customers can upload payment slip images by token.
+- Payment slip evidence storage has been hardened with byte-signature validation, exclusive local file creation, more opaque new object keys, and protected staff slip view `nosniff` headers.
+- Staff can view slip evidence through the protected staff route only.
+- Public slip viewing does not exist.
+- A public upload creates payment evidence as `PENDING_VERIFICATION`.
+- Uploading a slip does not mark an invoice `PAID`.
+- An invoice becomes `PAID` only after staff verification.
+
+## Core Principle
+
+Slip image is evidence only.
+
+A slip image is not proof that money arrived. It can be wrong, duplicated, edited, reused, sent for the wrong invoice, sent for the wrong amount, or show a transfer that is not visible to the business account yet.
+
+Future payment automation should treat a bank/payment-gateway-confirmed transaction as the source of truth. If the system is unsure, it must fail closed into manual review instead of marking an invoice `PAID`.
+
+## Payment Intent
+
+A future Payment Intent should represent what Airbiz expects to receive before the customer pays. It should be created by the system and scoped to one invoice.
+
+Minimum future fields and concepts:
+
+- Invoice id.
+- Expected amount.
+- Destination account.
+- Expiry or valid payment time window.
+- Unique reference.
+- Future generated QR or payment request.
+- Current status such as pending, expired, confirmed, failed, cancelled, or needs review.
+
+The intent should not trust customer-provided invoice id, amount, destination account, or branch scope. It should be generated from server-side invoice/payment state.
+
+## External Confirmation
+
+A future External Confirmation should represent what the bank, gateway, or provider says actually happened.
+
+Minimum future fields and concepts:
+
+- Bank/gateway webhook.
+- Provider transaction id.
+- Paid amount.
+- Paid time.
+- Destination account.
+- Provider status.
+- Webhook signature/hash verification.
+- Provider payload digest for audit without storing unnecessary sensitive payload data.
+- Idempotency key or provider event id to avoid double-processing.
+
+Webhook confirmation must be verified before it affects invoice state. Invalid signatures, replayed events, unknown provider transaction ids, and malformed payloads should be rejected or routed to review.
+
+## Matching Engine
+
+A future Matching Engine should compare expected payment intent data with confirmed provider transaction data.
+
+Required matching rules:
+
+- Amount match.
+- Invoice/reference match.
+- Destination account match.
+- Time window match.
+- Duplicate transaction detection.
+- Duplicate slip detection.
+- Already-paid invoice detection.
+
+The matching engine should be conservative. Any missing, conflicting, or ambiguous signal should result in manual review instead of automatic `PAID`.
+
+## Exception Queue
+
+Uncertain or mismatched payments should enter an exception queue for staff review.
+
+Cases to support:
+
+- Customer paid but the system did not show it.
+- Fake or spoofed slip.
+- Duplicate slip.
+- Wrong amount.
+- Wrong account.
+- Underpayment.
+- Overpayment.
+- Duplicate payment.
+- Refund or manual adjustment.
+- Customer dispute.
+
+The exception queue should preserve enough context for staff to decide safely without exposing unnecessary private data.
+
+## Audit / Dispute Trail
+
+Payment trust requires an audit trail that can explain why the system or staff made a decision.
+
+Future audit/dispute trail should include:
+
+- Event timeline.
+- Webhook payload digest.
+- Staff actions.
+- Customer communication log.
+- Manual override reason.
+- Refund/adjustment trail.
+- Decision status and responsible user.
+
+Manual overrides should require a reason. Staff decision logs should distinguish between evidence review, provider confirmation, exception handling, refund, and dispute resolution.
+
+## Controlled Auto-Verification
+
+No auto-paid behavior exists today.
+
+Only a future explicitly approved flow may mark an invoice `PAID` automatically. That future flow must require confirmed transaction matching rules from a trusted bank/payment gateway source.
+
+Controlled auto-verification should be limited to high-confidence cases where:
+
+- The provider confirmation is authentic.
+- The provider transaction id is unique.
+- The amount matches.
+- The reference/invoice intent matches.
+- The destination account matches.
+- The payment is inside the expected time window.
+- The invoice is not already paid.
+- No duplicate transaction or duplicate slip signal exists.
+
+Uncertain cases must go to manual review. OCR or a customer-submitted slip alone must not mark an invoice `PAID`.
+
+## Rollout Phases
+
+Phase A: Documentation and risk model
+
+- Define the payment trust model, failure modes, and non-goals.
+- Keep existing verification-only flow unchanged.
+
+Phase B: Payment intent data model
+
+- Design server-owned payment intent records.
+- Define expected amount, destination account, expiry, unique reference, and status lifecycle.
+- Review schema and migration risk before implementation.
+
+Phase C: Provider/gateway discovery
+
+- Compare bank/gateway options.
+- Review webhook capability, signature verification, settlement behavior, fees, support, and operational failure modes.
+
+Phase D: Webhook confirmation foundation
+
+- Add verified webhook ingestion.
+- Add idempotency and provider event audit.
+- Reject invalid signatures and route ambiguous events to review.
+
+Phase E: Reconciliation and exception queue
+
+- Implement conservative matching rules.
+- Add exception states for mismatch, duplicate, wrong amount/account, underpayment, overpayment, refund/manual adjustment, and dispute cases.
+
+Phase F: Controlled auto-verification for high-confidence cases only
+
+- Allow auto-`PAID` only for explicitly approved, confirmed, high-confidence matches.
+- Keep manual review as the default fallback.
+- Monitor failure rates and review decisions before broader rollout.
+
+## Explicit Non-Goals For This PR
+
+- No auto-paid behavior.
+- No OCR.
+- No bank/payment gateway implementation.
+- No PromptPay QR generation.
+- No public slip viewing.
+- No notification queue.
+- No LINE sending.
+- No Prisma schema or migration changes.
+- No API behavior changes.
+- No UI behavior changes.
+- No change to the current invariant: payment slip is evidence only, and invoice `PAID` requires staff verification.

@@ -784,6 +784,32 @@
 
 ### 2026-05-11
 - งานที่ทำ:
+  - started docs-only Payment Trust & Auto Reconciliation roadmap design
+- ไฟล์ที่แก้:
+  - `docs/payments/payment-trust-reconciliation-roadmap.md`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- ผลลัพธ์:
+  - documented future payment trust architecture: payment intent, external confirmation, matching engine, exception queue, audit/dispute trail, controlled auto-verification, rollout phases, and non-goals
+  - reaffirmed that slip image is evidence only and invoice `PAID` still requires staff verification today
+  - did not add OCR, bank/payment gateway integration, PromptPay QR generation, public slip viewing, auto-paid behavior, notification queue, LINE sending, API/UI behavior, Prisma schema, or migration changes
+- หลักฐาน:
+  - docs-only implementation in progress after user approval
+  - `git diff --check`: passed
+  - `pnpm.cmd --filter api build`: passed
+  - `pnpm.cmd --filter web exec tsc --noEmit`: passed
+  - `scripts/check-context-budget.ps1`: passed warning-only with `OK=170, WARN=10, HIGH WARN=1`
+  - `scripts/auto-cleanup.ps1`: passed report-only
+- สิ่งที่ยังไม่ได้ทำ:
+  - no commit
+  - no push
+  - no merge
+  - no PR opened
+- next step:
+  - review diff and wait for commit approval
+
+### 2026-05-11
+- งานที่ทำ:
   - started payment slip evidence storage hardening foundation
 - ไฟล์ที่แก้:
   - `apps/api/src/invoices/invoice-slip.rules.ts`
