@@ -4,14 +4,15 @@ Updated: 2026-05-12
 
 ## Current Checkpoint
 
-- Current branch for this work: `chore/reset-required-auth-fixture-helpers`.
-- Base state before this test refactor: `main` matched `origin/main` at `93fd0d5 chore(test): extract reset-required auth e2e helpers`.
-- Working tree was clean before this test-only fixture helper extraction.
+- Current branch for this work: `chore/reminders-api-auth-assertion-helpers-clean`.
+- Base state before this test refactor: clean branch was created from `origin/main`.
+- Working tree was clean before this focused reminders API auth assertion cleanup.
 - `v1.0.0-demo` is the original Airbiz Service OS v1 Demo Release tag and must not be moved.
-- Current scope is test-only reset-required auth fixture helper extraction:
-  - extract reset-required fixture types, credential readers, identity builders, role enum check, and explicit user fixture helper
+- Current scope is test-only reminders API auth E2E assertion cleanup:
+  - add local pure assertion helpers for dry-run envelope, sanitized output, and recipient checks
   - keep setup/cleanup graph unchanged
-  - keep fixture graph order unchanged
+  - keep fixture graph unchanged
+  - keep all 4 reminders API auth tests, role coverage, branch-scope, and exclusion assertions unchanged
 - No app/API/schema/UI/prisma/script/package behavior change is included.
 
 ## Product Baseline
@@ -69,6 +70,12 @@ Updated: 2026-05-12
   - `scripts/check-context-budget.ps1`: passed warning-only.
   - `scripts/auto-cleanup.ps1`: passed report-only.
   - `pnpm.cmd --filter web exec playwright test e2e/reset-required-auth.spec.ts --workers=1 --reporter=list`: `5 passed, 0 failed, 0 skipped`.
+- Reminders API auth assertion cleanup validation passed:
+  - `git diff --check`: passed.
+  - `pnpm.cmd --filter web exec tsc --noEmit`: passed.
+  - `scripts/check-context-budget.ps1`: OK=180, WARN=13, HIGH WARN=0.
+  - `scripts/auto-cleanup.ps1`: passed report-only.
+  - `pnpm.cmd --filter web exec playwright test e2e/reminders-api-auth.spec.ts --workers=1 --reporter=list`: `4 passed, 0 failed, 0 skipped`.
 
 ## Active Risks
 
@@ -79,6 +86,7 @@ Updated: 2026-05-12
 - Actual screenshot image files are not included yet; `docs/screenshots-checklist.md` is a manual capture checklist.
 - Broader E2E line-count cleanup remains explicitly deferred to separate discovery/PRs.
 - `apps/web/e2e/reset-required-auth.spec.ts` was reduced from 1126 to 626 lines and remains above the warning threshold, but no longer above the high-warning threshold.
+- `apps/web/e2e/reminders-api-auth.spec.ts` was reduced from context-budget 738 to 734 lines and remains above the warning threshold, but not above the high-warning threshold.
 
 ## Archive Pointers
 
@@ -89,4 +97,4 @@ Updated: 2026-05-12
 
 ## Safest Next Step
 
-- Commit the focused reset-required auth fixture helper extraction after hook-required status docs are staged.
+- Push the clean reminders API auth assertion cleanup branch and open a reminders-only PR after cherry-pick completes.

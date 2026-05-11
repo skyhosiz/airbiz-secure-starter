@@ -89,3 +89,29 @@
   - no push
 - next step:
   - commit the focused fixture helper extraction
+
+---
+### 2026-05-12
+- งานที่ทำ:
+  - chore(test): dedupe reminders api auth assertions
+- ไฟล์ที่แก้:
+  - `apps/web/e2e/reminders-api-auth.spec.ts`
+  - `docs/status/work-log.md`
+  - `docs/status/current-status.md`
+- ผลลัพธ์:
+  - added local pure assertion helpers for dry-run envelope, sanitized output, and reminder recipient checks
+  - reduced duplicated reminders dry-run envelope, sanitized-output, and recipient assertions
+  - reduced `reminders-api-auth.spec.ts` context-budget count from 738 to 734 lines
+  - fixture graph, cleanup graph, setupState, beforeAll/afterAll, all 4 tests, role coverage, branch-scope, and exclusion assertions unchanged
+  - no app/API/schema/UI/prisma/script/package changes
+  - `v1.0.0-demo` was not moved
+- หลักฐาน:
+  - `git diff --check`: passed
+  - `pnpm.cmd --filter web exec tsc --noEmit`: passed
+  - `scripts/check-context-budget.ps1`: OK=180, WARN=13, HIGH WARN=0
+  - `scripts/auto-cleanup.ps1`: passed report-only
+  - `pnpm.cmd --filter web exec playwright test e2e/reminders-api-auth.spec.ts --workers=1 --reporter=list`: 4 passed, 0 failed, 0 skipped
+- สิ่งที่ยังไม่ได้ทำ:
+  - no push
+- next step:
+  - push clean branch and open reminders-only PR after cherry-pick completes
