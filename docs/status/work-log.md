@@ -784,6 +784,48 @@
 
 ### 2026-05-11
 - งานที่ทำ:
+  - started Payment Intent foundation implementation
+- ไฟล์ที่แก้:
+  - `prisma/schema.prisma`
+  - `prisma/migrations/20260511100000_add_payment_intent_foundation/migration.sql`
+  - `apps/api/src/invoices/invoices.service.ts`
+  - `apps/api/src/invoices/invoices.controller.ts`
+  - `apps/web/e2e/payment-intent-foundation.spec.ts`
+  - focused E2E dirty-path allow-lists
+  - `docs/payments/payment-trust-reconciliation-roadmap.md`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- ผลลัพธ์:
+  - added planned `PaymentIntent` schema foundation for expected-payment metadata
+  - integrated payment intents with existing staff payment-link generate/revoke lifecycle
+  - payment intent does not prove money arrived and does not mark invoice `PAID`
+  - public upload remains `PENDING_VERIFICATION`; staff verification remains required before `PAID`
+  - no bank/payment gateway, webhook, PromptPay QR, OCR, auto-paid behavior, matching engine, exception queue, public slip viewing, LINE sending, notification queue, or storage migration was added
+- หลักฐาน:
+  - implementation in progress after user approval
+  - API `/health`: `200`
+  - Web `/login`: `200`
+  - `git diff --check`: passed
+  - `pnpm.cmd --dir prisma run generate`: passed
+  - `pnpm.cmd --filter api build`: passed
+  - `pnpm.cmd --filter web exec tsc --noEmit`: passed
+  - `scripts/check-context-budget.ps1`: passed warning-only
+  - `scripts/auto-cleanup.ps1`: passed report-only
+  - `e2e/payment-intent-foundation.spec.ts`: `5 passed, 0 failed, 0 skipped`
+  - `e2e/customer-payment-happy-path.spec.ts`: `1 passed, 0 failed, 0 skipped`
+  - `e2e/payment-slip-storage-hardening.spec.ts`: `3 passed, 0 failed, 0 skipped`
+  - `e2e/customer-payment-link-api.spec.ts`: `9 passed, 0 failed, 0 skipped`
+  - `e2e/invoices-api-auth.spec.ts`: `7 passed, 0 failed, 0 skipped`
+- สิ่งที่ยังไม่ได้ทำ:
+  - no commit
+  - no push
+  - no merge
+  - no PR opened
+- next step:
+  - review diff and wait for commit approval
+
+### 2026-05-11
+- งานที่ทำ:
   - started docs-only Payment Trust & Auto Reconciliation roadmap design
 - ไฟล์ที่แก้:
   - `docs/payments/payment-trust-reconciliation-roadmap.md`

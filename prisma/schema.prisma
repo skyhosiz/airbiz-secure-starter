@@ -44,6 +44,12 @@ enum PaymentStatus {
   REJECTED
 }
 
+enum PaymentIntentStatus {
+  ACTIVE
+  EXPIRED
+  CANCELLED
+}
+
 model Branch {
   id          String     @id @default(cuid())
   name        String
@@ -52,6 +58,7 @@ model Branch {
   users       User[]
   customers   Customer[]
   jobs        Job[]
+  paymentIntents PaymentIntent[]
 }
 
 model User {
@@ -75,6 +82,8 @@ model User {
   assignedJobs            Job[]       @relation("TechnicianJobs")
   auditLogs               AuditLog[]
   mfaRecoveryCodes        MfaRecoveryCode[]
+  createdPaymentIntents   PaymentIntent[] @relation("PaymentIntentCreatedBy")
+  cancelledPaymentIntents PaymentIntent[] @relation("PaymentIntentCancelledBy")
 }
 
 model MfaRecoveryCode {
@@ -201,8 +210,33 @@ model Invoice {
   updatedAt       DateTime     @updatedAt
   job             Job          @relation(fields: [jobId], references: [id])
   payments        Payment[]
+  paymentIntents  PaymentIntent[]
 
   @@index([status, dueAt])
+}
+
+model PaymentIntent {
+  id                      String              @id @default(cuid())
+  branchId                String
+  invoiceId               String
+  expectedAmount          Decimal
+  currency                String              @default("THB")
+  status                  PaymentIntentStatus @default(ACTIVE)
+  reference               String              @unique
+  destinationAccountLabel String?
+  expiresAt               DateTime
+  cancelledAt             DateTime?
+  createdAt               DateTime            @default(now())
+  updatedAt               DateTime            @updatedAt
+  createdByUserId         String?
+  cancelledByUserId       String?
+  branch                  Branch              @relation(fields: [branchId], references: [id])
+  invoice                 Invoice             @relation(fields: [invoiceId], references: [id])
+  createdBy               User?               @relation("PaymentIntentCreatedBy", fields: [createdByUserId], references: [id])
+  cancelledBy             User?               @relation("PaymentIntentCancelledBy", fields: [cancelledByUserId], references: [id])
+
+  @@index([branchId, status, expiresAt])
+  @@index([invoiceId, status])
 }
 
 model Payment {

@@ -4,9 +4,9 @@ Updated: 2026-05-11
 
 ## Current Checkpoint
 
-- Current branch for this work: `docs/payment-trust-reconciliation-roadmap`.
-- Current main before this docs-only slice: `8a864cc feat(payments): harden slip evidence storage foundation`.
-- Working tree was clean before this docs-only slice.
+- Current branch for this work: `feat/payment-intent-foundation`.
+- Current main before this implementation slice: `c609d16 docs(payments): design payment trust reconciliation roadmap`.
+- Working tree was clean before this implementation slice.
 - `v1.0.0-demo` is the original Airbiz Service OS v1 Demo Release tag and must not be moved.
 - Customer Payment Portal foundation is merged:
   - staff generate/copy/revoke payment links
@@ -15,24 +15,22 @@ Updated: 2026-05-11
   - staff protected slip viewing
   - staff verification/rejection
   - full customer payment happy-path E2E coverage
-- Slip evidence storage hardening is merged:
-  - server-side byte-signature validation
-  - exclusive local file creation
-  - more opaque new object keys
-  - `X-Content-Type-Options: nosniff` on protected staff slip view
+- Slip evidence storage hardening is merged.
+- Payment Trust & Auto Reconciliation roadmap is merged.
+- Current slice adds a Payment Intent foundation as expected-payment metadata for the existing staff payment-link lifecycle.
 - Public upload remains `PENDING_VERIFICATION` only.
 - Invoice `PAID` still requires staff verification.
-- Current slice is docs-only architecture/product-risk planning for Payment Trust & Auto Reconciliation.
-- No implementation, Prisma schema, migration, API, UI, OCR, bank/payment gateway, PromptPay QR, auto-paid behavior, public slip viewing, LINE sending, notification queue, or storage migration is included in this slice.
+- Payment Intent does not prove money arrived and does not auto-mark invoices `PAID`.
+- No bank/payment gateway, webhook receiver, PromptPay QR generation, OCR, auto-paid behavior, matching engine, exception queue, public slip viewing, LINE sending, notification queue, or storage migration is included in this slice.
 
 ## Payment Trust & Auto Reconciliation
 
 - Roadmap document: `docs/payments/payment-trust-reconciliation-roadmap.md`.
 - Slip image is evidence only.
-- Slip image is not proof that money arrived.
+- Payment Intent is expected-payment metadata only.
 - Future trusted source of truth should be a bank/payment-gateway-confirmed transaction.
 - Uncertain cases must fail closed into manual review instead of marking an invoice `PAID`.
-- Future planning topics include payment intent, external confirmation, matching engine, exception queue, audit/dispute trail, and controlled auto-verification for high-confidence confirmed matches only.
+- Future staged work still includes external confirmation, matching engine, exception queue, audit/dispute trail, and controlled auto-verification for high-confidence confirmed matches only.
 
 ## Validation Baseline
 
@@ -55,12 +53,26 @@ Updated: 2026-05-11
   - `e2e/customer-payment-happy-path.spec.ts`: `1 passed, 0 failed, 0 skipped`.
   - `e2e/customer-payment-link-api.spec.ts`: `9 passed, 0 failed, 0 skipped`.
   - `e2e/invoices-api-auth.spec.ts`: `7 passed, 0 failed, 0 skipped`.
-- Current docs-only Payment Trust roadmap validation has passed:
+- Payment Trust roadmap docs-only validation previously passed:
   - `git diff --check`: passed.
   - `pnpm.cmd --filter api build`: passed.
   - `pnpm.cmd --filter web exec tsc --noEmit`: passed.
   - `scripts/check-context-budget.ps1`: passed warning-only with `OK=170, WARN=10, HIGH WARN=1`.
   - `scripts/auto-cleanup.ps1`: passed report-only.
+- Payment Intent foundation validation passed:
+  - API `/health`: `200`.
+  - Web `/login`: `200`.
+  - `git diff --check`: passed.
+  - `pnpm.cmd --dir prisma run generate`: passed.
+  - `pnpm.cmd --filter api build`: passed.
+  - `pnpm.cmd --filter web exec tsc --noEmit`: passed.
+  - `scripts/check-context-budget.ps1`: passed warning-only.
+  - `scripts/auto-cleanup.ps1`: passed report-only.
+  - `e2e/payment-intent-foundation.spec.ts`: `5 passed, 0 failed, 0 skipped`.
+  - `e2e/customer-payment-happy-path.spec.ts`: `1 passed, 0 failed, 0 skipped`.
+  - `e2e/payment-slip-storage-hardening.spec.ts`: `3 passed, 0 failed, 0 skipped`.
+  - `e2e/customer-payment-link-api.spec.ts`: `9 passed, 0 failed, 0 skipped`.
+  - `e2e/invoices-api-auth.spec.ts`: `7 passed, 0 failed, 0 skipped`.
 
 ## Active Risks
 
@@ -81,4 +93,4 @@ Updated: 2026-05-11
 
 ## Safest Next Step
 
-- Review the docs-only Payment Trust roadmap diff and wait for commit approval.
+- Review the Payment Intent foundation diff and wait for commit approval.
