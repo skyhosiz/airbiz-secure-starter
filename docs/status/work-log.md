@@ -784,6 +784,60 @@
 
 ### 2026-05-11
 - งานที่ทำ:
+  - extracted payment-link lifecycle helpers from `InvoicesService` into `PaymentLinkLifecycleService`
+- ไฟล์ที่แก้:
+  - `apps/api/src/app.module.ts`
+  - `apps/api/src/invoices/invoices.service.ts`
+  - `apps/api/src/invoices/payment-link-lifecycle.service.ts`
+  - `apps/web/e2e/customer-payment-happy-path.spec.ts`
+  - `apps/web/e2e/customer-payment-link-api.spec.ts`
+  - `apps/web/e2e/invoices-api-auth.spec.ts`
+  - `apps/web/e2e/payment-intent-foundation.spec.ts`
+  - `apps/web/e2e/payment-notification-outbox.spec.ts`
+  - `apps/web/e2e/payment-slip-storage-hardening.spec.ts`
+  - `apps/web/e2e/pending-payment-review-queue.spec.ts`
+  - `apps/web/e2e/staff-payment-link-controls.spec.ts`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- ผลลัพธ์:
+  - added `PaymentLinkLifecycleService` for token generation orchestration, token update payload construction, APP_URL public path/URL response mapping, staff metadata response mapping, and revoked metadata response mapping
+  - kept `InvoicesService` as the facade for branch-scope authorization, transactions, Payment Intent lifecycle, notification event creation, public token lookup, and payment/invoice state transitions
+  - public token lookup stayed in `InvoicesService` to preserve generic invalid/expired/revoked token behavior
+  - no schema/migration, route/controller/DTO, API response shape, UI, or product behavior change was intended
+  - no LINE sending, bank/payment gateway, PromptPay QR, OCR, auto-paid behavior, matching engine, public slip viewing, notification worker, or scheduler was added
+- หลักฐาน:
+  - คำสั่ง:
+    - `git diff --check`
+    - `pnpm.cmd --dir prisma run generate`
+    - `pnpm.cmd --filter api build`
+    - `pnpm.cmd --filter web exec tsc --noEmit`
+    - `powershell -ExecutionPolicy Bypass -File scripts/check-context-budget.ps1`
+    - `powershell -ExecutionPolicy Bypass -File scripts/auto-cleanup.ps1`
+    - `pnpm.cmd --filter web exec playwright test e2e/customer-payment-link-api.spec.ts --workers=1 --reporter=list`
+    - `pnpm.cmd --filter web exec playwright test e2e/staff-payment-link-controls.spec.ts --workers=1 --reporter=list`
+    - `pnpm.cmd --filter web exec playwright test e2e/payment-intent-foundation.spec.ts --workers=1 --reporter=list`
+    - `pnpm.cmd --filter web exec playwright test e2e/payment-notification-outbox.spec.ts --workers=1 --reporter=list`
+    - `pnpm.cmd --filter web exec playwright test e2e/customer-payment-happy-path.spec.ts --workers=1 --reporter=list`
+    - `pnpm.cmd --filter web exec playwright test e2e/pending-payment-review-queue.spec.ts --workers=1 --reporter=list`
+    - `pnpm.cmd --filter web exec playwright test e2e/payment-slip-storage-hardening.spec.ts --workers=1 --reporter=list`
+    - `pnpm.cmd --filter web exec playwright test e2e/invoices-api-auth.spec.ts --workers=1 --reporter=list`
+  - output/log:
+    - `git diff --check`: passed
+    - Prisma generate passed
+    - API build passed
+    - web `tsc --noEmit` passed
+    - context budget passed warning-only with `OK=173, WARN=13, HIGH WARN=2` before latest status-doc proof update
+    - auto-cleanup passed report-only
+    - focused E2E total: `41 passed, 0 failed, 0 skipped`
+- สิ่งที่ยังไม่ได้ทำ:
+  - no commit
+  - no push
+  - no merge
+- next step:
+  - review final diff and wait for commit approval
+
+### 2026-05-11
+- งานที่ทำ:
   - started refactor-only payment slip storage service extraction
 - ไฟล์ที่แก้:
   - `apps/api/src/app.module.ts`

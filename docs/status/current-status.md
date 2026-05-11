@@ -4,8 +4,8 @@ Updated: 2026-05-11
 
 ## Current Checkpoint
 
-- Current branch for this work: `chore/payment-slip-storage-service`.
-- Current main before this refactor slice: `897b49a feat(notifications): add payment notification outbox foundation`.
+- Current branch for this work: `chore/payment-link-lifecycle-service`.
+- Current main before this refactor slice: `d1b30c5 chore(payments): extract payment slip storage service`.
 - Working tree was clean before this implementation slice.
 - `v1.0.0-demo` is the original Airbiz Service OS v1 Demo Release tag and must not be moved.
 - Customer Payment Portal foundation is merged:
@@ -19,7 +19,10 @@ Updated: 2026-05-11
 - Payment Trust & Auto Reconciliation roadmap is merged.
 - Payment Intent foundation is merged as expected-payment metadata for the existing staff payment-link lifecycle.
 - Staff pending payment review queue is merged.
-- Current slice extracts payment slip validation/storage filesystem responsibilities into a dedicated service with no intended behavior, schema, API, or UI change.
+- Current slice extracts payment-link lifecycle helpers into a dedicated service with no intended behavior, schema, API, or UI change.
+- `InvoicesService` remains the branch-scope, transaction, Payment Intent, notification event, and payment state orchestration facade.
+- `PaymentLinkLifecycleService` owns token generation orchestration, token update payload construction, APP_URL public path/URL response mapping, staff metadata response mapping, and revoke metadata response mapping only.
+- Public token lookup remains in `InvoicesService` to preserve the existing generic invalid/expired/revoked token behavior.
 - Notification events are durable internal audit/outbox metadata only.
 - Notification events are not delivery proof and are not payment proof.
 - Notification event writes do not replace payment verification.
@@ -102,11 +105,28 @@ Updated: 2026-05-11
   - `pnpm.cmd --filter web exec tsc --noEmit`: passed after latest status-doc update.
   - `scripts/check-context-budget.ps1`: passed warning-only before latest status-doc proof update with `OK=172, WARN=12, HIGH WARN=2`.
   - `scripts/auto-cleanup.ps1`: passed report-only before latest status-doc proof update.
+- Payment link lifecycle service extraction validation passed:
+  - API `/health`: `200`.
+  - Web `/login`: `200`.
+  - `git diff --check`: passed.
+  - `pnpm.cmd --dir prisma run generate`: passed.
+  - `pnpm.cmd --filter api build`: passed.
+  - `pnpm.cmd --filter web exec tsc --noEmit`: passed.
+  - `scripts/check-context-budget.ps1`: passed warning-only with `OK=173, WARN=13, HIGH WARN=2` before latest status-doc proof update.
+  - `scripts/auto-cleanup.ps1`: passed report-only before latest status-doc proof update.
+  - `e2e/customer-payment-link-api.spec.ts`: `9 passed, 0 failed, 0 skipped`.
+  - `e2e/staff-payment-link-controls.spec.ts`: `5 passed, 0 failed, 0 skipped`.
+  - `e2e/payment-intent-foundation.spec.ts`: `6 passed, 0 failed, 0 skipped`.
+  - `e2e/payment-notification-outbox.spec.ts`: `6 passed, 0 failed, 0 skipped`.
+  - `e2e/customer-payment-happy-path.spec.ts`: `1 passed, 0 failed, 0 skipped`.
+  - `e2e/pending-payment-review-queue.spec.ts`: `4 passed, 0 failed, 0 skipped`.
+  - `e2e/payment-slip-storage-hardening.spec.ts`: `3 passed, 0 failed, 0 skipped`.
+  - `e2e/invoices-api-auth.spec.ts`: `7 passed, 0 failed, 0 skipped`.
 
 ## Active Risks
 
 - Payment automation, OCR, bank API/payment gateway claims, PromptPay QR generation, public slip viewing, and auto-paid behavior remain deferred.
-- Payment slip storage service extraction needs final diff review and commit approval.
+- Payment link lifecycle service extraction needs final diff review and commit approval.
 - Actual staging/business-use deployment remains blocked until notification strategy, monitoring/alerting plan, persistent slip storage, hosting target, domains, CORS/cookie strategy, TLS, secrets handling, backup/restore alert path, account separation, and access restriction are decided.
 - Endpoint-specific public rate limiting, real LINE sending, notification worker/scheduler, production object storage, and Payment Trust implementation remain future work.
 - Generated E2E artifacts should remain unstaged and cleaned after local runs.
@@ -123,4 +143,4 @@ Updated: 2026-05-11
 
 ## Safest Next Step
 
-- Review the payment slip storage extraction diff and wait for commit approval.
+- Review the payment link lifecycle extraction diff and wait for commit approval.
