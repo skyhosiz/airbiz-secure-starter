@@ -2,13 +2,13 @@
 // Boundary: Staff/manual payment only; does not call banks, render QR codes, run OCR, or issue tax receipts.
 import { randomBytes, randomUUID } from 'node:crypto';
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
 import { InvoiceStatus, NotificationEventType, PaymentIntentStatus, PaymentMethod, PaymentStatus, Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { NotificationEventsService } from '../notifications/notification-events.service';
 import { UploadInvoiceSlipFile } from './invoice-slip.rules';
+import { PaymentLinkLifecycleService } from './payment-link-lifecycle.service';
 import { PaymentSlipStorageService } from './payment-slip-storage.service';
-import { generatePublicPaymentToken, hashPublicPaymentToken, isPublicPaymentTokenHashMatch } from './public-payment-token';
+import { hashPublicPaymentToken, isPublicPaymentTokenHashMatch } from './public-payment-token';
 
 type CreateInvoiceInput = {
   jobId: string;
@@ -33,7 +33,6 @@ type RejectPaymentInput = {
   rejectionReason: string;
 };
 
-const PUBLIC_PAYMENT_LINK_TTL_DAYS = 30;
 const PAYMENT_SLIP_METHODS = new Set<PaymentMethod>([PaymentMethod.PROMPTPAY, PaymentMethod.TRANSFER]);
 
 const INVOICE_INCLUDE = {
@@ -130,10 +129,6 @@ function generatePaymentIntentReference() {
   return `PI-${randomUUID()}`;
 }
 
-function getPublicPaymentTokenExpiry(now = new Date()) {
-  return new Date(now.getTime() + PUBLIC_PAYMENT_LINK_TTL_DAYS * 24 * 60 * 60 * 1000);
-}
-
 function normalizeSlipObjectKey(value: string) {
   const trimmedValue = value.trim();
 
@@ -152,8 +147,8 @@ function normalizeSlipObjectKey(value: string) {
 export class InvoicesService {
   constructor(
     private readonly prisma: PrismaService,
-    private readonly config: ConfigService,
     private readonly notificationEvents: NotificationEventsService,
+    private readonly paymentLinkLifecycle: PaymentLinkLifecycleService,
     private readonly paymentSlipStorage: PaymentSlipStorageService,
   ) {}
 
@@ -214,8 +209,8 @@ export class InvoicesService {
   }
 
   async generatePublicPaymentLink(branchId: string, invoiceId: string, createdByUserId?: string) {
-    const token = generatePublicPaymentToken();
-    const expiresAt = getPublicPaymentTokenExpiry();
+    const generatedPaymentLink = this.paymentLinkLifecycle.createGeneratedPaymentLink();
+    const { expiresAt } = generatedPaymentLink;
 
     await this.prisma.$transaction(async (transaction) => {
       const invoice = await this.findBranchScopedInvoice(branchId, invoiceId, transaction);
@@ -223,12 +218,7 @@ export class InvoicesService {
 
       await transaction.invoice.update({
         where: { id: invoiceId },
-        data: {
-          publicPaymentTokenHash: hashPublicPaymentToken(token),
-          publicPaymentTokenCreatedAt: new Date(),
-          publicPaymentTokenExpiresAt: expiresAt,
-          publicPaymentTokenRevokedAt: null,
-        },
+        data: generatedPaymentLink.tokenUpdateData,
         select: { id: true },
       });
 
@@ -251,15 +241,7 @@ export class InvoicesService {
       });
     });
 
-    const publicPath = `/pay/${token}`;
-    const appUrl = this.config.get<string>('APP_URL')?.trim().replace(/\/$/, '') || null;
-
-    return {
-      token,
-      publicPath,
-      publicUrl: appUrl ? `${appUrl}${publicPath}` : null,
-      expiresAt,
-    };
+    return generatedPaymentLink.response;
   }
 
   async getPublicPaymentLinkMetadata(branchId: string, invoiceId: string) {
@@ -270,30 +252,7 @@ export class InvoicesService {
       return this.findBranchScopedInvoice(branchId, invoiceId, transaction);
     });
 
-    const hasToken = Boolean(invoice.publicPaymentTokenHash);
-    const isExpired = Boolean(invoice.publicPaymentTokenExpiresAt && invoice.publicPaymentTokenExpiresAt <= now);
-    const isRevoked = Boolean(invoice.publicPaymentTokenRevokedAt);
-    const activeIntent = invoice.paymentIntents.find((paymentIntent) => paymentIntent.status === PaymentIntentStatus.ACTIVE);
-    const expiredIntent = invoice.paymentIntents.find((intent) => intent.status === PaymentIntentStatus.EXPIRED);
-    const cancelledIntent = invoice.paymentIntents.find((intent) => intent.status === PaymentIntentStatus.CANCELLED);
-    const paymentIntent = activeIntent ?? expiredIntent ?? cancelledIntent ?? null;
-
-    return {
-      enabled: hasToken && !isExpired && !isRevoked,
-      status: !hasToken ? 'NOT_CREATED' : isRevoked ? 'REVOKED' : isExpired ? 'EXPIRED' : 'ACTIVE',
-      createdAt: invoice.publicPaymentTokenCreatedAt,
-      expiresAt: invoice.publicPaymentTokenExpiresAt,
-      revokedAt: invoice.publicPaymentTokenRevokedAt,
-      paymentIntent: paymentIntent
-        ? {
-            status: paymentIntent.status,
-            reference: paymentIntent.reference,
-            expectedAmount: paymentIntent.expectedAmount,
-            currency: paymentIntent.currency,
-            expiresAt: paymentIntent.expiresAt,
-          }
-        : null,
-    };
+    return this.paymentLinkLifecycle.buildPaymentLinkMetadata(invoice, now);
   }
 
   async revokePublicPaymentLink(branchId: string, invoiceId: string, cancelledByUserId?: string) {
@@ -334,11 +293,7 @@ export class InvoicesService {
       });
     });
 
-    return {
-      enabled: false,
-      status: 'REVOKED',
-      revokedAt,
-    };
+    return this.paymentLinkLifecycle.buildRevokedPaymentLinkMetadata(revokedAt);
   }
 
   async getPublicInvoiceByToken(token: string) {
