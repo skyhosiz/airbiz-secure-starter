@@ -4,8 +4,8 @@ Updated: 2026-05-11
 
 ## Current Checkpoint
 
-- Current branch for this work: `feat/payment-intent-expiry-hygiene`.
-- Current main before this implementation slice: `67748e0 feat(payments): add payment intent foundation`.
+- Current branch for this work: `feat/payment-intent-reference-ui`.
+- Current main before this implementation slice: `8201001 feat(payments): add payment intent expiry hygiene`.
 - Working tree was clean before this implementation slice.
 - `v1.0.0-demo` is the original Airbiz Service OS v1 Demo Release tag and must not be moved.
 - Customer Payment Portal foundation is merged:
@@ -18,10 +18,11 @@ Updated: 2026-05-11
 - Slip evidence storage hardening is merged.
 - Payment Trust & Auto Reconciliation roadmap is merged.
 - Payment Intent foundation is merged as expected-payment metadata for the existing staff payment-link lifecycle.
-- Current slice adds lazy Payment Intent expiry hygiene to staff payment-link lifecycle paths.
+- Current slice surfaces safe Payment Intent reference metadata in staff and customer UI.
 - Public upload remains `PENDING_VERIFICATION` only.
 - Invoice `PAID` still requires staff verification.
 - Payment Intent does not prove money arrived and does not auto-mark invoices `PAID`.
+- Payment Intent reference is operational metadata only and is not bank/gateway confirmation.
 - `EXPIRED` means the expected payment window expired; it is not proof that payment did or did not happen.
 - No bank/payment gateway, webhook receiver, PromptPay QR generation, OCR, auto-paid behavior, matching engine, exception queue, public slip viewing, LINE sending, notification queue, or storage migration is included in this slice.
 
@@ -31,6 +32,7 @@ Updated: 2026-05-11
 - Slip image is evidence only.
 - Payment Intent is expected-payment metadata only.
 - Payment Intent expiry hygiene treats stale active intents as `EXPIRED` without marking invoices paid.
+- Staff and customer UI may show the safe payment reference for operational tracking only.
 - Future trusted source of truth should be a bank/payment-gateway-confirmed transaction.
 - Uncertain cases must fail closed into manual review instead of marking an invoice `PAID`.
 - Future staged work still includes external confirmation, matching engine, exception queue, audit/dispute trail, and controlled auto-verification for high-confidence confirmed matches only.
@@ -80,7 +82,7 @@ Updated: 2026-05-11
 ## Active Risks
 
 - Payment automation, OCR, bank API/payment gateway claims, PromptPay QR generation, public slip viewing, and auto-paid behavior remain deferred.
-- Payment Intent expiry hygiene still needs schema/build/focused E2E validation before commit.
+- Payment Intent reference UI still needs build/focused E2E validation before commit.
 - Actual staging/business-use deployment remains blocked until notification strategy, monitoring/alerting plan, persistent slip storage, hosting target, domains, CORS/cookie strategy, TLS, secrets handling, backup/restore alert path, account separation, and access restriction are decided.
 - Endpoint-specific public rate limiting, real LINE sending, notification sending, production object storage, and Payment Trust implementation remain future work.
 - Generated E2E artifacts should remain unstaged and cleaned after local runs.
@@ -97,4 +99,4 @@ Updated: 2026-05-11
 
 ## Safest Next Step
 
-- Run schema/build/focused E2E validation for Payment Intent expiry hygiene, review the diff, and wait for commit approval.
+- Run build/focused E2E validation for Payment Intent reference UI, review the diff, and wait for commit approval.

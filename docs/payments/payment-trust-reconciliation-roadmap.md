@@ -47,6 +47,7 @@ Current foundation scope:
 - Staff link revoke cancels the active intent for that invoice.
 - Staff link lifecycle paths lazily mark stale active intents as expired.
 - `EXPIRED` means the expected payment window expired; it is not proof that money arrived or did not arrive.
+- Staff and customer UI may surface a safe payment reference as operational metadata only.
 - Public invoice read may expose safe reference metadata only.
 - Public slip upload is not linked to a payment intent yet.
 - No matching or reconciliation exists yet.

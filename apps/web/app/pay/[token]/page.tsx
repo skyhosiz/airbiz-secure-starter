@@ -93,6 +93,8 @@ function PublicInvoiceSummary({ invoice }: { invoice: PublicPaymentInvoice }) {
 }
 
 function PublicPaymentInstructions({ invoice }: { invoice: PublicPaymentInvoice }) {
+  const paymentReference = invoice.paymentIntent?.reference ?? null;
+
   return (
     <section className="card" data-testid="public-thai-payment-instructions">
       <h2>คำแนะนำการชำระเงิน</h2>
@@ -105,15 +107,34 @@ function PublicPaymentInstructions({ invoice }: { invoice: PublicPaymentInvoice 
           <dt className="muted">หมายเหตุการโอน</dt>
           <dd style={{ margin: 0 }}>{invoice.paymentInstructions.invoiceNumber}</dd>
         </div>
+        {paymentReference ? (
+          <div>
+            <dt className="muted">เลขอ้างอิงการชำระเงิน</dt>
+            <dd data-testid="public-payment-reference" style={{ margin: 0, fontWeight: 700 }}>
+              {paymentReference}
+            </dd>
+          </div>
+        ) : null}
         <div>
           <dt className="muted">กำหนดชำระ</dt>
           <dd style={{ margin: 0 }}>{formatDateTime(invoice.paymentInstructions.dueAt)}</dd>
         </div>
+        {invoice.paymentIntent?.expiresAt ? (
+          <div>
+            <dt className="muted">หมดอายุเลขอ้างอิง</dt>
+            <dd style={{ margin: 0 }}>{formatDateTime(invoice.paymentIntent.expiresAt)}</dd>
+          </div>
+        ) : null}
       </dl>
       <p className="muted">
         กรุณาชำระผ่าน PromptPay หรือโอนธนาคารตามช่องทางที่ทีมงานแจ้งไว้ และใส่เลขใบแจ้งหนี้เป็นหมายเหตุถ้าแอปธนาคารรองรับ
       </p>
       <ul style={{ marginBottom: 0, paddingLeft: '20px' }}>
+        {paymentReference ? (
+          <li data-testid="public-payment-reference-note">
+            ใช้เลขอ้างอิงนี้เมื่อโอนเงินหรือเมื่อติดต่อทีมงาน เลขอ้างอิงนี้ใช้สำหรับติดตามรายการเท่านั้น ไม่ใช่หลักฐานว่าเงินเข้าแล้ว
+          </li>
+        ) : null}
         <li>หลังชำระเงินแล้ว กรุณาอัปโหลดรูปสลิปในหน้านี้</li>
         <li>ระบบยังไม่ตรวจสอบยอดเงินอัตโนมัติและยังไม่มี OCR</li>
         <li>สถานะจะเป็นชำระแล้วหลังเจ้าหน้าที่ตรวจสอบและยืนยันเท่านั้น</li>

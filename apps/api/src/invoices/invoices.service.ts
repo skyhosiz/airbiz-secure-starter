@@ -255,7 +255,9 @@ export class InvoicesService {
     const isExpired = Boolean(invoice.publicPaymentTokenExpiresAt && invoice.publicPaymentTokenExpiresAt <= now);
     const isRevoked = Boolean(invoice.publicPaymentTokenRevokedAt);
     const activeIntent = invoice.paymentIntents.find((paymentIntent) => paymentIntent.status === PaymentIntentStatus.ACTIVE);
-    const paymentIntent = activeIntent ?? invoice.paymentIntents.find((intent) => intent.status === PaymentIntentStatus.EXPIRED) ?? null;
+    const expiredIntent = invoice.paymentIntents.find((intent) => intent.status === PaymentIntentStatus.EXPIRED);
+    const cancelledIntent = invoice.paymentIntents.find((intent) => intent.status === PaymentIntentStatus.CANCELLED);
+    const paymentIntent = activeIntent ?? expiredIntent ?? cancelledIntent ?? null;
 
     return {
       enabled: hasToken && !isExpired && !isRevoked,
@@ -588,7 +590,7 @@ export class InvoicesService {
         publicPaymentTokenExpiresAt: true,
         publicPaymentTokenRevokedAt: true,
         paymentIntents: {
-          where: { status: { in: [PaymentIntentStatus.ACTIVE, PaymentIntentStatus.EXPIRED] } },
+          where: { status: { in: [PaymentIntentStatus.ACTIVE, PaymentIntentStatus.EXPIRED, PaymentIntentStatus.CANCELLED] } },
           select: {
             reference: true,
             expectedAmount: true,

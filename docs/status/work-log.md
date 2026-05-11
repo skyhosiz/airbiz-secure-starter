@@ -1074,6 +1074,36 @@
 
 ### 2026-05-11
 - งานที่ทำ:
+  - started Payment Intent reference UI slice for staff invoice detail and customer payment page
+- ไฟล์ที่แก้:
+  - `apps/api/src/invoices/invoices.service.ts`
+  - `apps/web/app/invoices/InvoicePublicPaymentLinkControls.tsx`
+  - `apps/web/app/pay/[token]/page.tsx`
+  - `apps/web/app/pay/[token]/public-payment.api.ts`
+  - `apps/web/e2e/payment-intent-foundation.spec.ts`
+  - `apps/web/e2e/customer-payment-page.spec.ts`
+  - `apps/web/e2e/customer-payment-happy-path.spec.ts`
+  - `apps/web/e2e/staff-payment-link-controls.spec.ts`
+  - `docs/payments/payment-trust-reconciliation-roadmap.md`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- ผลลัพธ์:
+  - surfaced safe Payment Intent reference metadata in staff payment-link controls and public `/pay/[token]` instructions
+  - staff UI now distinguishes `ACTIVE`, `EXPIRED`, and `CANCELLED` wording without implying confirmed payment or failed payment
+  - public page now shows reference as tracking metadata only and still states pending staff verification after upload
+  - no schema/migration, bank/gateway, webhook, QR, OCR, auto-paid, matching engine, exception queue, or public slip viewing was added
+- หลักฐาน:
+  - implementation in progress after user approval
+- สิ่งที่ยังไม่ได้ทำ:
+  - validation not yet rerun for this slice
+  - no commit
+  - no push
+  - no merge
+- next step:
+  - run static checks and focused Playwright proof, then review diff before commit
+
+### 2026-05-11
+- งานที่ทำ:
   - started Customer Payment Portal PR 4 staff payment-link controls
 - ไฟล์ที่แก้:
   - `apps/web/app/invoices/[id]/page.tsx`

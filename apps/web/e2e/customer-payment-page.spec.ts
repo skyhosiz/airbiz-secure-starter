@@ -15,6 +15,7 @@ import { createPrismaClient, hashPassword, type LoginCredentials, uniqueSuffix }
 test.describe.configure({ mode: 'serial' });
 
 const ALLOWED_DIRTY_PATHS = new Set([
+  'apps/api/src/invoices/invoices.service.ts',
   'apps/web/app/pay/',
   'apps/web/app/pay',
   'apps/web/app/pay/[token]/page.tsx',
@@ -24,10 +25,12 @@ const ALLOWED_DIRTY_PATHS = new Set([
   'apps/web/app/invoices/[id]/page.tsx',
   'apps/web/app/invoices/InvoicePublicPaymentLinkControls.tsx',
   'apps/web/e2e/customer-payment-happy-path.spec.ts',
+  'apps/web/e2e/payment-intent-foundation.spec.ts',
   'apps/web/e2e/customer-payment-page.spec.ts',
   'apps/web/e2e/customer-payment-link-api.spec.ts',
   'apps/web/e2e/invoices-api-auth.spec.ts',
   'apps/web/e2e/staff-payment-link-controls.spec.ts',
+  'docs/payments/payment-trust-reconciliation-roadmap.md',
   'docs/status/current-status.md',
   'docs/status/work-log.md',
 ]);
@@ -464,6 +467,8 @@ test('public payment page loads by valid token without staff login and renders s
   await expect(page.getByTestId('public-invoice-summary')).toContainText('1,070.00');
   await expect(page.getByTestId('public-thai-payment-instructions')).toContainText('คำแนะนำการชำระเงิน');
   await expect(page.getByTestId('public-payment-status')).toContainText('รอส่งหลักฐานการชำระเงิน');
+  await expect(page.getByTestId('public-payment-reference')).toBeVisible();
+  await expect(page.getByTestId('public-payment-reference-note')).toContainText('เลขอ้างอิงนี้ใช้สำหรับติดตามรายการเท่านั้น');
   await expect(page.getByText(/E2E Public Customer A/)).toBeVisible();
   await expect(page.getByText(/Aircon cleaning public page A/)).toBeVisible();
   await expect(page.getByText(/Public safe service location A/)).toBeVisible();
