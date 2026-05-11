@@ -45,6 +45,8 @@ Current foundation scope:
 - Payment intents are created from the existing staff payment-link lifecycle.
 - Staff link generation creates or refreshes an active intent for one invoice.
 - Staff link revoke cancels the active intent for that invoice.
+- Staff link lifecycle paths lazily mark stale active intents as expired.
+- `EXPIRED` means the expected payment window expired; it is not proof that money arrived or did not arrive.
 - Public invoice read may expose safe reference metadata only.
 - Public slip upload is not linked to a payment intent yet.
 - No matching or reconciliation exists yet.

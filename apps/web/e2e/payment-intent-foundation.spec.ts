@@ -69,7 +69,7 @@ type PaymentIntentRecord = {
 type SetupState = {
   blocker: string | null;
   cleanup: string;
-  branchA: { id: string; linkInvoice: InvoiceFixture; uploadInvoice: InvoiceFixture } | null;
+  branchA: { id: string; linkInvoice: InvoiceFixture; uploadInvoice: InvoiceFixture; expiryInvoice: InvoiceFixture } | null;
   branchB: { id: string; linkInvoice: InvoiceFixture } | null;
   credentials: Partial<Record<UserRole | 'BRANCH_B_ACCOUNTANT', LoginCredentials>>;
   createdBranchIds: string[];
@@ -147,6 +147,11 @@ type PrismaClientLike = {
       status: InvoiceStatus;
       payments: Array<{ id: string; status: PaymentStatus }>;
     } | null>;
+    update(args: {
+      where: { id: string };
+      data: { publicPaymentTokenExpiresAt?: Date };
+      select: { id: true };
+    }): Promise<{ id: string }>;
     deleteMany(args: { where: { id: { in: string[] } } }): Promise<unknown>;
   };
   paymentIntent: {
@@ -154,6 +159,10 @@ type PrismaClientLike = {
       where: { invoiceId?: string; branchId?: string; status?: PaymentIntentStatus };
       orderBy?: { createdAt: 'desc' };
     }): Promise<PaymentIntentRecord[]>;
+    updateMany(args: {
+      where: { invoiceId: string; status: PaymentIntentStatus };
+      data: { expiresAt?: Date };
+    }): Promise<unknown>;
     deleteMany(args: { where: { invoiceId: { in: string[] } } }): Promise<unknown>;
   };
   payment: {
@@ -352,6 +361,7 @@ async function createFixtures() {
         id: branchA.id,
         linkInvoice: await createInvoiceFixture(transaction, branchA.id, suffix, 'link'),
         uploadInvoice: await createInvoiceFixture(transaction, branchA.id, suffix, 'upload'),
+        expiryInvoice: await createInvoiceFixture(transaction, branchA.id, suffix, 'expiry'),
       };
       setupState.branchB = {
         id: branchB.id,
@@ -443,6 +453,33 @@ async function getInvoiceState(invoiceId: string) {
   }
 }
 
+async function expireActivePaymentIntentWindow(invoiceId: string) {
+  const prisma = createPrismaClient();
+
+  try {
+    await prisma.paymentIntent.updateMany({
+      where: { invoiceId, status: 'ACTIVE' },
+      data: { expiresAt: new Date(Date.now() - 60_000) },
+    });
+  } finally {
+    await prisma.$disconnect();
+  }
+}
+
+async function expirePublicPaymentToken(invoiceId: string) {
+  const prisma = createPrismaClient();
+
+  try {
+    await prisma.invoice.update({
+      where: { id: invoiceId },
+      data: { publicPaymentTokenExpiresAt: new Date(Date.now() - 60_000) },
+      select: { id: true },
+    });
+  } finally {
+    await prisma.$disconnect();
+  }
+}
+
 async function generatePaymentLink(request: APIRequestContext, apiURL: string, invoiceId: string) {
   const response = await request.post(`${apiURL}/invoices/${invoiceId}/public-payment-link`);
   expect(response.status()).toBe(201);
@@ -527,6 +564,76 @@ test('authorized staff generate payment links and create or refresh active Payme
     expect(metadata.paymentIntent?.branchId).toBeUndefined();
     expectNoUnsafePaymentIntentFields(metadata);
     expect(JSON.stringify(metadata).includes(generated.token)).toBeFalsy();
+  }
+});
+
+test('staff metadata lazily expires stale PaymentIntent and regenerate creates a fresh active intent', async ({ request }) => {
+  const { branchA, credentials } = getFixturesOrSkip();
+  const apiURL = getApiURL();
+
+  await authenticateApiRequest(request, getCredentials(credentials, 'OWNER'));
+  const firstGenerated = await generatePaymentLink(request, apiURL, branchA.expiryInvoice.invoiceId);
+  const [initialIntent] = (await getPaymentIntents(branchA.expiryInvoice.invoiceId)).filter((intent) => intent.status === 'ACTIVE');
+  expect(initialIntent).toBeTruthy();
+  const initialReference = initialIntent!.reference;
+
+  await expireActivePaymentIntentWindow(branchA.expiryInvoice.invoiceId);
+
+  const metadataResponse = await request.get(`${apiURL}/invoices/${branchA.expiryInvoice.invoiceId}/public-payment-link`);
+  expect(metadataResponse.status()).toBe(200);
+  const metadata = (await metadataResponse.json()) as PublicPaymentLinkMetadata;
+  expect(metadata.token).toBeUndefined();
+  expect(metadata.publicPaymentTokenHash).toBeUndefined();
+  expect(metadata.paymentIntent?.status).toBe('EXPIRED');
+  expect(metadata.paymentIntent?.reference).toBe(initialReference);
+  expect(metadata.paymentIntent?.id).toBeUndefined();
+  expect(metadata.paymentIntent?.branchId).toBeUndefined();
+  expectNoUnsafePaymentIntentFields(metadata);
+  expect(JSON.stringify(metadata).includes(firstGenerated.token)).toBeFalsy();
+
+  const expiredIntents = await getPaymentIntents(branchA.expiryInvoice.invoiceId);
+  const persistedExpiredIntent = expiredIntents.find((intent) => intent.reference === initialReference);
+  expect(persistedExpiredIntent?.status).toBe('EXPIRED');
+  expect(persistedExpiredIntent?.cancelledAt).toBeNull();
+  expect(persistedExpiredIntent?.cancelledByUserId).toBeNull();
+
+  const publicContext = await playwrightRequest.newContext();
+  try {
+    const publicReadResponse = await publicContext.get(`${apiURL}/public/invoices/${firstGenerated.token}`);
+    expect(publicReadResponse.status()).toBe(200);
+    const publicInvoice = (await publicReadResponse.json()) as PublicInvoiceResponse;
+    expect(publicInvoice.paymentIntent).toBeNull();
+    expectNoUnsafePaymentIntentFields(publicInvoice);
+  } finally {
+    await publicContext.dispose();
+  }
+
+  const revokeExpiredResponse = await request.patch(`${apiURL}/invoices/${branchA.expiryInvoice.invoiceId}/public-payment-link/revoke`);
+  expect(revokeExpiredResponse.status()).toBe(200);
+  const afterExpiredRevoke = await getPaymentIntents(branchA.expiryInvoice.invoiceId);
+  const stillExpiredIntent = afterExpiredRevoke.find((intent) => intent.reference === initialReference);
+  expect(stillExpiredIntent?.status).toBe('EXPIRED');
+  expect(stillExpiredIntent?.cancelledAt).toBeNull();
+
+  const secondGenerated = await generatePaymentLink(request, apiURL, branchA.expiryInvoice.invoiceId);
+  const afterRegenerate = await getPaymentIntents(branchA.expiryInvoice.invoiceId);
+  const activeAfterRegenerate = afterRegenerate.filter((intent) => intent.status === 'ACTIVE');
+  expect(activeAfterRegenerate).toHaveLength(1);
+  const regeneratedIntent = activeAfterRegenerate[0]!;
+  expect(regeneratedIntent.reference).not.toBe(initialReference);
+  expect(regeneratedIntent.expiresAt.toISOString()).toBe(secondGenerated.expiresAt);
+  expect(afterRegenerate.some((intent) => intent.reference === initialReference && intent.status === 'EXPIRED')).toBeTruthy();
+
+  const invoiceState = await getInvoiceState(branchA.expiryInvoice.invoiceId);
+  expect(invoiceState?.status).toBe('ISSUED');
+
+  await expirePublicPaymentToken(branchA.expiryInvoice.invoiceId);
+  const expiredPublicContext = await playwrightRequest.newContext();
+  try {
+    const expiredPublicReadResponse = await expiredPublicContext.get(`${apiURL}/public/invoices/${secondGenerated.token}`);
+    expect(expiredPublicReadResponse.status()).toBe(404);
+  } finally {
+    await expiredPublicContext.dispose();
   }
 });
 

@@ -784,6 +784,31 @@
 
 ### 2026-05-11
 - งานที่ทำ:
+  - started Payment Intent expiry hygiene implementation
+- ไฟล์ที่แก้:
+  - `apps/api/src/invoices/invoices.service.ts`
+  - `apps/web/e2e/payment-intent-foundation.spec.ts`
+  - `docs/payments/payment-trust-reconciliation-roadmap.md`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- ผลลัพธ์:
+  - added planned lazy expiry hygiene for stale active PaymentIntent records in staff payment-link lifecycle paths
+  - `EXPIRED` means the expected payment window expired; it is not proof that money did or did not arrive
+  - public upload remains `PENDING_VERIFICATION`; invoice `PAID` still requires staff verification
+  - no schema/migration, scheduler/queue, bank/payment gateway, webhook, PromptPay QR, OCR, auto-paid behavior, matching engine, exception queue, public slip viewing, LINE sending, notification queue, or storage migration was added
+- หลักฐาน:
+  - implementation in progress after user approval
+- สิ่งที่ยังไม่ได้ทำ:
+  - validation not yet run for this implementation slice
+  - no commit
+  - no push
+  - no merge
+  - no PR opened
+- next step:
+  - run schema/build/focused E2E validation and report before commit
+
+### 2026-05-11
+- งานที่ทำ:
   - started Payment Intent foundation implementation
 - ไฟล์ที่แก้:
   - `prisma/schema.prisma`
