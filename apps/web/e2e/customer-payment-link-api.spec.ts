@@ -32,6 +32,7 @@ const ALLOWED_DIRTY_PATHS = new Set([
   'apps/web/app/pay/[token]/PublicPaymentSlipForm.tsx',
   'apps/web/app/invoices/[id]/page.tsx',
   'apps/web/app/invoices/InvoicePublicPaymentLinkControls.tsx',
+  'apps/web/e2e/customer-payment-happy-path.spec.ts',
   'apps/web/e2e/customer-payment-page.spec.ts',
   'apps/web/e2e/customer-payment-link-api.spec.ts',
   'apps/web/e2e/invoices-api-auth.spec.ts',

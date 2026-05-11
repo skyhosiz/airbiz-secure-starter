@@ -784,6 +784,34 @@
 
 ### 2026-05-11
 - งานที่ทำ:
+  - started test-only customer payment happy-path E2E proof
+- ไฟล์ที่แก้:
+  - `apps/web/e2e/customer-payment-happy-path.spec.ts`
+  - `apps/web/e2e/staff-payment-link-controls.spec.ts`
+  - `apps/web/e2e/customer-payment-link-api.spec.ts`
+  - `apps/web/e2e/customer-payment-page.spec.ts`
+  - `apps/web/e2e/invoices-api-auth.spec.ts`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- ผลลัพธ์:
+  - added planned full customer payment happy-path E2E covering staff link generation, public payment page, public slip upload, pending staff verification, staff evidence review, staff verification, and invoice `PAID` after verification
+  - existing focused specs changed only to allow the intended new happy-path spec during dirty-tree safety-gated validation
+  - Customer Payment Portal foundation remains verification-only; public slip upload remains `PENDING_VERIFICATION`; invoice `PAID` still requires staff verification
+  - `Payment Trust & Auto Reconciliation` remains future epic only
+  - did not add app/API behavior, Prisma schema, migration, public slip viewing, LINE sending, OCR, bank/payment gateway integration, PromptPay QR generation, auto-paid behavior, production object storage migration, or notification queue work
+- หลักฐาน:
+  - implementation in progress after user approval
+  - validation pending
+- สิ่งที่ยังไม่ได้ทำ:
+  - no commit
+  - no push
+  - no merge
+  - no PR opened
+- next step:
+  - run focused validation and update this entry with exact results before commit
+
+### 2026-05-11
+- งานที่ทำ:
   - implemented Customer Payment Portal PR 2 foundation for public slip upload by token
 - ไฟล์ที่แก้:
   - `apps/api/src/invoices/public-invoices.controller.ts`
