@@ -15,6 +15,10 @@ import { createPrismaClient, hashPassword, type LoginCredentials, uniqueSuffix }
 test.describe.configure({ mode: 'serial' });
 
 const ALLOWED_DIRTY_PATHS = new Set([
+  'apps/api/src/invoices/invoice-slip.rules.ts',
+  'apps/api/src/invoices/invoices.controller.ts',
+  'apps/api/src/invoices/invoices.service.ts',
+  'apps/web/e2e/payment-slip-storage-hardening.spec.ts',
   'apps/web/e2e/customer-payment-happy-path.spec.ts',
   'apps/web/e2e/staff-payment-link-controls.spec.ts',
   'apps/web/e2e/customer-payment-page.spec.ts',

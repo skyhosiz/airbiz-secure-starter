@@ -2,7 +2,7 @@
 // Boundary: Staff/manual payment only; does not call banks, render QR codes, run OCR, or issue tax receipts.
 import { randomBytes, randomUUID } from 'node:crypto';
 import { mkdir, rm, stat, writeFile } from 'node:fs/promises';
-import { extname, join, normalize, resolve, sep } from 'node:path';
+import { dirname, extname, normalize, resolve, sep } from 'node:path';
 import { BadRequestException, ConflictException, Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { InvoiceStatus, PaymentMethod, PaymentStatus, Prisma } from '@prisma/client';
@@ -12,6 +12,7 @@ import {
   INVOICE_SLIP_MIME_TO_EXTENSION,
   INVOICE_SLIP_SIZE_LIMIT_BYTES,
   UploadInvoiceSlipFile,
+  assertInvoiceSlipSignature,
 } from './invoice-slip.rules';
 import { generatePublicPaymentToken, hashPublicPaymentToken, isPublicPaymentTokenHashMatch } from './public-payment-token';
 
@@ -376,6 +377,20 @@ export class InvoicesService {
           submittedAt: new Date(),
           paidAt: parseOptionalDate(input.paidAt, 'paidAt') ?? new Date(),
         },
+        select: {
+          id: true,
+          invoiceId: true,
+          method: true,
+          status: true,
+          amount: true,
+          reference: true,
+          submittedAt: true,
+          paidAt: true,
+          verifiedAt: true,
+          verifiedById: true,
+          rejectionReason: true,
+          createdAt: true,
+        },
       });
     } catch (caught) {
       await rm(targetPath, { force: true }).catch(() => undefined);
@@ -599,14 +614,16 @@ export class InvoicesService {
       throw new BadRequestException('payment slip image must be image/jpeg, image/png, or image/webp');
     }
 
+    assertInvoiceSlipSignature(slip);
+
     const uploadRoot = this.getUploadRoot('upload');
     const paymentId = randomUUID();
     const randomSuffix = randomBytes(8).toString('hex');
-    const objectKey = `payment-slips/${invoiceId}/${paymentId}-${randomSuffix}.${extension}`;
+    const objectKey = `payment-slips/${randomBytes(12).toString('hex')}/${paymentId}-${randomSuffix}.${extension}`;
     const targetPath = this.resolveObjectKeyPath(uploadRoot, objectKey, 'invalid payment slip upload path');
 
-    await mkdir(join(uploadRoot, 'payment-slips', invoiceId), { recursive: true });
-    await writeFile(targetPath, slip.buffer);
+    await mkdir(dirname(targetPath), { recursive: true });
+    await writeFile(targetPath, slip.buffer, { flag: 'wx' });
 
     return { objectKey, targetPath };
   }
