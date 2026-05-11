@@ -224,10 +224,6 @@ const setupState: SetupState = {
   createdInvoiceIds: [],
 };
 
-function readEnv(name: string) {
-  return process.env[name]?.trim() ?? '';
-}
-
 function setSetupBlocker(reason: string): void {
   setupState.blocker = reason;
   console.warn(`[reminders-api-auth] skipped: ${reason}`);
@@ -251,12 +247,34 @@ async function assertFixtureSafetyGate() {
     return 'api-health-unreachable';
   }
 
-  const webURL = readEnv('PLAYWRIGHT_BASE_URL') || 'http://localhost:3000';
+  const webURL = process.env.PLAYWRIGHT_BASE_URL ?? 'http://localhost:3000';
   if (!(await assertWebReachable(webURL))) {
     return 'web-login-unreachable';
   }
 
   return null;
+}
+
+function expectDryRunEnvelope(body: { type: 'invoice' | 'job'; mode: 'dry_run'; sent: false }, type: 'invoice' | 'job') {
+  expect(body.type).toBe(type);
+  expect(body.mode).toBe('dry_run');
+  expect(body.sent).toBe(false);
+}
+
+function expectNoSensitiveReminderText(serializedBody: string, fullLineUserId: string, fullPhone: string) {
+  for (const unsafeText of [fullLineUserId, fullPhone, 'LINE_CHANNEL_ACCESS_TOKEN', 'LINE_CHANNEL_SECRET', 'token']) {
+    expect(serializedBody).not.toContain(unsafeText);
+  }
+}
+
+function expectReminderRecipient(candidate: ReminderCandidate | JobReminderCandidate | undefined, status: 'ready' | 'missing_line_user_id') {
+  expect(candidate).toBeTruthy();
+  expect(candidate?.recipientStatus).toBe(status);
+  if (status === 'ready') {
+    expect(candidate?.recipient.lineUserIdMasked).toMatch(/^U[a-f0-9]{3}\.\.\.[a-f0-9]{4}$/);
+    return;
+  }
+  expect(candidate?.recipient.lineUserIdMasked).toBeNull();
 }
 
 function getFixturesOrFail() {
@@ -696,31 +714,21 @@ test('owner can dry-run invoice reminders with branch scope and sanitized recipi
   const issuedCandidate = body.candidates.find((candidate) => candidate.invoiceId === branchAIssuedInvoiceId);
   const missingLineCandidate = body.candidates.find((candidate) => candidate.invoiceId === branchAOverdueInvoiceId);
 
-  expect(body.type).toBe('invoice');
-  expect(body.mode).toBe('dry_run');
-  expect(body.sent).toBe(false);
+  expectDryRunEnvelope(body, 'invoice');
   expect(candidateIds).toContain(branchAIssuedInvoiceId);
   expect(candidateIds).toContain(branchAOverdueInvoiceId);
   expect(candidateIds).not.toContain(branchAPaidInvoiceId);
   expect(serializedBody).not.toContain(branchBInvoiceNumber);
-  expect(serializedBody).not.toContain(fullLineUserId);
-  expect(serializedBody).not.toContain(fullPhone);
-  expect(serializedBody).not.toContain('LINE_CHANNEL_ACCESS_TOKEN');
-  expect(serializedBody).not.toContain('LINE_CHANNEL_SECRET');
-  expect(serializedBody).not.toContain('token');
+  expectNoSensitiveReminderText(serializedBody, fullLineUserId, fullPhone);
 
-  expect(issuedCandidate).toBeTruthy();
+  expectReminderRecipient(issuedCandidate, 'ready');
   expect(issuedCandidate?.invoiceNumber).toBe(branchAIssuedInvoiceNumber);
-  expect(issuedCandidate?.recipientStatus).toBe('ready');
-  expect(issuedCandidate?.recipient.lineUserIdMasked).toMatch(/^U[a-f0-9]{3}\.\.\.[a-f0-9]{4}$/);
   expect(issuedCandidate?.messagePreview).toContain(`แจ้งเตือนใบแจ้งหนี้ ${branchAIssuedInvoiceNumber}`);
   expect(issuedCandidate?.messagePreview).toContain('ยอดชำระ 1,070.00 บาท');
   expect(issuedCandidate?.messagePreview).toContain('ชำระผ่าน PromptPay/โอนธนาคาร แล้วส่งสลิปให้ทีมงานตรวจสอบ');
   expect(issuedCandidate?.messagePreview).toContain('ระบบจะเปลี่ยนสถานะหลัง staff ยืนยันกับรายการเงินจริงเท่านั้น');
 
-  expect(missingLineCandidate).toBeTruthy();
-  expect(missingLineCandidate?.recipientStatus).toBe('missing_line_user_id');
-  expect(missingLineCandidate?.recipient.lineUserIdMasked).toBeNull();
+  expectReminderRecipient(missingLineCandidate, 'missing_line_user_id');
   expect(missingLineCandidate?.messagePreview).toContain('กำหนดชำระ: ยังไม่ได้ระบุ');
 });
 
@@ -752,9 +760,7 @@ test('owner can dry-run job reminders with branch scope and sanitized recipients
   const upcomingCandidate = body.candidates.find((candidate) => candidate.jobId === branchAUpcomingJobId);
   const missingLineCandidate = body.candidates.find((candidate) => candidate.jobId === branchAMissingLineJobId);
 
-  expect(body.type).toBe('job');
-  expect(body.mode).toBe('dry_run');
-  expect(body.sent).toBe(false);
+  expectDryRunEnvelope(body, 'job');
   expect(candidateIds).toContain(branchAUpcomingJobId);
   expect(candidateIds).toContain(branchAMissingLineJobId);
   expect(candidateIds).not.toContain(branchACompletedJobId);
@@ -763,27 +769,19 @@ test('owner can dry-run job reminders with branch scope and sanitized recipients
   expect(candidateIds).not.toContain(branchAInProgressJobId);
   expect(candidateIds).not.toContain(branchAPastScheduledJobId);
   expect(serializedBody).not.toContain(branchBJobServiceType);
-  expect(serializedBody).not.toContain(fullLineUserId);
-  expect(serializedBody).not.toContain(fullPhone);
-  expect(serializedBody).not.toContain('LINE_CHANNEL_ACCESS_TOKEN');
-  expect(serializedBody).not.toContain('LINE_CHANNEL_SECRET');
-  expect(serializedBody).not.toContain('token');
+  expectNoSensitiveReminderText(serializedBody, fullLineUserId, fullPhone);
 
-  expect(upcomingCandidate).toBeTruthy();
+  expectReminderRecipient(upcomingCandidate, 'ready');
   expect(upcomingCandidate?.jobStatus).toBe('SCHEDULED');
   expect(upcomingCandidate?.serviceType).toBe(branchAUpcomingJobServiceType);
   expect(upcomingCandidate?.serviceLocationLabel).toBe(branchAUpcomingJobLocationLabel);
-  expect(upcomingCandidate?.recipientStatus).toBe('ready');
-  expect(upcomingCandidate?.recipient.lineUserIdMasked).toMatch(/^U[a-f0-9]{3}\.\.\.[a-f0-9]{4}$/);
   expect(upcomingCandidate?.messagePreview).toContain('แจ้งเตือนนัดหมายบริการแอร์');
   expect(upcomingCandidate?.messagePreview).toContain(`บริการ: ${branchAUpcomingJobServiceType}`);
   expect(upcomingCandidate?.messagePreview).toContain('วันเวลา:');
   expect(upcomingCandidate?.messagePreview).toContain(`สถานที่: ${branchAUpcomingJobLocationLabel}`);
   expect(upcomingCandidate?.messagePreview).toContain('หากต้องการเปลี่ยนเวลานัด กรุณาติดต่อทีมงาน');
 
-  expect(missingLineCandidate).toBeTruthy();
-  expect(missingLineCandidate?.recipientStatus).toBe('missing_line_user_id');
-  expect(missingLineCandidate?.recipient.lineUserIdMasked).toBeNull();
+  expectReminderRecipient(missingLineCandidate, 'missing_line_user_id');
 });
 
 test('admin can dry-run invoice reminders', async ({ request }) => {
