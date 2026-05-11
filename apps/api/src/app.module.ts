@@ -14,6 +14,7 @@ import { JobsController } from './jobs/jobs.controller';
 import { ReportsController } from './reports/reports.controller';
 import { InvoicesController } from './invoices/invoices.controller';
 import { PublicInvoicesController } from './invoices/public-invoices.controller';
+import { PaymentIntentLifecycleService } from './invoices/payment-intent-lifecycle.service';
 import { PaymentLinkLifecycleService } from './invoices/payment-link-lifecycle.service';
 import { PaymentSlipStorageService } from './invoices/payment-slip-storage.service';
 import { RemindersController } from './reminders/reminders.controller';
@@ -57,6 +58,7 @@ import { validateRuntimeEnv } from './config/env.validation';
     TechnicianMutationAccessGuard,
     CustomersService,
     InvoicesService,
+    PaymentIntentLifecycleService,
     PaymentLinkLifecycleService,
     PaymentSlipStorageService,
     JobsService,

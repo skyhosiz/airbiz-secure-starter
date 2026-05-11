@@ -1,11 +1,12 @@
 // RTE: Handles branch-scoped invoice and manual payment verification writes.
 // Boundary: Staff/manual payment only; does not call banks, render QR codes, run OCR, or issue tax receipts.
-import { randomBytes, randomUUID } from 'node:crypto';
+import { randomBytes } from 'node:crypto';
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { InvoiceStatus, NotificationEventType, PaymentIntentStatus, PaymentMethod, PaymentStatus, Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { NotificationEventsService } from '../notifications/notification-events.service';
 import { UploadInvoiceSlipFile } from './invoice-slip.rules';
+import { PaymentIntentLifecycleService } from './payment-intent-lifecycle.service';
 import { PaymentLinkLifecycleService } from './payment-link-lifecycle.service';
 import { PaymentSlipStorageService } from './payment-slip-storage.service';
 import { hashPublicPaymentToken, isPublicPaymentTokenHashMatch } from './public-payment-token';
@@ -125,10 +126,6 @@ function generateInvoiceNumber() {
   return `INV-${getInvoiceDateSegment()}-${randomBytes(4).toString('hex').toUpperCase()}`;
 }
 
-function generatePaymentIntentReference() {
-  return `PI-${randomUUID()}`;
-}
-
 function normalizeSlipObjectKey(value: string) {
   const trimmedValue = value.trim();
 
@@ -148,6 +145,7 @@ export class InvoicesService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly notificationEvents: NotificationEventsService,
+    private readonly paymentIntentLifecycle: PaymentIntentLifecycleService,
     private readonly paymentLinkLifecycle: PaymentLinkLifecycleService,
     private readonly paymentSlipStorage: PaymentSlipStorageService,
   ) {}
@@ -214,7 +212,7 @@ export class InvoicesService {
 
     await this.prisma.$transaction(async (transaction) => {
       const invoice = await this.findBranchScopedInvoice(branchId, invoiceId, transaction);
-      await this.expireStalePaymentIntents(transaction, { branchId, invoiceId: invoice.id });
+      await this.paymentIntentLifecycle.expireStalePaymentIntents(transaction, { branchId, invoiceId: invoice.id });
 
       await transaction.invoice.update({
         where: { id: invoiceId },
@@ -222,7 +220,7 @@ export class InvoicesService {
         select: { id: true },
       });
 
-      await this.createOrRefreshActivePaymentIntent(transaction, {
+      await this.paymentIntentLifecycle.createOrRefreshActivePaymentIntent(transaction, {
         branchId,
         invoiceId: invoice.id,
         expectedAmount: invoice.total,
@@ -248,7 +246,7 @@ export class InvoicesService {
     const now = new Date();
     const invoice = await this.prisma.$transaction(async (transaction) => {
       const scopedInvoice = await this.findBranchScopedInvoice(branchId, invoiceId, transaction);
-      await this.expireStalePaymentIntents(transaction, { branchId, invoiceId: scopedInvoice.id, now });
+      await this.paymentIntentLifecycle.expireStalePaymentIntents(transaction, { branchId, invoiceId: scopedInvoice.id, now });
       return this.findBranchScopedInvoice(branchId, invoiceId, transaction);
     });
 
@@ -260,7 +258,7 @@ export class InvoicesService {
 
     await this.prisma.$transaction(async (transaction) => {
       const invoice = await this.findBranchScopedInvoice(branchId, invoiceId, transaction);
-      await this.expireStalePaymentIntents(transaction, { branchId, invoiceId: invoice.id, now: revokedAt });
+      await this.paymentIntentLifecycle.expireStalePaymentIntents(transaction, { branchId, invoiceId: invoice.id, now: revokedAt });
 
       await transaction.invoice.update({
         where: { id: invoiceId },
@@ -268,18 +266,11 @@ export class InvoicesService {
         select: { id: true },
       });
 
-      await transaction.paymentIntent.updateMany({
-        where: {
-          branchId,
-          invoiceId,
-          status: PaymentIntentStatus.ACTIVE,
-          expiresAt: { gt: revokedAt },
-        },
-        data: {
-          status: PaymentIntentStatus.CANCELLED,
-          cancelledAt: revokedAt,
-          cancelledByUserId: cancelledByUserId ?? null,
-        },
+      await this.paymentIntentLifecycle.cancelActiveNonExpiredIntentOnRevoke(transaction, {
+        branchId,
+        invoiceId,
+        revokedAt,
+        cancelledByUserId,
       });
 
       await this.createPaymentLinkEvent(transaction, {
@@ -319,7 +310,7 @@ export class InvoicesService {
       business: {
         name: invoice.job.branch.name,
       },
-      paymentIntent: this.getCustomerSafePaymentIntent(invoice),
+      paymentIntent: this.paymentIntentLifecycle.buildCustomerSafeActivePaymentIntent(invoice.paymentIntents),
     };
   }
 
@@ -673,85 +664,6 @@ export class InvoicesService {
     }
 
     return 'AWAITING_PAYMENT';
-  }
-
-  private getCustomerSafePaymentIntent(invoice: PublicInvoiceRecord) {
-    const activeIntent = invoice.paymentIntents.find((paymentIntent) => paymentIntent.expiresAt > new Date());
-
-    if (!activeIntent) {
-      return null;
-    }
-
-    return {
-      reference: activeIntent.reference,
-      expectedAmount: activeIntent.expectedAmount,
-      currency: activeIntent.currency,
-      expiresAt: activeIntent.expiresAt,
-    };
-  }
-
-  private async createOrRefreshActivePaymentIntent(
-    transaction: Prisma.TransactionClient,
-    input: {
-      branchId: string;
-      invoiceId: string;
-      expectedAmount: Prisma.Decimal;
-      expiresAt: Date;
-      createdByUserId?: string;
-    },
-  ) {
-    const activeIntent = await transaction.paymentIntent.findFirst({
-      where: {
-        branchId: input.branchId,
-        invoiceId: input.invoiceId,
-        status: PaymentIntentStatus.ACTIVE,
-      },
-      select: { id: true },
-      orderBy: { createdAt: 'desc' },
-    });
-
-    if (activeIntent) {
-      return transaction.paymentIntent.update({
-        where: { id: activeIntent.id },
-        data: {
-          expectedAmount: input.expectedAmount,
-          currency: 'THB',
-          expiresAt: input.expiresAt,
-          destinationAccountLabel: null,
-        },
-        select: { id: true },
-      });
-    }
-
-    return transaction.paymentIntent.create({
-      data: {
-        branchId: input.branchId,
-        invoiceId: input.invoiceId,
-        expectedAmount: input.expectedAmount,
-        currency: 'THB',
-        status: PaymentIntentStatus.ACTIVE,
-        reference: generatePaymentIntentReference(),
-        destinationAccountLabel: null,
-        expiresAt: input.expiresAt,
-        createdByUserId: input.createdByUserId ?? null,
-      },
-      select: { id: true },
-    });
-  }
-
-  private async expireStalePaymentIntents(
-    transaction: Prisma.TransactionClient,
-    input: { branchId: string; invoiceId: string; now?: Date },
-  ) {
-    return transaction.paymentIntent.updateMany({
-      where: {
-        branchId: input.branchId,
-        invoiceId: input.invoiceId,
-        status: PaymentIntentStatus.ACTIVE,
-        expiresAt: { lte: input.now ?? new Date() },
-      },
-      data: { status: PaymentIntentStatus.EXPIRED },
-    });
   }
 
   private createPaymentSlipSubmittedEvent(
