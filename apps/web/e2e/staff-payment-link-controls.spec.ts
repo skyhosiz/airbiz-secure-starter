@@ -11,6 +11,7 @@ import {
   requireLocalDatabaseUrl,
 } from './helpers/safety-gate';
 import { createPrismaClient, hashPassword, type LoginCredentials, uniqueSuffix } from './helpers/self-contained-fixtures';
+import { publicPathFromPaymentLink } from './helpers/payment-fixtures';
 
 test.describe.configure({ mode: 'serial' });
 
@@ -43,6 +44,7 @@ const ALLOWED_DIRTY_PATHS = new Set([
   'apps/web/e2e/payment-slip-storage-hardening.spec.ts',
   'apps/web/e2e/customer-payment-happy-path.spec.ts',
   'apps/web/e2e/staff-payment-link-controls.spec.ts',
+  'apps/web/e2e/helpers/payment-fixtures.ts',
   'apps/web/e2e/customer-payment-link-api.spec.ts',
   'apps/web/e2e/customer-payment-page.spec.ts',
   'apps/web/e2e/invoices-api-auth.spec.ts',
@@ -382,14 +384,6 @@ function getFixturesOrSkip() {
     technicianCredentials: setupState.technicianCredentials as LoginCredentials,
     invoice: setupState.invoice as InvoiceFixture,
   };
-}
-
-function publicPathFromPaymentLink(linkValue: string) {
-  if (linkValue.startsWith('/')) {
-    return linkValue;
-  }
-
-  return new URL(linkValue).pathname;
 }
 
 async function expectNoUnsafeStaffText(pageText: string, branchId: string) {

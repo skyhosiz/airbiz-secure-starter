@@ -10,6 +10,7 @@ import {
   requireLocalDatabaseUrl,
 } from './helpers/safety-gate';
 import { createPrismaClient, hashPassword, type LoginCredentials, uniqueSuffix } from './helpers/self-contained-fixtures';
+import { generatePaymentLink, MINIMAL_JPEG, MINIMAL_WEBP, ONE_PIXEL_PNG, uploadPublicPaymentSlip } from './helpers/payment-fixtures';
 
 test.describe.configure({ mode: 'serial' });
 
@@ -29,6 +30,7 @@ const ALLOWED_DIRTY_PATHS = new Set([
   'apps/web/e2e/pending-payment-review-queue.spec.ts',
   'apps/web/e2e/payment-intent-foundation.spec.ts',
   'apps/web/e2e/payment-slip-storage-hardening.spec.ts',
+  'apps/web/e2e/helpers/payment-fixtures.ts',
   'apps/web/e2e/customer-payment-happy-path.spec.ts',
   'apps/web/e2e/customer-payment-link-api.spec.ts',
   'apps/web/e2e/invoices-api-auth.spec.ts',
@@ -38,12 +40,6 @@ const ALLOWED_DIRTY_PATHS = new Set([
   'docs/status/work-log.md',
 ]);
 
-const ONE_PIXEL_PNG = Buffer.from(
-  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/p9sAAAAASUVORK5CYII=',
-  'base64',
-);
-const MINIMAL_JPEG = Buffer.from([0xff, 0xd8, 0xff, 0xd9]);
-const MINIMAL_WEBP = Buffer.from('RIFF\x04\x00\x00\x00WEBPVP8 ', 'binary');
 const OVERSIZED_SLIP_BYTES = 5 * 1024 * 1024 + 1;
 
 type UserRole = 'OWNER';
@@ -378,29 +374,6 @@ async function uploadStaffSlip(
   });
 }
 
-async function generatePublicPaymentToken(request: APIRequestContext, apiURL: string, invoiceId: string) {
-  const response = await request.post(`${apiURL}/invoices/${invoiceId}/public-payment-link`);
-  expect(response.status()).toBe(201);
-  const body = (await response.json()) as { token: string };
-  expect(body.token).toBeTruthy();
-  return body.token;
-}
-
-async function uploadPublicSlip(
-  request: APIRequestContext,
-  apiURL: string,
-  token: string,
-  file: { name: string; mimeType: string; buffer: Buffer },
-) {
-  return request.post(`${apiURL}/public/invoices/${token}/payment-slips/upload`, {
-    multipart: {
-      amount: '1070',
-      method: 'PROMPTPAY',
-      slip: file,
-    },
-  });
-}
-
 function expectOpaqueSlipObjectKey(objectKey: string, invoiceId: string, originalFileName: string) {
   expect(objectKey).toMatch(/^payment-slips\/[a-f0-9]{24}\/[0-9a-f-]{36}-[a-f0-9]{16}\.(jpg|png|webp)$/);
   expect(objectKey).not.toContain(invoiceId);
@@ -493,11 +466,11 @@ test('public upload accepts valid image evidence but remains pending verificatio
   const apiURL = getApiURL();
   await authenticateApiRequest(request, ownerCredentials);
 
-  const token = await generatePublicPaymentToken(request, apiURL, publicInvoice.id);
+  const { token } = await generatePaymentLink(request, apiURL, publicInvoice.id);
   const publicContext = await playwrightRequest.newContext();
   try {
-    const uploadResponse = await uploadPublicSlip(publicContext, apiURL, token, {
-      name: 'valid-public-slip.png',
+    const uploadResponse = await uploadPublicPaymentSlip(publicContext, apiURL, token, {
+      fileName: 'valid-public-slip.png',
       mimeType: 'image/png',
       buffer: ONE_PIXEL_PNG,
     });
@@ -540,18 +513,18 @@ test('spoofed MIME and oversized slip evidence are rejected without unsafe state
   });
   expect(spoofedStaffResponse.status()).toBe(400);
 
-  const token = await generatePublicPaymentToken(request, apiURL, rejectedInvoice.id);
+  const { token } = await generatePaymentLink(request, apiURL, rejectedInvoice.id);
   const publicContext = await playwrightRequest.newContext();
   try {
-    const spoofedPublicResponse = await uploadPublicSlip(publicContext, apiURL, token, {
-      name: 'spoofed-public-slip.jpg',
+    const spoofedPublicResponse = await uploadPublicPaymentSlip(publicContext, apiURL, token, {
+      fileName: 'spoofed-public-slip.jpg',
       mimeType: 'image/jpeg',
       buffer: ONE_PIXEL_PNG,
     });
     expect(spoofedPublicResponse.status()).toBe(400);
 
-    const oversizedResponse = await uploadPublicSlip(publicContext, apiURL, token, {
-      name: 'oversized-slip.png',
+    const oversizedResponse = await uploadPublicPaymentSlip(publicContext, apiURL, token, {
+      fileName: 'oversized-slip.png',
       mimeType: 'image/png',
       buffer: Buffer.alloc(OVERSIZED_SLIP_BYTES),
     });

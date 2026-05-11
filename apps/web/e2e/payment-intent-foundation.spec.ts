@@ -2,7 +2,7 @@
 // Boundary: API/schema proof only; does not add bank gateways, webhooks, QR, OCR, auto-paid, matching, exception queues, or public slip viewing.
 import { randomBytes } from 'node:crypto';
 import { join } from 'node:path';
-import { expect, request as playwrightRequest, test, type APIRequestContext } from '@playwright/test';
+import { expect, request as playwrightRequest, test } from '@playwright/test';
 import * as argon2 from '../../api/node_modules/argon2';
 import { authenticateApiRequest, getApiURL } from './helpers/auth';
 import {
@@ -12,6 +12,7 @@ import {
   getRepoRoot,
   requireLocalDatabaseUrl,
 } from './helpers/safety-gate';
+import { generatePaymentLink, ONE_PIXEL_PNG, uploadPublicPaymentSlip } from './helpers/payment-fixtures';
 
 test.describe.configure({ mode: 'serial' });
 
@@ -43,6 +44,7 @@ const ALLOWED_DIRTY_PATHS = new Set([
   'apps/web/e2e/payment-notification-outbox.spec.ts',
   'apps/web/e2e/pending-payment-review-queue.spec.ts',
   'apps/web/e2e/payment-intent-foundation.spec.ts',
+  'apps/web/e2e/helpers/payment-fixtures.ts',
   'apps/web/e2e/payment-slip-storage-hardening.spec.ts',
   'apps/web/e2e/customer-payment-happy-path.spec.ts',
   'apps/web/e2e/customer-payment-page.spec.ts',
@@ -54,11 +56,6 @@ const ALLOWED_DIRTY_PATHS = new Set([
   'docs/status/current-status.md',
   'docs/status/work-log.md',
 ]);
-
-const ONE_PIXEL_PNG = Buffer.from(
-  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/p9sAAAAASUVORK5CYII=',
-  'base64',
-);
 
 type UserRole = 'OWNER' | 'ADMIN' | 'ACCOUNTANT';
 type InvoiceStatus = 'ISSUED' | 'PAID';
@@ -200,12 +197,6 @@ type PrismaClientLike = {
   };
   $transaction<T>(callback: (transaction: PrismaClientLike) => Promise<T>): Promise<T>;
   $disconnect(): Promise<void>;
-};
-
-type PublicPaymentLinkResponse = {
-  token: string;
-  publicPath: string;
-  expiresAt: string;
 };
 
 type PublicPaymentLinkMetadata = {
@@ -508,15 +499,6 @@ async function expirePublicPaymentToken(invoiceId: string) {
   }
 }
 
-async function generatePaymentLink(request: APIRequestContext, apiURL: string, invoiceId: string) {
-  const response = await request.post(`${apiURL}/invoices/${invoiceId}/public-payment-link`);
-  expect(response.status()).toBe(201);
-  const body = (await response.json()) as PublicPaymentLinkResponse;
-  expect(body.token).toBeTruthy();
-  expect(body.publicPath).toBe(`/pay/${body.token}`);
-  return body;
-}
-
 function expectNoUnsafePaymentIntentFields(value: unknown) {
   const serialized = JSON.stringify(value);
 
@@ -564,7 +546,7 @@ test('authorized staff generate payment links and create or refresh active Payme
 
   for (const role of ['OWNER', 'ADMIN', 'ACCOUNTANT'] as const) {
     await authenticateApiRequest(request, getCredentials(credentials, role));
-    const generated = await generatePaymentLink(request, apiURL, branchA.linkInvoice.invoiceId);
+    const generated = await generatePaymentLink(request, apiURL, branchA.linkInvoice.invoiceId, { requirePublicPath: true });
 
     const intents = await getPaymentIntents(branchA.linkInvoice.invoiceId);
     const activeIntents = intents.filter((intent) => intent.status === 'ACTIVE');
@@ -600,7 +582,7 @@ test('staff metadata lazily expires stale PaymentIntent and regenerate creates a
   const apiURL = getApiURL();
 
   await authenticateApiRequest(request, getCredentials(credentials, 'OWNER'));
-  const firstGenerated = await generatePaymentLink(request, apiURL, branchA.expiryInvoice.invoiceId);
+  const firstGenerated = await generatePaymentLink(request, apiURL, branchA.expiryInvoice.invoiceId, { requirePublicPath: true });
   const [initialIntent] = (await getPaymentIntents(branchA.expiryInvoice.invoiceId)).filter((intent) => intent.status === 'ACTIVE');
   expect(initialIntent).toBeTruthy();
   const initialReference = initialIntent!.reference;
@@ -643,7 +625,7 @@ test('staff metadata lazily expires stale PaymentIntent and regenerate creates a
   expect(stillExpiredIntent?.status).toBe('EXPIRED');
   expect(stillExpiredIntent?.cancelledAt).toBeNull();
 
-  const secondGenerated = await generatePaymentLink(request, apiURL, branchA.expiryInvoice.invoiceId);
+  const secondGenerated = await generatePaymentLink(request, apiURL, branchA.expiryInvoice.invoiceId, { requirePublicPath: true });
   const afterRegenerate = await getPaymentIntents(branchA.expiryInvoice.invoiceId);
   const activeAfterRegenerate = afterRegenerate.filter((intent) => intent.status === 'ACTIVE');
   expect(activeAfterRegenerate).toHaveLength(1);
@@ -690,7 +672,7 @@ test('public read exposes safe payment reference only and public clients cannot 
   const apiURL = getApiURL();
 
   await authenticateApiRequest(request, getCredentials(credentials, 'OWNER'));
-  const generated = await generatePaymentLink(request, apiURL, branchA.uploadInvoice.invoiceId);
+  const generated = await generatePaymentLink(request, apiURL, branchA.uploadInvoice.invoiceId, { requirePublicPath: true });
   const [intent] = (await getPaymentIntents(branchA.uploadInvoice.invoiceId)).filter((candidate) => candidate.status === 'ACTIVE');
   expect(intent).toBeTruthy();
 
@@ -723,20 +705,14 @@ test('public upload remains pending verification and staff verification remains 
   const apiURL = getApiURL();
 
   await authenticateApiRequest(request, getCredentials(credentials, 'OWNER'));
-  const generated = await generatePaymentLink(request, apiURL, branchA.uploadInvoice.invoiceId);
+  const generated = await generatePaymentLink(request, apiURL, branchA.uploadInvoice.invoiceId, { requirePublicPath: true });
 
   const publicContext = await playwrightRequest.newContext();
   try {
-    const uploadResponse = await publicContext.post(`${apiURL}/public/invoices/${generated.token}/payment-slips/upload`, {
-      multipart: {
-        amount: '1070',
-        method: 'PROMPTPAY',
-        slip: {
-          name: 'payment-intent-slip.png',
-          mimeType: 'image/png',
-          buffer: ONE_PIXEL_PNG,
-        },
-      },
+    const uploadResponse = await uploadPublicPaymentSlip(publicContext, apiURL, generated.token, {
+      fileName: 'payment-intent-slip.png',
+      mimeType: 'image/png',
+      buffer: ONE_PIXEL_PNG,
     });
     expect(uploadResponse.status()).toBe(201);
     const uploadBody = (await uploadResponse.json()) as { paymentStatus: PaymentStatus; paymentIntentId?: string };
@@ -763,7 +739,7 @@ test('revoke cancels active PaymentIntent without marking invoice paid', async (
   const apiURL = getApiURL();
 
   await authenticateApiRequest(request, getCredentials(credentials, 'BRANCH_B_ACCOUNTANT'));
-  await generatePaymentLink(request, apiURL, branchB.linkInvoice.invoiceId);
+  await generatePaymentLink(request, apiURL, branchB.linkInvoice.invoiceId, { requirePublicPath: true });
 
   const activeBeforeRevoke = (await getPaymentIntents(branchB.linkInvoice.invoiceId)).filter((intent) => intent.status === 'ACTIVE');
   expect(activeBeforeRevoke).toHaveLength(1);

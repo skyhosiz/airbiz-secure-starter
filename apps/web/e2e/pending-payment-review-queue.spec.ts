@@ -40,6 +40,7 @@ const ALLOWED_DIRTY_PATHS = new Set([
   'apps/web/e2e/customer-payment-happy-path.spec.ts',
   'apps/web/e2e/customer-payment-page.spec.ts',
   'apps/web/e2e/customer-payment-link-api.spec.ts',
+  'apps/web/e2e/helpers/payment-fixtures.ts',
   'apps/web/e2e/invoices-api-auth.spec.ts',
   'apps/web/e2e/staff-payment-link-controls.spec.ts',
   'docs/payments/payment-trust-reconciliation-roadmap.md',
