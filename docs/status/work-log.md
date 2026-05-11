@@ -1074,6 +1074,34 @@
 
 ### 2026-05-11
 - งานที่ทำ:
+  - started staff pending payment review queue slice
+- ไฟล์ที่แก้:
+  - `apps/api/src/invoices/invoices.service.ts`
+  - `apps/web/app/invoices/invoices.api.ts`
+  - `apps/web/app/payments/review/page.tsx`
+  - `apps/web/components/Nav.tsx`
+  - `apps/web/e2e/pending-payment-review-queue.spec.ts`
+  - focused existing E2E dirty-path allow-lists
+  - `docs/payments/payment-trust-reconciliation-roadmap.md`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- ผลลัพธ์:
+  - added planned staff-only `/payments/review` queue for `PENDING_VERIFICATION` payment evidence
+  - queue is navigation-only to invoice detail and does not verify/reject directly
+  - PaymentIntent reference remains operational metadata only
+  - no schema/migration, bank/gateway, webhook, QR, OCR, auto-paid, matching engine, full exception queue, or public slip viewing was added
+- หลักฐาน:
+  - implementation in progress after user approval
+- สิ่งที่ยังไม่ได้ทำ:
+  - validation not yet rerun for this slice
+  - no commit
+  - no push
+  - no merge
+- next step:
+  - run static checks and focused Playwright proof, then review diff before commit
+
+### 2026-05-11
+- งานที่ทำ:
   - started Payment Intent reference UI slice for staff invoice detail and customer payment page
 - ไฟล์ที่แก้:
   - `apps/api/src/invoices/invoices.service.ts`

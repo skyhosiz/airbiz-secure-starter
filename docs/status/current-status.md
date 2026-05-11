@@ -4,8 +4,8 @@ Updated: 2026-05-11
 
 ## Current Checkpoint
 
-- Current branch for this work: `feat/payment-intent-reference-ui`.
-- Current main before this implementation slice: `8201001 feat(payments): add payment intent expiry hygiene`.
+- Current branch for this work: `feat/pending-payment-review-queue`.
+- Current main before this implementation slice: `50eb55c feat(payments): surface payment intent reference in UI`.
 - Working tree was clean before this implementation slice.
 - `v1.0.0-demo` is the original Airbiz Service OS v1 Demo Release tag and must not be moved.
 - Customer Payment Portal foundation is merged:
@@ -18,13 +18,15 @@ Updated: 2026-05-11
 - Slip evidence storage hardening is merged.
 - Payment Trust & Auto Reconciliation roadmap is merged.
 - Payment Intent foundation is merged as expected-payment metadata for the existing staff payment-link lifecycle.
-- Current slice surfaces safe Payment Intent reference metadata in staff and customer UI.
+- Current slice adds a staff-only pending payment review queue for `PENDING_VERIFICATION` payment evidence.
+- The review queue is navigation-only and links staff to invoice detail for existing verify/reject actions.
+- Safe Payment Intent reference metadata may be shown to staff as operational metadata only.
 - Public upload remains `PENDING_VERIFICATION` only.
 - Invoice `PAID` still requires staff verification.
 - Payment Intent does not prove money arrived and does not auto-mark invoices `PAID`.
 - Payment Intent reference is operational metadata only and is not bank/gateway confirmation.
 - `EXPIRED` means the expected payment window expired; it is not proof that payment did or did not happen.
-- No bank/payment gateway, webhook receiver, PromptPay QR generation, OCR, auto-paid behavior, matching engine, exception queue, public slip viewing, LINE sending, notification queue, or storage migration is included in this slice.
+- No bank/payment gateway, webhook receiver, PromptPay QR generation, OCR, auto-paid behavior, matching engine, full exception queue, public slip viewing, LINE sending, notification queue, or storage migration is included in this slice.
 
 ## Payment Trust & Auto Reconciliation
 
@@ -33,6 +35,7 @@ Updated: 2026-05-11
 - Payment Intent is expected-payment metadata only.
 - Payment Intent expiry hygiene treats stale active intents as `EXPIRED` without marking invoices paid.
 - Staff and customer UI may show the safe payment reference for operational tracking only.
+- Staff pending payment review queue helps staff find `PENDING_VERIFICATION` evidence but does not auto-verify or auto-mark invoices `PAID`.
 - Future trusted source of truth should be a bank/payment-gateway-confirmed transaction.
 - Uncertain cases must fail closed into manual review instead of marking an invoice `PAID`.
 - Future staged work still includes external confirmation, matching engine, exception queue, audit/dispute trail, and controlled auto-verification for high-confidence confirmed matches only.
@@ -82,7 +85,7 @@ Updated: 2026-05-11
 ## Active Risks
 
 - Payment automation, OCR, bank API/payment gateway claims, PromptPay QR generation, public slip viewing, and auto-paid behavior remain deferred.
-- Payment Intent reference UI still needs build/focused E2E validation before commit.
+- Staff pending payment review queue still needs build/focused E2E validation before commit.
 - Actual staging/business-use deployment remains blocked until notification strategy, monitoring/alerting plan, persistent slip storage, hosting target, domains, CORS/cookie strategy, TLS, secrets handling, backup/restore alert path, account separation, and access restriction are decided.
 - Endpoint-specific public rate limiting, real LINE sending, notification sending, production object storage, and Payment Trust implementation remain future work.
 - Generated E2E artifacts should remain unstaged and cleaned after local runs.
@@ -99,4 +102,4 @@ Updated: 2026-05-11
 
 ## Safest Next Step
 
-- Run build/focused E2E validation for Payment Intent reference UI, review the diff, and wait for commit approval.
+- Run build/focused E2E validation for the staff pending payment review queue, review the diff, and wait for commit approval.

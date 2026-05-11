@@ -55,6 +55,18 @@ const INVOICE_INCLUDE = {
   payments: {
     orderBy: { createdAt: 'desc' },
   },
+  paymentIntents: {
+    where: { status: { in: [PaymentIntentStatus.ACTIVE, PaymentIntentStatus.EXPIRED, PaymentIntentStatus.CANCELLED] } },
+    select: {
+      reference: true,
+      expectedAmount: true,
+      currency: true,
+      status: true,
+      expiresAt: true,
+    },
+    orderBy: { createdAt: 'desc' },
+    take: 1,
+  },
 } satisfies Prisma.InvoiceInclude;
 
 const PUBLIC_INVOICE_INCLUDE = {
