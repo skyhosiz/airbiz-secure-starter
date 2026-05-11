@@ -784,6 +784,43 @@
 
 ### 2026-05-11
 - งานที่ทำ:
+  - started refactor-only payment slip storage service extraction
+- ไฟล์ที่แก้:
+  - `apps/api/src/app.module.ts`
+  - `apps/api/src/invoices/invoices.service.ts`
+  - `apps/api/src/invoices/payment-slip-storage.service.ts`
+  - focused payment E2E dirty-path allow-lists for the new service path
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- ผลลัพธ์:
+  - moved payment slip filesystem validation/storage helpers behind a dedicated injectable service
+  - kept branch-scoped payment authorization and payment state transitions in `InvoicesService`
+  - no intended behavior, schema, route/controller/DTO, public API, UI, notification outbox, or payment state-machine change
+  - did not add LINE sending, bank/payment gateway, PromptPay QR, OCR, auto-paid behavior, matching engine, public slip viewing, worker, or scheduler
+- หลักฐาน:
+  - `git diff --check`: passed
+  - `pnpm.cmd --dir prisma run generate`: passed after stopping only local repo API/Web/watch processes that held the Windows Prisma DLL lock
+  - `pnpm.cmd --filter api build`: passed after keeping `ConfigService` in `InvoicesService` for existing `APP_URL` link metadata
+  - `pnpm.cmd --filter web exec tsc --noEmit`: passed
+  - `scripts/check-context-budget.ps1`: passed warning-only with `OK=172, WARN=12, HIGH WARN=3`
+  - `scripts/auto-cleanup.ps1`: passed report-only
+  - `e2e/payment-slip-storage-hardening.spec.ts`: `3 passed, 0 failed, 0 skipped`
+  - `e2e/payment-notification-outbox.spec.ts`: `6 passed, 0 failed, 0 skipped`
+  - `e2e/pending-payment-review-queue.spec.ts`: `4 passed, 0 failed, 0 skipped`
+  - `e2e/customer-payment-happy-path.spec.ts`: `1 passed, 0 failed, 0 skipped`
+  - `e2e/payment-intent-foundation.spec.ts`: `6 passed, 0 failed, 0 skipped`
+  - `e2e/customer-payment-link-api.spec.ts`: `9 passed, 0 failed, 0 skipped`
+  - `e2e/invoices-api-auth.spec.ts`: `7 passed, 0 failed, 0 skipped`
+  - `e2e/staff-payment-link-controls.spec.ts`: `5 passed, 0 failed, 0 skipped`
+- สิ่งที่ยังไม่ได้ทำ:
+  - no commit
+  - no push
+  - no merge
+- next step:
+  - review diff and wait for commit approval
+
+### 2026-05-11
+- งานที่ทำ:
   - continued payment notification event outbox foundation validation
 - ไฟล์ที่แก้:
   - `docs/status/current-status.md`

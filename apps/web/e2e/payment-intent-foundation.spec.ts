@@ -27,6 +27,7 @@ const ALLOWED_DIRTY_PATHS = new Set([
   'apps/api/src/notifications/notification-events.service.ts',
   'apps/api/src/invoices/invoices.controller.ts',
   'apps/api/src/invoices/invoices.service.ts',
+  'apps/api/src/invoices/payment-slip-storage.service.ts',
   'apps/web/app/invoices/[id]/page.tsx',
   'apps/web/app/invoices/InvoicePublicPaymentLinkControls.tsx',
   'apps/web/app/invoices/invoices.api.ts',

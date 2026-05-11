@@ -14,6 +14,7 @@ import { JobsController } from './jobs/jobs.controller';
 import { ReportsController } from './reports/reports.controller';
 import { InvoicesController } from './invoices/invoices.controller';
 import { PublicInvoicesController } from './invoices/public-invoices.controller';
+import { PaymentSlipStorageService } from './invoices/payment-slip-storage.service';
 import { RemindersController } from './reminders/reminders.controller';
 import { PrismaService } from './prisma/prisma.service';
 import { CustomersService } from './customers/customers.service';
@@ -55,6 +56,7 @@ import { validateRuntimeEnv } from './config/env.validation';
     TechnicianMutationAccessGuard,
     CustomersService,
     InvoicesService,
+    PaymentSlipStorageService,
     JobsService,
     JobsReadService,
     JobsWriteService,
