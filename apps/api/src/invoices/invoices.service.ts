@@ -5,8 +5,9 @@ import { mkdir, rm, stat, writeFile } from 'node:fs/promises';
 import { dirname, extname, normalize, resolve, sep } from 'node:path';
 import { BadRequestException, ConflictException, Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { InvoiceStatus, PaymentIntentStatus, PaymentMethod, PaymentStatus, Prisma } from '@prisma/client';
+import { InvoiceStatus, NotificationEventType, PaymentIntentStatus, PaymentMethod, PaymentStatus, Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
+import { NotificationEventsService } from '../notifications/notification-events.service';
 import {
   INVOICE_SLIP_EXTENSION_TO_MIME,
   INVOICE_SLIP_MIME_TO_EXTENSION,
@@ -72,6 +73,7 @@ const INVOICE_INCLUDE = {
 const PUBLIC_INVOICE_INCLUDE = {
   job: {
     select: {
+      branchId: true,
       serviceType: true,
       branch: { select: { name: true } },
       customer: { select: { fullName: true } },
@@ -158,6 +160,7 @@ export class InvoicesService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly config: ConfigService,
+    private readonly notificationEvents: NotificationEventsService,
   ) {}
 
   async createInvoice(branchId: string, input: CreateInvoiceInput) {
@@ -242,6 +245,16 @@ export class InvoicesService {
         expiresAt,
         createdByUserId,
       });
+
+      await this.createPaymentLinkEvent(transaction, {
+        branchId,
+        invoiceId: invoice.id,
+        invoiceStatus: invoice.status,
+        type: NotificationEventType.PAYMENT_LINK_CREATED,
+        linkStatus: 'ACTIVE',
+        expiresAt,
+        createdByUserId,
+      });
     });
 
     const publicPath = `/pay/${token}`;
@@ -315,6 +328,16 @@ export class InvoicesService {
           cancelledByUserId: cancelledByUserId ?? null,
         },
       });
+
+      await this.createPaymentLinkEvent(transaction, {
+        branchId,
+        invoiceId: invoice.id,
+        invoiceStatus: invoice.status,
+        type: NotificationEventType.PAYMENT_LINK_REVOKED,
+        linkStatus: 'REVOKED',
+        revokedAt,
+        createdByUserId: cancelledByUserId,
+      });
     });
 
     return {
@@ -368,25 +391,38 @@ export class InvoicesService {
     const { objectKey, targetPath } = await this.writeSlipFile(invoice.id, input.slip);
 
     try {
-      const payment = await this.prisma.payment.create({
-        data: {
+      const payment = await this.prisma.$transaction(async (transaction) => {
+        const createdPayment = await transaction.payment.create({
+          data: {
+            invoiceId: invoice.id,
+            method,
+            status: PaymentStatus.PENDING_VERIFICATION,
+            amount: input.amount,
+            reference: input.reference?.trim() || null,
+            slipObjectKey: objectKey,
+            submittedAt: new Date(),
+            paidAt: parseOptionalDate(input.paidAt, 'paidAt') ?? new Date(),
+          },
+          select: {
+            id: true,
+            invoiceId: true,
+            status: true,
+            method: true,
+            amount: true,
+            reference: true,
+            submittedAt: true,
+            paidAt: true,
+          },
+        });
+
+        await this.createPaymentSlipSubmittedEvent(transaction, {
+          branchId: invoice.job.branchId,
           invoiceId: invoice.id,
-          method,
-          status: PaymentStatus.PENDING_VERIFICATION,
-          amount: input.amount,
-          reference: input.reference?.trim() || null,
-          slipObjectKey: objectKey,
-          submittedAt: new Date(),
-          paidAt: parseOptionalDate(input.paidAt, 'paidAt') ?? new Date(),
-        },
-        select: {
-          status: true,
-          method: true,
-          amount: true,
-          reference: true,
-          submittedAt: true,
-          paidAt: true,
-        },
+          invoiceStatus: invoice.status,
+          payment: createdPayment,
+        });
+
+        return createdPayment;
       });
 
       return {
@@ -403,33 +439,45 @@ export class InvoicesService {
     }
   }
 
-  async submitPaymentSlip(branchId: string, invoiceId: string, input: SubmitPaymentSlipInput) {
+  async submitPaymentSlip(branchId: string, invoiceId: string, input: SubmitPaymentSlipInput, createdByUserId?: string) {
     requirePositiveMoney(input.amount, 'amount');
 
-    await this.findBranchScopedPayableInvoice(branchId, invoiceId);
+    const invoice = await this.findBranchScopedPayableInvoice(branchId, invoiceId);
     const method = input.method ?? PaymentMethod.PROMPTPAY;
 
     if (!PAYMENT_SLIP_METHODS.has(method)) {
       throw new BadRequestException('payment slip method must be PROMPTPAY or TRANSFER');
     }
 
-    return this.prisma.payment.create({
-      data: {
+    return this.prisma.$transaction(async (transaction) => {
+      const payment = await transaction.payment.create({
+        data: {
+          invoiceId,
+          method,
+          status: PaymentStatus.PENDING_VERIFICATION,
+          amount: input.amount,
+          reference: input.reference?.trim() || null,
+          slipObjectKey: normalizeSlipObjectKey(input.slipObjectKey),
+          submittedAt: new Date(),
+          paidAt: parseOptionalDate(input.paidAt, 'paidAt') ?? new Date(),
+        },
+      });
+
+      await this.createPaymentSlipSubmittedEvent(transaction, {
+        branchId,
         invoiceId,
-        method,
-        status: PaymentStatus.PENDING_VERIFICATION,
-        amount: input.amount,
-        reference: input.reference?.trim() || null,
-        slipObjectKey: normalizeSlipObjectKey(input.slipObjectKey),
-        submittedAt: new Date(),
-        paidAt: parseOptionalDate(input.paidAt, 'paidAt') ?? new Date(),
-      },
+        invoiceStatus: invoice.status,
+        payment,
+        createdByUserId,
+      });
+
+      return payment;
     });
   }
 
-  async uploadPaymentSlip(branchId: string, invoiceId: string, input: UploadPaymentSlipInput) {
+  async uploadPaymentSlip(branchId: string, invoiceId: string, input: UploadPaymentSlipInput, createdByUserId?: string) {
     requirePositiveMoney(input.amount, 'amount');
-    await this.findBranchScopedPayableInvoice(branchId, invoiceId);
+    const invoice = await this.findBranchScopedPayableInvoice(branchId, invoiceId);
 
     const method = input.method ?? PaymentMethod.PROMPTPAY;
 
@@ -440,31 +488,43 @@ export class InvoicesService {
     const { objectKey, targetPath } = await this.writeSlipFile(invoiceId, input.slip);
 
     try {
-      return await this.prisma.payment.create({
-        data: {
+      return await this.prisma.$transaction(async (transaction) => {
+        const payment = await transaction.payment.create({
+          data: {
+            invoiceId,
+            method,
+            status: PaymentStatus.PENDING_VERIFICATION,
+            amount: input.amount,
+            reference: input.reference?.trim() || null,
+            slipObjectKey: objectKey,
+            submittedAt: new Date(),
+            paidAt: parseOptionalDate(input.paidAt, 'paidAt') ?? new Date(),
+          },
+          select: {
+            id: true,
+            invoiceId: true,
+            method: true,
+            status: true,
+            amount: true,
+            reference: true,
+            submittedAt: true,
+            paidAt: true,
+            verifiedAt: true,
+            verifiedById: true,
+            rejectionReason: true,
+            createdAt: true,
+          },
+        });
+
+        await this.createPaymentSlipSubmittedEvent(transaction, {
+          branchId,
           invoiceId,
-          method,
-          status: PaymentStatus.PENDING_VERIFICATION,
-          amount: input.amount,
-          reference: input.reference?.trim() || null,
-          slipObjectKey: objectKey,
-          submittedAt: new Date(),
-          paidAt: parseOptionalDate(input.paidAt, 'paidAt') ?? new Date(),
-        },
-        select: {
-          id: true,
-          invoiceId: true,
-          method: true,
-          status: true,
-          amount: true,
-          reference: true,
-          submittedAt: true,
-          paidAt: true,
-          verifiedAt: true,
-          verifiedById: true,
-          rejectionReason: true,
-          createdAt: true,
-        },
+          invoiceStatus: invoice.status,
+          payment,
+          createdByUserId,
+        });
+
+        return payment;
       });
     } catch (caught) {
       await rm(targetPath, { force: true }).catch(() => undefined);
@@ -545,11 +605,20 @@ export class InvoicesService {
         },
       });
 
+      await this.createPaymentReviewedEvent(transaction, {
+        branchId,
+        invoiceId,
+        invoiceStatus: InvoiceStatus.PAID,
+        payment: verifiedPayment,
+        type: NotificationEventType.PAYMENT_VERIFIED,
+        createdByUserId: verifiedById,
+      });
+
       return verifiedPayment;
     });
   }
 
-  async rejectPayment(branchId: string, invoiceId: string, paymentId: string, input: RejectPaymentInput) {
+  async rejectPayment(branchId: string, invoiceId: string, paymentId: string, input: RejectPaymentInput, rejectedByUserId?: string) {
     const payment = await this.findBranchScopedPayment(branchId, invoiceId, paymentId);
     const rejectionReason = input.rejectionReason.trim();
 
@@ -561,12 +630,25 @@ export class InvoicesService {
       throw new BadRequestException('payment must be pending verification');
     }
 
-    return this.prisma.payment.update({
-      where: { id: payment.id },
-      data: {
-        status: PaymentStatus.REJECTED,
-        rejectionReason,
-      },
+    return this.prisma.$transaction(async (transaction) => {
+      const rejectedPayment = await transaction.payment.update({
+        where: { id: payment.id },
+        data: {
+          status: PaymentStatus.REJECTED,
+          rejectionReason,
+        },
+      });
+
+      await this.createPaymentReviewedEvent(transaction, {
+        branchId,
+        invoiceId,
+        invoiceStatus: payment.invoice.status,
+        payment: rejectedPayment,
+        type: NotificationEventType.PAYMENT_REJECTED,
+        createdByUserId: rejectedByUserId,
+      });
+
+      return rejectedPayment;
     });
   }
 
@@ -596,6 +678,7 @@ export class InvoicesService {
       where: { id: invoiceId, job: { branchId } },
       select: {
         id: true,
+        status: true,
         total: true,
         publicPaymentTokenHash: true,
         publicPaymentTokenCreatedAt: true,
@@ -744,6 +827,119 @@ export class InvoicesService {
     });
   }
 
+  private createPaymentSlipSubmittedEvent(
+    transaction: Prisma.TransactionClient,
+    input: {
+      branchId: string;
+      invoiceId: string;
+      invoiceStatus: InvoiceStatus;
+      payment: {
+        id: string;
+        invoiceId: string;
+        status: PaymentStatus;
+        method: PaymentMethod;
+        amount: unknown;
+        submittedAt: Date | null;
+        paidAt: Date;
+      };
+      createdByUserId?: string | null;
+    },
+  ) {
+    return this.notificationEvents.createPaymentEvent(transaction, {
+      branchId: input.branchId,
+      type: NotificationEventType.PAYMENT_SLIP_SUBMITTED,
+      entityType: 'PAYMENT',
+      entityId: input.payment.id,
+      dedupeKey: `payment:${input.payment.id}:submitted`,
+      createdByUserId: input.createdByUserId,
+      payload: {
+        eventVersion: 1,
+        invoiceId: input.invoiceId,
+        invoiceStatus: input.invoiceStatus,
+        paymentId: input.payment.id,
+        paymentStatus: input.payment.status,
+        amount: String(input.payment.amount),
+        method: input.payment.method,
+        submittedAt: input.payment.submittedAt?.toISOString() ?? null,
+        paidAt: input.payment.paidAt.toISOString(),
+      },
+    });
+  }
+
+  private createPaymentReviewedEvent(
+    transaction: Prisma.TransactionClient,
+    input: {
+      branchId: string;
+      invoiceId: string;
+      invoiceStatus: InvoiceStatus;
+      payment: {
+        id: string;
+        invoiceId: string;
+        status: PaymentStatus;
+        method: PaymentMethod;
+        amount: unknown;
+        submittedAt: Date | null;
+        paidAt: Date;
+        verifiedAt?: Date | null;
+      };
+      type: NotificationEventType;
+      createdByUserId?: string | null;
+    },
+  ) {
+    const finalStatus = input.type === NotificationEventType.PAYMENT_VERIFIED ? 'verified' : 'rejected';
+
+    return this.notificationEvents.createPaymentEvent(transaction, {
+      branchId: input.branchId,
+      type: input.type,
+      entityType: 'PAYMENT',
+      entityId: input.payment.id,
+      dedupeKey: `payment:${input.payment.id}:${finalStatus}`,
+      createdByUserId: input.createdByUserId,
+      payload: {
+        eventVersion: 1,
+        invoiceId: input.invoiceId,
+        invoiceStatus: input.invoiceStatus,
+        paymentId: input.payment.id,
+        paymentStatus: input.payment.status,
+        amount: String(input.payment.amount),
+        method: input.payment.method,
+        submittedAt: input.payment.submittedAt?.toISOString() ?? null,
+        paidAt: input.payment.paidAt.toISOString(),
+        verifiedAt: input.payment.verifiedAt?.toISOString() ?? null,
+      },
+    });
+  }
+
+  private createPaymentLinkEvent(
+    transaction: Prisma.TransactionClient,
+    input: {
+      branchId: string;
+      invoiceId: string;
+      invoiceStatus: InvoiceStatus;
+      type: NotificationEventType;
+      linkStatus: 'ACTIVE' | 'REVOKED';
+      expiresAt?: Date;
+      revokedAt?: Date;
+      createdByUserId?: string | null;
+    },
+  ) {
+    return this.notificationEvents.createPaymentEvent(transaction, {
+      branchId: input.branchId,
+      type: input.type,
+      entityType: 'INVOICE',
+      entityId: input.invoiceId,
+      createdByUserId: input.createdByUserId,
+      payload: {
+        eventVersion: 1,
+        invoiceId: input.invoiceId,
+        invoiceStatus: input.invoiceStatus,
+        linkStatus: input.linkStatus,
+        expiresAt: input.expiresAt?.toISOString() ?? null,
+        revokedAt: input.revokedAt?.toISOString() ?? null,
+      },
+    });
+  }
+
   private getUploadRoot(action: 'upload' | 'view') {
     const uploadLocalDir = this.config.get<string>('UPLOAD_LOCAL_DIR')?.trim();
 
@@ -809,6 +1005,7 @@ export class InvoicesService {
         id: true,
         status: true,
         paidAt: true,
+        invoice: { select: { status: true } },
       },
     });
 

@@ -22,7 +22,12 @@ const ALLOWED_DIRTY_PATHS = new Set([
   'prisma/migrations/20260510090000_add_payment_verification_fields/migration.sql',
   'prisma/migrations/20260511100000_add_payment_intent_foundation',
   'prisma/migrations/20260511100000_add_payment_intent_foundation/migration.sql',
+  'prisma/migrations/20260511160000_add_notification_event_outbox',
+  'prisma/migrations/20260511160000_add_notification_event_outbox/migration.sql',
   'apps/api/src/app.module.ts',
+  'apps/api/src/notifications',
+  'apps/api/src/notifications/',
+  'apps/api/src/notifications/notification-events.service.ts',
   'apps/api/src/invoices',
   'apps/api/src/invoices/invoice-slip.rules.ts',
   'apps/api/src/invoices/invoices.controller.ts',
@@ -40,6 +45,7 @@ const ALLOWED_DIRTY_PATHS = new Set([
   'apps/web/app/payments/',
   'apps/web/app/payments/review/page.tsx',
   'apps/web/components/Nav.tsx',
+  'apps/web/e2e/payment-notification-outbox.spec.ts',
   'apps/web/e2e/pending-payment-review-queue.spec.ts',
   'apps/web/e2e/payment-intent-foundation.spec.ts',
   'apps/web/e2e/payment-slip-storage-hardening.spec.ts',
@@ -49,6 +55,7 @@ const ALLOWED_DIRTY_PATHS = new Set([
   'apps/web/e2e/invoices-api-auth.spec.ts',
   'apps/web/e2e/staff-payment-link-controls.spec.ts',
   'docs/payments/payment-trust-reconciliation-roadmap.md',
+  'docs/staging-deployment-plan.md',
   'docs/status/current-status.md',
   'docs/status/work-log.md',
 ]);
@@ -189,6 +196,9 @@ type PrismaClientLike = {
         OR: Array<{ userId: { in: string[] } } | { entityId: { in: string[] } }>;
       };
     }): Promise<unknown>;
+  };
+  notificationEvent: {
+    deleteMany(args: { where: { branchId: { in: string[] } } }): Promise<unknown>;
   };
   jobPhoto: {
     deleteMany(args: { where: { jobId: { in: string[] } } }): Promise<unknown>;
@@ -496,6 +506,7 @@ async function teardownSelfContainedFixtures() {
         ],
       },
     });
+    await prisma.notificationEvent.deleteMany({ where: { branchId: { in: setupState.createdBranchIds } } });
     await prisma.jobPhoto.deleteMany({ where: { jobId: { in: setupState.createdJobIds } } });
     await prisma.payment.deleteMany({ where: { id: { in: setupState.createdPaymentIds } } });
     await prisma.invoice.deleteMany({ where: { id: { in: setupState.createdInvoiceIds } } });

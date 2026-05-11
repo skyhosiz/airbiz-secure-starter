@@ -1,6 +1,6 @@
 # Payment Trust & Auto Reconciliation Roadmap
 
-This document defines the future payment-trust roadmap for Airbiz Service OS. It is a design and risk model only. It does not implement bank integration, payment gateway integration, PromptPay QR generation, OCR, automatic verification, public slip viewing, notification queue work, API changes, UI changes, Prisma schema changes, or migrations.
+This document defines the future payment-trust roadmap for Airbiz Service OS. It is a design and risk model. Current implementation includes verification-only customer payment flow, Payment Intent metadata, staff pending review queue, and an internal payment notification outbox foundation. It does not implement bank integration, payment gateway integration, PromptPay QR generation, OCR, automatic verification, public slip viewing, real LINE sending, external provider calls, worker/scheduler processing, or public notification event APIs.
 
 ## Current State
 
@@ -49,10 +49,29 @@ Current foundation scope:
 - `EXPIRED` means the expected payment window expired; it is not proof that money arrived or did not arrive.
 - Staff and customer UI may surface a safe payment reference as operational metadata only.
 - A staff pending payment review queue helps staff find `PENDING_VERIFICATION` payment evidence and navigate to invoice detail for the existing manual review actions.
+- A payment notification outbox foundation records internal durable events for future notification workers.
 - Public invoice read may expose safe reference metadata only.
 - Public slip upload is not linked to a payment intent yet.
 - No matching or reconciliation exists yet.
 - The pending review queue is not the future exception queue, not bank/gateway confirmation, and not auto-verification.
+
+## Notification Outbox Foundation
+
+The payment notification outbox foundation is internal audit/outbox metadata only. It is not proof that a message was delivered and not proof that money arrived.
+
+Current foundation scope:
+
+- Records internal payment lifecycle events for future notification workers.
+- Covers slip submitted, payment verified, payment rejected, payment-link created, and payment-link revoked events.
+- Stores sanitized structured payloads only.
+- Does not store plaintext tokens, tokenized payment URLs, token hashes, slip object keys, raw paths, storage paths, provider credentials, bank secrets, cookies, sessions, or environment values.
+- Does not send LINE messages.
+- Does not call external providers.
+- Does not add a worker or scheduler.
+- Does not expose a public notification event API.
+- Does not change payment state or mark invoices `PAID`.
+- Staff verification remains required before `PAID`.
+- `PAYMENT_INTENT_EXPIRED` eventing remains deferred because current expiry hygiene uses lazy update paths that need a separate duplicate-safe event design.
 
 ## External Confirmation
 
@@ -178,16 +197,15 @@ Phase F: Controlled auto-verification for high-confidence cases only
 - Keep manual review as the default fallback.
 - Monitor failure rates and review decisions before broader rollout.
 
-## Explicit Non-Goals For This PR
+## Current Explicit Non-Goals
 
 - No auto-paid behavior.
 - No OCR.
 - No bank/payment gateway implementation.
 - No PromptPay QR generation.
 - No public slip viewing.
-- No notification queue.
 - No LINE sending.
-- No Prisma schema or migration changes.
-- No API behavior changes.
-- No UI behavior changes.
+- No external provider calls.
+- No notification worker or scheduler.
+- No public notification event API.
 - No change to the current invariant: payment slip is evidence only, and invoice `PAID` requires staff verification.

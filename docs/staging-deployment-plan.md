@@ -49,7 +49,7 @@ These gates should be resolved before using the system with real customer data o
 
 ## Notification And Alerting Readiness
 
-Notifications are business-use requirements, not optional presentation features. The current LINE reminder dry-run remains the safe baseline until the event model, queue, retry, idempotency, audit, opt-in, and degraded-mode behavior are designed and validated.
+Notifications are business-use requirements, not optional presentation features. The current LINE reminder dry-run remains the safe baseline. The payment notification outbox foundation is an internal event model/audit step only; real outbound notification sending still requires queue/worker processing, retry, idempotency, audit, opt-in, and degraded-mode behavior to be designed and validated.
 
 Customer notifications must cover:
 
@@ -84,6 +84,7 @@ System and incident alerts must cover:
 LINE and notification implementation rules:
 
 - The current LINE reminder dry-run remains the safe baseline.
+- Internal notification outbox events are not delivery proof and do not imply payment confirmation.
 - Real outbound LINE must use queue, retry, idempotency, and audit.
 - Do not send LINE directly inside request handlers.
 - Dry-run must remain available after real send exists.

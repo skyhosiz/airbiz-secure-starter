@@ -784,6 +784,74 @@
 
 ### 2026-05-11
 - งานที่ทำ:
+  - continued payment notification event outbox foundation validation
+- ไฟล์ที่แก้:
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- ผลลัพธ์:
+  - recorded latest migration/build/focused outbox E2E proof for the payment notification outbox foundation
+  - kept the status clear that notification events are internal audit/outbox metadata only
+  - no LINE sending, external provider call, worker/scheduler, public event API, bank/webhook/QR/OCR/auto-paid/matching, or public slip viewing was added
+- หลักฐาน:
+  - user-run `pnpm.cmd --dir prisma run generate`: passed
+  - user-run `pnpm.cmd --dir prisma exec prisma migrate deploy`: applied `20260511160000_add_notification_event_outbox`
+  - user-run `pnpm.cmd --filter api build`: passed
+  - user-run `e2e/payment-notification-outbox.spec.ts`: `6 passed, 0 failed, 0 skipped`
+  - user-run `e2e/pending-payment-review-queue.spec.ts`: `4 passed, 0 failed, 0 skipped`
+  - user-run `e2e/customer-payment-happy-path.spec.ts`: `1 passed, 0 failed, 0 skipped`
+  - user-run `e2e/payment-intent-foundation.spec.ts`: `6 passed, 0 failed, 0 skipped`
+  - user-run `e2e/customer-payment-link-api.spec.ts`: `9 passed, 0 failed, 0 skipped`
+  - user-run `e2e/invoices-api-auth.spec.ts`: `7 passed, 0 failed, 0 skipped`
+  - user-run `e2e/staff-payment-link-controls.spec.ts`: `5 passed, 0 failed, 0 skipped`
+  - local `git diff --check`: passed after latest status-doc update
+  - local `pnpm.cmd --filter api build`: passed after latest status-doc update
+  - local `pnpm.cmd --filter web exec tsc --noEmit`: passed after latest status-doc update
+  - local `scripts/check-context-budget.ps1`: passed warning-only before latest status-doc update with `OK=172, WARN=12, HIGH WARN=2`
+  - local `scripts/auto-cleanup.ps1`: passed report-only before latest status-doc update
+- สิ่งที่ยังไม่ได้ทำ:
+  - final diff review before commit approval
+  - no commit
+  - no push
+  - no merge
+- next step:
+  - review diff before commit approval
+
+### 2026-05-11
+- งานที่ทำ:
+  - started payment notification event outbox foundation
+- ไฟล์ที่แก้:
+  - `prisma/schema.prisma`
+  - `prisma/migrations/20260511160000_add_notification_event_outbox/migration.sql`
+  - `apps/api/src/app.module.ts`
+  - `apps/api/src/notifications/notification-events.service.ts`
+  - `apps/api/src/invoices/invoices.controller.ts`
+  - `apps/api/src/invoices/invoices.service.ts`
+  - `apps/web/e2e/payment-notification-outbox.spec.ts`
+  - focused existing E2E dirty-path allow-lists
+  - `docs/payments/payment-trust-reconciliation-roadmap.md`
+  - `docs/staging-deployment-plan.md`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- ผลลัพธ์:
+  - added planned `NotificationEventType` and `NotificationEventStatus` schema foundation
+  - added planned durable `NotificationEvent` outbox table with branch/user relations, dedupe key, sanitized JSON payload, and lifecycle indexes
+  - added internal notification event service for payment events only
+  - integrated planned event creation for payment-link create/revoke, public/staff slip submission, staff verify, and staff reject paths
+  - event payload design excludes plaintext tokens, tokenized payment links, token hashes, slip object keys, raw paths, storage paths, cookies, sessions, and environment values
+  - notification events do not send LINE, call providers, run workers/schedulers, expose public APIs, change payment state, or mark invoices `PAID`
+- หลักฐาน:
+  - implementation in progress after user approval
+  - preliminary `pnpm.cmd --dir prisma run generate` hit a Windows Prisma engine DLL lock before validation completed
+- สิ่งที่ยังไม่ได้ทำ:
+  - final schema generation/build/E2E validation has not completed yet
+  - no commit
+  - no push
+  - no merge
+- next step:
+  - resolve Prisma client generation lock if needed, run static checks and focused Playwright proof, then review diff before commit
+
+### 2026-05-11
+- งานที่ทำ:
   - started Payment Intent expiry hygiene implementation
 - ไฟล์ที่แก้:
   - `apps/api/src/invoices/invoices.service.ts`
