@@ -1384,3 +1384,35 @@
   - no PR opened
 - next step:
   - review diff and wait for commit approval
+
+### 2026-05-11
+- งานที่ทำ:
+  - started R4 refactor slice to extract payment review write logic into `PaymentReviewService`
+- ไฟล์ที่แก้:
+  - `apps/api/src/invoices/payment-review.service.ts`
+  - `apps/api/src/invoices/invoices.service.ts`
+  - `apps/api/src/app.module.ts`
+  - focused payment E2E dirty-path allow-lists
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- ผลลัพธ์:
+  - moved pending-verification payment creation and verify/reject write helpers behind a dedicated service boundary
+  - kept `InvoicesService` responsible for branch scope, public token lookup, transaction ownership, slip write/cleanup, protected slip lookup, and pending review queue orchestration
+  - moved submitted/reviewed notification event helper logic with the payment review writes while keeping event creation inside the same caller-owned transaction
+  - no schema/migration, route/controller/DTO, API response shape, UI, or product behavior change is intended
+- หลักฐาน:
+  - implementation in progress after user approval
+  - `pnpm.cmd --filter api build`: passed after the extraction
+  - API `/health`: `200`
+  - Web `/login`: `200`
+  - `git diff --check`: passed
+  - `pnpm.cmd --filter web exec tsc --noEmit`: passed
+  - `scripts/check-context-budget.ps1`: passed warning-only with `OK=175, WARN=13, HIGH WARN=2`
+  - `scripts/auto-cleanup.ps1`: passed report-only
+  - focused E2E total: `41 passed, 0 failed, 0 skipped`
+  - `pnpm.cmd --dir prisma run generate`: user reported passed after local rerun; Codex rerun still hit a local Windows Prisma engine DLL lock while runtime was active
+- สิ่งที่ยังไม่ได้ทำ:
+  - no commit
+  - no push
+- next step:
+  - review diff before commit approval

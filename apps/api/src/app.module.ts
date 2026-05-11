@@ -16,6 +16,7 @@ import { InvoicesController } from './invoices/invoices.controller';
 import { PublicInvoicesController } from './invoices/public-invoices.controller';
 import { PaymentIntentLifecycleService } from './invoices/payment-intent-lifecycle.service';
 import { PaymentLinkLifecycleService } from './invoices/payment-link-lifecycle.service';
+import { PaymentReviewService } from './invoices/payment-review.service';
 import { PaymentSlipStorageService } from './invoices/payment-slip-storage.service';
 import { RemindersController } from './reminders/reminders.controller';
 import { PrismaService } from './prisma/prisma.service';
@@ -60,6 +61,7 @@ import { validateRuntimeEnv } from './config/env.validation';
     InvoicesService,
     PaymentIntentLifecycleService,
     PaymentLinkLifecycleService,
+    PaymentReviewService,
     PaymentSlipStorageService,
     JobsService,
     JobsReadService,
