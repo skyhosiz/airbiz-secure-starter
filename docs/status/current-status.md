@@ -4,8 +4,8 @@ Updated: 2026-05-11
 
 ## Current Checkpoint
 
-- Current branch for this work: `feat/payment-notification-outbox-foundation`.
-- Current main before this implementation slice: `5eaa674 feat(payments): add staff pending payment review queue`.
+- Current branch for this work: `chore/payment-slip-storage-service`.
+- Current main before this refactor slice: `897b49a feat(notifications): add payment notification outbox foundation`.
 - Working tree was clean before this implementation slice.
 - `v1.0.0-demo` is the original Airbiz Service OS v1 Demo Release tag and must not be moved.
 - Customer Payment Portal foundation is merged:
@@ -19,7 +19,7 @@ Updated: 2026-05-11
 - Payment Trust & Auto Reconciliation roadmap is merged.
 - Payment Intent foundation is merged as expected-payment metadata for the existing staff payment-link lifecycle.
 - Staff pending payment review queue is merged.
-- Current slice adds the internal payment notification outbox foundation on `feat/payment-notification-outbox-foundation`.
+- Current slice extracts payment slip validation/storage filesystem responsibilities into a dedicated service with no intended behavior, schema, API, or UI change.
 - Notification events are durable internal audit/outbox metadata only.
 - Notification events are not delivery proof and are not payment proof.
 - Notification event writes do not replace payment verification.
@@ -31,7 +31,7 @@ Updated: 2026-05-11
 - Payment Intent does not prove money arrived and does not auto-mark invoices `PAID`.
 - Payment Intent reference is operational metadata only and is not bank/gateway confirmation.
 - `EXPIRED` means the expected payment window expired; it is not proof that payment did or did not happen.
-- No real LINE sending, external provider call, worker/scheduler, public event API, bank/payment gateway, webhook receiver, PromptPay QR generation, OCR, auto-paid behavior, matching engine, full exception queue, public slip viewing, or storage migration is included in this slice.
+- No real LINE sending, external provider call, worker/scheduler, public event API, bank/payment gateway, webhook receiver, PromptPay QR generation, OCR, auto-paid behavior, matching engine, full exception queue, public slip viewing, schema/migration, or storage migration is included in this slice.
 
 ## Payment Trust & Auto Reconciliation
 
@@ -106,7 +106,7 @@ Updated: 2026-05-11
 ## Active Risks
 
 - Payment automation, OCR, bank API/payment gateway claims, PromptPay QR generation, public slip viewing, and auto-paid behavior remain deferred.
-- Payment notification outbox foundation needs final diff review and commit approval.
+- Payment slip storage service extraction needs final diff review and commit approval.
 - Actual staging/business-use deployment remains blocked until notification strategy, monitoring/alerting plan, persistent slip storage, hosting target, domains, CORS/cookie strategy, TLS, secrets handling, backup/restore alert path, account separation, and access restriction are decided.
 - Endpoint-specific public rate limiting, real LINE sending, notification worker/scheduler, production object storage, and Payment Trust implementation remain future work.
 - Generated E2E artifacts should remain unstaged and cleaned after local runs.
@@ -123,4 +123,4 @@ Updated: 2026-05-11
 
 ## Safest Next Step
 
-- Review the payment notification outbox foundation diff and wait for commit approval.
+- Review the payment slip storage extraction diff and wait for commit approval.

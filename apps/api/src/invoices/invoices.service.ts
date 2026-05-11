@@ -1,20 +1,13 @@
 // RTE: Handles branch-scoped invoice and manual payment verification writes.
 // Boundary: Staff/manual payment only; does not call banks, render QR codes, run OCR, or issue tax receipts.
 import { randomBytes, randomUUID } from 'node:crypto';
-import { mkdir, rm, stat, writeFile } from 'node:fs/promises';
-import { dirname, extname, normalize, resolve, sep } from 'node:path';
-import { BadRequestException, ConflictException, Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { InvoiceStatus, NotificationEventType, PaymentIntentStatus, PaymentMethod, PaymentStatus, Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { NotificationEventsService } from '../notifications/notification-events.service';
-import {
-  INVOICE_SLIP_EXTENSION_TO_MIME,
-  INVOICE_SLIP_MIME_TO_EXTENSION,
-  INVOICE_SLIP_SIZE_LIMIT_BYTES,
-  UploadInvoiceSlipFile,
-  assertInvoiceSlipSignature,
-} from './invoice-slip.rules';
+import { UploadInvoiceSlipFile } from './invoice-slip.rules';
+import { PaymentSlipStorageService } from './payment-slip-storage.service';
 import { generatePublicPaymentToken, hashPublicPaymentToken, isPublicPaymentTokenHashMatch } from './public-payment-token';
 
 type CreateInvoiceInput = {
@@ -161,6 +154,7 @@ export class InvoicesService {
     private readonly prisma: PrismaService,
     private readonly config: ConfigService,
     private readonly notificationEvents: NotificationEventsService,
+    private readonly paymentSlipStorage: PaymentSlipStorageService,
   ) {}
 
   async createInvoice(branchId: string, input: CreateInvoiceInput) {
@@ -388,7 +382,7 @@ export class InvoicesService {
       throw new BadRequestException('payment slip method must be PROMPTPAY or TRANSFER');
     }
 
-    const { objectKey, targetPath } = await this.writeSlipFile(invoice.id, input.slip);
+    const { objectKey, targetPath } = await this.paymentSlipStorage.writeSlipFile(invoice.id, input.slip);
 
     try {
       const payment = await this.prisma.$transaction(async (transaction) => {
@@ -434,7 +428,7 @@ export class InvoicesService {
         paidAt: payment.paidAt,
       };
     } catch (caught) {
-      await rm(targetPath, { force: true }).catch(() => undefined);
+      await this.paymentSlipStorage.removeWrittenSlipFile(targetPath);
       throw caught;
     }
   }
@@ -485,7 +479,7 @@ export class InvoicesService {
       throw new BadRequestException('payment slip method must be PROMPTPAY or TRANSFER');
     }
 
-    const { objectKey, targetPath } = await this.writeSlipFile(invoiceId, input.slip);
+    const { objectKey, targetPath } = await this.paymentSlipStorage.writeSlipFile(invoiceId, input.slip);
 
     try {
       return await this.prisma.$transaction(async (transaction) => {
@@ -527,7 +521,7 @@ export class InvoicesService {
         return payment;
       });
     } catch (caught) {
-      await rm(targetPath, { force: true }).catch(() => undefined);
+      await this.paymentSlipStorage.removeWrittenSlipFile(targetPath);
       throw caught;
     }
   }
@@ -552,29 +546,7 @@ export class InvoicesService {
       throw new NotFoundException('payment slip file does not exist');
     }
 
-    const uploadRoot = this.getUploadRoot('view');
-    const filePath = this.resolveObjectKeyPath(uploadRoot, payment.slipObjectKey, 'invalid payment slip path');
-    const contentType = INVOICE_SLIP_EXTENSION_TO_MIME[extname(payment.slipObjectKey).toLowerCase()];
-
-    if (!contentType) {
-      throw new InternalServerErrorException('unsupported stored payment slip type');
-    }
-
-    try {
-      const fileStat = await stat(filePath);
-
-      if (!fileStat.isFile()) {
-        throw new NotFoundException('payment slip file does not exist');
-      }
-    } catch (caught) {
-      if (caught instanceof NotFoundException) {
-        throw caught;
-      }
-
-      throw new NotFoundException('payment slip file does not exist');
-    }
-
-    return { filePath, contentType };
+    return this.paymentSlipStorage.getStoredSlipFile(payment.slipObjectKey);
   }
 
   async verifyPayment(branchId: string, invoiceId: string, paymentId: string, verifiedById: string) {
@@ -938,60 +910,6 @@ export class InvoicesService {
         revokedAt: input.revokedAt?.toISOString() ?? null,
       },
     });
-  }
-
-  private getUploadRoot(action: 'upload' | 'view') {
-    const uploadLocalDir = this.config.get<string>('UPLOAD_LOCAL_DIR')?.trim();
-
-    if (!uploadLocalDir) {
-      throw new InternalServerErrorException(`UPLOAD_LOCAL_DIR is required for dev payment slip ${action}`);
-    }
-
-    return resolve(uploadLocalDir);
-  }
-
-  private resolveObjectKeyPath(uploadRoot: string, objectKey: string, errorMessage: string) {
-    const relativePath = normalize(objectKey);
-    const targetPath = resolve(uploadRoot, relativePath);
-
-    if (targetPath !== uploadRoot && !targetPath.startsWith(`${uploadRoot}${sep}`)) {
-      throw new InternalServerErrorException(errorMessage);
-    }
-
-    return targetPath;
-  }
-
-  private async writeSlipFile(invoiceId: string, slip?: UploadInvoiceSlipFile) {
-    if (!slip?.buffer || !slip.mimetype || typeof slip.size !== 'number') {
-      throw new BadRequestException('payment slip image is required');
-    }
-
-    if (slip.size <= 0) {
-      throw new BadRequestException('payment slip image is empty');
-    }
-
-    if (slip.size > INVOICE_SLIP_SIZE_LIMIT_BYTES) {
-      throw new BadRequestException('payment slip image must be 5 MB or smaller');
-    }
-
-    const extension = INVOICE_SLIP_MIME_TO_EXTENSION[slip.mimetype];
-
-    if (!extension) {
-      throw new BadRequestException('payment slip image must be image/jpeg, image/png, or image/webp');
-    }
-
-    assertInvoiceSlipSignature(slip);
-
-    const uploadRoot = this.getUploadRoot('upload');
-    const paymentId = randomUUID();
-    const randomSuffix = randomBytes(8).toString('hex');
-    const objectKey = `payment-slips/${randomBytes(12).toString('hex')}/${paymentId}-${randomSuffix}.${extension}`;
-    const targetPath = this.resolveObjectKeyPath(uploadRoot, objectKey, 'invalid payment slip upload path');
-
-    await mkdir(dirname(targetPath), { recursive: true });
-    await writeFile(targetPath, slip.buffer, { flag: 'wx' });
-
-    return { objectKey, targetPath };
   }
 
   private async findBranchScopedPayment(branchId: string, invoiceId: string, paymentId: string) {
