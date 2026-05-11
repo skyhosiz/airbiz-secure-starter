@@ -1,12 +1,17 @@
 // RTE: Verifies dispatcher jobs API session and role gates from self-contained local/dev fixtures.
 // Boundary: API authorization checks only; creates safety-gated E2E data and does not alter production auth or jobs logic.
-import { execFileSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
-import { existsSync } from 'node:fs';
-import { dirname, join, relative } from 'node:path';
 import { expect, test } from '@playwright/test';
-import * as argon2 from '../../api/node_modules/argon2';
 import { authenticateApiRequest, getApiURL } from './helpers/auth';
+import {
+  assertAllowedDirtyPaths,
+  assertApiReachable,
+  assertWebReachable,
+  getGitStatusPaths,
+  getRepoRoot,
+  requireLocalDatabaseUrl,
+} from './helpers/safety-gate';
+import { createPrismaClient, hashPassword, type LoginCredentials, uniqueSuffix } from './helpers/self-contained-fixtures';
 
 test.describe.configure({ mode: 'serial' });
 
@@ -41,11 +46,6 @@ const ALLOWED_DIRTY_PATHS = new Set([
 ]);
 
 type UserRole = 'DISPATCHER' | 'TECHNICIAN';
-
-type LoginCredentials = {
-  email: string;
-  password: string;
-};
 
 type JobListItem = {
   id: string;
@@ -199,177 +199,34 @@ const setupState: SetupState = {
   createdJobIds: [],
 };
 
-function readEnv(name: string) {
-  return process.env[name]?.trim() ?? '';
-}
-
 function setSetupBlocker(reason: string): void {
   setupState.blocker = reason;
   console.warn(`[jobs-api-auth] skipped: ${reason}`);
 }
 
-function findRepoRoot() {
-  let current = process.cwd();
-
-  for (let index = 0; index < 8; index += 1) {
-    if (
-      existsSync(join(current, '.git')) ||
-      (existsSync(join(current, 'pnpm-workspace.yaml')) && existsSync(join(current, 'apps')))
-    ) {
-      return current;
-    }
-
-    const parent = dirname(current);
-
-    if (parent === current) {
-      break;
-    }
-
-    current = parent;
-  }
-
-  return process.cwd();
-}
-
-function normalizeGitStatusPath(pathValue: string) {
-  return pathValue.replace(/\\/g, '/').replace(/^"\s*/, '').replace(/"\s*$/, '');
-}
-
-function parseGitStatusPath(line: string) {
-  const renamedPath = line.includes(' -> ') ? line.split(' -> ').at(-1) ?? line : line;
-
-  if (renamedPath.length >= 4 && renamedPath[2] === ' ') {
-    return renamedPath.slice(3);
-  }
-
-  return renamedPath.slice(2).trimStart();
-}
-
-function isIgnoredGeneratedPath(pathValue: string) {
-  return (
-    pathValue === 'apps/api/tsconfig.tsbuildinfo' ||
-    pathValue === 'apps/web/tsconfig.tsbuildinfo' ||
-    pathValue === 'apps/web/test-results/.last-run.json' ||
-    pathValue.startsWith('apps/web/test-results/')
-  );
-}
-
-function getGitStatusPaths() {
-  const repoRoot = findRepoRoot();
-
-  let output = '';
-  try {
-    output = execFileSync('git', ['status', '--short'], {
-      cwd: repoRoot,
-      encoding: 'utf8',
-    }).trimEnd();
-  } catch {
-    return ['git-status-unavailable'];
-  }
-
-  if (!output.trim()) {
-    return [];
-  }
-
-  return output
-    .split(/\r?\n/)
-    .map((line) => {
-      const rawPath = normalizeGitStatusPath(parseGitStatusPath(line));
-      const repoRelativePath = normalizeGitStatusPath(relative(repoRoot, join(repoRoot, rawPath)));
-
-      return repoRelativePath && !repoRelativePath.startsWith('..') ? repoRelativePath : rawPath;
-    })
-    .filter(Boolean);
-}
-
-function getDisallowedGitStatusPaths() {
-  return getGitStatusPaths().filter(
-    (pathValue) => !ALLOWED_DIRTY_PATHS.has(pathValue) && !isIgnoredGeneratedPath(pathValue),
-  );
-}
-
-function createPrismaClient(): PrismaClientLike {
-  const prismaModulePath = join(findRepoRoot(), 'apps/api/node_modules/@prisma/client');
-  const prismaModule = require(prismaModulePath) as { PrismaClient: new () => PrismaClientLike };
-
-  return new prismaModule.PrismaClient();
-}
-
-function hasLocalDevDatabaseUrl() {
-  const databaseUrl = readEnv('DATABASE_URL');
-
-  if (!databaseUrl) {
-    return false;
-  }
-
-  const lowerDatabaseUrl = databaseUrl.toLowerCase();
-
-  return (
-    lowerDatabaseUrl.includes('localhost') ||
-    lowerDatabaseUrl.includes('127.0.0.1') ||
-    lowerDatabaseUrl.includes('host.docker.internal') ||
-    lowerDatabaseUrl.includes('dev') ||
-    lowerDatabaseUrl.includes('test')
-  );
-}
-
-async function endpointReachable(url: string) {
-  try {
-    const response = await fetch(url);
-    return response.ok;
-  } catch {
-    return false;
-  }
-}
-
 async function assertFixtureSafetyGate() {
-  const disallowedPaths = getDisallowedGitStatusPaths();
+  const repoRoot = getRepoRoot();
+  const disallowedPaths = assertAllowedDirtyPaths(getGitStatusPaths(repoRoot), ALLOWED_DIRTY_PATHS);
 
   if (disallowedPaths.length > 0) {
     return `git-status-blocked: ${disallowedPaths.join(', ')}`;
   }
 
-  if (!readEnv('DATABASE_URL')) {
-    return 'database-url-missing';
+  const databaseBlocker = requireLocalDatabaseUrl(process.env.DATABASE_URL, process.env.NODE_ENV);
+  if (databaseBlocker) {
+    return databaseBlocker;
   }
 
-  if (readEnv('NODE_ENV') === 'production') {
-    return 'node-env-production';
-  }
-
-  if (!hasLocalDevDatabaseUrl()) {
-    return 'db-confidence-low';
-  }
-
-  if (!(await endpointReachable(`${getApiURL()}/health`))) {
+  if (!(await assertApiReachable(getApiURL()))) {
     return 'api-health-unreachable';
   }
 
-  const webURL = readEnv('PLAYWRIGHT_BASE_URL') || 'http://localhost:3000';
-  if (!(await endpointReachable(`${webURL}/login`))) {
+  const webURL = process.env.PLAYWRIGHT_BASE_URL ?? 'http://localhost:3000';
+  if (!(await assertWebReachable(webURL))) {
     return 'web-login-unreachable';
   }
 
   return null;
-}
-
-async function hashPassword(password: string) {
-  const passwordHash = await argon2.hash(password, {
-    type: argon2.argon2id,
-    memoryCost: 19456,
-    timeCost: 2,
-    parallelism: 1,
-  });
-
-  if (!passwordHash.startsWith('$argon2id$')) {
-    throw new Error('password hash unavailable');
-  }
-
-  return passwordHash;
-}
-
-function uniqueSuffix() {
-  return `${Date.now()}-${randomBytes(6).toString('hex')}`;
 }
 
 function futureScheduledStart(offsetHours = 1) {
@@ -500,7 +357,7 @@ async function createSelfContainedFixtures() {
   const dispatcherCredentials = buildCredentials('dispatcher-e2e');
   const technicianCredentials = buildCredentials('technician-e2e');
   const branchBTechnicianCredentials = buildCredentials('branch-b-user-e2e');
-  const prisma = createPrismaClient();
+  const prisma = createPrismaClient<PrismaClientLike>();
 
   try {
     await prisma.$transaction(async (transaction) => {
@@ -559,7 +416,7 @@ async function deactivateCreatedUsers() {
     return;
   }
 
-  const prisma = createPrismaClient();
+  const prisma = createPrismaClient<PrismaClientLike>();
 
   try {
     await prisma.user.updateMany({
@@ -574,7 +431,7 @@ async function deactivateCreatedUsers() {
 }
 
 async function teardownSelfContainedFixtures() {
-  const prisma = createPrismaClient();
+  const prisma = createPrismaClient<PrismaClientLike>();
 
   try {
     const createdEntityIds = [

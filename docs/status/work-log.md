@@ -106,7 +106,7 @@
   - no app/API/schema/UI/prisma/script/package changes
   - `v1.0.0-demo` was not moved
 - หลักฐาน:
-  - `git diff --check`: passed
+  - `git diff --check origin/main..HEAD`: passed
   - `pnpm.cmd --filter web exec tsc --noEmit`: passed
   - `scripts/check-context-budget.ps1`: OK=180, WARN=13, HIGH WARN=0
   - `scripts/auto-cleanup.ps1`: passed report-only
@@ -115,3 +115,30 @@
   - no push
 - next step:
   - push clean branch and open reminders-only PR after cherry-pick completes
+
+---
+### 2026-05-12
+- งานที่ทำ:
+  - chore(test): reuse shared jobs API auth E2E helpers
+- ไฟล์ที่แก้:
+  - `apps/web/e2e/jobs-api-auth.spec.ts`
+  - `docs/status/work-log.md`
+  - `docs/status/current-status.md`
+- ผลลัพธ์:
+  - reused existing safety-gate and self-contained fixture helpers
+  - removed duplicated local safety gate, Prisma client, password hash, suffix, and credential primitives
+  - reduced `jobs-api-auth.spec.ts` context-budget count from 784 to 673 lines
+  - HIGH WARN remains 0
+  - setup/cleanup graph, fixture graph, all 7 tests, and branch-scope assertions unchanged
+  - no app/API/schema/UI/prisma/script/package changes
+  - `v1.0.0-demo` was not moved
+- หลักฐาน:
+  - `git diff --check origin/main..HEAD`: passed
+  - `pnpm.cmd --filter web exec tsc --noEmit`: passed
+  - `scripts/check-context-budget.ps1`: OK=180, WARN=13, HIGH WARN=0
+  - `scripts/auto-cleanup.ps1`: passed report-only
+  - `pnpm.cmd --filter web exec playwright test e2e/jobs-api-auth.spec.ts --workers=1 --reporter=list`: 7 passed, 0 failed, 0 skipped
+- สิ่งที่ยังไม่ได้ทำ:
+  - no push
+- next step:
+  - push clean jobs branch and open jobs-only PR after cherry-pick completes
