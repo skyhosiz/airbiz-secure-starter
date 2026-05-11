@@ -210,6 +210,7 @@ export class InvoicesService {
 
     await this.prisma.$transaction(async (transaction) => {
       const invoice = await this.findBranchScopedInvoice(branchId, invoiceId, transaction);
+      await this.expireStalePaymentIntents(transaction, { branchId, invoiceId: invoice.id });
 
       await transaction.invoice.update({
         where: { id: invoiceId },
@@ -243,15 +244,18 @@ export class InvoicesService {
   }
 
   async getPublicPaymentLinkMetadata(branchId: string, invoiceId: string) {
-    const invoice = await this.findBranchScopedInvoice(branchId, invoiceId);
-
     const now = new Date();
+    const invoice = await this.prisma.$transaction(async (transaction) => {
+      const scopedInvoice = await this.findBranchScopedInvoice(branchId, invoiceId, transaction);
+      await this.expireStalePaymentIntents(transaction, { branchId, invoiceId: scopedInvoice.id, now });
+      return this.findBranchScopedInvoice(branchId, invoiceId, transaction);
+    });
+
     const hasToken = Boolean(invoice.publicPaymentTokenHash);
     const isExpired = Boolean(invoice.publicPaymentTokenExpiresAt && invoice.publicPaymentTokenExpiresAt <= now);
     const isRevoked = Boolean(invoice.publicPaymentTokenRevokedAt);
     const activeIntent = invoice.paymentIntents.find((paymentIntent) => paymentIntent.status === PaymentIntentStatus.ACTIVE);
-    const safeIntentStatus =
-      activeIntent && activeIntent.expiresAt <= now ? PaymentIntentStatus.EXPIRED : activeIntent?.status ?? null;
+    const paymentIntent = activeIntent ?? invoice.paymentIntents.find((intent) => intent.status === PaymentIntentStatus.EXPIRED) ?? null;
 
     return {
       enabled: hasToken && !isExpired && !isRevoked,
@@ -259,13 +263,13 @@ export class InvoicesService {
       createdAt: invoice.publicPaymentTokenCreatedAt,
       expiresAt: invoice.publicPaymentTokenExpiresAt,
       revokedAt: invoice.publicPaymentTokenRevokedAt,
-      paymentIntent: activeIntent
+      paymentIntent: paymentIntent
         ? {
-            status: safeIntentStatus,
-            reference: activeIntent.reference,
-            expectedAmount: activeIntent.expectedAmount,
-            currency: activeIntent.currency,
-            expiresAt: activeIntent.expiresAt,
+            status: paymentIntent.status,
+            reference: paymentIntent.reference,
+            expectedAmount: paymentIntent.expectedAmount,
+            currency: paymentIntent.currency,
+            expiresAt: paymentIntent.expiresAt,
           }
         : null,
     };
@@ -275,7 +279,8 @@ export class InvoicesService {
     const revokedAt = new Date();
 
     await this.prisma.$transaction(async (transaction) => {
-      await this.findBranchScopedInvoice(branchId, invoiceId, transaction);
+      const invoice = await this.findBranchScopedInvoice(branchId, invoiceId, transaction);
+      await this.expireStalePaymentIntents(transaction, { branchId, invoiceId: invoice.id, now: revokedAt });
 
       await transaction.invoice.update({
         where: { id: invoiceId },
@@ -288,6 +293,7 @@ export class InvoicesService {
           branchId,
           invoiceId,
           status: PaymentIntentStatus.ACTIVE,
+          expiresAt: { gt: revokedAt },
         },
         data: {
           status: PaymentIntentStatus.CANCELLED,
@@ -582,7 +588,7 @@ export class InvoicesService {
         publicPaymentTokenExpiresAt: true,
         publicPaymentTokenRevokedAt: true,
         paymentIntents: {
-          where: { status: PaymentIntentStatus.ACTIVE },
+          where: { status: { in: [PaymentIntentStatus.ACTIVE, PaymentIntentStatus.EXPIRED] } },
           select: {
             reference: true,
             expectedAmount: true,
@@ -706,6 +712,21 @@ export class InvoicesService {
         createdByUserId: input.createdByUserId ?? null,
       },
       select: { id: true },
+    });
+  }
+
+  private async expireStalePaymentIntents(
+    transaction: Prisma.TransactionClient,
+    input: { branchId: string; invoiceId: string; now?: Date },
+  ) {
+    return transaction.paymentIntent.updateMany({
+      where: {
+        branchId: input.branchId,
+        invoiceId: input.invoiceId,
+        status: PaymentIntentStatus.ACTIVE,
+        expiresAt: { lte: input.now ?? new Date() },
+      },
+      data: { status: PaymentIntentStatus.EXPIRED },
     });
   }
 
