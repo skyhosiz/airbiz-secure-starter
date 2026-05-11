@@ -7,6 +7,13 @@ export type PublicPaymentInvoice = {
   total: string;
   dueAt: string | null;
   paymentStatus: PublicPaymentStatus;
+  paymentIntent: {
+    reference: string;
+    expectedAmount: string;
+    currency: string;
+    expiresAt: string;
+    status?: 'ACTIVE' | 'EXPIRED' | 'CANCELLED';
+  } | null;
   paymentInstructions: {
     invoiceNumber: string;
     total: string;

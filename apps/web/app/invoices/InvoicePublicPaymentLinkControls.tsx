@@ -5,6 +5,15 @@
 import { useEffect, useMemo, useState } from 'react';
 
 type PublicPaymentLinkStatus = 'NOT_CREATED' | 'ACTIVE' | 'EXPIRED' | 'REVOKED';
+type PaymentIntentStatus = 'ACTIVE' | 'EXPIRED' | 'CANCELLED';
+
+type PublicPaymentIntentMetadata = {
+  status: PaymentIntentStatus;
+  reference: string;
+  expectedAmount: string;
+  currency: string;
+  expiresAt: string;
+};
 
 type PublicPaymentLinkMetadata = {
   enabled: boolean;
@@ -12,6 +21,7 @@ type PublicPaymentLinkMetadata = {
   createdAt: string | null;
   expiresAt: string | null;
   revokedAt: string | null;
+  paymentIntent?: PublicPaymentIntentMetadata | null;
 };
 
 type PublicPaymentLinkGenerateResponse = {
@@ -73,6 +83,19 @@ function formatDateTime(value: string | null) {
   }
 }
 
+function formatMoney(value: string) {
+  const parsedValue = Number(value);
+
+  if (!Number.isFinite(parsedValue)) {
+    return value;
+  }
+
+  return new Intl.NumberFormat('th-TH', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(parsedValue);
+}
+
 function statusLabel(status: PublicPaymentLinkStatus) {
   switch (status) {
     case 'ACTIVE':
@@ -84,6 +107,32 @@ function statusLabel(status: PublicPaymentLinkStatus) {
     case 'NOT_CREATED':
     default:
       return 'ยังไม่มีลิงก์';
+  }
+}
+
+function paymentIntentStatusLabel(status: PaymentIntentStatus) {
+  switch (status) {
+    case 'ACTIVE':
+      return 'ACTIVE';
+    case 'EXPIRED':
+      return 'EXPIRED';
+    case 'CANCELLED':
+      return 'CANCELLED';
+    default:
+      return status;
+  }
+}
+
+function paymentIntentStatusNote(status: PaymentIntentStatus) {
+  switch (status) {
+    case 'ACTIVE':
+      return 'เลขอ้างอิงที่คาดหวังสำหรับการชำระเงิน ไม่ใช่หลักฐานว่าเงินเข้าแล้ว';
+    case 'EXPIRED':
+      return 'ช่วงเวลาที่คาดว่าจะชำระหมดอายุ ไม่ได้แปลว่าชำระล้มเหลว';
+    case 'CANCELLED':
+      return 'ลิงก์/คำขอชำระเงินถูกยกเลิก ไม่ใช่การปฏิเสธสลิป';
+    default:
+      return '';
   }
 }
 
@@ -128,6 +177,7 @@ export function InvoicePublicPaymentLinkControls({ invoiceId, disabled = false }
   const hasExistingLink = status !== 'NOT_CREATED';
   const canRevoke = status === 'ACTIVE' || status === 'EXPIRED';
   const generateLabel = hasExistingLink ? 'สร้างลิงก์ใหม่' : 'สร้างลิงก์ชำระเงิน';
+  const paymentIntent = metadata?.paymentIntent ?? null;
 
   const statusStyle = useMemo(() => {
     if (status === 'ACTIVE') {
@@ -171,7 +221,10 @@ export function InvoicePublicPaymentLinkControls({ invoiceId, disabled = false }
   }, [invoiceId]);
 
   async function handleGenerate() {
-    if (hasExistingLink && !window.confirm('สร้างลิงก์ใหม่จะทำให้ลิงก์เดิมใช้งานไม่ได้ ต้องการดำเนินการต่อหรือไม่?')) {
+    if (
+      hasExistingLink &&
+      !window.confirm('สร้างลิงก์ใหม่จะทำให้ลิงก์เดิมใช้งานไม่ได้ ต้องการดำเนินการต่อหรือไม่?')
+    ) {
       return;
     }
 
@@ -187,15 +240,9 @@ export function InvoicePublicPaymentLinkControls({ invoiceId, disabled = false }
       });
       const result = await readJsonResponse<PublicPaymentLinkGenerateResponse>(response, 'สร้างลิงก์ชำระเงินไม่สำเร็จ');
 
-      setMetadata({
-        enabled: true,
-        status: 'ACTIVE',
-        createdAt: null,
-        expiresAt: result.expiresAt,
-        revokedAt: null,
-      });
       setFreshPaymentUrl(buildFreshPaymentUrl(result));
       setMessage('สร้างลิงก์ใหม่แล้ว คัดลอกลิงก์นี้ทันทีหากต้องการส่งให้ลูกค้า');
+      await loadMetadata({ keepFreshLink: true });
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : 'สร้างลิงก์ชำระเงินไม่สำเร็จ');
     } finally {
@@ -233,9 +280,9 @@ export function InvoicePublicPaymentLinkControls({ invoiceId, disabled = false }
         method: 'PATCH',
         credentials: 'include',
       });
-      const result = await readJsonResponse<PublicPaymentLinkMetadata>(response, 'ยกเลิกลิงก์ไม่สำเร็จ');
-      setMetadata(result);
+      await readJsonResponse<Record<string, unknown>>(response, 'ยกเลิกลิงก์ไม่สำเร็จ');
       setMessage('ยกเลิกลิงก์ชำระเงินแล้ว');
+      await loadMetadata();
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : 'ยกเลิกลิงก์ไม่สำเร็จ');
     } finally {
@@ -247,8 +294,8 @@ export function InvoicePublicPaymentLinkControls({ invoiceId, disabled = false }
     <section className="card" data-testid="staff-payment-link-controls">
       <h2>ลิงก์ชำระเงินสำหรับลูกค้า</h2>
       <p className="muted">
-        ใช้สำหรับส่งลิงก์หน้า `/pay` ให้ลูกค้าอัปโหลดสลิป หลักฐานที่ลูกค้าส่งยังเป็นสถานะรอตรวจสอบ และใบแจ้งหนี้จะเป็น PAID
-        หลัง staff ยืนยันเท่านั้น
+        ใช้สำหรับส่งลิงก์หน้า `/pay` ให้ลูกค้าอัปโหลดสลิป หลักฐานที่ลูกค้าส่งยังเป็นสถานะรอตรวจสอบ และใบแจ้งหนี้จะเป็น
+        PAID หลัง staff ยืนยันเท่านั้น
       </p>
 
       {isLoading ? (
@@ -289,6 +336,42 @@ export function InvoicePublicPaymentLinkControls({ invoiceId, disabled = false }
         </div>
       )}
 
+      {paymentIntent ? (
+        <div
+          className="grid"
+          data-testid="staff-payment-intent-metadata"
+          style={{ marginTop: 16, borderTop: '1px solid #d0d5dd', paddingTop: 16 }}
+        >
+          <div>
+            <dt className="muted">เลขอ้างอิงการชำระเงิน</dt>
+            <dd data-testid="staff-payment-intent-reference" style={{ margin: 0, fontWeight: 700 }}>
+              {paymentIntent.reference}
+            </dd>
+          </div>
+          <div>
+            <dt className="muted">สถานะ Payment Intent</dt>
+            <dd data-testid="staff-payment-intent-status" style={{ margin: 0 }}>
+              {paymentIntentStatusLabel(paymentIntent.status)}
+            </dd>
+          </div>
+          <div>
+            <dt className="muted">ยอดที่คาดหวัง</dt>
+            <dd style={{ margin: 0 }}>
+              {formatMoney(paymentIntent.expectedAmount)} {paymentIntent.currency}
+            </dd>
+          </div>
+          <div>
+            <dt className="muted">หมดอายุการอ้างอิง</dt>
+            <dd style={{ margin: 0 }}>{formatDateTime(paymentIntent.expiresAt)}</dd>
+          </div>
+          <div style={{ gridColumn: '1 / -1' }}>
+            <p className="muted" data-testid="staff-payment-intent-note" style={{ marginBottom: 0 }}>
+              {paymentIntentStatusNote(paymentIntent.status)}
+            </p>
+          </div>
+        </div>
+      ) : null}
+
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 16 }}>
         <button
           type="button"
@@ -319,9 +402,13 @@ export function InvoicePublicPaymentLinkControls({ invoiceId, disabled = false }
               คัดลอกลิงก์
             </button>
             {copyState === 'copied' ? <span className="muted">คัดลอกลิงก์แล้ว</span> : null}
-            {copyState === 'failed' ? <span style={{ color: '#a83232' }}>คัดลอกอัตโนมัติไม่ได้ กรุณาคัดลอกจากช่องลิงก์</span> : null}
+            {copyState === 'failed' ? (
+              <span style={{ color: '#a83232' }}>คัดลอกอัตโนมัติไม่ได้ กรุณาคัดลอกจากช่องลิงก์</span>
+            ) : null}
           </div>
-          <p className="muted">เพื่อความปลอดภัย ลิงก์แบบเต็มจะแสดงเฉพาะหลังสร้างหรือสร้างใหม่ครั้งนี้เท่านั้น</p>
+          <p className="muted">
+            เพื่อความปลอดภัย ลิงก์แบบเต็มจะแสดงเฉพาะหลังสร้างหรือสร้างใหม่ครั้งนี้เท่านั้น
+          </p>
         </div>
       ) : (
         <p className="muted" data-testid="staff-payment-link-metadata-only">

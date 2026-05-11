@@ -21,6 +21,10 @@ const ALLOWED_DIRTY_PATHS = new Set([
   'prisma/schema.prisma',
   'prisma/migrations/20260511100000_add_payment_intent_foundation',
   'prisma/migrations/20260511100000_add_payment_intent_foundation/migration.sql',
+  'apps/web/app/invoices/[id]/page.tsx',
+  'apps/web/app/invoices/InvoicePublicPaymentLinkControls.tsx',
+  'apps/web/app/pay/[token]/page.tsx',
+  'apps/web/app/pay/[token]/public-payment.api.ts',
   'apps/web/e2e/payment-intent-foundation.spec.ts',
   'apps/web/e2e/payment-slip-storage-hardening.spec.ts',
   'apps/web/e2e/customer-payment-happy-path.spec.ts',
@@ -440,6 +444,12 @@ test('staff creates payment link, customer uploads slip, and staff verification 
   page.once('dialog', (dialog) => void dialog.accept());
   await page.getByTestId('staff-payment-link-generate').click();
   await expect(page.getByTestId('staff-payment-link-url')).toBeVisible();
+  await expect(page.getByTestId('staff-payment-intent-metadata')).toBeVisible();
+  await expect(page.getByTestId('staff-payment-intent-reference')).toBeVisible();
+  await expect(page.getByTestId('staff-payment-intent-status')).toContainText('ACTIVE');
+  await expect(page.getByTestId('staff-payment-intent-note')).toContainText(
+    'เลขอ้างอิงที่คาดหวังสำหรับการชำระเงิน ไม่ใช่หลักฐานว่าเงินเข้าแล้ว',
+  );
 
   const freshPaymentLink = await page.getByTestId('staff-payment-link-url').inputValue();
   const publicPath = publicPathFromPaymentLink(freshPaymentLink);
@@ -452,6 +462,10 @@ test('staff creates payment link, customer uploads slip, and staff verification 
     await expect(publicPage).not.toHaveURL(/\/login/);
     await expect(publicPage.getByTestId('public-payment-page')).toBeVisible();
     await expect(publicPage.getByRole('heading', { name: invoice.invoiceNumber })).toBeVisible();
+    await expect(publicPage.getByTestId('public-payment-reference')).toBeVisible();
+    await expect(publicPage.getByTestId('public-payment-reference-note')).toContainText(
+      'เลขอ้างอิงนี้ใช้สำหรับติดตามรายการเท่านั้น',
+    );
     await expect(publicPage.locator('body')).not.toContainText('Dashboard');
     await expect(publicPage.locator('body')).not.toContainText('Invoices');
     await expectNoUnsafePublicText((await publicPage.locator('body').innerText()) ?? '', invoice.branchId);

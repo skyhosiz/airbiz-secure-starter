@@ -15,13 +15,18 @@ import { createPrismaClient, hashPassword, type LoginCredentials, uniqueSuffix }
 test.describe.configure({ mode: 'serial' });
 
 const ALLOWED_DIRTY_PATHS = new Set([
+  'apps/api/src/invoices/invoices.service.ts',
   'apps/web/app/invoices/[id]/page.tsx',
   'apps/web/app/invoices/InvoicePublicPaymentLinkControls.tsx',
+  'apps/web/app/pay/[token]/page.tsx',
+  'apps/web/app/pay/[token]/public-payment.api.ts',
+  'apps/web/e2e/payment-intent-foundation.spec.ts',
   'apps/web/e2e/customer-payment-happy-path.spec.ts',
   'apps/web/e2e/staff-payment-link-controls.spec.ts',
   'apps/web/e2e/customer-payment-link-api.spec.ts',
   'apps/web/e2e/customer-payment-page.spec.ts',
   'apps/web/e2e/invoices-api-auth.spec.ts',
+  'docs/payments/payment-trust-reconciliation-roadmap.md',
   'docs/status/current-status.md',
   'docs/status/work-log.md',
 ]);
@@ -121,6 +126,13 @@ type PrismaClientLike = {
     deleteMany(args: { where: { id: { in: string[] } } }): Promise<unknown>;
   };
   payment: {
+    deleteMany(args: { where: { invoiceId: { in: string[] } } }): Promise<unknown>;
+  };
+  paymentIntent: {
+    updateMany(args: {
+      where: { invoiceId: string; status: 'ACTIVE' };
+      data: { expiresAt: Date };
+    }): Promise<unknown>;
     deleteMany(args: { where: { invoiceId: { in: string[] } } }): Promise<unknown>;
   };
   auditLog: {
@@ -305,6 +317,7 @@ async function cleanupFixtures() {
       },
     });
     await prisma.payment.deleteMany({ where: { invoiceId: { in: setupState.createdInvoiceIds } } });
+    await prisma.paymentIntent.deleteMany({ where: { invoiceId: { in: setupState.createdInvoiceIds } } });
     await prisma.invoice.deleteMany({ where: { id: { in: setupState.createdInvoiceIds } } });
     await prisma.job.deleteMany({ where: { id: { in: setupState.createdJobIds } } });
     await prisma.serviceLocation.deleteMany({ where: { id: { in: setupState.createdServiceLocationIds } } });
@@ -315,6 +328,19 @@ async function cleanupFixtures() {
   } catch {
     setupState.cleanup = 'incomplete';
     await prisma.user.updateMany({ where: { id: { in: setupState.createdUserIds } }, data: { isActive: false } }).catch(() => undefined);
+  } finally {
+    await prisma.$disconnect();
+  }
+}
+
+async function expireActivePaymentIntentWindow(invoiceId: string) {
+  const prisma = createPrismaClient<PrismaClientLike>();
+
+  try {
+    await prisma.paymentIntent.updateMany({
+      where: { invoiceId, status: 'ACTIVE' },
+      data: { expiresAt: new Date(Date.now() - 60_000) },
+    });
   } finally {
     await prisma.$disconnect();
   }
@@ -392,6 +418,11 @@ test('authorized staff can generate a customer payment link and open the public 
   await expect(page.getByTestId('staff-payment-link-status')).toContainText('เปิดใช้งาน');
   await expect(page.getByTestId('staff-payment-link-url')).toBeVisible();
   await expect(page.getByTestId('staff-payment-link-copy')).toBeVisible();
+  await expect(page.getByTestId('staff-payment-intent-reference')).toBeVisible();
+  await expect(page.getByTestId('staff-payment-intent-status')).toContainText('ACTIVE');
+  await expect(page.getByTestId('staff-payment-intent-note')).toContainText(
+    'เลขอ้างอิงที่คาดหวังสำหรับการชำระเงิน ไม่ใช่หลักฐานว่าเงินเข้าแล้ว',
+  );
 
   const linkValue = await page.getByTestId('staff-payment-link-url').inputValue();
   const publicPath = publicPathFromPaymentLink(linkValue);
@@ -428,10 +459,30 @@ test('metadata reload does not reveal the plaintext tokenized payment URL', asyn
   await expect(page.getByTestId('staff-payment-link-metadata-only')).toBeVisible();
   await expect(page.getByTestId('staff-payment-link-url')).toBeHidden();
   await expect(page.getByTestId('staff-payment-link-copy')).toBeHidden();
+  await expect(page.getByTestId('staff-payment-intent-reference')).toBeVisible();
+  await expect(page.getByTestId('staff-payment-intent-status')).toContainText('ACTIVE');
 
   const pageText = (await page.locator('body').innerText()) ?? '';
   expect(pageText.includes(freshPath)).toBeFalsy();
   await expectNoUnsafeStaffText(pageText, invoice.branchId);
+});
+
+test('expired payment intent shows expired staff wording without implying payment failure', async ({ page, context, request }) => {
+  const { ownerCredentials, invoice } = getFixturesOrSkip();
+
+  await authenticateBrowserContext(request, context, ownerCredentials);
+  await page.goto(`/invoices/${invoice.invoiceId}`);
+  page.once('dialog', (dialog) => void dialog.accept());
+  await page.getByTestId('staff-payment-link-generate').click();
+  await expect(page.getByTestId('staff-payment-intent-status')).toContainText('ACTIVE');
+
+  await expireActivePaymentIntentWindow(invoice.invoiceId);
+  await page.reload();
+
+  await expect(page.getByTestId('staff-payment-intent-status')).toContainText('EXPIRED');
+  await expect(page.getByTestId('staff-payment-intent-note')).toContainText(
+    'ช่วงเวลาที่คาดว่าจะชำระหมดอายุ ไม่ได้แปลว่าชำระล้มเหลว',
+  );
 });
 
 test('staff can revoke the payment link and the public page shows safe invalid state', async ({ page, context, request }) => {
@@ -449,6 +500,10 @@ test('staff can revoke the payment link and the public page shows safe invalid s
   await page.getByTestId('staff-payment-link-revoke').click();
   await expect(page.getByTestId('staff-payment-link-status')).toContainText('ยกเลิกแล้ว');
   await expect(page.getByTestId('staff-payment-link-url')).toBeHidden();
+  await expect(page.getByTestId('staff-payment-intent-status')).toContainText('CANCELLED');
+  await expect(page.getByTestId('staff-payment-intent-note')).toContainText(
+    'ลิงก์/คำขอชำระเงินถูกยกเลิก ไม่ใช่การปฏิเสธสลิป',
+  );
 
   const publicContext = await page.context().browser()!.newContext();
   const publicPage = await publicContext.newPage();

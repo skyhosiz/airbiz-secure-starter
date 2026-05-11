@@ -21,11 +21,17 @@ const ALLOWED_DIRTY_PATHS = new Set([
   'prisma/migrations/20260511100000_add_payment_intent_foundation/migration.sql',
   'apps/api/src/invoices/invoices.controller.ts',
   'apps/api/src/invoices/invoices.service.ts',
+  'apps/web/app/invoices/[id]/page.tsx',
+  'apps/web/app/invoices/InvoicePublicPaymentLinkControls.tsx',
+  'apps/web/app/pay/[token]/page.tsx',
+  'apps/web/app/pay/[token]/public-payment.api.ts',
   'apps/web/e2e/payment-intent-foundation.spec.ts',
   'apps/web/e2e/payment-slip-storage-hardening.spec.ts',
   'apps/web/e2e/customer-payment-happy-path.spec.ts',
+  'apps/web/e2e/customer-payment-page.spec.ts',
   'apps/web/e2e/customer-payment-link-api.spec.ts',
   'apps/web/e2e/invoices-api-auth.spec.ts',
+  'apps/web/e2e/staff-payment-link-controls.spec.ts',
   'docs/payments/payment-trust-reconciliation-roadmap.md',
   'docs/status/current-status.md',
   'docs/status/work-log.md',
@@ -742,6 +748,14 @@ test('revoke cancels active PaymentIntent without marking invoice paid', async (
 
   const revokeResponse = await request.patch(`${apiURL}/invoices/${branchB.linkInvoice.invoiceId}/public-payment-link/revoke`);
   expect(revokeResponse.status()).toBe(200);
+
+  const metadataAfterRevokeResponse = await request.get(`${apiURL}/invoices/${branchB.linkInvoice.invoiceId}/public-payment-link`);
+  expect(metadataAfterRevokeResponse.status()).toBe(200);
+  const metadataAfterRevoke = (await metadataAfterRevokeResponse.json()) as PublicPaymentLinkMetadata;
+  expect(metadataAfterRevoke.paymentIntent?.status).toBe('CANCELLED');
+  expect(metadataAfterRevoke.paymentIntent?.id).toBeUndefined();
+  expect(metadataAfterRevoke.paymentIntent?.branchId).toBeUndefined();
+  expectNoUnsafePaymentIntentFields(metadataAfterRevoke);
 
   const intents = await getPaymentIntents(branchB.linkInvoice.invoiceId);
   expect(intents.some((intent) => intent.status === 'ACTIVE')).toBeFalsy();
