@@ -4,8 +4,8 @@ Updated: 2026-05-11
 
 ## Current Checkpoint
 
-- Current branch for this work: `feat/pending-payment-review-queue`.
-- Current main before this implementation slice: `50eb55c feat(payments): surface payment intent reference in UI`.
+- Current branch for this work: `feat/payment-notification-outbox-foundation`.
+- Current main before this implementation slice: `5eaa674 feat(payments): add staff pending payment review queue`.
 - Working tree was clean before this implementation slice.
 - `v1.0.0-demo` is the original Airbiz Service OS v1 Demo Release tag and must not be moved.
 - Customer Payment Portal foundation is merged:
@@ -18,15 +18,20 @@ Updated: 2026-05-11
 - Slip evidence storage hardening is merged.
 - Payment Trust & Auto Reconciliation roadmap is merged.
 - Payment Intent foundation is merged as expected-payment metadata for the existing staff payment-link lifecycle.
-- Current slice adds a staff-only pending payment review queue for `PENDING_VERIFICATION` payment evidence.
-- The review queue is navigation-only and links staff to invoice detail for existing verify/reject actions.
+- Staff pending payment review queue is merged.
+- Current slice adds the internal payment notification outbox foundation on `feat/payment-notification-outbox-foundation`.
+- Notification events are durable internal audit/outbox metadata only.
+- Notification events are not delivery proof and are not payment proof.
+- Notification event writes do not replace payment verification.
+- Event creation covers public/staff slip submission, staff verify/reject, and staff payment-link create/revoke lifecycle actions.
+- `PAYMENT_INTENT_EXPIRED` eventing remains deferred because current expiry hygiene uses lazy update paths that need a separate duplicate-safe event design.
 - Safe Payment Intent reference metadata may be shown to staff as operational metadata only.
 - Public upload remains `PENDING_VERIFICATION` only.
 - Invoice `PAID` still requires staff verification.
 - Payment Intent does not prove money arrived and does not auto-mark invoices `PAID`.
 - Payment Intent reference is operational metadata only and is not bank/gateway confirmation.
 - `EXPIRED` means the expected payment window expired; it is not proof that payment did or did not happen.
-- No bank/payment gateway, webhook receiver, PromptPay QR generation, OCR, auto-paid behavior, matching engine, full exception queue, public slip viewing, LINE sending, notification queue, or storage migration is included in this slice.
+- No real LINE sending, external provider call, worker/scheduler, public event API, bank/payment gateway, webhook receiver, PromptPay QR generation, OCR, auto-paid behavior, matching engine, full exception queue, public slip viewing, or storage migration is included in this slice.
 
 ## Payment Trust & Auto Reconciliation
 
@@ -36,6 +41,7 @@ Updated: 2026-05-11
 - Payment Intent expiry hygiene treats stale active intents as `EXPIRED` without marking invoices paid.
 - Staff and customer UI may show the safe payment reference for operational tracking only.
 - Staff pending payment review queue helps staff find `PENDING_VERIFICATION` evidence but does not auto-verify or auto-mark invoices `PAID`.
+- Payment notification outbox foundation records internal events for future notification workers only; events do not prove delivery, do not prove payment, and do not change payment state.
 - Future trusted source of truth should be a bank/payment-gateway-confirmed transaction.
 - Uncertain cases must fail closed into manual review instead of marking an invoice `PAID`.
 - Future staged work still includes external confirmation, matching engine, exception queue, audit/dispute trail, and controlled auto-verification for high-confidence confirmed matches only.
@@ -81,13 +87,28 @@ Updated: 2026-05-11
   - `e2e/payment-slip-storage-hardening.spec.ts`: `3 passed, 0 failed, 0 skipped`.
   - `e2e/customer-payment-link-api.spec.ts`: `9 passed, 0 failed, 0 skipped`.
   - `e2e/invoices-api-auth.spec.ts`: `7 passed, 0 failed, 0 skipped`.
+- Payment notification outbox foundation partial validation passed:
+  - `pnpm.cmd --dir prisma run generate`: passed.
+  - `pnpm.cmd --dir prisma exec prisma migrate deploy`: applied `20260511160000_add_notification_event_outbox`.
+  - `pnpm.cmd --filter api build`: passed.
+  - `e2e/payment-notification-outbox.spec.ts`: `6 passed, 0 failed, 0 skipped`.
+  - `e2e/pending-payment-review-queue.spec.ts`: `4 passed, 0 failed, 0 skipped`.
+  - `e2e/customer-payment-happy-path.spec.ts`: `1 passed, 0 failed, 0 skipped`.
+  - `e2e/payment-intent-foundation.spec.ts`: `6 passed, 0 failed, 0 skipped`.
+  - `e2e/customer-payment-link-api.spec.ts`: `9 passed, 0 failed, 0 skipped`.
+  - `e2e/invoices-api-auth.spec.ts`: `7 passed, 0 failed, 0 skipped`.
+  - `e2e/staff-payment-link-controls.spec.ts`: `5 passed, 0 failed, 0 skipped`.
+  - `git diff --check`: passed after latest status-doc update.
+  - `pnpm.cmd --filter web exec tsc --noEmit`: passed after latest status-doc update.
+  - `scripts/check-context-budget.ps1`: passed warning-only before latest status-doc proof update with `OK=172, WARN=12, HIGH WARN=2`.
+  - `scripts/auto-cleanup.ps1`: passed report-only before latest status-doc proof update.
 
 ## Active Risks
 
 - Payment automation, OCR, bank API/payment gateway claims, PromptPay QR generation, public slip viewing, and auto-paid behavior remain deferred.
-- Staff pending payment review queue still needs build/focused E2E validation before commit.
+- Payment notification outbox foundation needs final diff review and commit approval.
 - Actual staging/business-use deployment remains blocked until notification strategy, monitoring/alerting plan, persistent slip storage, hosting target, domains, CORS/cookie strategy, TLS, secrets handling, backup/restore alert path, account separation, and access restriction are decided.
-- Endpoint-specific public rate limiting, real LINE sending, notification sending, production object storage, and Payment Trust implementation remain future work.
+- Endpoint-specific public rate limiting, real LINE sending, notification worker/scheduler, production object storage, and Payment Trust implementation remain future work.
 - Generated E2E artifacts should remain unstaged and cleaned after local runs.
 - Actual screenshot image files are not included yet; `docs/screenshots-checklist.md` is a manual capture checklist.
 - E2E line-count cleanup remains explicitly deferred to a separate discovery/PR.
@@ -102,4 +123,4 @@ Updated: 2026-05-11
 
 ## Safest Next Step
 
-- Run build/focused E2E validation for the staff pending payment review queue, review the diff, and wait for commit approval.
+- Review the payment notification outbox foundation diff and wait for commit approval.

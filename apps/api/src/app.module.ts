@@ -24,6 +24,7 @@ import { JobsService } from './jobs/jobs.service';
 import { JobsWriteService } from './jobs/jobs-write.service';
 import { ReportsService } from './reports/reports.service';
 import { RemindersService } from './reminders/reminders.service';
+import { NotificationEventsService } from './notifications/notification-events.service';
 import { TechnicianAccessService } from './jobs/technician-access.service';
 import { TechnicianJobsService } from './jobs/technician-jobs.service';
 import { TechnicianMutationAccessGuard, TechnicianReadAccessGuard } from './jobs/technician-ownership.guard';
@@ -59,6 +60,7 @@ import { validateRuntimeEnv } from './config/env.validation';
     JobsWriteService,
     ReportsService,
     RemindersService,
+    NotificationEventsService,
     TechnicianAccessService,
     TechnicianJobsService,
     JobPhotosService,

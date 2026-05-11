@@ -126,13 +126,18 @@ export class InvoicesController {
 
   @Post(':id/payment-slips')
   submitPaymentSlip(@Req() request: AuthenticatedRequest, @Param('id') id: string, @Body() dto: SubmitPaymentSlipDto) {
-    return this.invoices.submitPaymentSlip(request.user!.branchId, id, {
-      amount: dto.amount,
-      method: dto.method as PaymentMethod | undefined,
-      slipObjectKey: dto.slipObjectKey,
-      reference: dto.reference,
-      paidAt: dto.paidAt,
-    });
+    return this.invoices.submitPaymentSlip(
+      request.user!.branchId,
+      id,
+      {
+        amount: dto.amount,
+        method: dto.method as PaymentMethod | undefined,
+        slipObjectKey: dto.slipObjectKey,
+        reference: dto.reference,
+        paidAt: dto.paidAt,
+      },
+      request.user!.id,
+    );
   }
 
   @Post(':id/payment-slips/upload')
@@ -143,13 +148,18 @@ export class InvoicesController {
     @Body() dto: UploadPaymentSlipDto,
     @UploadedFile() slip?: UploadInvoiceSlipFile,
   ) {
-    return this.invoices.uploadPaymentSlip(request.user!.branchId, id, {
-      amount: dto.amount,
-      method: dto.method as PaymentMethod | undefined,
-      reference: dto.reference,
-      paidAt: dto.paidAt,
-      slip,
-    });
+    return this.invoices.uploadPaymentSlip(
+      request.user!.branchId,
+      id,
+      {
+        amount: dto.amount,
+        method: dto.method as PaymentMethod | undefined,
+        reference: dto.reference,
+        paidAt: dto.paidAt,
+        slip,
+      },
+      request.user!.id,
+    );
   }
 
   @Get(':id/payments/:paymentId/slip-file')
@@ -183,8 +193,14 @@ export class InvoicesController {
     @Param('paymentId') paymentId: string,
     @Body() dto: RejectPaymentDto,
   ) {
-    return this.invoices.rejectPayment(request.user!.branchId, id, paymentId, {
-      rejectionReason: dto.rejectionReason,
-    });
+    return this.invoices.rejectPayment(
+      request.user!.branchId,
+      id,
+      paymentId,
+      {
+        rejectionReason: dto.rejectionReason,
+      },
+      request.user!.id,
+    );
   }
 }

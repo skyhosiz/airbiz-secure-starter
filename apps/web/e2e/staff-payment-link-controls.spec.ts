@@ -15,6 +15,14 @@ import { createPrismaClient, hashPassword, type LoginCredentials, uniqueSuffix }
 test.describe.configure({ mode: 'serial' });
 
 const ALLOWED_DIRTY_PATHS = new Set([
+  'prisma/schema.prisma',
+  'prisma/migrations/20260511160000_add_notification_event_outbox',
+  'prisma/migrations/20260511160000_add_notification_event_outbox/migration.sql',
+  'apps/api/src/app.module.ts',
+  'apps/api/src/notifications',
+  'apps/api/src/notifications/',
+  'apps/api/src/notifications/notification-events.service.ts',
+  'apps/api/src/invoices/invoices.controller.ts',
   'apps/api/src/invoices/invoices.service.ts',
   'apps/web/app/invoices/[id]/page.tsx',
   'apps/web/app/invoices/InvoicePublicPaymentLinkControls.tsx',
@@ -25,6 +33,7 @@ const ALLOWED_DIRTY_PATHS = new Set([
   'apps/web/app/pay/[token]/page.tsx',
   'apps/web/app/pay/[token]/public-payment.api.ts',
   'apps/web/components/Nav.tsx',
+  'apps/web/e2e/payment-notification-outbox.spec.ts',
   'apps/web/e2e/pending-payment-review-queue.spec.ts',
   'apps/web/e2e/payment-intent-foundation.spec.ts',
   'apps/web/e2e/customer-payment-happy-path.spec.ts',
@@ -33,6 +42,7 @@ const ALLOWED_DIRTY_PATHS = new Set([
   'apps/web/e2e/customer-payment-page.spec.ts',
   'apps/web/e2e/invoices-api-auth.spec.ts',
   'docs/payments/payment-trust-reconciliation-roadmap.md',
+  'docs/staging-deployment-plan.md',
   'docs/status/current-status.md',
   'docs/status/work-log.md',
 ]);
@@ -147,6 +157,9 @@ type PrismaClientLike = {
         OR: Array<{ userId: { in: string[] } } | { entityId: { in: string[] } }>;
       };
     }): Promise<unknown>;
+  };
+  notificationEvent: {
+    deleteMany(args: { where: { branchId: { in: string[] } } }): Promise<unknown>;
   };
   $transaction<T>(callback: (transaction: PrismaClientLike) => Promise<T>): Promise<T>;
   $disconnect(): Promise<void>;
@@ -322,6 +335,7 @@ async function cleanupFixtures() {
         ],
       },
     });
+    await prisma.notificationEvent.deleteMany({ where: { branchId: { in: setupState.createdBranchIds } } });
     await prisma.payment.deleteMany({ where: { invoiceId: { in: setupState.createdInvoiceIds } } });
     await prisma.paymentIntent.deleteMany({ where: { invoiceId: { in: setupState.createdInvoiceIds } } });
     await prisma.invoice.deleteMany({ where: { id: { in: setupState.createdInvoiceIds } } });

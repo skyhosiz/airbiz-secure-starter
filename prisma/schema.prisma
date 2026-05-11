@@ -50,6 +50,21 @@ enum PaymentIntentStatus {
   CANCELLED
 }
 
+enum NotificationEventType {
+  PAYMENT_SLIP_SUBMITTED
+  PAYMENT_VERIFIED
+  PAYMENT_REJECTED
+  PAYMENT_LINK_CREATED
+  PAYMENT_LINK_REVOKED
+}
+
+enum NotificationEventStatus {
+  PENDING
+  PROCESSED
+  CANCELLED
+  FAILED
+}
+
 model Branch {
   id          String     @id @default(cuid())
   name        String
@@ -59,6 +74,7 @@ model Branch {
   customers   Customer[]
   jobs        Job[]
   paymentIntents PaymentIntent[]
+  notificationEvents NotificationEvent[]
 }
 
 model User {
@@ -84,6 +100,7 @@ model User {
   mfaRecoveryCodes        MfaRecoveryCode[]
   createdPaymentIntents   PaymentIntent[] @relation("PaymentIntentCreatedBy")
   cancelledPaymentIntents PaymentIntent[] @relation("PaymentIntentCancelledBy")
+  createdNotificationEvents NotificationEvent[] @relation("NotificationEventCreatedBy")
 }
 
 model MfaRecoveryCode {
@@ -257,6 +274,28 @@ model Payment {
 
   @@index([invoiceId])
   @@index([status, submittedAt])
+}
+
+model NotificationEvent {
+  id              String                  @id @default(cuid())
+  branchId        String
+  type            NotificationEventType
+  entityType      String
+  entityId        String
+  status          NotificationEventStatus @default(PENDING)
+  dedupeKey       String?                 @unique
+  payloadJson     Json
+  createdAt       DateTime                @default(now())
+  updatedAt       DateTime                @updatedAt
+  processedAt     DateTime?
+  errorMessage    String?
+  createdByUserId String?
+  branch          Branch                  @relation(fields: [branchId], references: [id])
+  createdBy       User?                   @relation("NotificationEventCreatedBy", fields: [createdByUserId], references: [id])
+
+  @@index([branchId, status, createdAt])
+  @@index([type, createdAt])
+  @@index([entityType, entityId])
 }
 
 model AuditLog {
