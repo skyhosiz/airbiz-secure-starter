@@ -961,6 +961,43 @@
 - next step:
   - review diff before commit approval
 
+### 2026-05-12
+- งานที่ทำ:
+  - completed R5 test refactor slice to extract shared payment E2E helpers
+- ไฟล์ที่แก้:
+  - `apps/web/e2e/helpers/payment-fixtures.ts`
+  - `apps/web/e2e/payment-slip-storage-hardening.spec.ts`
+  - `apps/web/e2e/payment-notification-outbox.spec.ts`
+  - `apps/web/e2e/pending-payment-review-queue.spec.ts`
+  - `apps/web/e2e/customer-payment-happy-path.spec.ts`
+  - `apps/web/e2e/payment-intent-foundation.spec.ts`
+  - `apps/web/e2e/customer-payment-link-api.spec.ts`
+  - `apps/web/e2e/invoices-api-auth.spec.ts`
+  - `apps/web/e2e/staff-payment-link-controls.spec.ts`
+- ผลลัพธ์:
+  - extracted shared payment E2E slip bytes and small payment API helpers
+  - reused helpers for payment link creation, public slip upload, and public path parsing where signatures were safe
+  - kept fixture graph creation, cleanup graph, `SetupState`, auth/RBAC/branch-scope assertions, app/API/schema/UI/prisma code unchanged
+  - no product behavior, route, DTO, schema, migration, UI, LINE, bank/payment gateway, PromptPay QR, OCR, auto-paid, matching engine, public slip viewing, worker, or scheduler change was added
+- หลักฐาน:
+  - `git diff --check`: passed
+  - `pnpm.cmd --filter web exec tsc --noEmit`: passed
+  - `scripts/check-context-budget.ps1`: passed warning-only
+  - `scripts/auto-cleanup.ps1`: passed report-only
+  - `e2e/payment-slip-storage-hardening.spec.ts`: `3 passed, 0 failed, 0 skipped`
+  - `e2e/payment-notification-outbox.spec.ts`: `6 passed, 0 failed, 0 skipped`
+  - `e2e/pending-payment-review-queue.spec.ts`: `4 passed, 0 failed, 0 skipped`
+  - `e2e/customer-payment-happy-path.spec.ts`: `1 passed, 0 failed, 0 skipped`
+  - `e2e/payment-intent-foundation.spec.ts`: `6 passed, 0 failed, 0 skipped`
+  - `e2e/customer-payment-link-api.spec.ts`: `9 passed, 0 failed, 0 skipped`
+  - `e2e/invoices-api-auth.spec.ts`: `7 passed, 0 failed, 0 skipped`
+  - `e2e/staff-payment-link-controls.spec.ts`: `5 passed, 0 failed, 0 skipped`
+- สิ่งที่ยังไม่ได้ทำ:
+  - no push
+  - no PR opened
+- next step:
+  - commit `chore(test): extract shared payment e2e helpers`
+
 ### 2026-05-11
 - งานที่ทำ:
   - started payment notification event outbox foundation

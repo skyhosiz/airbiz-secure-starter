@@ -11,6 +11,7 @@ import {
   requireLocalDatabaseUrl,
 } from './helpers/safety-gate';
 import { createPrismaClient, hashPassword, type LoginCredentials, uniqueSuffix } from './helpers/self-contained-fixtures';
+import { ONE_PIXEL_PNG, publicPathFromPaymentLink } from './helpers/payment-fixtures';
 
 test.describe.configure({ mode: 'serial' });
 
@@ -45,6 +46,7 @@ const ALLOWED_DIRTY_PATHS = new Set([
   'apps/web/e2e/payment-intent-foundation.spec.ts',
   'apps/web/e2e/payment-slip-storage-hardening.spec.ts',
   'apps/web/e2e/customer-payment-happy-path.spec.ts',
+  'apps/web/e2e/helpers/payment-fixtures.ts',
   'apps/web/e2e/staff-payment-link-controls.spec.ts',
   'apps/web/e2e/customer-payment-page.spec.ts',
   'apps/web/e2e/customer-payment-link-api.spec.ts',
@@ -54,11 +56,6 @@ const ALLOWED_DIRTY_PATHS = new Set([
   'docs/status/current-status.md',
   'docs/status/work-log.md',
 ]);
-
-const ONE_PIXEL_PNG = Buffer.from(
-  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/p9sAAAAASUVORK5CYII=',
-  'base64',
-);
 
 type InvoiceStatus = 'DRAFT' | 'ISSUED' | 'PAID' | 'VOID' | 'OVERDUE';
 type PaymentStatus = 'PENDING_VERIFICATION' | 'VERIFIED' | 'REJECTED';
@@ -380,14 +377,6 @@ function getFixturesOrSkip() {
     ownerCredentials: setupState.ownerCredentials as LoginCredentials,
     invoice: setupState.invoice as InvoiceFixture,
   };
-}
-
-function publicPathFromPaymentLink(linkValue: string) {
-  if (linkValue.startsWith('/')) {
-    return linkValue;
-  }
-
-  return new URL(linkValue).pathname;
 }
 
 async function findInvoicePaymentState(invoiceId: string) {

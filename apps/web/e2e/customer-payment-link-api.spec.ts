@@ -2,7 +2,7 @@
 // Boundary: API proof only; does not render public pages, send LINE, run OCR, or auto-verify payments.
 import { randomBytes } from 'node:crypto';
 import { join } from 'node:path';
-import { expect, request as playwrightRequest, test, type APIRequestContext } from '@playwright/test';
+import { expect, request as playwrightRequest, test } from '@playwright/test';
 import * as argon2 from '../../api/node_modules/argon2';
 import { authenticateApiRequest, getApiURL } from './helpers/auth';
 import {
@@ -12,6 +12,7 @@ import {
   getRepoRoot,
   requireLocalDatabaseUrl,
 } from './helpers/safety-gate';
+import { uploadPublicPaymentSlip } from './helpers/payment-fixtures';
 
 test.describe.configure({ mode: 'serial' });
 
@@ -56,6 +57,7 @@ const ALLOWED_DIRTY_PATHS = new Set([
   'apps/web/e2e/customer-payment-happy-path.spec.ts',
   'apps/web/e2e/customer-payment-page.spec.ts',
   'apps/web/e2e/customer-payment-link-api.spec.ts',
+  'apps/web/e2e/helpers/payment-fixtures.ts',
   'apps/web/e2e/invoices-api-auth.spec.ts',
   'apps/web/e2e/staff-payment-link-controls.spec.ts',
   'docs/payments/payment-trust-reconciliation-roadmap.md',
@@ -263,10 +265,6 @@ const setupState: SetupState = {
   createdInvoiceIds: [],
 };
 
-const ONE_PIXEL_PNG = Buffer.from(
-  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/p9sAAAAASUVORK5CYII=',
-  'base64',
-);
 const OVERSIZED_SLIP_BYTES = 5 * 1024 * 1024 + 1;
 
 function setSetupBlocker(reason: string) {
@@ -503,45 +501,6 @@ function expectNoUnsafePublicFields(value: unknown) {
   }
 }
 
-async function uploadPublicPaymentSlip(
-  request: APIRequestContext,
-  apiURL: string,
-  token: string,
-  options?: {
-    queryBranchId?: string;
-    bodyBranchId?: string;
-    omitSlip?: boolean;
-    mimeType?: string;
-    buffer?: Buffer;
-    amount?: string;
-  },
-) {
-  const multipart: Record<string, string | { name: string; mimeType: string; buffer: Buffer }> = {
-    amount: options?.amount ?? '1070',
-    method: 'PROMPTPAY',
-    reference: `public-slip-${Date.now()}`,
-  };
-
-  if (options?.bodyBranchId) {
-    multipart.branchId = options.bodyBranchId;
-  }
-
-  if (!options?.omitSlip) {
-    const mimeType = options?.mimeType ?? 'image/png';
-    multipart.slip = {
-      name: `public-invoice-slip-${Date.now()}.${mimeType === 'text/plain' ? 'txt' : 'png'}`,
-      mimeType,
-      buffer: options?.buffer ?? ONE_PIXEL_PNG,
-    };
-  }
-
-  const query = options?.queryBranchId ? `?branchId=${encodeURIComponent(options.queryBranchId)}` : '';
-
-  return request.post(`${apiURL}/public/invoices/${token}/payment-slips/upload${query}`, {
-    multipart,
-  });
-}
-
 async function findLatestPayment(invoiceId: string) {
   const prisma = createPrismaClient();
 
@@ -676,7 +635,10 @@ test('valid token uploads slip as pending verification while staff verification 
 
   const publicContext = await playwrightRequest.newContext();
   try {
-    const uploadResponse = await uploadPublicPaymentSlip(publicContext, apiURL, generated.token, { queryBranchId: branchB.branchId });
+    const uploadResponse = await uploadPublicPaymentSlip(publicContext, apiURL, generated.token, {
+      queryBranchId: branchB.branchId,
+      reference: `public-slip-${Date.now()}`,
+    });
     expect(uploadResponse.status()).toBe(201);
     const uploadBody = (await uploadResponse.json()) as PublicUploadPaymentSlipResponse;
     expect(uploadBody.paymentStatus).toBe('PENDING_VERIFICATION');
@@ -731,17 +693,22 @@ test('public slip upload validates file presence mime and size', async ({ reques
 
   const publicContext = await playwrightRequest.newContext();
   try {
-    const missingSlipResponse = await uploadPublicPaymentSlip(publicContext, apiURL, generated.token, { omitSlip: true });
+    const missingSlipResponse = await uploadPublicPaymentSlip(publicContext, apiURL, generated.token, {
+      omitSlip: true,
+      reference: `public-slip-${Date.now()}`,
+    });
     expect(missingSlipResponse.status()).toBe(400);
 
     const invalidMimeResponse = await uploadPublicPaymentSlip(publicContext, apiURL, generated.token, {
       mimeType: 'text/plain',
       buffer: Buffer.from('not an image'),
+      reference: `public-slip-${Date.now()}`,
     });
     expect(invalidMimeResponse.status()).toBe(400);
 
     const oversizedResponse = await uploadPublicPaymentSlip(publicContext, apiURL, generated.token, {
       buffer: Buffer.alloc(OVERSIZED_SLIP_BYTES),
+      reference: `public-slip-${Date.now()}`,
     });
     expect([400, 413]).toContain(oversizedResponse.status());
   } finally {
@@ -760,7 +727,10 @@ test('public slip upload rejects branchId in multipart body', async ({ request }
 
   const publicContext = await playwrightRequest.newContext();
   try {
-    const uploadResponse = await uploadPublicPaymentSlip(publicContext, apiURL, generated.token, { bodyBranchId: branchA.branchId });
+    const uploadResponse = await uploadPublicPaymentSlip(publicContext, apiURL, generated.token, {
+      bodyBranchId: branchA.branchId,
+      reference: `public-slip-${Date.now()}`,
+    });
     expect(uploadResponse.status()).toBe(400);
 
     const payment = await findLatestPayment(branchB.invoiceId);
@@ -781,7 +751,9 @@ test('invalid expired and revoked tokens are rejected without invoice disclosure
 
   const invalidResponse = await request.get(`${apiURL}/public/invoices/not-a-real-token`);
   expect(invalidResponse.status()).toBe(404);
-  const invalidUploadResponse = await uploadPublicPaymentSlip(request, apiURL, 'not-a-real-token');
+  const invalidUploadResponse = await uploadPublicPaymentSlip(request, apiURL, 'not-a-real-token', {
+    reference: `public-slip-${Date.now()}`,
+  });
   expect(invalidUploadResponse.status()).toBe(404);
 
   await authenticateApiRequest(request, getCredentials(credentials, 'ADMIN'));
@@ -801,7 +773,9 @@ test('invalid expired and revoked tokens are rejected without invoice disclosure
 
   const expiredResponse = await request.get(`${apiURL}/public/invoices/${expiredGenerated.token}`);
   expect(expiredResponse.status()).toBe(404);
-  const expiredUploadResponse = await uploadPublicPaymentSlip(request, apiURL, expiredGenerated.token);
+  const expiredUploadResponse = await uploadPublicPaymentSlip(request, apiURL, expiredGenerated.token, {
+    reference: `public-slip-${Date.now()}`,
+  });
   expect(expiredUploadResponse.status()).toBe(404);
 
   const revokedGenerateResponse = await request.post(`${apiURL}/invoices/${branchA.invoiceId}/public-payment-link`);
@@ -811,6 +785,8 @@ test('invalid expired and revoked tokens are rejected without invoice disclosure
 
   const revokedResponse = await request.get(`${apiURL}/public/invoices/${revokedGenerated.token}`);
   expect(revokedResponse.status()).toBe(404);
-  const revokedUploadResponse = await uploadPublicPaymentSlip(request, apiURL, revokedGenerated.token);
+  const revokedUploadResponse = await uploadPublicPaymentSlip(request, apiURL, revokedGenerated.token, {
+    reference: `public-slip-${Date.now()}`,
+  });
   expect(revokedUploadResponse.status()).toBe(404);
 });

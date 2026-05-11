@@ -1,6 +1,6 @@
 // RTE: Verifies internal payment notification outbox events for payment lifecycle actions.
 // Boundary: Internal event proof only; does not send LINE, call providers, add workers, expose public event APIs, or auto-verify payments.
-import { expect, request as playwrightRequest, test, type APIRequestContext } from '@playwright/test';
+import { expect, request as playwrightRequest, test } from '@playwright/test';
 import { authenticateApiRequest, getApiURL } from './helpers/auth';
 import {
   assertAllowedDirtyPaths,
@@ -10,6 +10,7 @@ import {
   requireLocalDatabaseUrl,
 } from './helpers/safety-gate';
 import { createPrismaClient, hashPassword, type LoginCredentials, uniqueSuffix } from './helpers/self-contained-fixtures';
+import { generatePaymentLink, uploadPublicPaymentSlip } from './helpers/payment-fixtures';
 
 test.describe.configure({ mode: 'serial' });
 
@@ -28,6 +29,7 @@ const ALLOWED_DIRTY_PATHS = new Set([
   'apps/api/src/invoices/payment-review.service.ts',
   'apps/api/src/invoices/payment-slip-storage.service.ts',
   'apps/web/e2e/payment-notification-outbox.spec.ts',
+  'apps/web/e2e/helpers/payment-fixtures.ts',
   'apps/web/e2e/pending-payment-review-queue.spec.ts',
   'apps/web/e2e/customer-payment-happy-path.spec.ts',
   'apps/web/e2e/payment-intent-foundation.spec.ts',
@@ -41,11 +43,6 @@ const ALLOWED_DIRTY_PATHS = new Set([
   'docs/status/current-status.md',
   'docs/status/work-log.md',
 ]);
-
-const ONE_PIXEL_PNG = Buffer.from(
-  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/p9sAAAAASUVORK5CYII=',
-  'base64',
-);
 
 type UserRole = 'OWNER' | 'ACCOUNTANT';
 type InvoiceStatus = 'ISSUED' | 'PAID';
@@ -221,10 +218,6 @@ type PrismaClientLike = {
   };
   $transaction<T>(callback: (transaction: PrismaClientLike) => Promise<T>): Promise<T>;
   $disconnect(): Promise<void>;
-};
-
-type PublicPaymentLinkResponse = {
-  token: string;
 };
 
 const setupState: SetupState = {
@@ -544,12 +537,6 @@ function expectSanitizedEvent(event: NotificationEventRecord) {
   }
 }
 
-async function generatePaymentLink(request: APIRequestContext, invoiceId: string) {
-  const response = await request.post(`${getApiURL()}/invoices/${invoiceId}/public-payment-link`);
-  expect(response.status()).toBe(201);
-  return (await response.json()) as PublicPaymentLinkResponse;
-}
-
 test.beforeAll(async () => {
   const blocker = await assertFixtureSafetyGate();
 
@@ -571,7 +558,7 @@ test('staff payment link lifecycle creates internal outbox events without tokeni
   const { ownerCredentials, linkInvoice } = getFixturesOrSkip();
 
   await authenticateApiRequest(request, ownerCredentials);
-  await generatePaymentLink(request, linkInvoice.invoiceId);
+  await generatePaymentLink(request, getApiURL(), linkInvoice.invoiceId);
 
   const createdEvents = await findEvents({
     branchId: linkInvoice.branchId,
@@ -603,19 +590,11 @@ test('public slip upload creates PAYMENT_SLIP_SUBMITTED while payment remains pe
   const { ownerCredentials, publicUploadInvoice } = getFixturesOrSkip();
 
   await authenticateApiRequest(request, ownerCredentials);
-  const paymentLink = await generatePaymentLink(request, publicUploadInvoice.invoiceId);
+  const paymentLink = await generatePaymentLink(request, getApiURL(), publicUploadInvoice.invoiceId);
 
-  const publicUploadResponse = await request.post(`${getApiURL()}/public/invoices/${paymentLink.token}/payment-slips/upload`, {
-    multipart: {
-      amount: '1070',
-      method: 'PROMPTPAY',
-      paidAt: new Date().toISOString(),
-      slip: {
-        name: 'payment-notification-outbox.png',
-        mimeType: 'image/png',
-        buffer: ONE_PIXEL_PNG,
-      },
-    },
+  const publicUploadResponse = await uploadPublicPaymentSlip(request, getApiURL(), paymentLink.token, {
+    fileName: 'payment-notification-outbox.png',
+    paidAt: new Date().toISOString(),
   });
   expect(publicUploadResponse.status()).toBe(201);
 
