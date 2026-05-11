@@ -4,15 +4,15 @@ Updated: 2026-05-12
 
 ## Current Checkpoint
 
-- Current branch for this work: `chore/reminders-api-auth-assertion-helpers-clean`.
-- Base state before this test refactor: clean branch was created from `origin/main`.
-- Working tree was clean before this focused reminders API auth assertion cleanup.
+- Current branch for this work: `chore/jobs-api-auth-shared-helpers-clean`.
+- Base state before this test refactor: clean branch was created from `origin/main` after PR #44 merge.
+- Working tree was clean before this focused jobs API auth E2E helper reuse.
 - `v1.0.0-demo` is the original Airbiz Service OS v1 Demo Release tag and must not be moved.
-- Current scope is test-only reminders API auth E2E assertion cleanup:
-  - add local pure assertion helpers for dry-run envelope, sanitized output, and recipient checks
+- Current scope is test-only jobs API auth E2E helper reuse:
+  - reuse existing `safety-gate` and `self-contained-fixtures` helpers
   - keep setup/cleanup graph unchanged
   - keep fixture graph unchanged
-  - keep all 4 reminders API auth tests, role coverage, branch-scope, and exclusion assertions unchanged
+  - keep all 7 jobs API auth tests and branch-scope assertions unchanged
 - No app/API/schema/UI/prisma/script/package behavior change is included.
 
 ## Product Baseline
@@ -71,11 +71,17 @@ Updated: 2026-05-12
   - `scripts/auto-cleanup.ps1`: passed report-only.
   - `pnpm.cmd --filter web exec playwright test e2e/reset-required-auth.spec.ts --workers=1 --reporter=list`: `5 passed, 0 failed, 0 skipped`.
 - Reminders API auth assertion cleanup validation passed:
-  - `git diff --check`: passed.
+  - `git diff --check origin/main..HEAD`: passed.
   - `pnpm.cmd --filter web exec tsc --noEmit`: passed.
   - `scripts/check-context-budget.ps1`: OK=180, WARN=13, HIGH WARN=0.
   - `scripts/auto-cleanup.ps1`: passed report-only.
   - `pnpm.cmd --filter web exec playwright test e2e/reminders-api-auth.spec.ts --workers=1 --reporter=list`: `4 passed, 0 failed, 0 skipped`.
+- Jobs API auth E2E helper reuse validation passed:
+  - `git diff --check origin/main..HEAD`: passed.
+  - `pnpm.cmd --filter web exec tsc --noEmit`: passed.
+  - `scripts/check-context-budget.ps1`: OK=180, WARN=13, HIGH WARN=0.
+  - `scripts/auto-cleanup.ps1`: passed report-only.
+  - `pnpm.cmd --filter web exec playwright test e2e/jobs-api-auth.spec.ts --workers=1 --reporter=list`: `7 passed, 0 failed, 0 skipped`.
 
 ## Active Risks
 
@@ -87,6 +93,7 @@ Updated: 2026-05-12
 - Broader E2E line-count cleanup remains explicitly deferred to separate discovery/PRs.
 - `apps/web/e2e/reset-required-auth.spec.ts` was reduced from 1126 to 626 lines and remains above the warning threshold, but no longer above the high-warning threshold.
 - `apps/web/e2e/reminders-api-auth.spec.ts` was reduced from context-budget 738 to 734 lines and remains above the warning threshold, but not above the high-warning threshold.
+- `apps/web/e2e/jobs-api-auth.spec.ts` was reduced from context-budget 784 to 673 lines and remains above the warning threshold, but not above the high-warning threshold.
 
 ## Archive Pointers
 
@@ -97,4 +104,4 @@ Updated: 2026-05-12
 
 ## Safest Next Step
 
-- Push the clean reminders API auth assertion cleanup branch and open a reminders-only PR after cherry-pick completes.
+- Push the clean jobs API auth helper reuse branch and open a jobs-only PR after cherry-pick completes.
