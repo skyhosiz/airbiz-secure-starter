@@ -13,21 +13,97 @@ type PendingPaymentReviewRow = {
   invoice: StaffInvoice;
   payment: InvoicePayment;
   paymentIntent: StaffPaymentIntent | null;
+  flags: PendingPaymentReviewFlag[];
+};
+
+type PendingPaymentReviewFlag = {
+  code: 'DUPLICATE_PENDING_EVIDENCE' | 'AMOUNT_MISMATCH' | 'MISSING_OR_EXPIRED_INTENT';
+  detail: string;
 };
 
 function canAccessPaymentReview(role: string) {
   return PAYMENT_REVIEW_ALLOWED_ROLES.has(role);
 }
 
-function getPendingPaymentRows(invoices: StaffInvoice[]): PendingPaymentReviewRow[] {
+function parseMoney(value: string) {
+  const amount = Number(value);
+  return Number.isFinite(amount) ? amount : null;
+}
+
+function hasActiveIntent(paymentIntent: StaffPaymentIntent | null, now: Date) {
+  if (!paymentIntent || paymentIntent.status !== 'ACTIVE') {
+    return false;
+  }
+
+  const expiresAt = new Date(paymentIntent.expiresAt);
+  return !Number.isNaN(expiresAt.getTime()) && expiresAt > now;
+}
+
+function getPendingPaymentFlags(
+  invoice: StaffInvoice,
+  payment: InvoicePayment,
+  paymentIntent: StaffPaymentIntent | null,
+  pendingPaymentCount: number,
+  now: Date,
+): PendingPaymentReviewFlag[] {
+  const flags: PendingPaymentReviewFlag[] = [];
+  const paymentAmount = parseMoney(payment.amount);
+  const invoiceTotal = parseMoney(invoice.total);
+
+  if (pendingPaymentCount > 1) {
+    flags.push({
+      code: 'DUPLICATE_PENDING_EVIDENCE',
+      detail: 'มีหลักฐานรอตรวจมากกว่า 1 รายการในใบแจ้งหนี้นี้',
+    });
+  }
+
+  if (paymentAmount === null || invoiceTotal === null || Math.abs(paymentAmount - invoiceTotal) >= 0.01) {
+    flags.push({
+      code: 'AMOUNT_MISMATCH',
+      detail: `ยอดหลักฐาน ${formatMoney(payment.amount)} ไม่ตรงกับยอดใบแจ้งหนี้ ${formatMoney(invoice.total)}`,
+    });
+  }
+
+  if (!hasActiveIntent(paymentIntent, now)) {
+    flags.push({
+      code: 'MISSING_OR_EXPIRED_INTENT',
+      detail: paymentIntent
+        ? 'เลขอ้างอิงการชำระเงินไม่พร้อมใช้งานหรือหมดอายุแล้ว'
+        : 'ไม่มีเลขอ้างอิงการชำระเงินสำหรับรายการนี้',
+    });
+  }
+
+  return flags;
+}
+
+function getPendingPaymentRows(invoices: StaffInvoice[], now = new Date()): PendingPaymentReviewRow[] {
   return invoices.flatMap((invoice) =>
-    invoice.payments
-      .filter((payment) => payment.status === 'PENDING_VERIFICATION')
-      .map((payment) => ({
+    invoice.payments.filter((payment) => payment.status === 'PENDING_VERIFICATION').map((payment, _index, pendingPayments) => {
+      const paymentIntent = invoice.paymentIntents[0] ?? null;
+
+      return {
         invoice,
         payment,
-        paymentIntent: invoice.paymentIntents[0] ?? null,
-      })),
+        paymentIntent,
+        flags: getPendingPaymentFlags(invoice, payment, paymentIntent, pendingPayments.length, now),
+      };
+    }),
+  );
+}
+
+function PendingReviewFlags({ flags }: { flags: PendingPaymentReviewFlag[] }) {
+  if (flags.length === 0) {
+    return null;
+  }
+
+  return (
+    <div style={{ display: 'grid', gap: 6 }}>
+      {flags.map((flag) => (
+        <div key={flag.code} className="jobs-table__secondary" data-testid="pending-payment-review-flag">
+          <span className="status-badge status-badge--scheduled">ตรวจเพิ่ม</span> {flag.detail}
+        </div>
+      ))}
+    </div>
   );
 }
 
@@ -50,11 +126,12 @@ function PendingPaymentRows({ rows }: { rows: PendingPaymentReviewRow[] }) {
             <th className="jobs-table__header">Customer / service</th>
             <th className="jobs-table__header">Evidence</th>
             <th className="jobs-table__header">Payment intent</th>
+            <th className="jobs-table__header">Triage</th>
             <th className="jobs-table__header">Review</th>
           </tr>
         </thead>
         <tbody>
-          {rows.map(({ invoice, payment, paymentIntent }) => (
+          {rows.map(({ invoice, payment, paymentIntent, flags }) => (
             <tr key={payment.id} data-testid="pending-payment-review-row">
               <td className="jobs-table__cell">
                 <Link href={`/invoices/${invoice.id}`}>{invoice.invoiceNumber}</Link>
@@ -85,6 +162,9 @@ function PendingPaymentRows({ rows }: { rows: PendingPaymentReviewRow[] }) {
                 ) : (
                   <span className="muted">No payment intent reference</span>
                 )}
+              </td>
+              <td className="jobs-table__cell">
+                <PendingReviewFlags flags={flags} />
               </td>
               <td className="jobs-table__cell">
                 <Link className="button" href={`/invoices/${invoice.id}`} data-testid="pending-payment-review-link">
