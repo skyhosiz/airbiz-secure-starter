@@ -1,9 +1,6 @@
 // RTE: Verifies PaymentIntent foundation lifecycle through existing staff payment-link routes.
 // Boundary: API/schema proof only; does not add bank gateways, webhooks, QR, OCR, auto-paid, matching, exception queues, or public slip viewing.
-import { randomBytes } from 'node:crypto';
-import { join } from 'node:path';
 import { expect, request as playwrightRequest, test } from '@playwright/test';
-import * as argon2 from '../../api/node_modules/argon2';
 import { authenticateApiRequest, getApiURL } from './helpers/auth';
 import {
   assertAllowedDirtyPaths,
@@ -13,6 +10,7 @@ import {
   requireLocalDatabaseUrl,
 } from './helpers/safety-gate';
 import { generatePaymentLink, ONE_PIXEL_PNG, uploadPublicPaymentSlip } from './helpers/payment-fixtures';
+import { createPrismaClient, hashPassword, type LoginCredentials, uniqueSuffix } from './helpers/self-contained-fixtures';
 
 test.describe.configure({ mode: 'serial' });
 
@@ -61,11 +59,6 @@ type UserRole = 'OWNER' | 'ADMIN' | 'ACCOUNTANT';
 type InvoiceStatus = 'ISSUED' | 'PAID';
 type PaymentIntentStatus = 'ACTIVE' | 'EXPIRED' | 'CANCELLED';
 type PaymentStatus = 'PENDING_VERIFICATION' | 'VERIFIED' | 'REJECTED';
-
-type LoginCredentials = {
-  email: string;
-  password: string;
-};
 
 type InvoiceFixture = {
   branchId: string;
@@ -245,32 +238,6 @@ function recordBlocker(reason: string) {
   console.warn(`[payment-intent-foundation] skipped: ${reason}`);
 }
 
-function createPrismaClient(): PrismaClientLike {
-  const prismaModulePath = join(getRepoRoot(), 'apps/api/node_modules/@prisma/client');
-  const prismaModule = require(prismaModulePath) as { PrismaClient: new () => PrismaClientLike };
-
-  return new prismaModule.PrismaClient();
-}
-
-async function hashPassword(password: string) {
-  const passwordHash = await argon2.hash(password, {
-    type: argon2.argon2id,
-    memoryCost: 19456,
-    timeCost: 2,
-    parallelism: 1,
-  });
-
-  if (!passwordHash.startsWith('$argon2id$')) {
-    throw new Error('password hash unavailable');
-  }
-
-  return passwordHash;
-}
-
-function uniqueSuffix() {
-  return `${Date.now()}-${randomBytes(6).toString('hex')}`;
-}
-
 function buildCredentials(role: string, suffix: string): LoginCredentials {
   return {
     email: `${role.toLowerCase()}-payment-intent-${suffix}@example.com`,
@@ -357,7 +324,7 @@ async function createFixtures() {
   const suffix = uniqueSuffix();
   const branchAId = `payment-intent-a-${suffix}`;
   const branchBId = `payment-intent-b-${suffix}`;
-  const prisma = createPrismaClient();
+  const prisma = createPrismaClient<PrismaClientLike>();
 
   try {
     await prisma.$transaction(async (transaction) => {
@@ -392,7 +359,7 @@ async function createFixtures() {
 }
 
 async function cleanupFixtures() {
-  const prisma = createPrismaClient();
+  const prisma = createPrismaClient<PrismaClientLike>();
 
   try {
     await prisma.auditLog.deleteMany({
@@ -440,7 +407,7 @@ function getCredentials(credentials: SetupState['credentials'], role: UserRole |
 }
 
 async function getPaymentIntents(invoiceId: string) {
-  const prisma = createPrismaClient();
+  const prisma = createPrismaClient<PrismaClientLike>();
 
   try {
     return await prisma.paymentIntent.findMany({
@@ -453,7 +420,7 @@ async function getPaymentIntents(invoiceId: string) {
 }
 
 async function getInvoiceState(invoiceId: string) {
-  const prisma = createPrismaClient();
+  const prisma = createPrismaClient<PrismaClientLike>();
 
   try {
     return await prisma.invoice.findUnique({
@@ -473,7 +440,7 @@ async function getInvoiceState(invoiceId: string) {
 }
 
 async function expireActivePaymentIntentWindow(invoiceId: string) {
-  const prisma = createPrismaClient();
+  const prisma = createPrismaClient<PrismaClientLike>();
 
   try {
     await prisma.paymentIntent.updateMany({
@@ -486,7 +453,7 @@ async function expireActivePaymentIntentWindow(invoiceId: string) {
 }
 
 async function expirePublicPaymentToken(invoiceId: string) {
-  const prisma = createPrismaClient();
+  const prisma = createPrismaClient<PrismaClientLike>();
 
   try {
     await prisma.invoice.update({
