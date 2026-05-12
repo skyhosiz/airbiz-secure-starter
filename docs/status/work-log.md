@@ -228,3 +228,35 @@
   - no push
 - next step:
   - commit the focused invoices API auth E2E primitive reuse
+
+---
+### 2026-05-12
+- งานที่ทำ:
+  - feat(payment): surface pending review operational flags
+- ไฟล์ที่แก้:
+  - `apps/web/app/payments/review/page.tsx`
+  - `apps/web/e2e/pending-payment-review-queue.spec.ts`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- ผลลัพธ์:
+  - added display-only staff triage flags for duplicate pending payment evidence, payment amount mismatch, and missing or expired active PaymentIntent/reference metadata
+  - flags are UI-derived from existing pending review queue data; no API/schema/prisma/package changes
+  - verify/reject behavior, branch scope, invoice/payment/PaymentIntent state transitions, and manual-review-first behavior unchanged
+  - no auto-verify, auto-reject, auto-paid, auto-reconcile, real LINE sending, or NotificationEvent delivery-proof behavior added
+  - direct line counts: `apps/web/app/payments/review/page.tsx` 139 -> 207, `apps/web/e2e/pending-payment-review-queue.spec.ts` 495 -> 592
+  - context-budget summary: OK=179, WARN=14, HIGH WARN=0
+  - `apps/web/e2e/pending-payment-review-queue.spec.ts` is WARN at 592 context-budget lines, but not HIGH WARN
+  - `v1.0.0-demo` was not moved
+- หลักฐาน:
+  - `git diff --check`: passed
+  - `pnpm.cmd --filter web exec tsc --noEmit`: passed
+  - `scripts/check-context-budget.ps1`: OK=179, WARN=14, HIGH WARN=0
+  - `scripts/auto-cleanup.ps1`: passed report-only
+  - `pnpm.cmd --filter web exec playwright test e2e/pending-payment-review-queue.spec.ts --workers=1 --reporter=list`: 5 passed, 0 failed, 0 skipped
+  - `pnpm.cmd --filter web exec playwright test e2e/invoices-api-auth.spec.ts --workers=1 --reporter=list`: 7 passed, 0 failed, 0 skipped
+  - `pnpm.cmd --filter web exec playwright test e2e/customer-payment-link-api.spec.ts --workers=1 --reporter=list`: 9 passed, 0 failed, 0 skipped
+  - `pnpm.cmd --filter web exec playwright test e2e/payment-intent-foundation.spec.ts --workers=1 --reporter=list`: 6 passed, 0 failed, 0 skipped
+- สิ่งที่ยังไม่ได้ทำ:
+  - no push
+- next step:
+  - commit the focused payment review operational flags slice

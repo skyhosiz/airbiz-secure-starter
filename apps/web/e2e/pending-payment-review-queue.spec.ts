@@ -1,7 +1,7 @@
 // RTE: Verifies the staff-only pending payment review queue for uploaded slip evidence.
 // Boundary: Staff queue proof only; does not add direct verify/reject actions, public slip viewing, auto-paid behavior, QR, OCR, LINE, or bank integrations.
-import { expect, request as playwrightRequest, test } from '@playwright/test';
-import { authenticateApiRequest, authenticateBrowserContext, getApiURL } from './helpers/auth';
+import { expect, request as playwrightRequest, test, type Page } from '@playwright/test';
+import { authenticateBrowserContext, getApiURL } from './helpers/auth';
 import {
   assertAllowedDirtyPaths,
   assertApiReachable,
@@ -52,6 +52,7 @@ const ALLOWED_DIRTY_PATHS = new Set([
 type UserRole = 'OWNER' | 'ACCOUNTANT' | 'TECHNICIAN';
 type InvoiceStatus = 'ISSUED' | 'PAID';
 type PaymentStatus = 'PENDING_VERIFICATION' | 'VERIFIED' | 'REJECTED';
+type PaymentIntentStatus = 'ACTIVE' | 'EXPIRED' | 'CANCELLED';
 
 type InvoiceFixture = {
   branchId: string;
@@ -68,6 +69,9 @@ type SetupState = {
   branchBAccountantCredentials: LoginCredentials | null;
   branchAInvoice: InvoiceFixture | null;
   branchBInvoice: InvoiceFixture | null;
+  duplicateInvoice: InvoiceFixture | null;
+  amountMismatchInvoice: InvoiceFixture | null;
+  expiredIntentInvoice: InvoiceFixture | null;
   createdBranchIds: string[];
   createdUserIds: string[];
   createdCustomerIds: string[];
@@ -152,7 +156,7 @@ type PrismaClientLike = {
         status: PaymentStatus;
         amount: number;
         reference: string;
-        slipObjectKey: string;
+        slipObjectKey?: string;
         submittedAt: Date;
         paidAt: Date;
       };
@@ -168,7 +172,7 @@ type PrismaClientLike = {
         invoiceId: string;
         expectedAmount: number;
         currency: 'THB';
-        status: 'ACTIVE';
+        status: PaymentIntentStatus;
         reference: string;
         expiresAt: Date;
       };
@@ -183,6 +187,14 @@ type PrismaClientLike = {
   $disconnect(): Promise<void>;
 };
 
+type CreatePendingInvoiceOptions = {
+  paymentAmount?: number;
+  duplicatePendingPaymentCount?: number;
+  createPaymentIntent?: boolean;
+  paymentIntentStatus?: PaymentIntentStatus;
+  paymentIntentExpiresAt?: Date;
+};
+
 const setupState: SetupState = {
   blocker: null,
   cleanup: 'not-run',
@@ -191,6 +203,9 @@ const setupState: SetupState = {
   branchBAccountantCredentials: null,
   branchAInvoice: null,
   branchBInvoice: null,
+  duplicateInvoice: null,
+  amountMismatchInvoice: null,
+  expiredIntentInvoice: null,
   createdBranchIds: [],
   createdUserIds: [],
   createdCustomerIds: [],
@@ -247,7 +262,10 @@ function getFixturesOrSkip() {
     !setupState.technicianCredentials ||
     !setupState.branchBAccountantCredentials ||
     !setupState.branchAInvoice ||
-    !setupState.branchBInvoice
+    !setupState.branchBInvoice ||
+    !setupState.duplicateInvoice ||
+    !setupState.amountMismatchInvoice ||
+    !setupState.expiredIntentInvoice
   ) {
     test.skip(true, '[pending-payment-review-queue] skipped: fixture setup unavailable');
   }
@@ -258,6 +276,9 @@ function getFixturesOrSkip() {
     branchBAccountantCredentials: setupState.branchBAccountantCredentials!,
     branchAInvoice: setupState.branchAInvoice!,
     branchBInvoice: setupState.branchBInvoice!,
+    duplicateInvoice: setupState.duplicateInvoice!,
+    amountMismatchInvoice: setupState.amountMismatchInvoice!,
+    expiredIntentInvoice: setupState.expiredIntentInvoice!,
   };
 }
 
@@ -280,7 +301,18 @@ async function createUserFixture(prisma: PrismaClientLike, branchId: string, rol
   setupState.createdUserIds.push(user.id);
 }
 
-async function createPendingInvoiceFixture(prisma: PrismaClientLike, branchId: string, suffix: string, label: string) {
+async function createPendingInvoiceFixture(
+  prisma: PrismaClientLike,
+  branchId: string,
+  suffix: string,
+  label: string,
+  options: CreatePendingInvoiceOptions = {},
+) {
+  const paymentAmount = options.paymentAmount ?? 1070;
+  const duplicatePendingPaymentCount = options.duplicatePendingPaymentCount ?? 0;
+  const paymentIntentStatus = options.paymentIntentStatus ?? 'ACTIVE';
+  const paymentIntentExpiresAt = options.paymentIntentExpiresAt ?? new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
+
   const customer = await prisma.customer.create({
     data: {
       branchId,
@@ -338,7 +370,7 @@ async function createPendingInvoiceFixture(prisma: PrismaClientLike, branchId: s
       invoiceId: invoice.id,
       method: 'PROMPTPAY',
       status: 'PENDING_VERIFICATION',
-      amount: 1070,
+      amount: paymentAmount,
       reference: `e2e-pending-review-payment-${label}`,
       slipObjectKey: `payment-slips/e2e-pending-review-${label}.png`,
       submittedAt: new Date(),
@@ -348,19 +380,37 @@ async function createPendingInvoiceFixture(prisma: PrismaClientLike, branchId: s
   });
   setupState.createdPaymentIds.push(payment.id);
 
-  const paymentIntent = await prisma.paymentIntent.create({
-    data: {
-      branchId,
-      invoiceId: invoice.id,
-      expectedAmount: 1070,
-      currency: 'THB',
-      status: 'ACTIVE',
-      reference: `PI-${suffix}-${label}`,
-      expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
-    },
-    select: { id: true },
-  });
-  setupState.createdPaymentIntentIds.push(paymentIntent.id);
+  for (let index = 0; index < duplicatePendingPaymentCount; index += 1) {
+    const duplicatePayment = await prisma.payment.create({
+      data: {
+        invoiceId: invoice.id,
+        method: 'PROMPTPAY',
+        status: 'PENDING_VERIFICATION',
+        amount: paymentAmount,
+        reference: `e2e-pending-review-payment-${label}-duplicate-${index + 1}`,
+        submittedAt: new Date(),
+        paidAt: new Date(),
+      },
+      select: { id: true },
+    });
+    setupState.createdPaymentIds.push(duplicatePayment.id);
+  }
+
+  if (options.createPaymentIntent !== false) {
+    const paymentIntent = await prisma.paymentIntent.create({
+      data: {
+        branchId,
+        invoiceId: invoice.id,
+        expectedAmount: 1070,
+        currency: 'THB',
+        status: paymentIntentStatus,
+        reference: `PI-${suffix}-${label}`,
+        expiresAt: paymentIntentExpiresAt,
+      },
+      select: { id: true },
+    });
+    setupState.createdPaymentIntentIds.push(paymentIntent.id);
+  }
 
   return {
     branchId,
@@ -390,6 +440,16 @@ async function createFixtures() {
       await createUserFixture(transaction, branchB.id, 'ACCOUNTANT', branchBAccountantCredentials);
 
       setupState.branchAInvoice = await createPendingInvoiceFixture(transaction, branchA.id, suffix, 'A');
+      setupState.duplicateInvoice = await createPendingInvoiceFixture(transaction, branchA.id, suffix, 'DUPLICATE', {
+        duplicatePendingPaymentCount: 1,
+      });
+      setupState.amountMismatchInvoice = await createPendingInvoiceFixture(transaction, branchA.id, suffix, 'MISMATCH', {
+        paymentAmount: 900,
+      });
+      setupState.expiredIntentInvoice = await createPendingInvoiceFixture(transaction, branchA.id, suffix, 'EXPIRED', {
+        paymentIntentStatus: 'EXPIRED',
+        paymentIntentExpiresAt: new Date(Date.now() - 60 * 1000),
+      });
       setupState.branchBInvoice = await createPendingInvoiceFixture(transaction, branchB.id, suffix, 'B');
       setupState.ownerCredentials = ownerCredentials;
       setupState.technicianCredentials = technicianCredentials;
@@ -456,6 +516,10 @@ function expectNoUnsafeQueueText(pageText: string, branchId: string) {
   expect(pageText.includes(branchId), 'pending payment review queue must not render branch id value').toBeFalsy();
 }
 
+function getPendingReviewRow(page: Page, invoiceNumber: string) {
+  return page.getByTestId('pending-payment-review-row').filter({ hasText: invoiceNumber });
+}
+
 test.beforeAll(async () => {
   const blocker = await assertFixtureSafetyGate();
 
@@ -480,10 +544,12 @@ test('authorized staff can access pending review queue and sees branch-scoped pe
   await page.goto('/payments/review');
 
   await expect(page.getByTestId('pending-payment-review-page')).toBeVisible();
-  await expect(page.getByTestId('pending-payment-review-row')).toContainText(branchAInvoice.invoiceNumber);
+  const branchARow = getPendingReviewRow(page, branchAInvoice.invoiceNumber);
+  await expect(branchARow).toHaveCount(1);
   await expect(page.getByText(branchBInvoice.invoiceNumber)).toHaveCount(0);
-  await expect(page.getByText('PENDING_VERIFICATION')).toBeVisible();
-  await expect(page.getByTestId('pending-payment-intent-reference')).toBeVisible();
+  await expect(branchARow).toContainText('PENDING_VERIFICATION');
+  await expect(branchARow.getByTestId('pending-payment-intent-reference')).toBeVisible();
+  await expect(branchARow.getByTestId('pending-payment-review-flag')).toHaveCount(0);
 
   const pageText = (await page.locator('body').innerText()) ?? '';
   expect(pageText).toContain('ต้องให้พนักงานตรวจสอบก่อนใบแจ้งหนี้จะเป็น PAID');
@@ -494,12 +560,44 @@ test('authorized staff can access pending review queue and sees branch-scoped pe
   expect(state.payment?.status).toBe('PENDING_VERIFICATION');
 });
 
+test('queue surfaces display-only operational flags while payment state remains manual-review first', async ({ page, context, request }) => {
+  const { ownerCredentials, duplicateInvoice, amountMismatchInvoice, expiredIntentInvoice } = getFixturesOrSkip();
+
+  await authenticateBrowserContext(request, context, ownerCredentials);
+  await page.goto('/payments/review');
+
+  const duplicateRows = getPendingReviewRow(page, duplicateInvoice.invoiceNumber);
+  await expect(duplicateRows).toHaveCount(2);
+  await expect(duplicateRows.first().getByTestId('pending-payment-review-flag')).toContainText(
+    'มีหลักฐานรอตรวจมากกว่า 1 รายการ',
+  );
+
+  const amountMismatchRow = getPendingReviewRow(page, amountMismatchInvoice.invoiceNumber);
+  await expect(amountMismatchRow).toHaveCount(1);
+  await expect(amountMismatchRow.getByTestId('pending-payment-review-flag')).toContainText('ยอดหลักฐาน');
+  await expect(amountMismatchRow.getByTestId('pending-payment-review-flag')).toContainText('ไม่ตรงกับยอดใบแจ้งหนี้');
+
+  const expiredIntentRow = getPendingReviewRow(page, expiredIntentInvoice.invoiceNumber);
+  await expect(expiredIntentRow).toHaveCount(1);
+  await expect(expiredIntentRow.getByTestId('pending-payment-review-flag')).toContainText(
+    'เลขอ้างอิงการชำระเงินไม่พร้อมใช้งานหรือหมดอายุแล้ว',
+  );
+
+  for (const invoice of [duplicateInvoice, amountMismatchInvoice, expiredIntentInvoice]) {
+    const state = await getInvoiceAndPaymentState(invoice.invoiceId, invoice.paymentId);
+    expect(state.invoice?.status).toBe('ISSUED');
+    expect(state.payment?.status).toBe('PENDING_VERIFICATION');
+  }
+});
+
 test('queue links to invoice detail where existing verify/reject controls remain the review path', async ({ page, context, request }) => {
   const { ownerCredentials, branchAInvoice } = getFixturesOrSkip();
 
   await authenticateBrowserContext(request, context, ownerCredentials);
   await page.goto('/payments/review');
-  await page.getByTestId('pending-payment-review-link').first().click();
+  const branchARow = getPendingReviewRow(page, branchAInvoice.invoiceNumber);
+  await expect(branchARow).toHaveCount(1);
+  await branchARow.getByTestId('pending-payment-review-link').click();
 
   await expect(page).toHaveURL(new RegExp(`/invoices/${branchAInvoice.invoiceId}$`));
   await expect(page.getByTestId('invoice-payment-verify')).toBeVisible();
@@ -509,7 +607,14 @@ test('queue links to invoice detail where existing verify/reject controls remain
   expect(beforeVerify.invoice?.status).toBe('ISSUED');
   expect(beforeVerify.payment?.status).toBe('PENDING_VERIFICATION');
 
+  const verifyResponsePromise = page.waitForResponse(
+    (response) =>
+      response.request().method() === 'PATCH' &&
+      response.url().includes(`/invoices/${branchAInvoice.invoiceId}/payments/${branchAInvoice.paymentId}/verify`),
+  );
   await page.getByTestId('invoice-payment-verify').click();
+  const verifyResponse = await verifyResponsePromise;
+  expect(verifyResponse.status()).toBe(200);
 
   await expect
     .poll(async () => (await getInvoiceAndPaymentState(branchAInvoice.invoiceId, branchAInvoice.paymentId)).invoice?.status)
@@ -548,7 +653,9 @@ test('branch-scoped staff cannot see another branch pending payment', async ({ p
   await page.goto('/payments/review');
 
   await expect(page.getByTestId('pending-payment-review-page')).toBeVisible();
-  await expect(page.getByText(branchBInvoice.invoiceNumber)).toBeVisible();
+  const branchBRow = getPendingReviewRow(page, branchBInvoice.invoiceNumber);
+  await expect(branchBRow).toHaveCount(1);
+  await expect(branchBRow.getByTestId('pending-payment-review-flag')).toHaveCount(0);
   await expect(page.getByText(branchAInvoice.invoiceNumber)).toHaveCount(0);
 
   const pageText = (await page.locator('body').innerText()) ?? '';
