@@ -1,9 +1,7 @@
 // RTE: Verifies invoice/payment API auth, branch scope, and manual slip verification from local/dev fixtures.
 // Boundary: API proof only; does not render UI, call bank APIs, store slip files, or issue tax receipts.
 import { randomBytes } from 'node:crypto';
-import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
-import * as argon2 from '../../api/node_modules/argon2';
 import { authenticateApiRequest, getApiURL } from './helpers/auth';
 import {
   assertAllowedDirtyPaths,
@@ -13,6 +11,7 @@ import {
   getRepoRoot,
   requireLocalDatabaseUrl,
 } from './helpers/safety-gate';
+import { createPrismaClient, hashPassword, type LoginCredentials, uniqueSuffix } from './helpers/self-contained-fixtures';
 
 test.describe.configure({ mode: 'serial' });
 
@@ -69,11 +68,6 @@ type UserRole = 'ACCOUNTANT' | 'TECHNICIAN';
 type InvoiceStatus = 'DRAFT' | 'ISSUED' | 'PAID' | 'VOID' | 'OVERDUE';
 type PaymentMethod = 'PROMPTPAY' | 'TRANSFER';
 type PaymentStatus = 'PENDING_VERIFICATION' | 'VERIFIED' | 'REJECTED';
-
-type LoginCredentials = {
-  email: string;
-  password: string;
-};
 
 type InvoiceResponse = {
   id: string;
@@ -240,13 +234,6 @@ function setSetupBlocker(reason: string): void {
   console.warn(`[invoices-api-auth] skipped: ${reason}`);
 }
 
-function createPrismaClient(): PrismaClientLike {
-  const prismaModulePath = join(getRepoRoot(), 'apps/api/node_modules/@prisma/client');
-  const prismaModule = require(prismaModulePath) as { PrismaClient: new () => PrismaClientLike };
-
-  return new prismaModule.PrismaClient();
-}
-
 async function assertFixtureSafetyGate() {
   const repoRoot = getRepoRoot();
   const disallowedPaths = assertAllowedDirtyPaths(getGitStatusPaths(repoRoot), ALLOWED_DIRTY_PATHS);
@@ -271,25 +258,6 @@ async function assertFixtureSafetyGate() {
   }
 
   return null;
-}
-
-async function hashPassword(password: string) {
-  const passwordHash = await argon2.hash(password, {
-    type: argon2.argon2id,
-    memoryCost: 19456,
-    timeCost: 2,
-    parallelism: 1,
-  });
-
-  if (!passwordHash.startsWith('$argon2id$')) {
-    throw new Error('password hash unavailable');
-  }
-
-  return passwordHash;
-}
-
-function uniqueSuffix() {
-  return `${Date.now()}-${randomBytes(6).toString('hex')}`;
 }
 
 function futureScheduledStart(offsetHours = 1) {
@@ -440,7 +408,7 @@ async function createSelfContainedFixtures() {
   const branchBId = `invoice-branch-b-${suffix}`;
   const accountantCredentials = buildCredentials('accountant-invoices-e2e');
   const technicianCredentials = buildCredentials('technician-invoices-e2e');
-  const prisma = createPrismaClient();
+  const prisma = createPrismaClient<PrismaClientLike>();
 
   try {
     await prisma.$transaction(async (transaction) => {
@@ -475,7 +443,7 @@ async function deactivateCreatedUsers() {
     return;
   }
 
-  const prisma = createPrismaClient();
+  const prisma = createPrismaClient<PrismaClientLike>();
 
   try {
     await prisma.user.updateMany({
@@ -490,7 +458,7 @@ async function deactivateCreatedUsers() {
 }
 
 async function teardownSelfContainedFixtures() {
-  const prisma = createPrismaClient();
+  const prisma = createPrismaClient<PrismaClientLike>();
 
   try {
     const createdEntityIds = [

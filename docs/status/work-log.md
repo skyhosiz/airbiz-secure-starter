@@ -198,3 +198,33 @@
   - no push
 - next step:
   - commit the focused payment intent E2E primitive reuse
+
+---
+### 2026-05-12
+- งานที่ทำ:
+  - chore(test): reuse invoices api auth e2e primitives
+- ไฟล์ที่แก้:
+  - `apps/web/e2e/invoices-api-auth.spec.ts`
+  - `docs/status/work-log.md`
+  - `docs/status/current-status.md`
+- ผลลัพธ์:
+  - reused existing self-contained fixture primitives: `createPrismaClient`, `hashPassword`, `type LoginCredentials`, and `uniqueSuffix`
+  - removed duplicated local primitive definitions
+  - removed unused `join` and `argon2` imports
+  - kept `randomBytes` because fixture phone generation still uses it
+  - direct file count changed from 738 to 706 lines
+  - context-budget count changed from 651 to 626 lines
+  - HIGH WARN remains 0
+  - no fixture graph, cleanup graph, cleanup order, tests, auth/RBAC/branch-scope/payment assertions changed
+  - no app/API/schema/UI/prisma/script/package changes
+  - `v1.0.0-demo` was not moved
+- หลักฐาน:
+  - `git diff --check`: passed
+  - `pnpm.cmd --filter web exec tsc --noEmit`: passed
+  - `scripts/check-context-budget.ps1`: OK=180, WARN=13, HIGH WARN=0
+  - `scripts/auto-cleanup.ps1`: passed report-only
+  - `pnpm.cmd --filter web exec playwright test e2e/invoices-api-auth.spec.ts --workers=1 --reporter=list`: 7 passed, 0 failed, 0 skipped
+- สิ่งที่ยังไม่ได้ทำ:
+  - no push
+- next step:
+  - commit the focused invoices API auth E2E primitive reuse
