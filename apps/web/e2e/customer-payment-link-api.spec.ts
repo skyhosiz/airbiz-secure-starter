@@ -1,9 +1,6 @@
 // RTE: Verifies public invoice payment link token security, customer-safe reads, and public slip upload API.
 // Boundary: API proof only; does not render public pages, send LINE, run OCR, or auto-verify payments.
-import { randomBytes } from 'node:crypto';
-import { join } from 'node:path';
 import { expect, request as playwrightRequest, test } from '@playwright/test';
-import * as argon2 from '../../api/node_modules/argon2';
 import { authenticateApiRequest, getApiURL } from './helpers/auth';
 import {
   assertAllowedDirtyPaths,
@@ -13,6 +10,7 @@ import {
   requireLocalDatabaseUrl,
 } from './helpers/safety-gate';
 import { uploadPublicPaymentSlip } from './helpers/payment-fixtures';
+import { createPrismaClient, hashPassword, type LoginCredentials, uniqueSuffix } from './helpers/self-contained-fixtures';
 
 test.describe.configure({ mode: 'serial' });
 
@@ -68,11 +66,6 @@ const ALLOWED_DIRTY_PATHS = new Set([
 
 type UserRole = 'OWNER' | 'ADMIN' | 'ACCOUNTANT' | 'DISPATCHER' | 'TECHNICIAN';
 type InvoiceStatus = 'DRAFT' | 'ISSUED' | 'PAID' | 'VOID' | 'OVERDUE';
-
-type LoginCredentials = {
-  email: string;
-  password: string;
-};
 
 type PublicPaymentLinkResponse = {
   token: string;
@@ -272,13 +265,6 @@ function setSetupBlocker(reason: string) {
   console.warn(`[customer-payment-link-api] skipped: ${reason}`);
 }
 
-function createPrismaClient(): PrismaClientLike {
-  const prismaModulePath = join(getRepoRoot(), 'apps/api/node_modules/@prisma/client');
-  const prismaModule = require(prismaModulePath) as { PrismaClient: new () => PrismaClientLike };
-
-  return new prismaModule.PrismaClient();
-}
-
 async function assertFixtureSafetyGate() {
   const repoRoot = getRepoRoot();
   const disallowedPaths = assertAllowedDirtyPaths(getGitStatusPaths(repoRoot), ALLOWED_DIRTY_PATHS);
@@ -298,25 +284,6 @@ async function assertFixtureSafetyGate() {
   }
 
   return null;
-}
-
-async function hashPassword(password: string) {
-  const passwordHash = await argon2.hash(password, {
-    type: argon2.argon2id,
-    memoryCost: 19456,
-    timeCost: 2,
-    parallelism: 1,
-  });
-
-  if (!passwordHash.startsWith('$argon2id$')) {
-    throw new Error('password hash unavailable');
-  }
-
-  return passwordHash;
-}
-
-function uniqueSuffix() {
-  return `${Date.now()}-${randomBytes(6).toString('hex')}`;
 }
 
 function buildCredentials(role: string, suffix: string): LoginCredentials {
@@ -406,7 +373,7 @@ async function createFixtures() {
   const suffix = uniqueSuffix();
   const branchAId = `customer-pay-link-a-${suffix}`;
   const branchBId = `customer-pay-link-b-${suffix}`;
-  const prisma = createPrismaClient();
+  const prisma = createPrismaClient<PrismaClientLike>();
 
   try {
     await prisma.$transaction(async (transaction) => {
@@ -433,7 +400,7 @@ async function createFixtures() {
 }
 
 async function cleanupFixtures() {
-  const prisma = createPrismaClient();
+  const prisma = createPrismaClient<PrismaClientLike>();
 
   try {
     await prisma.auditLog.deleteMany({
@@ -502,7 +469,7 @@ function expectNoUnsafePublicFields(value: unknown) {
 }
 
 async function findLatestPayment(invoiceId: string) {
-  const prisma = createPrismaClient();
+  const prisma = createPrismaClient<PrismaClientLike>();
 
   try {
     return await prisma.payment.findFirst({
@@ -760,7 +727,7 @@ test('invalid expired and revoked tokens are rejected without invoice disclosure
   const expiredGenerateResponse = await request.post(`${apiURL}/invoices/${branchA.invoiceId}/public-payment-link`);
   const expiredGenerated = (await expiredGenerateResponse.json()) as PublicPaymentLinkResponse;
 
-  const prisma = createPrismaClient();
+  const prisma = createPrismaClient<PrismaClientLike>();
   try {
     await prisma.invoice.update({
       where: { id: branchA.invoiceId },
