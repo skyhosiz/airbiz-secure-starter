@@ -170,3 +170,31 @@
   - no push
 - next step:
   - commit the focused customer payment link API E2E primitive reuse
+
+---
+### 2026-05-12
+- งานที่ทำ:
+  - chore(test): reuse payment intent e2e primitives
+- ไฟล์ที่แก้:
+  - `apps/web/e2e/payment-intent-foundation.spec.ts`
+  - `docs/status/work-log.md`
+  - `docs/status/current-status.md`
+- ผลลัพธ์:
+  - reused existing self-contained fixture primitives
+  - removed duplicated local Prisma client, password hash, suffix, and credential primitives
+  - direct file count changed from 767 to 734 lines
+  - context-budget count changed from 676 to 650 lines
+  - HIGH WARN remains 0
+  - no cleanup graph, assertion, or payment behavior changes
+  - no app/API/schema/UI/prisma/script/package changes
+  - `v1.0.0-demo` was not moved
+- หลักฐาน:
+  - `git diff --check`: passed
+  - `pnpm.cmd --filter web exec tsc --noEmit`: passed
+  - `scripts/check-context-budget.ps1`: OK=180, WARN=13, HIGH WARN=0
+  - `scripts/auto-cleanup.ps1`: passed report-only
+  - `pnpm.cmd --filter web exec playwright test e2e/payment-intent-foundation.spec.ts --workers=1 --reporter=list`: 6 passed, 0 failed, 0 skipped
+- สิ่งที่ยังไม่ได้ทำ:
+  - no push
+- next step:
+  - commit the focused payment intent E2E primitive reuse
