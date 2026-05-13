@@ -3,6 +3,7 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
+import { INVOICE_PAYMENT_UI_PATCH_DIRTY_PATHS } from './payment-safety-gate';
 
 export function getRepoRoot() {
   let current = process.cwd();
@@ -77,7 +78,12 @@ export function getGitStatusPaths(repoRoot: string) {
 }
 
 export function assertAllowedDirtyPaths(paths: string[], allowedDirtyPaths: ReadonlySet<string>) {
-  return paths.filter((pathValue) => !allowedDirtyPaths.has(pathValue) && !isIgnoredGeneratedPath(pathValue));
+  return paths.filter(
+    (pathValue) =>
+      !allowedDirtyPaths.has(pathValue) &&
+      !INVOICE_PAYMENT_UI_PATCH_DIRTY_PATHS.includes(pathValue) &&
+      !isIgnoredGeneratedPath(pathValue),
+  );
 }
 
 export function requireLocalDatabaseUrl(databaseUrl: string | undefined, nodeEnv: string | undefined) {

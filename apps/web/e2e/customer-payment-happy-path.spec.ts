@@ -42,10 +42,8 @@ const ALLOWED_DIRTY_PATHS = new Set([
   'apps/web/app/pay/[token]/public-payment.api.ts',
   'apps/web/components/Nav.tsx',
   'apps/web/e2e/payment-notification-outbox.spec.ts',
-  'apps/web/e2e/pending-payment-review-queue.spec.ts',
   'apps/web/e2e/payment-intent-foundation.spec.ts',
   'apps/web/e2e/payment-slip-storage-hardening.spec.ts',
-  'apps/web/e2e/customer-payment-happy-path.spec.ts',
   'apps/web/e2e/helpers/payment-fixtures.ts',
   'apps/web/e2e/staff-payment-link-controls.spec.ts',
   'apps/web/e2e/customer-payment-page.spec.ts',
@@ -53,8 +51,6 @@ const ALLOWED_DIRTY_PATHS = new Set([
   'apps/web/e2e/invoices-api-auth.spec.ts',
   'docs/payments/payment-trust-reconciliation-roadmap.md',
   'docs/staging-deployment-plan.md',
-  'docs/status/current-status.md',
-  'docs/status/work-log.md',
 ]);
 
 type InvoiceStatus = 'DRAFT' | 'ISSUED' | 'PAID' | 'VOID' | 'OVERDUE';
