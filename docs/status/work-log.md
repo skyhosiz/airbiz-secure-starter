@@ -307,3 +307,10 @@
 - Kept product/API/UI/payment behavior unchanged.
 - Validation completed: `git diff --check`, web TypeScript check, context budget with HIGH WARN 0, auto-cleanup report-only, focused payment E2E 13 passed, full Playwright E2E 133 passed.
 - Residual risk: existing `invoices-ui` cleanup warning remains intentionally out of scope for Slice 4A.
+
+## 2026-05-13 - Slice 5A line-limit inventory
+
+- Added `scripts/check-line-limit.ps1` to inventory files over the 100-line target.
+- Added opt-in `-Enforce` mode, but did not wire it into hooks/CI because 95 existing files currently exceed 100 physical lines.
+- Updated `docs/agent/context-budget-rules.md` to document staged 100-line enforcement and small-slice split requirements.
+- Validation completed: report-only line-limit script ran, new script is 98 physical lines, updated policy doc is 39 lines, `git diff --check` passed, context budget remains HIGH WARN 0.

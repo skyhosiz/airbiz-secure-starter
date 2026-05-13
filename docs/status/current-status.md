@@ -152,6 +152,14 @@ Updated: 2026-05-13
 
 - User runs targeted Playwright verification for the invoice create, invoice UI, customer payment happy path, and pending payment review queue specs with local API/Web runtime.
 
+## 2026-05-13 - Slice 5A line-limit inventory
+
+Status: inventory/enforcement tooling added, not wired to block hooks yet.
+
+- Added report-only `scripts/check-line-limit.ps1` with opt-in `-Enforce` mode for the 100-line target.
+- Current inventory reports 95 files over 100 physical lines; enforcement must remain opt-in until follow-up slices split existing files.
+- Updated context budget policy to document the 100-line target and staged enforcement rule.
+
 ## 2026-05-13 - Slice 4A payment E2E fixture primitives
 
 Status: validated locally and prepared for draft PR.
