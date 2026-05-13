@@ -151,3 +151,12 @@ Updated: 2026-05-13
 ## Safest Next Step
 
 - User runs targeted Playwright verification for the invoice create, invoice UI, customer payment happy path, and pending payment review queue specs with local API/Web runtime.
+
+## 2026-05-13 - Slice 4A payment E2E fixture primitives
+
+Status: validated locally and prepared for draft PR.
+
+- Scope: extracted shared payment E2E fixture primitives only.
+- Branch: `fix/slice-4a-payment-e2e-fixtures`.
+- Validation: `git diff --cached --check`, web TypeScript check, context budget HIGH WARN 0, auto-cleanup report-only, focused payment E2E 13 passed, full Playwright E2E 133 passed.
+- Residual risk: existing `invoices-ui` cleanup warning remains intentionally out of scope.

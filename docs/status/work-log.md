@@ -299,3 +299,11 @@
   - `invoices-ui` reported cleanup warning; fixture delete was incomplete and created users were deactivated
 - next step:
   - user runs full Playwright verification with local API/Web runtime
+
+## 2026-05-13 - Slice 4A payment E2E fixture primitives
+
+- Extracted shared payment E2E fixture primitives into `apps/web/e2e/helpers/payment-e2e-fixture-factory.ts`.
+- Reduced invoice/payment scenario helpers to scenario wiring for invoices UI, customer payment happy path, and pending payment review queue.
+- Kept product/API/UI/payment behavior unchanged.
+- Validation completed: `git diff --check`, web TypeScript check, context budget with HIGH WARN 0, auto-cleanup report-only, focused payment E2E 13 passed, full Playwright E2E 133 passed.
+- Residual risk: existing `invoices-ui` cleanup warning remains intentionally out of scope for Slice 4A.
