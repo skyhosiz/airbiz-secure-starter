@@ -160,6 +160,15 @@ Status: inventory/enforcement tooling added, not wired to block hooks yet.
 - Current inventory reports 95 files over 100 physical lines; enforcement must remain opt-in until follow-up slices split existing files.
 - Updated context budget policy to document the 100-line target and staged enforcement rule.
 
+## 2026-05-13 - Slice 5B-A payment fixture factory split
+
+Status: validated locally and ready for draft PR.
+
+- Split `payment-e2e-fixture-factory.ts` into focused helper modules while keeping the original file as an 8-line facade.
+- All new payment fixture helper modules are under 100 physical lines; line-limit inventory reduced from 95 to 94 over-limit files.
+- Validation completed: `git diff --check`, web TypeScript check, line-limit report-only, context budget HIGH WARN 0, auto-cleanup report-only, focused payment E2E 13 passed, and full Playwright E2E 133 passed.
+- Residual risk: existing `invoices-ui` cleanup warning remains intentionally out of scope.
+
 ## 2026-05-13 - Slice 4A payment E2E fixture primitives
 
 Status: validated locally and prepared for draft PR.

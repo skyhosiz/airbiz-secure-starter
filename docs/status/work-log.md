@@ -314,3 +314,11 @@
 - Added opt-in `-Enforce` mode, but did not wire it into hooks/CI because 95 existing files currently exceed 100 physical lines.
 - Updated `docs/agent/context-budget-rules.md` to document staged 100-line enforcement and small-slice split requirements.
 - Validation completed: report-only line-limit script ran, new script is 98 physical lines, updated policy doc is 39 lines, `git diff --check` passed, context budget remains HIGH WARN 0.
+
+## 2026-05-13 - Slice 5B-A payment fixture factory split
+
+- Split `apps/web/e2e/helpers/payment-e2e-fixture-factory.ts` into focused payment fixture helper modules.
+- Kept the original factory file as an 8-line facade so existing scenario helper imports remain unchanged.
+- Updated `apps/web/e2e/helpers/payment-safety-gate.ts` only to allowlist the new helper module paths.
+- Validation completed: `git diff --check`, web TypeScript check, `scripts/check-line-limit.ps1` report-only, context budget HIGH WARN 0, auto-cleanup report-only, focused payment E2E 13 passed, and full Playwright E2E 133 passed.
+- Residual risk: existing `invoices-ui` cleanup warning remains intentionally out of scope.
