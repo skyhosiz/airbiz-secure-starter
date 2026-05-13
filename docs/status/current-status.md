@@ -189,6 +189,16 @@ Status: validated locally and ready for draft PR.
 - Validation completed: `git diff --check`, web TypeScript check, line-limit report-only, context budget HIGH WARN 0, auto-cleanup report-only, and full Playwright E2E 133 passed.
 - Residual risk: `pending-payment-review-queue.spec.ts` and `invoices-ui.spec.ts` remain known legacy over-limit files for later slices.
 
+## 2026-05-13 - Slice 5C-B payment E2E spec domain move
+
+Status: validated locally and ready for draft PR.
+
+- Moved selected customer payment page, staff payment link controls, and payment slip storage E2E specs under `apps/web/e2e/payments/`.
+- Updated payment safety allowlists for the moved spec paths.
+- Line-limit inventory remains 90 over-limit files because this slice moved specs only.
+- Validation completed: `git diff --check`, web TypeScript check, line-limit report-only, context budget HIGH WARN 0, auto-cleanup report-only, focused payment E2E 12 passed, and full Playwright E2E 133 passed.
+- Residual risk: moved payment specs remain known legacy over-limit files for later split slices.
+
 ## 2026-05-13 - Slice 4A payment E2E fixture primitives
 
 Status: validated locally and prepared for draft PR.

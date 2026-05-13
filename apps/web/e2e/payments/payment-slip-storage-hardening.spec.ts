@@ -1,16 +1,16 @@
 // RTE: Verifies payment slip evidence storage hardening for staff and public upload flows.
 // Boundary: API/storage proof only; does not add public slip viewing, auto-paid behavior, QR, OCR, LINE, bank APIs, or object storage migration.
 import { expect, request as playwrightRequest, test, type APIRequestContext } from '@playwright/test';
-import { authenticateApiRequest, getApiURL } from './helpers/auth';
+import { authenticateApiRequest, getApiURL } from '../helpers/auth';
 import {
   assertAllowedDirtyPaths,
   assertApiReachable,
   getGitStatusPaths,
   getRepoRoot,
   requireLocalDatabaseUrl,
-} from './helpers/safety-gate';
-import { createPrismaClient, hashPassword, type LoginCredentials, uniqueSuffix } from './helpers/self-contained-fixtures';
-import { generatePaymentLink, MINIMAL_JPEG, MINIMAL_WEBP, ONE_PIXEL_PNG, uploadPublicPaymentSlip } from './helpers/payment-fixtures';
+} from '../helpers/safety-gate';
+import { createPrismaClient, hashPassword, type LoginCredentials, uniqueSuffix } from '../helpers/self-contained-fixtures';
+import { generatePaymentLink, MINIMAL_JPEG, MINIMAL_WEBP, ONE_PIXEL_PNG, uploadPublicPaymentSlip } from '../helpers/payment-fixtures';
 
 test.describe.configure({ mode: 'serial' });
 
@@ -35,6 +35,13 @@ const ALLOWED_DIRTY_PATHS = new Set([
   'apps/web/e2e/customer-payment-link-api.spec.ts',
   'apps/web/e2e/invoices-api-auth.spec.ts',
   'apps/web/e2e/staff-payment-link-controls.spec.ts',
+  'apps/web/e2e/payments',
+  'apps/web/e2e/payments/customer-payment-page.spec.ts',
+  'apps/web/e2e/payments/payment-slip-storage-hardening.spec.ts',
+  'apps/web/e2e/payments/staff-payment-link-controls.spec.ts',
+  'ps/web/e2e/payments/customer-payment-page.spec.ts',
+  'ps/web/e2e/payments/payment-slip-storage-hardening.spec.ts',
+  'ps/web/e2e/payments/staff-payment-link-controls.spec.ts',
   'docs/payments/payment-trust-reconciliation-roadmap.md',
   'docs/status/current-status.md',
   'docs/status/work-log.md',
