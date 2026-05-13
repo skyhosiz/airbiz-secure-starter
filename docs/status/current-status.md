@@ -4,16 +4,14 @@ Updated: 2026-05-13
 
 ## Current Checkpoint
 
-- Current branch for this work: `product/payment-review-ops-triage`.
-- Base state before this product slice: clean working tree at `c72b19b chore(test): reuse invoices api auth e2e primitives`.
-- Working tree was clean before this focused invoice/payment UI E2E failure triage patch.
+- Current branch for this work: `refactor/slice-5c-d-a-customer-payment-link-api`.
+- Base state before this refactor slice: clean working tree at `7cd2aea Move remaining payment E2E specs into domain folder`.
+- Current scope is Slice 5C-D-A payment E2E spec body reduction:
+  - split `apps/web/e2e/payments/customer-payment-link-api.spec.ts` into a short spec shell plus focused helper modules under `apps/web/e2e/helpers/customer-payment-link-api/`
+  - keep test names, imports from specs, payment behavior, fixture behavior, cleanup order, auth/RBAC, branch scope, and payment state semantics unchanged
+  - update `apps/web/e2e/helpers/payment-safety-gate.ts` only for the new helper module allowlist paths
+  - reduce report-only line-limit inventory from 90 to 89 over-limit files
 - `v1.0.0-demo` is the original Airbiz Service OS v1 Demo Release tag and must not be moved.
-- Current scope is invoice/payment UI E2E failure triage:
-  - normalize browser API host handling for invoice create and payment review client mutations
-  - align staff slip upload E2E assertion with opaque server-generated slip object keys
-  - share the focused invoice/payment UI dirty-path allowlist through `apps/web/e2e/helpers/payment-safety-gate.ts`
-  - apply that allowlist from `apps/web/e2e/helpers/safety-gate.ts` as exact-path global patch allowance so full-suite fixture safety gates do not skip while this focused patch is dirty
-  - keep API auth guards, RBAC, branch scope, storage policy, and payment state transitions unchanged
 - No API/schema/prisma/package behavior change is included.
 
 ## Product Baseline
@@ -46,6 +44,14 @@ Updated: 2026-05-13
 
 ## Latest Proof
 
+- Slice 5C-D-A customer payment link API spec reduction validation:
+  - `git diff --check`: passed.
+  - `pnpm.cmd --dir apps/web exec tsc --noEmit --project tsconfig.json`: passed.
+  - `scripts/check-line-limit.ps1`: passed report-only; over-limit count is 89.
+  - `scripts/check-context-budget.ps1`: passed warning-only with HIGH WARN 0.
+  - `scripts/auto-cleanup.ps1`: passed report-only.
+  - Focused E2E from user shell: `pnpm.cmd --dir apps/web exec playwright test e2e/payments/customer-payment-link-api.spec.ts --workers=1 --reporter=list`: 9 passed, 0 failed, 0 skipped.
+  - Full Playwright suite from user shell: `pnpm.cmd --filter web exec playwright test --workers=1 --reporter=list`: 133 passed, 0 failed, 0 skipped.
 - Invoice/payment UI E2E failure triage patch validation:
   - `git diff --check`: passed after app/test/status/shared-allowlist edits.
   - `pnpm.cmd --filter web exec tsc --noEmit`: passed before E2E allowlist edits.
