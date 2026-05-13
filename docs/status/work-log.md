@@ -362,3 +362,11 @@
 - Reduced line-limit inventory from 90 to 89 over-limit files while keeping every new helper module under 100 physical lines.
 - Validation completed: `git diff --check`, web TypeScript check, `scripts/check-line-limit.ps1` report-only, context budget HIGH WARN 0, auto-cleanup report-only, focused customer payment link API E2E 9 passed, and full Playwright E2E 133 passed.
 - No product/API/UI/payment behavior, auth/RBAC, branch scope, cleanup order, or payment state semantics changed.
+
+## 2026-05-13 - Slice 5C-D-B payment intent foundation spec split
+
+- Split `apps/web/e2e/payments/payment-intent-foundation.spec.ts` into a 42-line spec shell and focused helper modules under `apps/web/e2e/helpers/payment-intent-foundation/`.
+- Reduced line-limit inventory from 89 to 88 over-limit files while keeping every new helper module under 100 physical lines.
+- Validation completed: `git diff --check`, web TypeScript check, `scripts/check-line-limit.ps1` report-only, context budget HIGH WARN 0, auto-cleanup report-only, and focused payment intent foundation E2E 6 passed from the user shell.
+- Full Playwright suite attempt before commit confirmed the target spec passed 6/6, but unrelated specs safety-gated on the dirty new helper folder and the full suite did not pass in that dirty state.
+- No product/API/UI/payment behavior, auth/RBAC, branch scope, cleanup order, or payment state semantics changed.
