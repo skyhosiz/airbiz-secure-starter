@@ -1,7 +1,7 @@
 // RTE: Verifies the full customer payment portal happy path from staff link generation to staff verification.
 // Boundary: E2E proof only; does not add public slip viewing, auto-paid behavior, QR, OCR, LINE, bank APIs, or storage migration.
 import { expect, test } from '@playwright/test';
-import { authenticateBrowserContext, getApiURL } from './helpers/auth';
+import { authenticateBrowserContext, getApiURL } from '../helpers/auth';
 import {
   cleanupCustomerPaymentHappyPathFixtures,
   expectNoUnsafePublicText,
@@ -10,8 +10,8 @@ import {
   recordCustomerPaymentHappyPathPaymentId,
   setupCustomerPaymentHappyPathFixtures,
   type CustomerPaymentHappyPathStaffInvoiceResponse,
-} from './helpers/customer-payment-happy-path-fixtures';
-import { ONE_PIXEL_PNG, publicPathFromPaymentLink } from './helpers/payment-fixtures';
+} from '../helpers/customer-payment-happy-path-fixtures';
+import { ONE_PIXEL_PNG, publicPathFromPaymentLink } from '../helpers/payment-fixtures';
 
 test.describe.configure({ mode: 'serial' });
 
@@ -23,12 +23,7 @@ test.afterAll(async () => {
   await cleanupCustomerPaymentHappyPathFixtures();
 });
 
-test('staff creates payment link, customer uploads slip, and staff verification is required before paid', async ({
-  page,
-  context,
-  browser,
-  request,
-}) => {
+test('staff creates payment link, customer uploads slip, and staff verification is required before paid', async ({ page, context, browser, request }) => {
   const { ownerCredentials, invoice } = getCustomerPaymentHappyPathFixturesOrSkip();
 
   await authenticateBrowserContext(request, context, ownerCredentials);
@@ -87,9 +82,7 @@ test('staff creates payment link, customer uploads slip, and staff verification 
     await expect(page.getByText('PENDING_VERIFICATION')).toBeVisible();
 
     await page.getByTestId('invoice-payment-verify').click();
-    const invoiceSummary = page
-      .locator('section.card')
-      .filter({ has: page.getByRole('heading', { name: 'Invoice summary' }) });
+    const invoiceSummary = page.locator('section.card').filter({ has: page.getByRole('heading', { name: 'Invoice summary' }) });
     await expect(invoiceSummary.locator('dd').filter({ hasText: /^PAID$/ })).toBeVisible();
 
     const detailResponse = await request.get(`${getApiURL()}/invoices/${invoice.invoiceId}`);

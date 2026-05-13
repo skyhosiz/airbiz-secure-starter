@@ -26,6 +26,8 @@ const ALLOWED_DIRTY_PATHS = new Set([
   'apps/web/e2e/helpers/invoices-ui-fixtures.ts',
   'apps/web/e2e/helpers/payment-e2e-fixture-factory.ts',
   'apps/web/e2e/helpers/payment-safety-gate.ts',
+  'apps/web/e2e/invoices',
+  'apps/web/e2e/invoices/invoices-ui.spec.ts',
   'apps/web/e2e/invoices-ui.spec.ts',
   'docs/agent/context-budget-rules.md',
   'docs/status/current-status.md',
