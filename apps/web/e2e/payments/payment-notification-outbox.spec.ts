@@ -1,16 +1,16 @@
 // RTE: Verifies internal payment notification outbox events for payment lifecycle actions.
 // Boundary: Internal event proof only; does not send LINE, call providers, add workers, expose public event APIs, or auto-verify payments.
 import { expect, request as playwrightRequest, test } from '@playwright/test';
-import { authenticateApiRequest, getApiURL } from './helpers/auth';
+import { authenticateApiRequest, getApiURL } from '../helpers/auth';
 import {
   assertAllowedDirtyPaths,
   assertApiReachable,
   getGitStatusPaths,
   getRepoRoot,
   requireLocalDatabaseUrl,
-} from './helpers/safety-gate';
-import { createPrismaClient, hashPassword, type LoginCredentials, uniqueSuffix } from './helpers/self-contained-fixtures';
-import { generatePaymentLink, uploadPublicPaymentSlip } from './helpers/payment-fixtures';
+} from '../helpers/safety-gate';
+import { createPrismaClient, hashPassword, type LoginCredentials, uniqueSuffix } from '../helpers/self-contained-fixtures';
+import { generatePaymentLink, uploadPublicPaymentSlip } from '../helpers/payment-fixtures';
 
 test.describe.configure({ mode: 'serial' });
 
@@ -29,15 +29,21 @@ const ALLOWED_DIRTY_PATHS = new Set([
   'apps/api/src/invoices/payment-review.service.ts',
   'apps/api/src/invoices/payment-slip-storage.service.ts',
   'apps/web/e2e/payment-notification-outbox.spec.ts',
+  'apps/web/e2e/payments/payment-notification-outbox.spec.ts',
   'apps/web/e2e/helpers/payment-fixtures.ts',
   'apps/web/e2e/pending-payment-review-queue.spec.ts',
   'apps/web/e2e/customer-payment-happy-path.spec.ts',
   'apps/web/e2e/payment-intent-foundation.spec.ts',
+  'apps/web/e2e/payments/payment-intent-foundation.spec.ts',
   'apps/web/e2e/payment-slip-storage-hardening.spec.ts',
   'apps/web/e2e/customer-payment-page.spec.ts',
   'apps/web/e2e/customer-payment-link-api.spec.ts',
+  'apps/web/e2e/payments/customer-payment-link-api.spec.ts',
   'apps/web/e2e/invoices-api-auth.spec.ts',
   'apps/web/e2e/staff-payment-link-controls.spec.ts',
+  'ps/web/e2e/payments/customer-payment-link-api.spec.ts',
+  'ps/web/e2e/payments/payment-intent-foundation.spec.ts',
+  'ps/web/e2e/payments/payment-notification-outbox.spec.ts',
   'docs/payments/payment-trust-reconciliation-roadmap.md',
   'docs/staging-deployment-plan.md',
   'docs/status/current-status.md',
