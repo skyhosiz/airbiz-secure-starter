@@ -4,13 +4,13 @@ Updated: 2026-05-13
 
 ## Current Checkpoint
 
-- Current branch for this work: `refactor/slice-5c-d-c-payment-notification-outbox`.
-- Base state before this refactor slice: clean working tree at `49cb34d Split payment intent E2E helpers`.
-- Current scope is Slice 5C-D-C payment E2E spec body reduction:
-  - split `apps/web/e2e/payments/payment-notification-outbox.spec.ts` into a short spec shell plus focused helper modules under `apps/web/e2e/helpers/payment-notification-outbox/`
-  - add the exact shared payment safety-gate dirty path `apps/web/e2e/helpers/payment-notification-outbox`
+- Current branch for this work: `refactor/slice-5c-d-d-customer-payment-page`.
+- Base state before this refactor slice: clean working tree at `157decb Split payment notification outbox E2E helpers`.
+- Current scope is Slice 5C-D-D payment E2E spec body reduction:
+  - split `apps/web/e2e/payments/customer-payment-page.spec.ts` into a short spec shell plus focused helper modules under `apps/web/e2e/helpers/customer-payment-page/`
+  - add the exact shared payment safety-gate dirty path `apps/web/e2e/helpers/customer-payment-page`
   - keep test names, imports from specs, payment behavior, fixture behavior, cleanup order, auth/RBAC, branch scope, and payment state semantics unchanged
-  - reduce report-only line-limit inventory from 88 to 87 over-limit files
+  - reduce report-only line-limit inventory from 87 to 86 over-limit files
 - `v1.0.0-demo` is the original Airbiz Service OS v1 Demo Release tag and must not be moved.
 - No API/schema/prisma/package behavior change is included.
 
@@ -44,15 +44,14 @@ Updated: 2026-05-13
 
 ## Latest Proof
 
-- Slice 5C-D-C payment notification outbox spec reduction validation:
+- Slice 5C-D-D customer payment page spec reduction validation:
   - `git diff --check`: passed.
   - `pnpm.cmd --dir apps/web exec tsc --noEmit --project tsconfig.json`: passed.
-  - `scripts/check-line-limit.ps1`: passed report-only; over-limit count is 87.
+  - `scripts/check-line-limit.ps1`: passed report-only; over-limit count is 86.
   - `scripts/check-context-budget.ps1`: passed warning-only with HIGH WARN 0.
   - `scripts/auto-cleanup.ps1`: passed report-only.
-  - Focused E2E from user shell: `pnpm --filter web test:e2e -- apps/web/e2e/payments/payment-notification-outbox.spec.ts`: 6 passed, 0 failed, 0 skipped.
-  - Agent full Playwright suite attempt is not counted as proof because the agent environment missed required `DATABASE_URL`/auth env values.
-  - Full Playwright suite proof from user shell was requested, but the final prompt still contained the placeholder `<PASTE FULL E2E RESULT HERE>`, so no full-suite pass is claimed here.
+  - Focused E2E from user shell: `pnpm --filter web test:e2e -- apps/web/e2e/payments/customer-payment-page.spec.ts`: 4 passed, 0 failed, 0 skipped.
+  - Full Playwright suite proof from user shell: 133 passed in 55.7s.
 - Invoice/payment UI E2E failure triage patch validation:
   - `git diff --check`: passed after app/test/status/shared-allowlist edits.
   - `pnpm.cmd --filter web exec tsc --noEmit`: passed before E2E allowlist edits.

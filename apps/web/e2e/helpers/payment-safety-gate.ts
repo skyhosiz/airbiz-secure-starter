@@ -16,6 +16,7 @@ export const INVOICE_PAYMENT_UI_PATCH_DIRTY_PATHS = [
   'apps/web/e2e/helpers/customer-payment-happy-path/state.ts',
   'apps/web/e2e/helpers/customer-payment-happy-path/types.ts',
   'apps/web/e2e/helpers/customer-payment-happy-path-fixtures.ts',
+  'apps/web/e2e/helpers/customer-payment-page',
   'apps/web/e2e/helpers/customer-payment-link-api',
   'apps/web/e2e/helpers/customer-payment-link-api/assertions.ts',
   'apps/web/e2e/helpers/customer-payment-link-api/cases-access.ts',
