@@ -1,7 +1,7 @@
 // RTE: Verifies the staff-only pending payment review queue for uploaded slip evidence.
 // Boundary: Staff queue proof only; does not add direct verify/reject actions, public slip viewing, auto-paid behavior, QR, OCR, LINE, or bank integrations.
 import { expect, request as playwrightRequest, test } from '@playwright/test';
-import { authenticateBrowserContext, getApiURL } from './helpers/auth';
+import { authenticateBrowserContext, getApiURL } from '../helpers/auth';
 import {
   cleanupPendingPaymentReviewQueueFixtures,
   expectNoUnsafeQueueText,
@@ -9,7 +9,7 @@ import {
   getPendingPaymentReviewQueueFixturesOrSkip,
   getPendingReviewRow,
   setupPendingPaymentReviewQueueFixtures,
-} from './helpers/pending-payment-review-queue-fixtures';
+} from '../helpers/pending-payment-review-queue-fixtures';
 
 test.describe.configure({ mode: 'serial' });
 

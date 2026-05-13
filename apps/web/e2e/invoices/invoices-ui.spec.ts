@@ -1,7 +1,7 @@
 // RTE: Verifies staff invoice UI auth and manual payment review from focused local/dev fixtures.
 // Boundary: UI proof only; does not test bank integrations, OCR, public payment links, or tax invoice behavior.
 import { expect, test } from '@playwright/test';
-import { authenticateBrowserContext, createAuthSession, getApiURL } from './helpers/auth';
+import { authenticateBrowserContext, createAuthSession, getApiURL } from '../helpers/auth';
 import {
   cleanupInvoicesUiFixtures,
   createStoredInvoiceUiSlipPayment,
@@ -11,8 +11,8 @@ import {
   signInAsInvoiceUiAccountant,
   skipInvoicesUiIfSetupBlocked,
   uploadInvoiceUiSlip,
-} from './helpers/invoices-ui-fixtures';
-import { ONE_PIXEL_PNG } from './helpers/payment-fixtures';
+} from '../helpers/invoices-ui-fixtures';
+import { ONE_PIXEL_PNG } from '../helpers/payment-fixtures';
 
 test.describe.configure({ mode: 'serial' });
 
