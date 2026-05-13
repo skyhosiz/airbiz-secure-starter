@@ -346,3 +346,11 @@
 - Kept line-limit inventory at 90 over-limit files; this slice moved specs only and did not split the large legacy specs.
 - Validation completed: `git diff --check`, web TypeScript check, `scripts/check-line-limit.ps1` report-only, context budget HIGH WARN 0, auto-cleanup report-only, focused payment E2E 12 passed, and full Playwright E2E 133 passed.
 - Residual risk: the moved payment specs remain known legacy over-limit files for later split slices.
+
+## 2026-05-13 - Slice 5C-C payment E2E spec domain move
+
+- Moved the customer payment link API, payment intent foundation, and payment notification outbox specs into the payments domain folder.
+- Updated payment safety allowlists for the moved spec paths without changing test behavior.
+- Kept line-limit inventory at 90 over-limit files; this slice moved specs only and did not split the large legacy specs.
+- Validation completed: `git diff --check`, web TypeScript check, `scripts/check-line-limit.ps1` report-only, context budget HIGH WARN 0, auto-cleanup report-only, focused payment E2E 21 passed, and full Playwright E2E 133 passed.
+- Residual risk: the moved payment specs remain known legacy over-limit files for later split slices.
