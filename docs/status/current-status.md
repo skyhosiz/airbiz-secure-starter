@@ -169,6 +169,16 @@ Status: validated locally and ready for draft PR.
 - Validation completed: `git diff --check`, web TypeScript check, line-limit report-only, context budget HIGH WARN 0, auto-cleanup report-only, focused payment E2E 13 passed, and full Playwright E2E 133 passed.
 - Residual risk: existing `invoices-ui` cleanup warning remains intentionally out of scope.
 
+## 2026-05-13 - Slice 5B-B payment E2E helper domain folders
+
+Status: validated locally and ready for draft PR.
+
+- Organized customer payment happy path, invoices UI, and pending payment review queue helpers into domain folders with short compatibility facades.
+- Added an E2E helper organization rule to keep future multi-file helper domains under `apps/web/e2e/helpers/<domain>/` with short `index.ts` facades.
+- Line-limit inventory reduced from 94 to 91 over-limit files; all new payment helper modules are under 100 physical lines.
+- Validation completed: `git diff --check`, web TypeScript check, line-limit report-only, context budget HIGH WARN 0, auto-cleanup report-only, focused payment E2E 13 passed, and full Playwright E2E 133 passed.
+- Residual risk: existing `invoices-ui` cleanup warning remains intentionally out of scope.
+
 ## 2026-05-13 - Slice 4A payment E2E fixture primitives
 
 Status: validated locally and prepared for draft PR.
