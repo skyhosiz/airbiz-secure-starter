@@ -387,3 +387,11 @@
 - Reduced line-limit inventory from 87 to 86 over-limit files while keeping every new helper module under 100 physical lines.
 - Validation completed: `git diff --check`, web TypeScript check, `scripts/check-line-limit.ps1` report-only, context budget HIGH WARN 0, auto-cleanup report-only, focused customer payment page E2E 4 passed from the user shell, and full Playwright suite 133 passed from the user shell.
 - No product/API/UI/payment behavior, auth/RBAC, branch scope, cleanup order, public payment page behavior, or payment state semantics changed.
+
+## 2026-05-13 - Slice 5C-D-E staff payment link controls spec split
+
+- Split `apps/web/e2e/payments/staff-payment-link-controls.spec.ts` into a 34-line spec shell and focused helper modules under `apps/web/e2e/helpers/staff-payment-link-controls/`.
+- Updated `apps/web/e2e/helpers/payment-safety-gate.ts` with the exact dirty path `apps/web/e2e/helpers/staff-payment-link-controls`.
+- Reduced line-limit inventory from 86 to 85 over-limit files while keeping every new helper module under 100 physical lines.
+- Validation completed: `git diff --check`, web TypeScript check, `scripts/check-line-limit.ps1` report-only, context budget HIGH WARN 0, auto-cleanup report-only, focused staff payment link controls E2E 5 passed from the user shell, and full Playwright suite 133 passed from the user shell.
+- No product/API/UI/payment behavior, auth/RBAC, branch scope, cleanup order, staff payment link behavior, or payment state semantics changed.
