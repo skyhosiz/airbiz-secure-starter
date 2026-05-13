@@ -54,6 +54,7 @@ export const INVOICE_PAYMENT_UI_PATCH_DIRTY_PATHS = [
   'apps/web/e2e/helpers/payment-e2e-fixture-work-order.ts',
   'apps/web/e2e/helpers/payment-notification-outbox',
   'apps/web/e2e/helpers/payment-safety-gate.ts',
+  'apps/web/e2e/helpers/payment-slip-storage-hardening',
   'apps/web/e2e/helpers/pending-payment-review-queue',
   'apps/web/e2e/helpers/staff-payment-link-controls',
   'apps/web/e2e/helpers/pending-payment-review-queue/assertions.ts',
