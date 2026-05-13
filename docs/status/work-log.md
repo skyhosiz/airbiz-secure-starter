@@ -260,3 +260,42 @@
   - no push
 - next step:
   - commit the focused payment review operational flags slice
+
+---
+### 2026-05-13
+- งานที่ทำ:
+  - fix(web): align invoice payment mutations with browser API host and opaque slip key assertions
+- ไฟล์ที่แก้:
+  - `apps/web/app/invoices/create-invoice-api.ts`
+  - `apps/web/app/invoices/InvoicePaymentReviewActions.tsx`
+  - `apps/web/e2e/customer-payment-happy-path.spec.ts`
+  - `apps/web/e2e/helpers/payment-safety-gate.ts`
+  - `apps/web/e2e/invoice-create-ui.spec.ts`
+  - `apps/web/e2e/invoices-ui.spec.ts`
+  - `apps/web/e2e/pending-payment-review-queue.spec.ts`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- ผลลัพธ์:
+  - create invoice and payment review browser mutations now reuse localhost/127.0.0.1 host normalization used by other client payment forms
+  - staff slip upload E2E now expects opaque server-generated slip object keys and asserts the key does not contain invoice id
+  - targeted E2E safety gate allowlists now share `INVOICE_PAYMENT_UI_PATCH_DIRTY_PATHS`, include only the dirty files touched by this patch, and keep exact-path matching semantics
+  - `apps/web/e2e/helpers/safety-gate.ts` now applies that focused patch allowlist centrally with exact-path matching so unrelated self-contained specs do not skip while this patch is dirty
+  - no API auth guard, RBAC, branch scope, storage policy, schema, or payment state-transition logic changed
+- หลักฐาน:
+  - `git diff --check`: passed after app/test/status/shared-allowlist edits
+  - `pnpm.cmd --filter web exec tsc --noEmit`: passed before E2E allowlist edits
+  - `pnpm.cmd --filter web exec tsc --noEmit`: retry after shared allowlist helper edits was blocked by approval-review timeout
+  - `pnpm.cmd --filter web lint`: blocked by existing `next lint` project-dir behavior, not used as proof
+  - user targeted Playwright attempt skipped 17/17 tests before allowlist update because safety gates blocked dirty files
+  - `pnpm.cmd --filter web exec playwright test apps/web/e2e/invoice-create-ui.spec.ts apps/web/e2e/invoices-ui.spec.ts apps/web/e2e/customer-payment-happy-path.spec.ts apps/web/e2e/pending-payment-review-queue.spec.ts --workers=1 --reporter=list`: 17 passed, 0 failed, 0 skipped
+  - full Playwright attempt before central safety-gate patch: 56 passed, 73 skipped, 3 did not run, 1 failed because unrelated specs still blocked the focused dirty paths
+  - `git diff --check`: passed after central exact-path safety-gate patch
+  - `pnpm.cmd --filter web exec tsc --noEmit`: retry after central exact-path safety-gate patch was blocked by approval-review timeout
+  - user-run screenshot of `pnpm.cmd --filter web exec playwright test --workers=1 --reporter=list`: 133 passed, 0 failed, 0 skipped
+- สิ่งที่ยังไม่ได้ทำ:
+  - no commit
+  - no push
+- ความเสี่ยงค้าง:
+  - `invoices-ui` reported cleanup warning; fixture delete was incomplete and created users were deactivated
+- next step:
+  - user runs full Playwright verification with local API/Web runtime

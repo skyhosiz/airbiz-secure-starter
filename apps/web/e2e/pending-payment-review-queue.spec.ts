@@ -34,10 +34,8 @@ const ALLOWED_DIRTY_PATHS = new Set([
   'apps/web/app/payments/review/page.tsx',
   'apps/web/components/Nav.tsx',
   'apps/web/e2e/payment-notification-outbox.spec.ts',
-  'apps/web/e2e/pending-payment-review-queue.spec.ts',
   'apps/web/e2e/payment-intent-foundation.spec.ts',
   'apps/web/e2e/payment-slip-storage-hardening.spec.ts',
-  'apps/web/e2e/customer-payment-happy-path.spec.ts',
   'apps/web/e2e/customer-payment-page.spec.ts',
   'apps/web/e2e/customer-payment-link-api.spec.ts',
   'apps/web/e2e/helpers/payment-fixtures.ts',
@@ -45,8 +43,6 @@ const ALLOWED_DIRTY_PATHS = new Set([
   'apps/web/e2e/staff-payment-link-controls.spec.ts',
   'docs/payments/payment-trust-reconciliation-roadmap.md',
   'docs/staging-deployment-plan.md',
-  'docs/status/current-status.md',
-  'docs/status/work-log.md',
 ]);
 
 type UserRole = 'OWNER' | 'ACCOUNTANT' | 'TECHNICIAN';

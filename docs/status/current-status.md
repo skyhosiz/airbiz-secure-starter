@@ -1,19 +1,19 @@
 # Current Project Status
 
-Updated: 2026-05-12
+Updated: 2026-05-13
 
 ## Current Checkpoint
 
 - Current branch for this work: `product/payment-review-ops-triage`.
 - Base state before this product slice: clean working tree at `c72b19b chore(test): reuse invoices api auth e2e primitives`.
-- Working tree was clean before this focused staff payment review queue operational flag slice.
+- Working tree was clean before this focused invoice/payment UI E2E failure triage patch.
 - `v1.0.0-demo` is the original Airbiz Service OS v1 Demo Release tag and must not be moved.
-- Current scope is Payment Trust / Operations hardening:
-  - surface display-only staff triage flags in the pending payment review queue
-  - derive flags from existing queue data only
-  - keep verify/reject behavior unchanged
-  - keep invoice/payment/PaymentIntent state transitions unchanged
-  - keep manual-review-first behavior unchanged
+- Current scope is invoice/payment UI E2E failure triage:
+  - normalize browser API host handling for invoice create and payment review client mutations
+  - align staff slip upload E2E assertion with opaque server-generated slip object keys
+  - share the focused invoice/payment UI dirty-path allowlist through `apps/web/e2e/helpers/payment-safety-gate.ts`
+  - apply that allowlist from `apps/web/e2e/helpers/safety-gate.ts` as exact-path global patch allowance so full-suite fixture safety gates do not skip while this focused patch is dirty
+  - keep API auth guards, RBAC, branch scope, storage policy, and payment state transitions unchanged
 - No API/schema/prisma/package behavior change is included.
 
 ## Product Baseline
@@ -46,6 +46,20 @@ Updated: 2026-05-12
 
 ## Latest Proof
 
+- Invoice/payment UI E2E failure triage patch validation:
+  - `git diff --check`: passed after app/test/status/shared-allowlist edits.
+  - `pnpm.cmd --filter web exec tsc --noEmit`: passed before E2E allowlist edits.
+  - `pnpm.cmd --filter web exec tsc --noEmit`: retry after shared allowlist helper edits was blocked by approval-review timeout.
+  - `pnpm.cmd --filter web lint`: blocked by existing `next lint` project-dir behavior, not used as proof.
+  - First targeted Playwright runtime verification attempt by user skipped 17/17 tests before allowlist update because safety gates blocked dirty files.
+  - Targeted invoice/payment UI E2E verification passed after allowlist/helper patch:
+    - `pnpm.cmd --filter web exec playwright test apps/web/e2e/invoice-create-ui.spec.ts apps/web/e2e/invoices-ui.spec.ts apps/web/e2e/customer-payment-happy-path.spec.ts apps/web/e2e/pending-payment-review-queue.spec.ts --workers=1 --reporter=list`: 17 passed, 0 failed, 0 skipped.
+    - Residual risk: `invoices-ui` reported cleanup warning; fixture delete was incomplete and created users were deactivated.
+  - Full Playwright suite attempt before central safety-gate patch did not pass: 56 passed, 73 skipped, 3 did not run, 1 failed because unrelated specs still blocked the focused dirty paths through their fixture safety gates.
+  - `git diff --check`: passed after central exact-path safety-gate patch.
+  - `pnpm.cmd --filter web exec tsc --noEmit`: retry after central exact-path safety-gate patch was blocked by approval-review timeout.
+  - Full Playwright suite verification passed from user-run screenshot:
+    - `pnpm.cmd --filter web exec playwright test --workers=1 --reporter=list`: 133 passed, 0 failed, 0 skipped.
 - R5 merged at `4117ae1 chore(test): extract shared payment e2e helpers`.
 - R5 local proof before merge:
   - `git diff --check`: passed.
@@ -136,4 +150,4 @@ Updated: 2026-05-12
 
 ## Safest Next Step
 
-- Commit the focused staff payment review operational flags slice, then push the dedicated branch and open a PR.
+- User runs targeted Playwright verification for the invoice create, invoice UI, customer payment happy path, and pending payment review queue specs with local API/Web runtime.

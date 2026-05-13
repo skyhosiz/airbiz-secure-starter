@@ -23,9 +23,9 @@ const ALLOWED_DIRTY_PATHS = new Set([
   'apps/web/app/invoices',
   'apps/web/app/invoices/page.tsx',
   'apps/web/app/invoices/[id]/page.tsx',
+  'apps/web/app/invoices/InvoicePaymentReviewActions.tsx',
   'apps/web/app/invoices/invoices.api.ts',
   'apps/web/app/invoices/InvoicePaymentSlipForm.tsx',
-  'apps/web/app/invoices/InvoicePaymentReviewActions.tsx',
   'apps/web/app/invoices/InvoicePaymentInstructions.tsx',
   'apps/web/app/invoices/invoice-status.ts',
   'apps/web/e2e/invoices-ui.spec.ts',
@@ -643,8 +643,9 @@ test('staff can upload slip image and verify payment', async ({ context, page, r
   expect(payment, 'uploaded payment should exist').toBeTruthy();
   expect(payment?.status).toBe('PENDING_VERIFICATION');
   expect(payment?.slipObjectKey, 'stored slip key should be generated server-side').toMatch(
-    new RegExp(`^payment-slips/${primaryInvoice.invoiceId}/[^/]+\\.png$`),
+    /^payment-slips\/[a-f0-9]{24}\/[0-9a-f-]{36}-[a-f0-9]{16}\.png$/,
   );
+  expect(payment?.slipObjectKey).not.toContain(primaryInvoice.invoiceId);
   expect(payment?.slipObjectKey).not.toContain('data:');
   expect(payment?.slipObjectKey).not.toContain('promptpay-slip');
 
