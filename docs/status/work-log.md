@@ -322,3 +322,11 @@
 - Updated `apps/web/e2e/helpers/payment-safety-gate.ts` only to allowlist the new helper module paths.
 - Validation completed: `git diff --check`, web TypeScript check, `scripts/check-line-limit.ps1` report-only, context budget HIGH WARN 0, auto-cleanup report-only, focused payment E2E 13 passed, and full Playwright E2E 133 passed.
 - Residual risk: existing `invoices-ui` cleanup warning remains intentionally out of scope.
+
+## 2026-05-13 - Slice 5B-B payment E2E helper domain folders
+
+- Organized selected payment E2E scenario helpers into domain folders with short compatibility facades.
+- Added the future E2E helper folder/facade rule to `docs/agent/context-budget-rules.md`.
+- Reduced line-limit inventory from 94 to 91 over-limit files while keeping new helper modules under 100 physical lines.
+- Validation completed: `git diff --check`, web TypeScript check, `scripts/check-line-limit.ps1` report-only, context budget HIGH WARN 0, auto-cleanup report-only, focused payment E2E 13 passed, and full Playwright E2E 133 passed.
+- Residual risk: existing `invoices-ui` cleanup warning remains intentionally out of scope.

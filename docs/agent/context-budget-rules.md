@@ -46,3 +46,4 @@
 - Source files over threshold require local architecture review before splitting.
 - Do not create new files/folders unless they reduce real duplication, isolate risk, or match existing repo structure.
 - การลดไฟล์ให้ต่ำกว่า 100 บรรทัดต้องทำเป็น slice เล็กตาม ownership boundary และต้องรักษา validation proof ของ flow เดิม
+- Multi-file E2E helper domains must live under `apps/web/e2e/helpers/<domain>/`, expose a short `index.ts`, keep specs on facades, split internals by responsibility, keep new helper files <=100 physical lines, and avoid flat helper sprawl or hidden cross-scenario internals.
