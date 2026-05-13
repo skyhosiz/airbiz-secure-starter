@@ -13,6 +13,8 @@
 - E2E refactor ต้อง preserve runtime proof และห้ามลด coverage
 - archive หรือ move history ดีกว่า delete history
 - context budget checks เป็น warning-only ในช่วงแรก
+- เป้าหมายใหม่คือไฟล์ versioned ทุกไฟล์ไม่เกิน 100 บรรทัด โดยใช้ `scripts/check-line-limit.ps1` เป็น inventory ก่อน
+- ห้ามเปิด `check-line-limit.ps1 -Enforce` ใน hook/CI จนกว่า existing violations จะถูกแยกเป็น slice และ validate แล้ว
 
 ## Thresholds
 
@@ -43,3 +45,4 @@
 - Extraction should happen in a separate PR when it changes test structure.
 - Source files over threshold require local architecture review before splitting.
 - Do not create new files/folders unless they reduce real duplication, isolate risk, or match existing repo structure.
+- การลดไฟล์ให้ต่ำกว่า 100 บรรทัดต้องทำเป็น slice เล็กตาม ownership boundary และต้องรักษา validation proof ของ flow เดิม
