@@ -370,3 +370,12 @@
 - Validation completed: `git diff --check`, web TypeScript check, `scripts/check-line-limit.ps1` report-only, context budget HIGH WARN 0, auto-cleanup report-only, and focused payment intent foundation E2E 6 passed from the user shell.
 - Full Playwright suite attempt before commit confirmed the target spec passed 6/6, but unrelated specs safety-gated on the dirty new helper folder and the full suite did not pass in that dirty state.
 - No product/API/UI/payment behavior, auth/RBAC, branch scope, cleanup order, or payment state semantics changed.
+
+## 2026-05-13 - Slice 5C-D-C payment notification outbox spec split
+
+- Split `apps/web/e2e/payments/payment-notification-outbox.spec.ts` into a 42-line spec shell and focused helper modules under `apps/web/e2e/helpers/payment-notification-outbox/`.
+- Updated `apps/web/e2e/helpers/payment-safety-gate.ts` with the exact dirty path `apps/web/e2e/helpers/payment-notification-outbox`.
+- Reduced line-limit inventory from 88 to 87 over-limit files while keeping every new helper module under 100 physical lines.
+- Validation completed: `git diff --check`, web TypeScript check, `scripts/check-line-limit.ps1` report-only, context budget HIGH WARN 0, auto-cleanup report-only, and focused payment notification outbox E2E 6 passed from the user shell.
+- Full Playwright suite is not claimed in this entry because the agent environment missed required DB/auth env values and the final prompt still contained the placeholder `<PASTE FULL E2E RESULT HERE>` instead of a pasted full-suite result.
+- No product/API/UI/payment behavior, auth/RBAC, branch scope, cleanup order, NotificationEvent/outbox semantics, or payment state semantics changed.
