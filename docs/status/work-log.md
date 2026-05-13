@@ -379,3 +379,11 @@
 - Validation completed: `git diff --check`, web TypeScript check, `scripts/check-line-limit.ps1` report-only, context budget HIGH WARN 0, auto-cleanup report-only, and focused payment notification outbox E2E 6 passed from the user shell.
 - Full Playwright suite is not claimed in this entry because the agent environment missed required DB/auth env values and the final prompt still contained the placeholder `<PASTE FULL E2E RESULT HERE>` instead of a pasted full-suite result.
 - No product/API/UI/payment behavior, auth/RBAC, branch scope, cleanup order, NotificationEvent/outbox semantics, or payment state semantics changed.
+
+## 2026-05-13 - Slice 5C-D-D customer payment page spec split
+
+- Split `apps/web/e2e/payments/customer-payment-page.spec.ts` into a short spec shell and focused helper modules under `apps/web/e2e/helpers/customer-payment-page/`.
+- Updated `apps/web/e2e/helpers/payment-safety-gate.ts` with the exact dirty path `apps/web/e2e/helpers/customer-payment-page`.
+- Reduced line-limit inventory from 87 to 86 over-limit files while keeping every new helper module under 100 physical lines.
+- Validation completed: `git diff --check`, web TypeScript check, `scripts/check-line-limit.ps1` report-only, context budget HIGH WARN 0, auto-cleanup report-only, focused customer payment page E2E 4 passed from the user shell, and full Playwright suite 133 passed from the user shell.
+- No product/API/UI/payment behavior, auth/RBAC, branch scope, cleanup order, public payment page behavior, or payment state semantics changed.
