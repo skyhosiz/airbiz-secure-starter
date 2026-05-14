@@ -412,3 +412,11 @@
 - Validation completed: `git diff --check`, web TypeScript check, `scripts/check-line-limit.ps1` report-only, context budget HIGH WARN 0, auto-cleanup report-only, focused reminders API auth E2E 4 passed, and full Playwright suite 133 passed from the user shell.
 - Existing `invoices-ui` cleanup warning appeared during full E2E, but the suite completed successfully.
 - No product/API/UI/payment behavior, auth/RBAC, branch scope, reminder dry-run behavior, invoice/job reminder behavior, or sanitized-recipient behavior changed.
+
+## 2026-05-14 - Slice 5C-D-H jobs API auth spec split
+
+- Split `apps/web/e2e/jobs-api-auth.spec.ts` into a 38-line spec shell and focused helper modules under `apps/web/e2e/helpers/jobs-api-auth/`.
+- Updated `apps/web/e2e/helpers/payment-safety-gate.ts` with exact dirty paths for `apps/web/e2e/jobs-api-auth.spec.ts` and `apps/web/e2e/helpers/jobs-api-auth`.
+- Reduced line-limit inventory from 83 to 82 over-limit files while keeping every new helper module under 100 physical lines.
+- Validation completed: `git diff --check`, web TypeScript check, `scripts/check-line-limit.ps1` report-only, context budget HIGH WARN 0, auto-cleanup report-only, focused jobs API auth E2E 7 passed from the user shell, and full Playwright suite 133 passed from the user shell.
+- No product/API/UI/payment behavior, auth/RBAC, dispatcher/technician behavior, branch scope, create/read/update/status semantics, or Branch A/B isolation changed.
