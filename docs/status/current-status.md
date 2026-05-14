@@ -4,13 +4,13 @@ Updated: 2026-05-14
 
 ## Current Checkpoint
 
-- Current branch for this work: `refactor/slice-5c-d-g-reminders-api-auth`.
-- Base state before this refactor slice: clean `main` at `41ae064 Split payment slip storage hardening E2E helpers`.
-- Current scope is Slice 5C-D-G reminders API auth E2E spec body reduction:
-  - split `apps/web/e2e/reminders-api-auth.spec.ts` into a short spec shell plus focused helper modules under `apps/web/e2e/helpers/reminders-api-auth/`
-  - add exact shared safety-gate dirty paths for `apps/web/e2e/reminders-api-auth.spec.ts` and `apps/web/e2e/helpers/reminders-api-auth`
-  - keep test names, imports from specs, payment behavior, fixture behavior, cleanup order, auth/RBAC, branch scope, and payment state semantics unchanged
-  - reduce report-only line-limit inventory from 84 to 83 over-limit files
+- Current branch for this work: `refactor/slice-5c-d-h-jobs-api-auth`.
+- Base state before this refactor slice: clean `main` at `8ca6dec Split reminders API auth E2E helpers (#64)`.
+- Current scope is Slice 5C-D-H jobs API auth E2E spec body reduction:
+  - split `apps/web/e2e/jobs-api-auth.spec.ts` into a short spec shell plus focused helper modules under `apps/web/e2e/helpers/jobs-api-auth/`
+  - add exact shared safety-gate dirty paths for `apps/web/e2e/jobs-api-auth.spec.ts` and `apps/web/e2e/helpers/jobs-api-auth`
+  - keep test names, serial behavior, setup/cleanup, auth/RBAC, dispatcher/technician behavior, branch scope, create/read/update/status semantics, and Branch A/B isolation unchanged
+  - reduce report-only line-limit inventory from 83 to 82 over-limit files
 - `v1.0.0-demo` is the original Airbiz Service OS v1 Demo Release tag and must not be moved.
 - No API/schema/prisma/package behavior change is included.
 
@@ -44,15 +44,14 @@ Updated: 2026-05-14
 
 ## Latest Proof
 
-- Slice 5C-D-G reminders API auth spec reduction validation:
+- Slice 5C-D-H jobs API auth spec reduction validation:
   - `git diff --check`: passed.
   - `pnpm.cmd --dir apps/web exec tsc --noEmit --project tsconfig.json`: passed.
-  - `scripts/check-line-limit.ps1`: passed report-only; over-limit count is 83.
+  - `scripts/check-line-limit.ps1`: passed report-only; over-limit count is 82.
   - `scripts/check-context-budget.ps1`: passed warning-only with HIGH WARN 0.
   - `scripts/auto-cleanup.ps1`: passed report-only.
-  - Focused reminders API auth E2E proof passed for all 4 target tests.
-  - Full Playwright suite proof from user shell: 133 passed in 59.2s.
-  - Existing `invoices-ui` cleanup warning appeared during full E2E, but the suite completed successfully.
+  - Focused jobs API auth E2E proof from user shell: 7 passed, 0 failed, 0 skipped.
+  - Full Playwright suite proof from user shell: 133 passed in 58.5s.
 - Invoice/payment UI E2E failure triage patch validation:
   - `git diff --check`: passed after app/test/status/shared-allowlist edits.
   - `pnpm.cmd --filter web exec tsc --noEmit`: passed before E2E allowlist edits.
@@ -142,7 +141,7 @@ Updated: 2026-05-14
 - Broader E2E line-count cleanup remains explicitly deferred to separate discovery/PRs.
 - `apps/web/e2e/reset-required-auth.spec.ts` was reduced from 1126 to 626 lines and remains above the warning threshold, but no longer above the high-warning threshold.
 - `apps/web/e2e/reminders-api-auth.spec.ts` is now a short spec shell after Slice 5C-D-G and is no longer an over-limit E2E spec.
-- `apps/web/e2e/jobs-api-auth.spec.ts` was reduced from context-budget 784 to 673 lines and remains above the warning threshold, but not above the high-warning threshold.
+- `apps/web/e2e/jobs-api-auth.spec.ts` is now a short spec shell after Slice 5C-D-H and is no longer an over-limit E2E spec.
 - `apps/web/e2e/customer-payment-link-api.spec.ts` was reduced from direct 792 to 759 lines and has context-budget count 668 lines, remaining above the warning threshold but not above the high-warning threshold.
 - `apps/web/e2e/payment-intent-foundation.spec.ts` was reduced from direct 767 to 734 lines and has context-budget count 650 lines, remaining above the warning threshold but not above the high-warning threshold.
 - `apps/web/e2e/invoices-api-auth.spec.ts` was reduced from direct 738 to 706 lines and has context-budget count 626 lines, remaining above the warning threshold but not above the high-warning threshold.
@@ -157,7 +156,7 @@ Updated: 2026-05-14
 
 ## Safest Next Step
 
-- Open a draft PR for Slice 5C-D-G only; do not start the next line-limit slice until this PR is finalized.
+- Open a draft PR for Slice 5C-D-H only; do not start the next line-limit slice until this PR is finalized.
 
 ## 2026-05-13 - Slice 5A line-limit inventory
 
