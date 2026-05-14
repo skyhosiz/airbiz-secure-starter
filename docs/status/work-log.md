@@ -403,3 +403,12 @@
 - Reduced line-limit inventory from 85 to 84 over-limit files while keeping every new helper module under 100 physical lines.
 - Validation completed: `git diff --check`, web TypeScript check, `scripts/check-line-limit.ps1` report-only, context budget HIGH WARN 0, auto-cleanup report-only, focused payment slip storage hardening E2E 3 passed from the user shell, and full Playwright suite 133 passed from the user shell.
 - No product/API/UI/payment behavior, auth/RBAC, branch scope, cleanup order, slip storage hardening behavior, or payment state semantics changed.
+
+## 2026-05-14 - Slice 5C-D-G reminders API auth spec split
+
+- Split `apps/web/e2e/reminders-api-auth.spec.ts` into a 37-line spec shell and focused helper modules under `apps/web/e2e/helpers/reminders-api-auth/`.
+- Updated `apps/web/e2e/helpers/payment-safety-gate.ts` with exact dirty paths for `apps/web/e2e/reminders-api-auth.spec.ts` and `apps/web/e2e/helpers/reminders-api-auth`.
+- Reduced line-limit inventory from 84 to 83 over-limit files while keeping every new helper module under 100 physical lines.
+- Validation completed: `git diff --check`, web TypeScript check, `scripts/check-line-limit.ps1` report-only, context budget HIGH WARN 0, auto-cleanup report-only, focused reminders API auth E2E 4 passed, and full Playwright suite 133 passed from the user shell.
+- Existing `invoices-ui` cleanup warning appeared during full E2E, but the suite completed successfully.
+- No product/API/UI/payment behavior, auth/RBAC, branch scope, reminder dry-run behavior, invoice/job reminder behavior, or sanitized-recipient behavior changed.
