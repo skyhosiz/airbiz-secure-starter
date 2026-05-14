@@ -4,8 +4,8 @@ Updated: 2026-05-14
 
 ## Current Checkpoint
 
-- Baseline before this docs slice: clean `main` at `d04322b Organize E2E specs by domain`.
-- Current scope: pilot readiness documentation cleanup and deployment gate audit only.
+- Baseline before this docs slice: clean `main` at `ac53159 Add pilot readiness gate audit`.
+- Current scope: Pilot Gate A deployment topology and access restriction decision only.
 - No product/API/UI/auth/payment behavior change is included.
 - `scripts/check-line-limit.ps1 -Enforce` remains disabled.
 - `v1.0.0-demo` is the original Airbiz Service OS v1 Demo Release tag and must not be moved.
@@ -40,18 +40,18 @@ Updated: 2026-05-14
 
 ## Latest Proof
 
-- E2E organization checkpoint validation:
+- Latest full runtime proof remains the user-shell E2E proof from the E2E organization checkpoint:
+  - Full Playwright suite proof from user shell: 133 passed in 59.1s.
+- Latest docs-only validation from the pilot readiness audit:
   - `git diff --check`: passed.
   - `pnpm.cmd --dir apps/web exec tsc --noEmit --project tsconfig.json`: passed.
-  - `scripts/check-line-limit.ps1`: passed report-only; over-limit count is 70.
+  - `scripts/check-line-limit.ps1`: passed report-only; over-limit count is 69.
   - `scripts/check-context-budget.ps1`: passed warning-only with HIGH WARN 0.
   - `scripts/auto-cleanup.ps1`: passed report-only.
-  - `pnpm.cmd --dir apps/web exec playwright test --list`: listed 133 tests in 41 files.
-  - Full Playwright suite proof from user shell: 133 passed in 59.1s.
 - Latest merged checkpoint:
-  - PR #75 merged.
-  - HEAD on synced main after merge: `d04322b Organize E2E specs by domain`.
-  - No product/API/UI/auth/payment behavior changed.
+  - PR #76 merged.
+  - HEAD on synced main after merge: `ac53159 Add pilot readiness gate audit`.
+  - No product/API/UI/auth/RBAC/payment behavior changed.
 
 ## Active Risks
 
@@ -65,7 +65,7 @@ Updated: 2026-05-14
 
 ## Safest Next Step
 
-- Finalize this docs-only pilot readiness audit.
+- Finalize Pilot Gate A as a docs-only deployment topology and access restriction decision.
 - After that, choose one controlled pilot gate at a time; do not start random feature expansion.
 - Do not enable public SaaS registration, real LINE sending, OCR, gateway, bank API, auto-reconcile, or auto-paid behavior without explicit approval and a separate design gate.
 

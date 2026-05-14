@@ -514,3 +514,10 @@
 - Added `docs/pilot-readiness-gate-audit.md` for pilot gates, do-not-claim boundaries, and next safest product phase.
 - Validation completed: `git diff --check`, web TypeScript check, `scripts/check-line-limit.ps1` report-only with over-limit 69, context budget HIGH WARN 0, and auto-cleanup report-only.
 - No product/API/UI/auth/RBAC/payment behavior, E2E assertions, Prisma schema, migration, LINE sending, OCR, gateway, bank API, auto-paid behavior, or public SaaS registration changed.
+
+## 2026-05-14 - Pilot Gate A deployment decision docs
+
+- Added `docs/pilot-deployment-gate.md` for the controlled pilot topology and access restriction decision.
+- Recommended a private single VPS + Docker Compose pilot behind HTTPS while keeping `/pay/[token]` token-only and scoped.
+- Documented CORS, cookie/session, secrets/env, real-data separation, do-not-claim boundaries, and open pilot risks.
+- No product/API/UI/auth/RBAC/payment behavior, deployment config, Prisma schema, migration, LINE sending, OCR, gateway, bank API, auto-paid behavior, or public SaaS registration changed.
