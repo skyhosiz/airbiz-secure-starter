@@ -4,14 +4,14 @@ Updated: 2026-05-14
 
 ## Current Checkpoint
 
-- Current branch for this work: `refactor/slice-5c-d-o-reset-required-auth`.
-- Base state before this refactor slice: clean `main` at `52d0531 Reduce MFA recovery codes E2E spec size`.
-- Current scope is Slice 5C-D-O reset-required auth E2E spec body reduction:
-  - split `apps/web/e2e/reset-required-auth.spec.ts` from 628 lines to a 30-line spec shell
-  - add focused helper modules under `apps/web/e2e/helpers/reset-required-auth/`
-  - add exact dirty-path safety metadata required for reset-required auth helper paths
-  - keep auth, reset-required session/cookie, stale-session rejection, reset completion, audit metadata, dispatcher/technician login, and cleanup fallback behavior unchanged
-  - reduce report-only line-limit inventory from 76 to 73 over-limit files
+- Current branch for this work: `refactor/slice-5c-d-p-mfa-totp-auth`.
+- Base state before this refactor slice: clean `main` at `6fa4609 Reduce reset-required auth E2E spec size`.
+- Current scope is Slice 5C-D-P MFA TOTP auth E2E spec body reduction:
+  - split `apps/web/e2e/mfa-totp-auth.spec.ts` from 605 lines to a 38-line spec shell
+  - add focused helper modules under `apps/web/e2e/helpers/mfa-totp-auth/`
+  - add exact dirty-path safety metadata required for MFA TOTP auth helper paths
+  - keep auth, MFA/TOTP, encrypted secret, session/cookie, browser storage, reset-required priority, dispatcher/technician login, and cleanup fallback behavior unchanged
+  - reduce report-only line-limit inventory from 73 to 72 over-limit files
   - keep `scripts/check-line-limit.ps1 -Enforce` disabled
 - `v1.0.0-demo` is the original Airbiz Service OS v1 Demo Release tag and must not be moved.
 - No API/schema/prisma/package behavior change is included.
@@ -46,14 +46,15 @@ Updated: 2026-05-14
 
 ## Latest Proof
 
-- Slice 5C-D-O reset-required auth spec reduction validation:
+- Slice 5C-D-P MFA TOTP auth spec reduction validation:
   - `git diff --check`: passed.
   - `pnpm.cmd --dir apps/web exec tsc --noEmit --project tsconfig.json`: passed.
-  - `scripts/check-line-limit.ps1`: passed report-only; over-limit count is 73.
+  - `scripts/check-line-limit.ps1`: passed report-only; over-limit count is 72.
   - `scripts/check-context-budget.ps1`: passed warning-only with HIGH WARN 0.
   - `scripts/auto-cleanup.ps1`: passed report-only.
-  - Focused reset-required auth E2E proof from user shell: 5 passed in 2.1s.
-  - Full Playwright suite proof from user shell: 133 passed in 1.0m.
+  - Agent focused E2E skipped because `DATABASE_URL` was missing and is not counted as a pass.
+  - Focused MFA TOTP auth E2E proof from user shell: 7 passed in 2.0s.
+  - Full Playwright suite proof from user shell: 133 passed in 59.0s.
   - No behavior change; `scripts/check-line-limit.ps1 -Enforce` remains disabled.
 - Invoice/payment UI E2E failure triage patch validation:
   - `git diff --check`: passed after app/test/status/shared-allowlist edits.

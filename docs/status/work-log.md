@@ -479,3 +479,12 @@
 - Reduced line-limit inventory from 76 to 73 over-limit files while keeping every new helper module under 100 physical lines.
 - Validation completed: `git diff --check`, web TypeScript check, `scripts/check-line-limit.ps1` report-only, context budget HIGH WARN 0, auto-cleanup report-only, focused reset-required auth E2E 5 passed from the user shell, and full Playwright suite 133 passed from the user shell.
 - No product/API/UI/auth behavior, reset-required session/cookie behavior, stale-session rejection, reset completion semantics, audit metadata assertions, dispatcher/technician login behavior, or cleanup fallback changed.
+
+## 2026-05-14 - Slice 5C-D-P MFA TOTP auth spec split
+
+- Split `apps/web/e2e/mfa-totp-auth.spec.ts` into a 38-line spec shell and focused helper modules under `apps/web/e2e/helpers/mfa-totp-auth/`.
+- Updated dirty-path safety metadata with the exact helper path required for the MFA TOTP auth helper split.
+- Reduced line-limit inventory from 73 to 72 over-limit files while keeping every new helper module under 100 physical lines.
+- Validation completed: `git diff --check`, web TypeScript check, `scripts/check-line-limit.ps1` report-only, context budget HIGH WARN 0, auto-cleanup report-only, focused MFA TOTP auth E2E 7 passed from the user shell, and full Playwright suite 133 passed from the user shell.
+- Agent focused E2E skipped because `DATABASE_URL` was missing and is not counted as a pass.
+- No product/API/UI/auth/MFA behavior, encrypted TOTP secret behavior, session/cookie behavior, browser storage assertion, reset-required priority, dispatcher/technician login behavior, or cleanup fallback changed.
