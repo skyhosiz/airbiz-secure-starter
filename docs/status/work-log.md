@@ -420,3 +420,11 @@
 - Reduced line-limit inventory from 83 to 82 over-limit files while keeping every new helper module under 100 physical lines.
 - Validation completed: `git diff --check`, web TypeScript check, `scripts/check-line-limit.ps1` report-only, context budget HIGH WARN 0, auto-cleanup report-only, focused jobs API auth E2E 7 passed from the user shell, and full Playwright suite 133 passed from the user shell.
 - No product/API/UI/payment behavior, auth/RBAC, dispatcher/technician behavior, branch scope, create/read/update/status semantics, or Branch A/B isolation changed.
+
+## 2026-05-14 - Slice 5C-D-I reports service jobs summary spec split
+
+- Split `apps/web/e2e/reports-service-jobs-summary.spec.ts` into a 34-line spec shell and focused helper modules under `apps/web/e2e/helpers/reports-service-jobs-summary/`.
+- Updated dirty-path safety metadata with exact paths required for the reports service jobs summary helper split.
+- Reduced line-limit inventory from 82 to 81 over-limit files while keeping every new helper module under 100 physical lines.
+- Validation completed: `git diff --check`, web TypeScript check, `scripts/check-line-limit.ps1` report-only, context budget HIGH WARN 0, auto-cleanup report-only, focused reports service jobs summary E2E 6 passed from the user shell, and full Playwright suite 133 passed from the user shell.
+- No product/API/UI/payment behavior, auth/RBAC, branch scope, reports summary counts, status/date filters, dispatcher UI summary, technician access-denied behavior, or cleanup fallback changed.
