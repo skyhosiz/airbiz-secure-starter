@@ -533,3 +533,9 @@
 - Added `docs/pilot-secrets-env-gate.md` for required env names, local/staging/pilot separation, secret handling, domain/CORS/cookie gates, and upload storage env requirements.
 - Added the missing `MFA_TOTP_ENCRYPTION_KEY` placeholder to `.env.example` because API boot validation requires it.
 - Kept this docs/sample-only; no runtime behavior, CORS, cookies, deployment config, Prisma schema, migrations, LINE, OCR, gateway, bank API, auto-paid behavior, or public SaaS registration changed.
+
+## 2026-05-14 - Pilot Gate D upload storage decision docs
+
+- Added `docs/pilot-upload-storage-gate.md` for persistent private upload root requirements, DB object-key coupling, backup/restore scope, and pilot access-control boundaries.
+- Updated `.env.example` so `UPLOAD_LOCAL_DIR` is a shared local upload root for `payment-slips/` and `job-photos/`.
+- Kept this docs/sample-only; no runtime upload behavior, object storage adapter, CORS, auth, payment behavior, Prisma schema, migrations, LINE, OCR, gateway, bank API, auto-paid behavior, or public SaaS registration changed.
