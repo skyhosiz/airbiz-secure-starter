@@ -521,3 +521,9 @@
 - Recommended a private single VPS + Docker Compose pilot behind HTTPS while keeping `/pay/[token]` token-only and scoped.
 - Documented CORS, cookie/session, secrets/env, real-data separation, do-not-claim boundaries, and open pilot risks.
 - No product/API/UI/auth/RBAC/payment behavior, deployment config, Prisma schema, migration, LINE sending, OCR, gateway, bank API, auto-paid behavior, or public SaaS registration changed.
+
+## 2026-05-14 - Pilot Gate B backup restore decision docs
+
+- Added `docs/pilot-backup-restore-gate.md` for backup scope, restore drill target, data separation, secrets handling, and upload evidence backup requirements.
+- Documented that PostgreSQL backup alone is insufficient because `UPLOAD_LOCAL_DIR` stores payment slips and job photos outside the database.
+- Kept this as a docs-only runbook decision; no backup scripts, deployment config, product behavior, Prisma schema, migrations, LINE, OCR, gateway, bank API, auto-paid behavior, or public SaaS registration changed.

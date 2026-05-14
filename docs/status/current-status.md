@@ -4,8 +4,8 @@ Updated: 2026-05-14
 
 ## Current Checkpoint
 
-- Baseline before this docs slice: clean `main` at `ac53159 Add pilot readiness gate audit`.
-- Current scope: Pilot Gate A deployment topology and access restriction decision only.
+- Baseline before this docs slice: clean `main` at `e872603 Add pilot deployment gate`.
+- Current scope: Pilot Gate B backup/restore and data separation decision only.
 - No product/API/UI/auth/payment behavior change is included.
 - `scripts/check-line-limit.ps1 -Enforce` remains disabled.
 - `v1.0.0-demo` is the original Airbiz Service OS v1 Demo Release tag and must not be moved.
@@ -49,8 +49,9 @@ Updated: 2026-05-14
   - `scripts/check-context-budget.ps1`: passed warning-only with HIGH WARN 0.
   - `scripts/auto-cleanup.ps1`: passed report-only.
 - Latest merged checkpoint:
-  - PR #76 merged.
-  - HEAD on synced main after merge: `ac53159 Add pilot readiness gate audit`.
+  - PR #77 merged.
+  - HEAD on synced main after merge: `e872603 Add pilot deployment gate`.
+  - Pilot Gate A documented the controlled pilot deployment topology and access restriction decision.
   - No product/API/UI/auth/RBAC/payment behavior changed.
 
 ## Active Risks
@@ -65,7 +66,7 @@ Updated: 2026-05-14
 
 ## Safest Next Step
 
-- Finalize Pilot Gate A as a docs-only deployment topology and access restriction decision.
+- Finalize Pilot Gate B as a docs-only backup/restore and data separation decision.
 - After that, choose one controlled pilot gate at a time; do not start random feature expansion.
 - Do not enable public SaaS registration, real LINE sending, OCR, gateway, bank API, auto-reconcile, or auto-paid behavior without explicit approval and a separate design gate.
 
