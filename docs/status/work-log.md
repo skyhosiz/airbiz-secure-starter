@@ -462,3 +462,12 @@
 - Reduced line-limit inventory from 78 to 77 over-limit files while keeping every new helper module under 100 physical lines.
 - Validation completed: `git diff --check`, web TypeScript check, `scripts/check-line-limit.ps1` report-only, context budget HIGH WARN 0, auto-cleanup report-only, focused MFA setup UI E2E 4 passed from the user shell, and full Playwright suite 133 passed from the user shell.
 - No product/API/UI/auth/MFA behavior, TOTP behavior, browser storage assertion, cookie/session behavior, role access behavior, or cleanup fallback changed.
+
+## 2026-05-14 - Slice 5C-D-N MFA recovery codes spec split
+
+- Split `apps/web/e2e/mfa-recovery-codes.spec.ts` into a 32-line spec shell and focused helper modules under `apps/web/e2e/helpers/mfa-recovery-codes/`.
+- Updated dirty-path safety metadata with the exact helper path required for the MFA recovery codes helper split.
+- Reduced line-limit inventory from 77 to 76 over-limit files while keeping every new helper module under 100 physical lines.
+- Validation completed: `git diff --check`, web TypeScript check, `scripts/check-line-limit.ps1` report-only, context budget HIGH WARN 0, auto-cleanup report-only, focused MFA recovery codes E2E 5 passed from the user shell, and full Playwright suite 133 passed from the user shell.
+- Existing `invoices-ui` cleanup warning appeared during full E2E, but the suite completed successfully.
+- No product/API/UI/auth/MFA behavior, recovery-code one-time use, hashing assertions, reset-required priority, cookie/session behavior, dispatcher/technician login behavior, or cleanup fallback changed.
