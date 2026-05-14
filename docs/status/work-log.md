@@ -507,3 +507,10 @@
 - Validation completed: `git diff --check`, web TypeScript check, `scripts/check-line-limit.ps1` report-only with over-limit 70, context budget HIGH WARN 0, auto-cleanup report-only, and Playwright test discovery listing 133 tests in 41 files.
 - Agent full E2E runtime is not counted because this shell lacks local database/auth environment.
 - No product/API/UI/auth/payment behavior, E2E test semantics, or payment safety invariants changed.
+
+## 2026-05-14 - Pilot readiness docs audit
+
+- Updated README, current status, and staging plan to reflect the public `/pay/[token]` foundation, public slip upload by token, controlled pilot direction, and remaining deployment gates.
+- Added `docs/pilot-readiness-gate-audit.md` for pilot gates, do-not-claim boundaries, and next safest product phase.
+- Validation completed: `git diff --check`, web TypeScript check, `scripts/check-line-limit.ps1` report-only with over-limit 69, context budget HIGH WARN 0, and auto-cleanup report-only.
+- No product/API/UI/auth/RBAC/payment behavior, E2E assertions, Prisma schema, migration, LINE sending, OCR, gateway, bank API, auto-paid behavior, or public SaaS registration changed.
