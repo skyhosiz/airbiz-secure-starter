@@ -4,14 +4,14 @@ Updated: 2026-05-14
 
 ## Current Checkpoint
 
-- Current branch for this work: `refactor/slice-5c-d-m-mfa-setup-ui`.
-- Base state before this refactor slice: clean `main` at `afa2935 Reduce invoices UI E2E spec size`.
-- Current scope is Slice 5C-D-M MFA setup UI E2E spec body reduction:
-  - split `apps/web/e2e/mfa-setup-ui.spec.ts` from 430 lines to a 27-line spec shell
-  - add focused helper modules under `apps/web/e2e/helpers/mfa-setup-ui/`
-  - add exact dirty-path safety metadata required for `apps/web/e2e/helpers/mfa-setup-ui`
-  - keep auth, MFA setup, TOTP, browser storage, cookie/session, role access, and cleanup fallback behavior unchanged
-  - reduce report-only line-limit inventory from 78 to 77 over-limit files
+- Current branch for this work: `refactor/slice-5c-d-n-mfa-recovery-codes`.
+- Base state before this refactor slice: clean `main` at `48f2f19 Reduce MFA setup UI E2E spec size`.
+- Current scope is Slice 5C-D-N MFA recovery codes E2E spec body reduction:
+  - split `apps/web/e2e/mfa-recovery-codes.spec.ts` from 573 lines to a 32-line spec shell
+  - add focused helper modules under `apps/web/e2e/helpers/mfa-recovery-codes/`
+  - add exact dirty-path safety metadata required for `apps/web/e2e/helpers/mfa-recovery-codes`
+  - keep auth, MFA, recovery-code one-time use, hashing assertions, reset-required priority, cookie/session, dispatcher/technician login, and cleanup fallback behavior unchanged
+  - reduce report-only line-limit inventory from 77 to 76 over-limit files
   - keep `scripts/check-line-limit.ps1 -Enforce` disabled
 - `v1.0.0-demo` is the original Airbiz Service OS v1 Demo Release tag and must not be moved.
 - No API/schema/prisma/package behavior change is included.
@@ -46,14 +46,15 @@ Updated: 2026-05-14
 
 ## Latest Proof
 
-- Slice 5C-D-M MFA setup UI spec reduction validation:
+- Slice 5C-D-N MFA recovery codes spec reduction validation:
   - `git diff --check`: passed.
   - `pnpm.cmd --dir apps/web exec tsc --noEmit --project tsconfig.json`: passed.
-  - `scripts/check-line-limit.ps1`: passed report-only; over-limit count is 77.
+  - `scripts/check-line-limit.ps1`: passed report-only; over-limit count is 76.
   - `scripts/check-context-budget.ps1`: passed warning-only with HIGH WARN 0.
   - `scripts/auto-cleanup.ps1`: passed report-only.
-  - Focused MFA setup UI E2E proof from user shell: 4 passed in 2.9s.
-  - Full Playwright suite proof from user shell: 133 passed in 1.0m.
+  - Focused MFA recovery codes E2E proof from user shell: 5 passed in 3.3s.
+  - Full Playwright suite proof from user shell: 133 passed in 59.9s.
+  - Existing `invoices-ui` cleanup warning appeared during full E2E, but the suite completed successfully.
 - Invoice/payment UI E2E failure triage patch validation:
   - `git diff --check`: passed after app/test/status/shared-allowlist edits.
   - `pnpm.cmd --filter web exec tsc --noEmit`: passed before E2E allowlist edits.
@@ -162,7 +163,7 @@ Updated: 2026-05-14
 
 ## Safest Next Step
 
-- Open a draft PR for Slice 5C-D-M only; do not start the next line-limit slice until this PR is finalized.
+- Open a draft PR for Slice 5C-D-N only; do not start the next line-limit slice until this PR is finalized.
 
 ## 2026-05-13 - Slice 5A line-limit inventory
 

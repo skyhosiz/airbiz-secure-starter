@@ -45,7 +45,7 @@ export const INVOICE_PAYMENT_UI_PATCH_DIRTY_PATHS = [
   'apps/web/e2e/helpers/invoices-ui-fixture/state.ts',
   'apps/web/e2e/helpers/invoices-ui-fixture/types.ts',
   'apps/web/e2e/helpers/invoices-ui-fixtures.ts',
-  'apps/web/e2e/helpers/jobs-api-auth', 'apps/web/e2e/helpers/mfa-setup-ui',
+  'apps/web/e2e/helpers/jobs-api-auth', 'apps/web/e2e/helpers/mfa-recovery-codes', 'apps/web/e2e/helpers/mfa-setup-ui',
   'apps/web/e2e/helpers/jobs-api-auth/safety.ts',
   'apps/web/e2e/helpers/payment-e2e-fixture-cleanup.ts',
   'apps/web/e2e/helpers/payment-e2e-fixture-factory.ts',
