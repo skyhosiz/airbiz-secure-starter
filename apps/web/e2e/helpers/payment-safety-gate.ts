@@ -36,7 +36,7 @@ export const INVOICE_PAYMENT_UI_PATCH_DIRTY_PATHS = [
   'apps/web/e2e/helpers/customer-payment-link-api/state.ts',
   'apps/web/e2e/helpers/customer-payment-link-api/types.ts',
   'apps/web/e2e/helpers/invoices-ui-fixture',
-  'apps/web/e2e/helpers/invoices-ui-fixture/actions.ts',
+  'apps/web/e2e/helpers/invoices-ui-fixture/actions.ts', 'apps/web/e2e/helpers/invoices-ui-fixture/cases.ts',
   'apps/web/e2e/helpers/invoices-ui-fixture/cleanup.ts',
   'apps/web/e2e/helpers/invoices-ui-fixture/index.ts',
   'apps/web/e2e/helpers/invoices-ui-fixture/queries.ts',
