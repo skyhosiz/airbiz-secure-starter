@@ -454,3 +454,11 @@
 - Validation completed: `git diff --check`, web TypeScript check, `scripts/check-line-limit.ps1` report-only, context budget HIGH WARN 0, auto-cleanup report-only, focused invoices UI E2E 7 passed from the user shell, and full Playwright suite 133 passed from the user shell.
 - Existing `invoices-ui` cleanup warning appeared during focused E2E and remained intentionally unchanged.
 - No product/API/UI/payment behavior, cleanup behavior/order, auth/RBAC, branch scope, slip upload behavior, verify/reject behavior, invoice PAID/ISSUED semantics, or protected slip file behavior changed.
+
+## 2026-05-14 - Slice 5C-D-M MFA setup UI spec split
+
+- Split `apps/web/e2e/mfa-setup-ui.spec.ts` into a 27-line spec shell and focused helper modules under `apps/web/e2e/helpers/mfa-setup-ui/`.
+- Updated dirty-path safety metadata with the exact helper path required for the MFA setup UI helper split.
+- Reduced line-limit inventory from 78 to 77 over-limit files while keeping every new helper module under 100 physical lines.
+- Validation completed: `git diff --check`, web TypeScript check, `scripts/check-line-limit.ps1` report-only, context budget HIGH WARN 0, auto-cleanup report-only, focused MFA setup UI E2E 4 passed from the user shell, and full Playwright suite 133 passed from the user shell.
+- No product/API/UI/auth/MFA behavior, TOTP behavior, browser storage assertion, cookie/session behavior, role access behavior, or cleanup fallback changed.
