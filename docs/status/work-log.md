@@ -428,3 +428,12 @@
 - Reduced line-limit inventory from 82 to 81 over-limit files while keeping every new helper module under 100 physical lines.
 - Validation completed: `git diff --check`, web TypeScript check, `scripts/check-line-limit.ps1` report-only, context budget HIGH WARN 0, auto-cleanup report-only, focused reports service jobs summary E2E 6 passed from the user shell, and full Playwright suite 133 passed from the user shell.
 - No product/API/UI/payment behavior, auth/RBAC, branch scope, reports summary counts, status/date filters, dispatcher UI summary, technician access-denied behavior, or cleanup fallback changed.
+
+## 2026-05-14 - Slice 5C-D-J invoice create UI spec split
+
+- Split `apps/web/e2e/invoice-create-ui.spec.ts` into a 26-line spec shell and focused helper modules under `apps/web/e2e/helpers/invoice-create-ui/`.
+- Updated dirty-path safety metadata with the exact helper path required for the invoice create UI helper split.
+- Reduced line-limit inventory from 81 to 80 over-limit files while keeping every new helper module under 100 physical lines.
+- Validation completed: `git diff --check`, web TypeScript check, `scripts/check-line-limit.ps1` report-only, context budget HIGH WARN 0, auto-cleanup report-only, focused invoice create UI E2E 4 passed from the user shell, and full Playwright suite 133 passed from the user shell.
+- Existing `invoices-ui` cleanup warning appeared during full E2E, but the suite completed successfully.
+- No product/API/UI/payment behavior, auth/session fixture behavior, owner/dispatcher invoice creation UI assertions, or cleanup fallback changed.
