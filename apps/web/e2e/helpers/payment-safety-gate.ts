@@ -61,7 +61,7 @@ export const INVOICE_PAYMENT_UI_PATCH_DIRTY_PATHS = [
   'apps/web/e2e/helpers/reminders-api-auth',
   'apps/web/e2e/helpers/invoice-create-ui', 'apps/web/e2e/helpers/reports-service-jobs-summary',
   'apps/web/e2e/helpers/staff-payment-link-controls',
-  'apps/web/e2e/helpers/pending-payment-review-queue/assertions.ts',
+  'apps/web/e2e/helpers/pending-payment-review-queue/assertions.ts', 'apps/web/e2e/helpers/pending-payment-review-queue/cases.ts',
   'apps/web/e2e/helpers/pending-payment-review-queue/cleanup.ts',
   'apps/web/e2e/helpers/pending-payment-review-queue/index.ts',
   'apps/web/e2e/helpers/pending-payment-review-queue/invoice-fixtures.ts',

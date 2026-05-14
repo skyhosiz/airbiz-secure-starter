@@ -34,6 +34,7 @@ const ALLOWED_DIRTY_PATHS = new Set([
   'apps/web/e2e/helpers/pending-payment-review-queue',
   'apps/web/e2e/helpers/payment-safety-gate.ts',
   'apps/web/e2e/helpers/pending-payment-review-queue/assertions.ts',
+  'apps/web/e2e/helpers/pending-payment-review-queue/cases.ts',
   'apps/web/e2e/helpers/pending-payment-review-queue/cleanup.ts',
   'apps/web/e2e/helpers/pending-payment-review-queue/index.ts',
   'apps/web/e2e/helpers/pending-payment-review-queue/invoice-fixtures.ts',

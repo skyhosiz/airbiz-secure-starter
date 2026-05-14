@@ -4,13 +4,15 @@ Updated: 2026-05-14
 
 ## Current Checkpoint
 
-- Current branch for this work: `refactor/slice-5c-d-j-invoice-create-ui`.
-- Base state before this refactor slice: clean `main` at `98861bd Split reports service jobs summary E2E helpers`.
-- Current scope is Slice 5C-D-J invoice create UI E2E spec body reduction:
-  - split `apps/web/e2e/invoice-create-ui.spec.ts` into a short spec shell plus focused helper modules under `apps/web/e2e/helpers/invoice-create-ui/`
-  - add exact dirty-path safety metadata required for full-suite validation
-  - keep test names, serial behavior, setup/cleanup, auth/session fixture behavior, owner/dispatcher invoice creation UI assertions, and cleanup fallback unchanged
-  - reduce report-only line-limit inventory from 81 to 80 over-limit files
+- Current branch for this work: `refactor/slice-5c-d-k-pending-payment-review-queue`.
+- Base state before this refactor slice: clean `main` at `b3a0dd3 Split invoice create UI E2E helpers`.
+- Current scope is Slice 5C-D-K pending payment review queue E2E spec body reduction:
+  - split `apps/web/e2e/payments/pending-payment-review-queue.spec.ts` from 119 lines to a 46-line spec shell
+  - add `apps/web/e2e/helpers/pending-payment-review-queue/cases.ts`
+  - add exact dirty-path safety metadata required for `cases.ts`
+  - keep branch scope, protected slip file behavior, manual-review-first payment state, and verify/reject path behavior unchanged
+  - reduce report-only line-limit inventory from 80 to 79 over-limit files
+  - keep `scripts/check-line-limit.ps1 -Enforce` disabled
 - `v1.0.0-demo` is the original Airbiz Service OS v1 Demo Release tag and must not be moved.
 - No API/schema/prisma/package behavior change is included.
 
@@ -44,13 +46,13 @@ Updated: 2026-05-14
 
 ## Latest Proof
 
-- Slice 5C-D-J invoice create UI spec reduction validation:
+- Slice 5C-D-K pending payment review queue spec reduction validation:
   - `git diff --check`: passed.
   - `pnpm.cmd --dir apps/web exec tsc --noEmit --project tsconfig.json`: passed.
-  - `scripts/check-line-limit.ps1`: passed report-only; over-limit count is 80.
+  - `scripts/check-line-limit.ps1`: passed report-only; over-limit count is 79.
   - `scripts/check-context-budget.ps1`: passed warning-only with HIGH WARN 0.
   - `scripts/auto-cleanup.ps1`: passed report-only.
-  - Focused invoice create UI E2E proof from user shell: 4 passed, 0 failed, 0 skipped.
+  - Focused pending payment review queue E2E proof from user shell: 5 passed, 0 failed, 0 skipped.
   - Full Playwright suite proof from user shell: 133 passed in 1.0m.
 - Invoice/payment UI E2E failure triage patch validation:
   - `git diff --check`: passed after app/test/status/shared-allowlist edits.
@@ -158,7 +160,7 @@ Updated: 2026-05-14
 
 ## Safest Next Step
 
-- Open a draft PR for Slice 5C-D-J only; do not start the next line-limit slice until this PR is finalized.
+- Open a draft PR for Slice 5C-D-K only; do not start the next line-limit slice until this PR is finalized.
 
 ## 2026-05-13 - Slice 5A line-limit inventory
 
