@@ -527,3 +527,9 @@
 - Added `docs/pilot-backup-restore-gate.md` for backup scope, restore drill target, data separation, secrets handling, and upload evidence backup requirements.
 - Documented that PostgreSQL backup alone is insufficient because `UPLOAD_LOCAL_DIR` stores payment slips and job photos outside the database.
 - Kept this as a docs-only runbook decision; no backup scripts, deployment config, product behavior, Prisma schema, migrations, LINE, OCR, gateway, bank API, auto-paid behavior, or public SaaS registration changed.
+
+## 2026-05-14 - Pilot Gate C secrets env checklist docs
+
+- Added `docs/pilot-secrets-env-gate.md` for required env names, local/staging/pilot separation, secret handling, domain/CORS/cookie gates, and upload storage env requirements.
+- Added the missing `MFA_TOTP_ENCRYPTION_KEY` placeholder to `.env.example` because API boot validation requires it.
+- Kept this docs/sample-only; no runtime behavior, CORS, cookies, deployment config, Prisma schema, migrations, LINE, OCR, gateway, bank API, auto-paid behavior, or public SaaS registration changed.
