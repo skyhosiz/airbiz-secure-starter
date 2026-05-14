@@ -488,3 +488,12 @@
 - Validation completed: `git diff --check`, web TypeScript check, `scripts/check-line-limit.ps1` report-only, context budget HIGH WARN 0, auto-cleanup report-only, focused MFA TOTP auth E2E 7 passed from the user shell, and full Playwright suite 133 passed from the user shell.
 - Agent focused E2E skipped because `DATABASE_URL` was missing and is not counted as a pass.
 - No product/API/UI/auth/MFA behavior, encrypted TOTP secret behavior, session/cookie behavior, browser storage assertion, reset-required priority, dispatcher/technician login behavior, or cleanup fallback changed.
+
+## 2026-05-14 - Slice 5C-D-Q invoices API auth spec split
+
+- Split `apps/web/e2e/invoices-api-auth.spec.ts` into a 38-line spec shell and focused helper modules under `apps/web/e2e/helpers/invoices-api-auth/`.
+- Updated dirty-path safety metadata with the exact helper path required for the invoices API auth helper split.
+- Reduced line-limit inventory from 72 to 71 over-limit files while keeping every new helper module under 100 physical lines.
+- Validation completed: `git diff --check`, web TypeScript check, `scripts/check-line-limit.ps1` report-only, context budget HIGH WARN 0, auto-cleanup report-only, focused invoices API auth E2E 7 passed from the user shell, and full Playwright suite 133 passed from the user shell.
+- Agent focused E2E skipped because `DATABASE_URL` was missing and is not counted as a pass.
+- No product/API/UI/payment behavior, auth/RBAC, branch scope, payment slip submission, verify/reject behavior, invoice PAID/ISSUED semantics, or cleanup fallback changed.
