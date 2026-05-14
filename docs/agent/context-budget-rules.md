@@ -15,6 +15,20 @@
 - context budget checks เป็น warning-only ในช่วงแรก
 - เป้าหมายใหม่คือไฟล์ versioned ทุกไฟล์ไม่เกิน 100 บรรทัด โดยใช้ `scripts/check-line-limit.ps1` เป็น inventory ก่อน
 - ห้ามเปิด `check-line-limit.ps1 -Enforce` ใน hook/CI จนกว่า existing violations จะถูกแยกเป็น slice และ validate แล้ว
+- Remaining over-limit files must stay explicit in `docs/agent/line-limit-debt-register.md`.
+
+## Permanent File-Size Defaults
+
+- New files should be <=100 physical lines.
+- Files with real content edits should end <=100 physical lines whenever practical.
+- 200 physical lines is an emergency ceiling, not the standard.
+- No new or edited file should exceed 200 lines.
+- Any file that must exceed 100 lines needs explicit summary or PR justification.
+- Do not create large all-in-one files.
+- Avoid vague dumping-ground names such as `utils.ts`, `helpers.ts`, `misc.ts`, or `common.ts` unless the file is tiny and narrowly scoped.
+- Split by responsibility: types, state, setup, cleanup, auth, fixtures, requests/actions, assertions, cases, mappers, validators, rules, or services.
+- Pure path moves of legacy files may keep their existing line count, but they must be recorded as debt if they remain over 100 lines.
+- These defaults apply to source, E2E specs/helpers, scripts, docs, status docs, UI pages/components, API routes/services/controllers, and feature work.
 
 ## Thresholds
 

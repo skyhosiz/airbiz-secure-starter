@@ -21,7 +21,7 @@ const ALLOWED_DIRTY_PATHS = new Set([
   'apps/web/e2e/helpers/reports-service-jobs-summary',
   'apps/web/e2e/helpers/reports-service-jobs-summary/',
   'apps/web/e2e/helpers/safety-gate.ts',
-  'apps/web/e2e/reports-service-jobs-summary.spec.ts',
+  'apps/web/e2e/reports/reports-service-jobs-summary.spec.ts',
   'docs/status/current-status.md',
   'docs/status/work-log.md',
 ]);

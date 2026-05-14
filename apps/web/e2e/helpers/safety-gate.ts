@@ -4,10 +4,8 @@ import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { INVOICE_PAYMENT_UI_PATCH_DIRTY_PATHS } from './payment-safety-gate';
-
 export function getRepoRoot() {
   let current = process.cwd();
-
   for (let index = 0; index < 8; index += 1) {
     if (
       existsSync(join(current, '.git')) ||
@@ -15,33 +13,20 @@ export function getRepoRoot() {
     ) {
       return current;
     }
-
     const parent = dirname(current);
-
     if (parent === current) {
       break;
     }
-
     current = parent;
   }
-
   return process.cwd();
 }
-
 function normalizeGitStatusPath(pathValue: string) {
   return pathValue.replace(/\\/g, '/').replace(/^"\s*/, '').replace(/"\s*$/, '');
 }
-
 function parseGitStatusPath(line: string) {
-  const renamedPath = line.includes(' -> ') ? line.split(' -> ').at(-1) ?? line : line;
-
-  if (renamedPath.length >= 4 && renamedPath[2] === ' ') {
-    return renamedPath.slice(3);
-  }
-
-  return renamedPath.slice(2).trimStart();
+  return (line.includes(' -> ') ? line.split(' -> ').at(-1) ?? line : line.length >= 4 && line[2] === ' ' ? line.slice(3) : line.slice(2)).trimStart();
 }
-
 function isIgnoredGeneratedPath(pathValue: string) {
   return (
     pathValue === 'apps/api/tsconfig.tsbuildinfo' ||
@@ -50,7 +35,6 @@ function isIgnoredGeneratedPath(pathValue: string) {
     pathValue.startsWith('apps/web/test-results/')
   );
 }
-
 export function getGitStatusPaths(repoRoot: string) {
   let output = '';
   try {
@@ -61,22 +45,18 @@ export function getGitStatusPaths(repoRoot: string) {
   } catch {
     return ['git-status-unavailable'];
   }
-
   if (!output.trim()) {
     return [];
   }
-
   return output
     .split(/\r?\n/)
     .map((line) => {
       const rawPath = normalizeGitStatusPath(parseGitStatusPath(line));
       const repoRelativePath = normalizeGitStatusPath(relative(repoRoot, join(repoRoot, rawPath)));
-
       return repoRelativePath && !repoRelativePath.startsWith('..') ? repoRelativePath : rawPath;
     })
     .filter(Boolean);
 }
-
 export function assertAllowedDirtyPaths(paths: string[], allowedDirtyPaths: ReadonlySet<string>) {
   return paths.filter(
     (pathValue) =>
@@ -85,18 +65,14 @@ export function assertAllowedDirtyPaths(paths: string[], allowedDirtyPaths: Read
       !isIgnoredGeneratedPath(pathValue),
   );
 }
-
 export function requireLocalDatabaseUrl(databaseUrl: string | undefined, nodeEnv: string | undefined) {
   const trimmedDatabaseUrl = databaseUrl?.trim() ?? '';
-
   if (!trimmedDatabaseUrl) {
     return 'database-url-missing';
   }
-
   if (nodeEnv?.trim() === 'production') {
     return 'node-env-production';
   }
-
   const lowerDatabaseUrl = trimmedDatabaseUrl.toLowerCase();
   const isLocalDevDatabaseUrl =
     lowerDatabaseUrl.includes('localhost') ||
@@ -104,10 +80,8 @@ export function requireLocalDatabaseUrl(databaseUrl: string | undefined, nodeEnv
     lowerDatabaseUrl.includes('host.docker.internal') ||
     lowerDatabaseUrl.includes('dev') ||
     lowerDatabaseUrl.includes('test');
-
   return isLocalDevDatabaseUrl ? null : 'db-confidence-low';
 }
-
 async function endpointReachable(url: string) {
   try {
     const response = await fetch(url);
@@ -116,11 +90,9 @@ async function endpointReachable(url: string) {
     return false;
   }
 }
-
 export async function assertApiReachable(apiUrl: string) {
   return endpointReachable(`${apiUrl}/health`);
 }
-
 export async function assertWebReachable(baseUrl: string) {
   return endpointReachable(`${baseUrl}/login`);
 }

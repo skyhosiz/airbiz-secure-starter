@@ -4,14 +4,14 @@ Updated: 2026-05-14
 
 ## Current Checkpoint
 
-- Current branch for this work: `refactor/slice-5c-d-q-invoices-api-auth`.
-- Base state before this refactor slice: clean `main` at `7f4874f Reduce MFA TOTP auth E2E spec size`.
-- Current scope is Slice 5C-D-Q invoices API auth E2E spec body reduction:
-  - split `apps/web/e2e/invoices-api-auth.spec.ts` from 628 lines to a 38-line spec shell
-  - add focused helper modules under `apps/web/e2e/helpers/invoices-api-auth/`
-  - add exact dirty-path safety metadata required for invoices API auth helper paths
-  - keep auth/RBAC, branch scope, payment slip, verify/reject, invoice PAID/ISSUED, and cleanup fallback behavior unchanged
-  - reduce report-only line-limit inventory from 72 to 71 over-limit files
+- Current branch for this work: `refactor/e2e-domain-organization-checkpoint`.
+- Base state before this checkpoint: clean `main` at `9fa4f9a Reduce invoices API auth E2E spec size`.
+- Current scope is E2E organization and maintainability only:
+  - move remaining root-level E2E specs into domain folders under `apps/web/e2e/`
+  - add `apps/web/e2e/README.md` navigation for the domain layout
+  - add `docs/agent/line-limit-debt-register.md` with the remaining 70 over-limit files
+  - persist permanent file-size/readability defaults in `docs/agent/context-budget-rules.md`
+  - keep test bodies, assertions, product/API/UI/auth/payment behavior, and E2E semantics unchanged
   - keep `scripts/check-line-limit.ps1 -Enforce` disabled
 - `v1.0.0-demo` is the original Airbiz Service OS v1 Demo Release tag and must not be moved.
 - No API/schema/prisma/package behavior change is included.
@@ -46,6 +46,15 @@ Updated: 2026-05-14
 
 ## Latest Proof
 
+- E2E organization checkpoint validation:
+  - `git diff --check`: passed.
+  - `pnpm.cmd --dir apps/web exec tsc --noEmit --project tsconfig.json`: passed.
+  - `scripts/check-line-limit.ps1`: passed report-only; over-limit count is 70.
+  - `scripts/check-context-budget.ps1`: passed warning-only with HIGH WARN 0.
+  - `scripts/auto-cleanup.ps1`: passed report-only.
+  - `pnpm.cmd --dir apps/web exec playwright test --list`: listed 133 tests in 41 files after the path moves.
+  - Agent full E2E runtime is not counted because this shell lacks local database/auth environment.
+  - No full runtime E2E proof is claimed for this checkpoint yet.
 - Slice 5C-D-Q invoices API auth spec reduction validation:
   - `git diff --check`: passed.
   - `pnpm.cmd --dir apps/web exec tsc --noEmit --project tsconfig.json`: passed.
@@ -56,85 +65,6 @@ Updated: 2026-05-14
   - Focused invoices API auth E2E proof from user shell: 7 passed in 1.3s.
   - Full Playwright suite proof from user shell: 133 passed in 1.0m.
   - No behavior change; `scripts/check-line-limit.ps1 -Enforce` remains disabled.
-- Invoice/payment UI E2E failure triage patch validation:
-  - `git diff --check`: passed after app/test/status/shared-allowlist edits.
-  - `pnpm.cmd --filter web exec tsc --noEmit`: passed before E2E allowlist edits.
-  - `pnpm.cmd --filter web exec tsc --noEmit`: retry after shared allowlist helper edits was blocked by approval-review timeout.
-  - `pnpm.cmd --filter web lint`: blocked by existing `next lint` project-dir behavior, not used as proof.
-  - First targeted Playwright runtime verification attempt by user skipped 17/17 tests before allowlist update because safety gates blocked dirty files.
-  - Targeted invoice/payment UI E2E verification passed after allowlist/helper patch:
-    - `pnpm.cmd --filter web exec playwright test apps/web/e2e/invoice-create-ui.spec.ts apps/web/e2e/invoices-ui.spec.ts apps/web/e2e/customer-payment-happy-path.spec.ts apps/web/e2e/pending-payment-review-queue.spec.ts --workers=1 --reporter=list`: 17 passed, 0 failed, 0 skipped.
-    - Residual risk: `invoices-ui` reported cleanup warning; fixture delete was incomplete and created users were deactivated.
-  - Full Playwright suite attempt before central safety-gate patch did not pass: 56 passed, 73 skipped, 3 did not run, 1 failed because unrelated specs still blocked the focused dirty paths through their fixture safety gates.
-  - `git diff --check`: passed after central exact-path safety-gate patch.
-  - `pnpm.cmd --filter web exec tsc --noEmit`: retry after central exact-path safety-gate patch was blocked by approval-review timeout.
-  - Full Playwright suite verification passed from user-run screenshot:
-    - `pnpm.cmd --filter web exec playwright test --workers=1 --reporter=list`: 133 passed, 0 failed, 0 skipped.
-- R5 merged at `4117ae1 chore(test): extract shared payment e2e helpers`.
-- R5 local proof before merge:
-  - `git diff --check`: passed.
-  - `git diff --cached --check`: passed.
-  - `pnpm.cmd --filter web exec tsc --noEmit`: passed.
-  - `scripts/check-context-budget.ps1`: passed warning-only.
-  - `scripts/auto-cleanup.ps1`: passed report-only.
-  - focused E2E total: `41 passed, 0 failed, 0 skipped`.
-- R6 docs cleanup validation passed:
-  - `git diff --check`: passed with line-ending warning for the appended archive file.
-  - `scripts/check-context-budget.ps1`: passed warning-only with status docs back to OK thresholds.
-  - `scripts/auto-cleanup.ps1`: passed report-only.
-  - `git status --short`: docs-only changes in `docs/status/archive/2026-05.md`, `docs/status/current-status.md`, and `docs/status/work-log.md`.
-- Reset-required auth helper extraction validation passed:
-  - `git diff --check`: passed.
-  - `pnpm.cmd --filter web exec tsc --noEmit`: passed.
-  - `scripts/check-context-budget.ps1`: passed warning-only.
-  - `scripts/auto-cleanup.ps1`: passed report-only.
-  - `pnpm.cmd --filter web exec playwright test e2e/reset-required-auth.spec.ts --workers=1 --reporter=list`: `5 passed, 0 failed, 0 skipped`.
-- Reset-required fixture helper extraction validation passed:
-  - `git diff --check`: passed.
-  - `pnpm.cmd --filter web exec tsc --noEmit`: passed.
-  - `scripts/check-context-budget.ps1`: passed warning-only.
-  - `scripts/auto-cleanup.ps1`: passed report-only.
-  - `pnpm.cmd --filter web exec playwright test e2e/reset-required-auth.spec.ts --workers=1 --reporter=list`: `5 passed, 0 failed, 0 skipped`.
-- Reminders API auth assertion cleanup validation passed:
-  - `git diff --check origin/main..HEAD`: passed.
-  - `pnpm.cmd --filter web exec tsc --noEmit`: passed.
-  - `scripts/check-context-budget.ps1`: OK=180, WARN=13, HIGH WARN=0.
-  - `scripts/auto-cleanup.ps1`: passed report-only.
-  - `pnpm.cmd --filter web exec playwright test e2e/reminders-api-auth.spec.ts --workers=1 --reporter=list`: `4 passed, 0 failed, 0 skipped`.
-- Jobs API auth E2E helper reuse validation passed:
-  - `git diff --check origin/main..HEAD`: passed.
-  - `pnpm.cmd --filter web exec tsc --noEmit`: passed.
-  - `scripts/check-context-budget.ps1`: OK=180, WARN=13, HIGH WARN=0.
-  - `scripts/auto-cleanup.ps1`: passed report-only.
-  - `pnpm.cmd --filter web exec playwright test e2e/jobs-api-auth.spec.ts --workers=1 --reporter=list`: `7 passed, 0 failed, 0 skipped`.
-- Customer payment link API E2E primitive reuse validation passed:
-  - `git diff --check`: passed.
-  - `pnpm.cmd --filter web exec tsc --noEmit`: passed.
-  - `scripts/check-context-budget.ps1`: OK=180, WARN=13, HIGH WARN=0.
-  - `scripts/auto-cleanup.ps1`: passed report-only.
-  - `pnpm.cmd --filter web exec playwright test e2e/customer-payment-link-api.spec.ts --workers=1 --reporter=list`: `9 passed, 0 failed, 0 skipped`.
-- Payment-intent-foundation E2E primitive helper reuse validation passed:
-  - `git diff --check`: passed.
-  - `pnpm.cmd --filter web exec tsc --noEmit`: passed.
-  - `scripts/check-context-budget.ps1`: OK=180, WARN=13, HIGH WARN=0.
-  - `scripts/auto-cleanup.ps1`: passed report-only.
-  - `pnpm.cmd --filter web exec playwright test e2e/payment-intent-foundation.spec.ts --workers=1 --reporter=list`: `6 passed, 0 failed, 0 skipped`.
-- Invoices API auth E2E primitive helper reuse validation passed:
-  - `git diff --check`: passed.
-  - `pnpm.cmd --filter web exec tsc --noEmit`: passed.
-  - `scripts/check-context-budget.ps1`: OK=180, WARN=13, HIGH WARN=0.
-  - `scripts/auto-cleanup.ps1`: passed report-only.
-  - `pnpm.cmd --filter web exec playwright test e2e/invoices-api-auth.spec.ts --workers=1 --reporter=list`: `7 passed, 0 failed, 0 skipped`.
-- Staff pending payment review operational flags validation passed:
-  - `git diff --check`: passed.
-  - `pnpm.cmd --filter web exec tsc --noEmit`: passed.
-  - `scripts/check-context-budget.ps1`: OK=179, WARN=14, HIGH WARN=0.
-  - `scripts/auto-cleanup.ps1`: passed report-only.
-  - `pnpm.cmd --filter web exec playwright test e2e/pending-payment-review-queue.spec.ts --workers=1 --reporter=list`: `5 passed, 0 failed, 0 skipped`.
-  - `pnpm.cmd --filter web exec playwright test e2e/invoices-api-auth.spec.ts --workers=1 --reporter=list`: `7 passed, 0 failed, 0 skipped`.
-  - `pnpm.cmd --filter web exec playwright test e2e/customer-payment-link-api.spec.ts --workers=1 --reporter=list`: `9 passed, 0 failed, 0 skipped`.
-  - `pnpm.cmd --filter web exec playwright test e2e/payment-intent-foundation.spec.ts --workers=1 --reporter=list`: `6 passed, 0 failed, 0 skipped`.
-
 ## Active Risks
 
 - Payment automation, OCR, bank API/payment gateway claims, PromptPay QR generation, public slip viewing, and auto-paid behavior remain deferred.
