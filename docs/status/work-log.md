@@ -471,3 +471,11 @@
 - Validation completed: `git diff --check`, web TypeScript check, `scripts/check-line-limit.ps1` report-only, context budget HIGH WARN 0, auto-cleanup report-only, focused MFA recovery codes E2E 5 passed from the user shell, and full Playwright suite 133 passed from the user shell.
 - Existing `invoices-ui` cleanup warning appeared during full E2E, but the suite completed successfully.
 - No product/API/UI/auth/MFA behavior, recovery-code one-time use, hashing assertions, reset-required priority, cookie/session behavior, dispatcher/technician login behavior, or cleanup fallback changed.
+
+## 2026-05-14 - Slice 5C-D-O reset-required auth spec split
+
+- Split `apps/web/e2e/reset-required-auth.spec.ts` into a 30-line spec shell and focused helper modules under `apps/web/e2e/helpers/reset-required-auth/`.
+- Updated dirty-path safety metadata with exact reset-required auth helper paths only.
+- Reduced line-limit inventory from 76 to 73 over-limit files while keeping every new helper module under 100 physical lines.
+- Validation completed: `git diff --check`, web TypeScript check, `scripts/check-line-limit.ps1` report-only, context budget HIGH WARN 0, auto-cleanup report-only, focused reset-required auth E2E 5 passed from the user shell, and full Playwright suite 133 passed from the user shell.
+- No product/API/UI/auth behavior, reset-required session/cookie behavior, stale-session rejection, reset completion semantics, audit metadata assertions, dispatcher/technician login behavior, or cleanup fallback changed.
