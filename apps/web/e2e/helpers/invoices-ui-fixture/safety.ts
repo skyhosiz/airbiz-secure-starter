@@ -16,6 +16,7 @@ const ALLOWED_DIRTY_PATHS = new Set([
   'apps/web/app/invoices/invoice-status.ts',
   'apps/web/e2e/helpers/invoices-ui-fixture',
   'apps/web/e2e/helpers/invoices-ui-fixture/actions.ts',
+  'apps/web/e2e/helpers/invoices-ui-fixture/cases.ts',
   'apps/web/e2e/helpers/invoices-ui-fixture/cleanup.ts',
   'apps/web/e2e/helpers/invoices-ui-fixture/index.ts',
   'apps/web/e2e/helpers/invoices-ui-fixture/queries.ts',

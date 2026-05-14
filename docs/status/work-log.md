@@ -445,3 +445,12 @@
 - Reduced line-limit inventory from 80 to 79 over-limit files while keeping the new helper under 100 physical lines.
 - Validation completed: `git diff --check`, web TypeScript check, `scripts/check-line-limit.ps1` report-only, context budget HIGH WARN 0, auto-cleanup report-only, focused pending payment review queue E2E 5 passed from the user shell, and full Playwright suite 133 passed from the user shell.
 - No product/API/UI/payment behavior, branch scope, protected slip file behavior, manual-review-first payment state, or verify/reject path behavior changed.
+
+## 2026-05-14 - Slice 5C-D-L invoices UI spec split
+
+- Split `apps/web/e2e/invoices/invoices-ui.spec.ts` into a 39-line spec shell and `apps/web/e2e/helpers/invoices-ui-fixture/cases.ts`.
+- Updated dirty-path safety metadata with the exact helper path required for the invoices UI helper split.
+- Reduced line-limit inventory from 79 to 78 over-limit files while keeping the new helper under 100 physical lines.
+- Validation completed: `git diff --check`, web TypeScript check, `scripts/check-line-limit.ps1` report-only, context budget HIGH WARN 0, auto-cleanup report-only, focused invoices UI E2E 7 passed from the user shell, and full Playwright suite 133 passed from the user shell.
+- Existing `invoices-ui` cleanup warning appeared during focused E2E and remained intentionally unchanged.
+- No product/API/UI/payment behavior, cleanup behavior/order, auth/RBAC, branch scope, slip upload behavior, verify/reject behavior, invoice PAID/ISSUED semantics, or protected slip file behavior changed.

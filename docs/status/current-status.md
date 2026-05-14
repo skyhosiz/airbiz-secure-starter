@@ -4,14 +4,15 @@ Updated: 2026-05-14
 
 ## Current Checkpoint
 
-- Current branch for this work: `refactor/slice-5c-d-k-pending-payment-review-queue`.
-- Base state before this refactor slice: clean `main` at `b3a0dd3 Split invoice create UI E2E helpers`.
-- Current scope is Slice 5C-D-K pending payment review queue E2E spec body reduction:
-  - split `apps/web/e2e/payments/pending-payment-review-queue.spec.ts` from 119 lines to a 46-line spec shell
-  - add `apps/web/e2e/helpers/pending-payment-review-queue/cases.ts`
+- Current branch for this work: `refactor/slice-5c-d-l-invoices-ui`.
+- Base state before this refactor slice: clean `main` at `95dc0e4 Reduce pending payment review queue E2E spec size`.
+- Current scope is Slice 5C-D-L invoices UI E2E spec body reduction:
+  - split `apps/web/e2e/invoices/invoices-ui.spec.ts` from 136 lines to a 39-line spec shell
+  - add `apps/web/e2e/helpers/invoices-ui-fixture/cases.ts` at 98 lines
   - add exact dirty-path safety metadata required for `cases.ts`
-  - keep branch scope, protected slip file behavior, manual-review-first payment state, and verify/reject path behavior unchanged
-  - reduce report-only line-limit inventory from 80 to 79 over-limit files
+  - keep auth/RBAC, branch scope, slip upload, verify/reject, invoice PAID/ISSUED, protected slip file behavior, and cleanup behavior/order unchanged
+  - leave the existing `invoices-ui` cleanup warning unfixed
+  - reduce report-only line-limit inventory from 79 to 78 over-limit files
   - keep `scripts/check-line-limit.ps1 -Enforce` disabled
 - `v1.0.0-demo` is the original Airbiz Service OS v1 Demo Release tag and must not be moved.
 - No API/schema/prisma/package behavior change is included.
@@ -46,14 +47,14 @@ Updated: 2026-05-14
 
 ## Latest Proof
 
-- Slice 5C-D-K pending payment review queue spec reduction validation:
+- Slice 5C-D-L invoices UI spec reduction validation:
   - `git diff --check`: passed.
   - `pnpm.cmd --dir apps/web exec tsc --noEmit --project tsconfig.json`: passed.
-  - `scripts/check-line-limit.ps1`: passed report-only; over-limit count is 79.
+  - `scripts/check-line-limit.ps1`: passed report-only; over-limit count is 78.
   - `scripts/check-context-budget.ps1`: passed warning-only with HIGH WARN 0.
   - `scripts/auto-cleanup.ps1`: passed report-only.
-  - Focused pending payment review queue E2E proof from user shell: 5 passed, 0 failed, 0 skipped.
-  - Full Playwright suite proof from user shell: 133 passed in 1.0m.
+  - Focused invoices UI E2E proof from user shell: 7 passed in 4.0s; existing cleanup warning appeared and was intentionally left unchanged.
+  - Full Playwright suite proof from user shell: 133 passed in 59.3s.
 - Invoice/payment UI E2E failure triage patch validation:
   - `git diff --check`: passed after app/test/status/shared-allowlist edits.
   - `pnpm.cmd --filter web exec tsc --noEmit`: passed before E2E allowlist edits.
@@ -146,6 +147,7 @@ Updated: 2026-05-14
 - `apps/web/e2e/jobs-api-auth.spec.ts` is now a short spec shell after Slice 5C-D-H and is no longer an over-limit E2E spec.
 - `apps/web/e2e/reports-service-jobs-summary.spec.ts` is now a short spec shell after Slice 5C-D-I and is no longer an over-limit E2E spec.
 - `apps/web/e2e/invoice-create-ui.spec.ts` is now a short spec shell after Slice 5C-D-J and is no longer an over-limit E2E spec.
+- `apps/web/e2e/invoices/invoices-ui.spec.ts` is now a short spec shell after Slice 5C-D-L and is no longer an over-limit E2E spec.
 - `apps/web/e2e/customer-payment-link-api.spec.ts` was reduced from direct 792 to 759 lines and has context-budget count 668 lines, remaining above the warning threshold but not above the high-warning threshold.
 - `apps/web/e2e/payment-intent-foundation.spec.ts` was reduced from direct 767 to 734 lines and has context-budget count 650 lines, remaining above the warning threshold but not above the high-warning threshold.
 - `apps/web/e2e/invoices-api-auth.spec.ts` was reduced from direct 738 to 706 lines and has context-budget count 626 lines, remaining above the warning threshold but not above the high-warning threshold.
@@ -160,7 +162,7 @@ Updated: 2026-05-14
 
 ## Safest Next Step
 
-- Open a draft PR for Slice 5C-D-K only; do not start the next line-limit slice until this PR is finalized.
+- Open a draft PR for Slice 5C-D-L only; do not start the next line-limit slice until this PR is finalized.
 
 ## 2026-05-13 - Slice 5A line-limit inventory
 

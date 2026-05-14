@@ -5,3 +5,12 @@ export { setupInvoicesUiFixtures } from './setup';
 export { getInvoicesUiFixturesOrSkip, skipInvoicesUiIfSetupBlocked } from './state';
 export { signInAsInvoiceUiAccountant, uploadInvoiceUiSlip } from './actions';
 export { createStoredInvoiceUiSlipPayment, findLatestInvoiceUiPayment } from './queries';
+export {
+  accountantCanOpenInvoiceListAndDetail,
+  invoicesRedirectUnauthenticatedUsersToLogin,
+  invoicesShowAccessDeniedForTechnicianUsers,
+  paymentSlipUploadRejectsInvalidMimeAndCrossBranchAccess,
+  paymentSlipUploadRejectsUnauthenticatedAndTechnicianUsers,
+  staffCanRejectPaymentWhileInvoiceRemainsIssued,
+  staffCanUploadSlipImageAndVerifyPayment,
+} from './cases';
