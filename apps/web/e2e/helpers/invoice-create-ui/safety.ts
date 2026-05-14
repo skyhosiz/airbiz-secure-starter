@@ -14,7 +14,7 @@ const ALLOWED_DIRTY_PATHS = new Set([
   'apps/web/app/invoices/CreateInvoiceFromJobForm.tsx',
   'apps/web/app/invoices/create-invoice-api.ts',
   'apps/web/e2e/helpers/invoice-create-ui',
-  'apps/web/e2e/invoice-create-ui.spec.ts',
+  'apps/web/e2e/invoices/invoice-create-ui.spec.ts',
   'docs/status/current-status.md',
   'docs/status/work-log.md',
 ]);

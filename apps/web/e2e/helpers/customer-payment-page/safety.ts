@@ -32,7 +32,7 @@ const ALLOWED_DIRTY_PATHS = new Set([
   'apps/web/e2e/payment-intent-foundation.spec.ts',
   'apps/web/e2e/customer-payment-page.spec.ts',
   'apps/web/e2e/customer-payment-link-api.spec.ts',
-  'apps/web/e2e/invoices-api-auth.spec.ts',
+  'apps/web/e2e/invoices/invoices-api-auth.spec.ts',
   'apps/web/e2e/staff-payment-link-controls.spec.ts',
   'apps/web/e2e/payments',
   'apps/web/e2e/payments/customer-payment-page.spec.ts',

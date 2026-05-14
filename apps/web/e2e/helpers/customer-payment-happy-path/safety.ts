@@ -62,7 +62,7 @@ const ALLOWED_DIRTY_PATHS = new Set([
   'ps/web/e2e/payments/payment-notification-outbox.spec.ts',
   'ps/web/e2e/payments/payment-slip-storage-hardening.spec.ts',
   'ps/web/e2e/payments/staff-payment-link-controls.spec.ts',
-  'apps/web/e2e/invoices-api-auth.spec.ts',
+  'apps/web/e2e/invoices/invoices-api-auth.spec.ts',
   'docs/agent/context-budget-rules.md',
   'docs/payments/payment-trust-reconciliation-roadmap.md',
   'docs/staging-deployment-plan.md',

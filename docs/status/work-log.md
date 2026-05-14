@@ -497,3 +497,13 @@
 - Validation completed: `git diff --check`, web TypeScript check, `scripts/check-line-limit.ps1` report-only, context budget HIGH WARN 0, auto-cleanup report-only, focused invoices API auth E2E 7 passed from the user shell, and full Playwright suite 133 passed from the user shell.
 - Agent focused E2E skipped because `DATABASE_URL` was missing and is not counted as a pass.
 - No product/API/UI/payment behavior, auth/RBAC, branch scope, payment slip submission, verify/reject behavior, invoice PAID/ISSUED semantics, or cleanup fallback changed.
+
+## 2026-05-14 - E2E domain organization checkpoint
+
+- Moved the remaining root-level E2E specs into domain folders under `apps/web/e2e/` without changing test bodies or assertions.
+- Added `apps/web/e2e/README.md` for domain navigation and `docs/agent/line-limit-debt-register.md` for the remaining 70 over-limit files.
+- Persisted permanent file-size/readability defaults in `docs/agent/context-budget-rules.md`.
+- Updated exact dirty-path safety metadata paths for moved specs without adding broad allowlists.
+- Validation completed: `git diff --check`, web TypeScript check, `scripts/check-line-limit.ps1` report-only with over-limit 70, context budget HIGH WARN 0, auto-cleanup report-only, and Playwright test discovery listing 133 tests in 41 files.
+- Agent full E2E runtime is not counted because this shell lacks local database/auth environment.
+- No product/API/UI/auth/payment behavior, E2E test semantics, or payment safety invariants changed.

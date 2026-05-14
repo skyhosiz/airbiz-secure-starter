@@ -27,8 +27,8 @@ const ALLOWED_DIRTY_PATHS = new Set([
   'apps/web/e2e/helpers/reminders-api-auth/state.ts',
   'apps/web/e2e/helpers/reminders-api-auth/types.ts',
   'apps/web/e2e/helpers/reports-service-jobs-summary',
-  'apps/web/e2e/reminders-api-auth.spec.ts',
-  'apps/web/e2e/reports-service-jobs-summary.spec.ts',
+  'apps/web/e2e/reminders/reminders-api-auth.spec.ts',
+  'apps/web/e2e/reports/reports-service-jobs-summary.spec.ts',
   'docs/status/current-status.md',
   'docs/status/work-log.md',
 ]);
