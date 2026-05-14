@@ -4,8 +4,8 @@ Updated: 2026-05-14
 
 ## Current Checkpoint
 
-- Baseline before this docs slice: clean `main` at `fd95478 Add pilot backup restore gate`.
-- Current scope: Pilot Gate C secrets/env deployment checklist only.
+- Baseline before this docs slice: clean `main` at `1e2e512 Add pilot secrets env gate`.
+- Current scope: Pilot Gate D persistent upload storage decision only.
 - No product/API/UI/auth/payment behavior change is included.
 - `scripts/check-line-limit.ps1 -Enforce` remains disabled.
 - `v1.0.0-demo` is the original Airbiz Service OS v1 Demo Release tag and must not be moved.
@@ -42,22 +42,22 @@ Updated: 2026-05-14
 
 - Latest full runtime proof remains the user-shell E2E proof from the E2E organization checkpoint:
   - Full Playwright suite proof from user shell: 133 passed in 59.1s.
-- Latest docs-only validation from the pilot readiness audit:
+- Latest docs/sample-only validation from Pilot Gate C:
   - `git diff --check`: passed.
   - `pnpm.cmd --dir apps/web exec tsc --noEmit --project tsconfig.json`: passed.
   - `scripts/check-line-limit.ps1`: passed report-only; over-limit count is 69.
   - `scripts/check-context-budget.ps1`: passed warning-only with HIGH WARN 0.
   - `scripts/auto-cleanup.ps1`: passed report-only.
 - Latest merged checkpoint:
-  - PR #78 merged.
-  - HEAD on synced main after merge: `fd95478 Add pilot backup restore gate`.
-  - Pilot Gate B documented backup/restore scope, data separation, and upload evidence backup requirements.
+  - PR #79 merged.
+  - HEAD on synced main after merge: `1e2e512 Add pilot secrets env gate`.
+  - Pilot Gate C documented secrets/env readiness and added the missing `MFA_TOTP_ENCRYPTION_KEY` sample placeholder.
   - No product/API/UI/auth/RBAC/payment behavior changed.
 
 ## Active Risks
 
 - Real business-use deployment remains blocked until pilot gates are closed.
-- Required pilot gates include database backup/restore drill, persistent/backup-safe slip storage decision, secrets/env safety, account separation, access restriction, monitoring/incident path, and one-page operating guide.
+- Required pilot gates include database backup/restore drill, persistent/backup-safe upload storage decision, account separation, access restriction, monitoring/incident path, and one-page operating guide.
 - Payment automation, OCR, bank API/payment gateway claims, PromptPay QR generation, receipt/tax invoice platform, public SaaS registration, and auto-paid behavior remain deferred.
 - Endpoint-specific public rate limiting, real LINE sending, notification worker/scheduler, production object storage, and Payment Trust implementation remain future work.
 - Actual screenshot image files are not included yet; `docs/screenshots-checklist.md` is a manual capture checklist.
@@ -66,7 +66,7 @@ Updated: 2026-05-14
 
 ## Safest Next Step
 
-- Finalize Pilot Gate C as a docs-only secrets/env deployment checklist.
+- Finalize Pilot Gate D as a docs/sample-only persistent upload storage decision.
 - After that, choose one controlled pilot gate at a time; do not start random feature expansion.
 - Do not enable public SaaS registration, real LINE sending, OCR, gateway, bank API, auto-reconcile, or auto-paid behavior without explicit approval and a separate design gate.
 
