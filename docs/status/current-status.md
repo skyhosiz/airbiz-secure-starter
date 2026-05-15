@@ -5,8 +5,8 @@ Updated: 2026-05-15
 ## Current Baseline
 
 - Branch baseline: `main`.
-- Baseline before this docs slice: clean `main` at `9f5e2f2 Add pilot monitoring incident gate`.
-- Current scope: Pilot Gate F one-page pilot operator guide, docs-only.
+- Baseline before this docs slice: clean `main` at `e04e7ee Add pilot operator guide`.
+- Current scope: Pilot Gate G staging smoke checklist, docs-only.
 - Product feature work has not resumed after the pilot-readiness docs gates.
 - Design.md/public launch work has not started.
 - `scripts/check-line-limit.ps1 -Enforce` remains disabled.
@@ -24,6 +24,7 @@ Updated: 2026-05-15
 - Pilot Gate D persistent upload storage decision is merged.
 - Current status sync after Gate D is merged.
 - Pilot Gate E monitoring and incident path decision is merged.
+- Pilot Gate F one-page pilot operator guide is merged.
 
 ## Product Baseline
 
@@ -47,7 +48,7 @@ Updated: 2026-05-15
 
 ## Latest Known Proof
 
-- No new E2E run is claimed for this Gate F docs slice.
+- No new E2E run is claimed for this Gate G docs slice.
 - Latest known full runtime proof remains the earlier user-shell Playwright proof: 133 passed.
 - Latest known line-limit report remains report-only with `over-limit=69`.
 - Latest known context budget result: `HIGH WARN=0`, `WARN=1`.
@@ -56,7 +57,7 @@ Updated: 2026-05-15
 ## Active Risks
 
 - Real business-use deployment remains blocked until pilot gates are closed.
-- One-page operating guide is being documented as Pilot Gate F.
+- Staging smoke checklist is being documented as Pilot Gate G.
 - Account separation and real-data operating rules still need pilot approval.
 - Endpoint-specific public rate limiting, real LINE sending, notification worker/scheduler, production object storage, and Payment Trust implementation remain future work.
 - Payment automation, OCR, bank API/payment gateway claims, PromptPay QR generation, receipt/tax invoice platform, public SaaS registration, and auto-paid behavior remain deferred.
@@ -64,7 +65,8 @@ Updated: 2026-05-15
 
 ## Safest Next Step
 
-- Finalize Pilot Gate F as a docs-only one-page pilot operator guide.
+- Finalize Pilot Gate G as a docs-only staging smoke checklist.
+- After Gate G, the likely next work is Payment Trust / Operations hardening or a controlled pilot rehearsal.
 - Keep Design.md/public launch work deferred until pilot readiness gates are closed and controlled pilot feedback exists.
 - Do not start product feature work, public SaaS registration, real LINE sending, OCR, gateway, bank API, auto-reconcile, or auto-paid behavior without explicit approval and a separate design gate.
 
