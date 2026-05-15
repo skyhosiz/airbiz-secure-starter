@@ -577,3 +577,9 @@
 - Updated `docs/status/current-status.md` to match `main` at `8aac956 Sync current status after pilot gate G`.
 - Recorded that controlled pilot rehearsal discovery is complete and the rehearsal plan is ready for demo-like data only.
 - Kept this docs-only; no rehearsal run, product/API/UI/auth/RBAC/payment behavior, tests, Prisma schema, migrations, product feature work, or public launch work changed.
+
+## 2026-05-15 - Pilot rehearsal result template docs
+
+- Added `docs/pilot-rehearsal-result-template.md` for pass/fail/skipped notes, evidence, stop conditions, payment state, upload/storage, incident owner, follow-up, and real-data approval defaulting to no.
+- Updated `docs/status/current-status.md` to point the next rehearsal step at the result template.
+- Kept this docs-only; no rehearsal run, product/API/UI/auth/RBAC/payment behavior, tests, Prisma schema, migrations, product feature work, or public launch work changed.
