@@ -565,3 +565,9 @@
 - Updated `docs/status/current-status.md` to baseline Gate G on `main` at `e04e7ee Add pilot operator guide`.
 - Kept this docs-only; no product/API/UI/auth/RBAC/payment behavior, tests, Prisma schema, migrations, public launch work, or product feature work changed.
 - Validation completed: `git diff --check`, web TypeScript check, `scripts/check-line-limit.ps1` report-only with over-limit 69, context budget WARN 1 and HIGH WARN 0, and auto-cleanup report-only.
+
+## 2026-05-15 - Current status sync after Gate G
+
+- Updated `docs/status/current-status.md` to match `main` at `384801b Add pilot staging smoke checklist`.
+- Recorded Pilot Gate A-G as complete and kept controlled pilot rehearsal as the next safest step with demo-like data only.
+- Kept this docs-only; no product/API/UI/auth/RBAC/payment behavior, tests, Prisma schema, migrations, product feature work, or public launch work changed.

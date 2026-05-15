@@ -5,8 +5,8 @@ Updated: 2026-05-15
 ## Current Baseline
 
 - Branch baseline: `main`.
-- Baseline before this docs slice: clean `main` at `e04e7ee Add pilot operator guide`.
-- Current scope: Pilot Gate G staging smoke checklist, docs-only.
+- Latest baseline: `384801b Add pilot staging smoke checklist`.
+- Pilot Gate A-G docs are complete and merged.
 - Product feature work has not resumed after the pilot-readiness docs gates.
 - Design.md/public launch work has not started.
 - `scripts/check-line-limit.ps1 -Enforce` remains disabled.
@@ -25,10 +25,12 @@ Updated: 2026-05-15
 - Current status sync after Gate D is merged.
 - Pilot Gate E monitoring and incident path decision is merged.
 - Pilot Gate F one-page pilot operator guide is merged.
+- Pilot Gate G staging smoke checklist is merged.
 
 ## Product Baseline
 
 - Airbiz is an MVP/internal tool and controlled pilot candidate, not production-ready SaaS.
+- Airbiz is ready for controlled pilot rehearsal with demo-like data only.
 - Customer, job, technician, invoice, payment-link, slip upload, and manual payment review foundations exist.
 - Public `/pay/[token]` foundation exists with customer-safe invoice data and public slip upload by token.
 - Staff protected slip viewing, payment verification, and payment rejection paths exist.
@@ -48,7 +50,7 @@ Updated: 2026-05-15
 
 ## Latest Known Proof
 
-- No new E2E run is claimed for this Gate G docs slice.
+- No new E2E run is claimed for this status sync.
 - Latest known full runtime proof remains the earlier user-shell Playwright proof: 133 passed.
 - Latest known line-limit report remains report-only with `over-limit=69`.
 - Latest known context budget result: `HIGH WARN=0`, `WARN=1`.
@@ -56,17 +58,20 @@ Updated: 2026-05-15
 
 ## Active Risks
 
-- Real business-use deployment remains blocked until pilot gates are closed.
-- Staging smoke checklist is being documented as Pilot Gate G.
-- Account separation and real-data operating rules still need pilot approval.
+- Real customer data remains blocked until operational proof is completed.
+- Required proof includes private deployment URL, HTTPS, CORS, and cookie behavior.
+- Required proof includes backup and restore drill for PostgreSQL and the upload root.
+- Required proof includes secrets/env separation and persistent backup-safe upload storage.
+- Required proof includes monitoring owner, incident channel, and escalation path.
 - Endpoint-specific public rate limiting, real LINE sending, notification worker/scheduler, production object storage, and Payment Trust implementation remain future work.
 - Payment automation, OCR, bank API/payment gateway claims, PromptPay QR generation, receipt/tax invoice platform, public SaaS registration, and auto-paid behavior remain deferred.
 - Existing `invoices-ui` cleanup warning remains intentionally out of scope.
 
 ## Safest Next Step
 
-- Finalize Pilot Gate G as a docs-only staging smoke checklist.
-- After Gate G, the likely next work is Payment Trust / Operations hardening or a controlled pilot rehearsal.
+- Run a controlled pilot rehearsal with demo-like data using `docs/pilot-staging-smoke-checklist.md`.
+- Record pass/fail evidence and stop if RBAC, branch scope, payment state, secret handling, backup/restore, upload storage, or incident handling is unclear.
+- After rehearsal, the likely next work is Payment Trust / Operations hardening or closing any rehearsal blockers.
 - Keep Design.md/public launch work deferred until pilot readiness gates are closed and controlled pilot feedback exists.
 - Do not start product feature work, public SaaS registration, real LINE sending, OCR, gateway, bank API, auto-reconcile, or auto-paid behavior without explicit approval and a separate design gate.
 
