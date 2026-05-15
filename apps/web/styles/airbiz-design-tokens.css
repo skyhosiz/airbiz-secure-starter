@@ -1,0 +1,59 @@
+:root {
+  --airbiz-color-service-blue-900: #123a5d;
+  --airbiz-color-service-blue-700: #17658e;
+  --airbiz-color-service-blue-500: #2296c7;
+  --airbiz-color-service-blue-100: #e8f6fb;
+
+  --airbiz-color-navy-950: #0f1f35;
+  --airbiz-color-slate-700: #41556b;
+  --airbiz-color-slate-500: #6d7f91;
+  --airbiz-color-line: #d8e3ec;
+  --airbiz-color-paper: #ffffff;
+  --airbiz-color-mist: #f5f9fc;
+
+  --airbiz-color-success-700: #167a4a;
+  --airbiz-color-success-100: #e6f6ee;
+  --airbiz-color-warning-700: #a65f00;
+  --airbiz-color-warning-100: #fff3d7;
+  --airbiz-color-danger-700: #b42335;
+  --airbiz-color-danger-100: #fde8ec;
+  --airbiz-color-review-700: #6f5a00;
+  --airbiz-color-review-100: #f8f1c8;
+
+  --airbiz-space-1: 0.25rem;
+  --airbiz-space-2: 0.5rem;
+  --airbiz-space-3: 0.75rem;
+  --airbiz-space-4: 1rem;
+  --airbiz-space-6: 1.5rem;
+  --airbiz-space-8: 2rem;
+  --airbiz-space-10: 2.5rem;
+  --airbiz-space-12: 3rem;
+
+  --airbiz-radius-xs: 0.375rem;
+  --airbiz-radius-sm: 0.5rem;
+  --airbiz-radius-md: 0.75rem;
+  --airbiz-radius-lg: 1rem;
+  --airbiz-radius-pill: 999px;
+
+  --airbiz-shadow-card: 0 10px 30px rgb(15 31 53 / 0.08);
+  --airbiz-shadow-panel: 0 18px 45px rgb(15 31 53 / 0.12);
+  --airbiz-shadow-focus: 0 0 0 3px rgb(34 150 199 / 0.24);
+
+  --airbiz-font-size-xs: 0.75rem;
+  --airbiz-font-size-sm: 0.875rem;
+  --airbiz-font-size-md: 1rem;
+  --airbiz-font-size-lg: 1.125rem;
+  --airbiz-font-size-xl: 1.5rem;
+  --airbiz-font-size-2xl: 2rem;
+
+  --airbiz-status-issued-bg: var(--airbiz-color-service-blue-100);
+  --airbiz-status-issued-fg: var(--airbiz-color-service-blue-900);
+  --airbiz-status-pending-bg: var(--airbiz-color-review-100);
+  --airbiz-status-pending-fg: var(--airbiz-color-review-700);
+  --airbiz-status-paid-bg: var(--airbiz-color-success-100);
+  --airbiz-status-paid-fg: var(--airbiz-color-success-700);
+  --airbiz-status-rejected-bg: var(--airbiz-color-danger-100);
+  --airbiz-status-rejected-fg: var(--airbiz-color-danger-700);
+  --airbiz-status-dry-run-bg: var(--airbiz-color-warning-100);
+  --airbiz-status-dry-run-fg: var(--airbiz-color-warning-700);
+}
