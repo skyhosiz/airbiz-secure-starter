@@ -5,8 +5,8 @@ Updated: 2026-05-15
 ## Current Baseline
 
 - Branch baseline: `main`.
-- HEAD: `e348eab Add pilot upload storage gate`.
-- Working tree was verified clean before this status sync.
+- Baseline before this docs slice: clean `main` at `8bf578d Sync current status after pilot gate D`.
+- Current scope: Pilot Gate E monitoring and incident path decision only.
 - Product feature work has not resumed after the pilot-readiness docs gates.
 - `scripts/check-line-limit.ps1 -Enforce` remains disabled.
 - `v1.0.0-demo` is the original Airbiz Service OS v1 Demo Release tag and must not be moved.
@@ -21,6 +21,7 @@ Updated: 2026-05-15
 - Pilot Gate B backup/restore and data separation decision is merged.
 - Pilot Gate C secrets/env deployment checklist is merged.
 - Pilot Gate D persistent upload storage decision is merged.
+- Current status sync after Gate D is merged.
 
 ## Product Baseline
 
@@ -53,7 +54,7 @@ Updated: 2026-05-15
 ## Active Risks
 
 - Real business-use deployment remains blocked until pilot gates are closed.
-- Monitoring and incident path are not decided yet.
+- Monitoring and incident path are being documented as Pilot Gate E.
 - One-page operating guide is not complete yet.
 - Account separation and real-data operating rules still need pilot approval.
 - Endpoint-specific public rate limiting, real LINE sending, notification worker/scheduler, production object storage, and Payment Trust implementation remain future work.
@@ -62,7 +63,7 @@ Updated: 2026-05-15
 
 ## Safest Next Step
 
-- Start Pilot Gate E as discovery-only for monitoring and incident path.
+- Finalize Pilot Gate E as a docs-only monitoring and incident path decision.
 - Keep Design.md/public launch work deferred until pilot readiness gates are closed and controlled pilot feedback exists.
 - Do not start product feature work, public SaaS registration, real LINE sending, OCR, gateway, bank API, auto-reconcile, or auto-paid behavior without explicit approval and a separate design gate.
 
