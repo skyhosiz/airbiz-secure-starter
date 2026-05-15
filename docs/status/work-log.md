@@ -589,3 +589,9 @@
 - Added original Airbiz UI direction and component organization docs plus an unimported design token scaffold.
 - Updated `docs/status/current-status.md` for the UI-1 docs/token scope.
 - Kept this docs/token-only; no existing pages/components/routes, runtime styles, product/API/UI/auth/RBAC/payment behavior, tests, Prisma schema, migrations, product feature work, public launch work, or reference brand assets/code/text changed.
+
+## 2026-05-15 - Current status sync after UI-1
+
+- Updated `docs/status/current-status.md` to match `main` at `cf8befd Add Airbiz UI design direction`.
+- Recorded UI-1 as merged and kept controlled pilot rehearsal as ready but not run, with real customer data still blocked.
+- Kept this docs-only; no rehearsal run, product/API/UI/auth/RBAC/payment behavior, tests, Prisma schema, migrations, product feature work, public launch work, or E2E claim changed.

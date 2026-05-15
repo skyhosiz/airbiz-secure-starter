@@ -5,11 +5,12 @@ Updated: 2026-05-15
 ## Current Baseline
 
 - Branch baseline: `main`.
-- Latest baseline: `262d7b0 Add pilot rehearsal result template`.
+- Latest baseline: `cf8befd Add Airbiz UI design direction`.
 - Pilot Gate A-G docs are complete and merged.
 - Controlled pilot rehearsal discovery is complete and the rehearsal plan is ready.
 - Controlled pilot rehearsal result template is merged.
-- UI-1 Airbiz design docs and unimported token scaffold are in progress.
+- UI-1 Airbiz design docs and unimported token scaffold are merged.
+- Controlled pilot rehearsal has not been run yet and must use demo-like data only.
 - Product feature work has not resumed after the pilot-readiness docs gates.
 - Design.md/public launch work has not started.
 - `scripts/check-line-limit.ps1 -Enforce` remains disabled.
@@ -31,11 +32,13 @@ Updated: 2026-05-15
 - Pilot Gate G staging smoke checklist is merged.
 - Current status sync after Gate G is merged.
 - Pilot rehearsal result template is merged.
+- UI-1 Airbiz design direction, component map, and unimported token scaffold are merged.
 
 ## Product Baseline
 
 - Airbiz is an MVP/internal tool and controlled pilot candidate, not production-ready SaaS.
 - Airbiz is ready for controlled pilot rehearsal with demo-like data only.
+- Real customer data remains blocked until rehearsal results and operational proof are recorded.
 - Customer, job, technician, invoice, payment-link, slip upload, and manual payment review foundations exist.
 - Public `/pay/[token]` foundation exists with customer-safe invoice data and public slip upload by token.
 - Staff protected slip viewing, payment verification, and payment rejection paths exist.
@@ -65,10 +68,9 @@ Updated: 2026-05-15
 
 - Real customer data remains blocked until rehearsal results and operational proof are recorded.
 - Controlled pilot rehearsal has not been run yet.
-- Required proof includes private deployment URL, HTTPS, CORS, and cookie behavior.
-- Required proof includes backup and restore drill for PostgreSQL and the upload root.
-- Required proof includes secrets/env separation and persistent backup-safe upload storage.
-- Required proof includes monitoring owner, incident channel, and escalation path.
+- Rehearsal prerequisites still need confirmation: private staging URL, HTTPS, demo/real-data separation, and demo accounts by role.
+- Rehearsal prerequisites still need named owners or paths for backup/restore, upload storage, and incident channel.
+- Operational proof still needs CORS, cookie behavior, PostgreSQL plus upload-root recovery, secrets/env separation, and persistent backup-safe upload storage.
 - Endpoint-specific public rate limiting, real LINE sending, notification worker/scheduler, production object storage, and Payment Trust implementation remain future work.
 - Payment automation, OCR, bank API/payment gateway claims, PromptPay QR generation, receipt/tax invoice platform, public SaaS registration, and auto-paid behavior remain deferred.
 - Existing `invoices-ui` cleanup warning remains intentionally out of scope.
@@ -76,9 +78,9 @@ Updated: 2026-05-15
 
 ## Safest Next Step
 
-- Finalize UI-1 as design docs and an unimported token scaffold only.
-- After UI-1, the likely next UI work is shared shell/nav/card/button polish in a separate approved slice.
-- Controlled pilot rehearsal still requires user approval and demo-like data using `docs/pilot-staging-smoke-checklist.md`.
+- Confirm rehearsal prerequisites, then run controlled pilot rehearsal with demo-like data using `docs/pilot-staging-smoke-checklist.md`.
+- Record the result with `docs/pilot-rehearsal-result-template.md` before any real customer data is used.
+- Defer UI implementation until rehearsal findings show which operational screens need polish first.
 - Keep Design.md/public launch work deferred until pilot readiness gates are closed and controlled pilot feedback exists.
 - Do not start product feature work, public SaaS registration, real LINE sending, OCR, gateway, bank API, auto-reconcile, or auto-paid behavior without explicit approval and a separate design gate.
 
