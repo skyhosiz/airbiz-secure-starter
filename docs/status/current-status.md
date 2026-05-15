@@ -5,9 +5,10 @@ Updated: 2026-05-15
 ## Current Baseline
 
 - Branch baseline: `main`.
-- Baseline before this docs slice: clean `main` at `8bf578d Sync current status after pilot gate D`.
-- Current scope: Pilot Gate E monitoring and incident path decision only.
+- Baseline before this docs slice: clean `main` at `9f5e2f2 Add pilot monitoring incident gate`.
+- Current scope: Pilot Gate F one-page pilot operator guide, docs-only.
 - Product feature work has not resumed after the pilot-readiness docs gates.
+- Design.md/public launch work has not started.
 - `scripts/check-line-limit.ps1 -Enforce` remains disabled.
 - `v1.0.0-demo` is the original Airbiz Service OS v1 Demo Release tag and must not be moved.
 
@@ -22,6 +23,7 @@ Updated: 2026-05-15
 - Pilot Gate C secrets/env deployment checklist is merged.
 - Pilot Gate D persistent upload storage decision is merged.
 - Current status sync after Gate D is merged.
+- Pilot Gate E monitoring and incident path decision is merged.
 
 ## Product Baseline
 
@@ -45,7 +47,7 @@ Updated: 2026-05-15
 
 ## Latest Known Proof
 
-- No new E2E run is claimed for this status sync.
+- No new E2E run is claimed for this Gate F docs slice.
 - Latest known full runtime proof remains the earlier user-shell Playwright proof: 133 passed.
 - Latest known line-limit report remains report-only with `over-limit=69`.
 - Latest known context budget result: `HIGH WARN=0`, `WARN=1`.
@@ -54,8 +56,7 @@ Updated: 2026-05-15
 ## Active Risks
 
 - Real business-use deployment remains blocked until pilot gates are closed.
-- Monitoring and incident path are being documented as Pilot Gate E.
-- One-page operating guide is not complete yet.
+- One-page operating guide is being documented as Pilot Gate F.
 - Account separation and real-data operating rules still need pilot approval.
 - Endpoint-specific public rate limiting, real LINE sending, notification worker/scheduler, production object storage, and Payment Trust implementation remain future work.
 - Payment automation, OCR, bank API/payment gateway claims, PromptPay QR generation, receipt/tax invoice platform, public SaaS registration, and auto-paid behavior remain deferred.
@@ -63,7 +64,7 @@ Updated: 2026-05-15
 
 ## Safest Next Step
 
-- Finalize Pilot Gate E as a docs-only monitoring and incident path decision.
+- Finalize Pilot Gate F as a docs-only one-page pilot operator guide.
 - Keep Design.md/public launch work deferred until pilot readiness gates are closed and controlled pilot feedback exists.
 - Do not start product feature work, public SaaS registration, real LINE sending, OCR, gateway, bank API, auto-reconcile, or auto-paid behavior without explicit approval and a separate design gate.
 
