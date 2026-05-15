@@ -5,10 +5,11 @@ Updated: 2026-05-15
 ## Current Baseline
 
 - Branch baseline: `main`.
-- Latest baseline: `8aac956 Sync current status after pilot gate G`.
+- Latest baseline: `262d7b0 Add pilot rehearsal result template`.
 - Pilot Gate A-G docs are complete and merged.
 - Controlled pilot rehearsal discovery is complete and the rehearsal plan is ready.
-- Controlled pilot rehearsal result template is ready for review.
+- Controlled pilot rehearsal result template is merged.
+- UI-1 Airbiz design docs and unimported token scaffold are in progress.
 - Product feature work has not resumed after the pilot-readiness docs gates.
 - Design.md/public launch work has not started.
 - `scripts/check-line-limit.ps1 -Enforce` remains disabled.
@@ -29,7 +30,7 @@ Updated: 2026-05-15
 - Pilot Gate F one-page pilot operator guide is merged.
 - Pilot Gate G staging smoke checklist is merged.
 - Current status sync after Gate G is merged.
-- Pilot rehearsal result template is in progress as a docs-only follow-up.
+- Pilot rehearsal result template is merged.
 
 ## Product Baseline
 
@@ -54,7 +55,7 @@ Updated: 2026-05-15
 
 ## Latest Known Proof
 
-- No new E2E run is claimed for this template docs slice.
+- No new E2E run is claimed for this UI-1 docs/token scaffold slice.
 - Latest known full runtime proof remains the earlier user-shell Playwright proof: 133 passed.
 - Latest known line-limit report remains report-only with `over-limit=69`.
 - Latest known context budget result: `HIGH WARN=0`, `WARN=1`.
@@ -71,12 +72,13 @@ Updated: 2026-05-15
 - Endpoint-specific public rate limiting, real LINE sending, notification worker/scheduler, production object storage, and Payment Trust implementation remain future work.
 - Payment automation, OCR, bank API/payment gateway claims, PromptPay QR generation, receipt/tax invoice platform, public SaaS registration, and auto-paid behavior remain deferred.
 - Existing `invoices-ui` cleanup warning remains intentionally out of scope.
+- UI-1 token CSS is intentionally not imported yet, so no UI behavior change is included.
 
 ## Safest Next Step
 
-- After user approval, run a controlled pilot rehearsal with demo-like data using `docs/pilot-staging-smoke-checklist.md`.
-- Record results in `docs/pilot-rehearsal-result-template.md` and stop if RBAC, branch scope, payment state, secret handling, backup/restore, upload storage, or incident handling is unclear.
-- After rehearsal, the likely next work is Payment Trust / Operations hardening or closing any rehearsal blockers.
+- Finalize UI-1 as design docs and an unimported token scaffold only.
+- After UI-1, the likely next UI work is shared shell/nav/card/button polish in a separate approved slice.
+- Controlled pilot rehearsal still requires user approval and demo-like data using `docs/pilot-staging-smoke-checklist.md`.
 - Keep Design.md/public launch work deferred until pilot readiness gates are closed and controlled pilot feedback exists.
 - Do not start product feature work, public SaaS registration, real LINE sending, OCR, gateway, bank API, auto-reconcile, or auto-paid behavior without explicit approval and a separate design gate.
 

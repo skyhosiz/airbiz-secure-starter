@@ -583,3 +583,9 @@
 - Added `docs/pilot-rehearsal-result-template.md` for pass/fail/skipped notes, evidence, stop conditions, payment state, upload/storage, incident owner, follow-up, and real-data approval defaulting to no.
 - Updated `docs/status/current-status.md` to point the next rehearsal step at the result template.
 - Kept this docs-only; no rehearsal run, product/API/UI/auth/RBAC/payment behavior, tests, Prisma schema, migrations, product feature work, or public launch work changed.
+
+## 2026-05-15 - UI-1 Airbiz design docs and token scaffold
+
+- Added original Airbiz UI direction and component organization docs plus an unimported design token scaffold.
+- Updated `docs/status/current-status.md` for the UI-1 docs/token scope.
+- Kept this docs/token-only; no existing pages/components/routes, runtime styles, product/API/UI/auth/RBAC/payment behavior, tests, Prisma schema, migrations, product feature work, public launch work, or reference brand assets/code/text changed.
