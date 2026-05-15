@@ -551,3 +551,10 @@
 - Added `docs/pilot-monitoring-incident-gate.md` for controlled pilot monitoring targets, incident channels, severity rules, critical-flow response, and log handling boundaries.
 - Documented that current `/health` is shallow app health only and does not prove database, upload storage, migration, or dependency health.
 - Kept this docs-only; no monitoring runtime, alerting code, deployment config, product/API/UI/auth/RBAC/payment behavior, tests, Prisma schema, migrations, Gate E implementation, or public launch work changed.
+
+## 2026-05-15 - Pilot Gate F operator guide docs
+
+- Added `docs/pilot-operator-guide.md` as a one-page controlled pilot guide for owner/admin/staff workflows, manual payment review, incident handling, and do-not-claim boundaries.
+- Updated `docs/status/current-status.md` to baseline Gate F on `main` at `9f5e2f2 Add pilot monitoring incident gate`.
+- Kept this docs-only; no product/API/UI/auth/RBAC/payment behavior, tests, Prisma schema, migrations, monitoring implementation, public launch work, or product feature work changed.
+- Validation completed: `git diff --check`, web TypeScript check, `scripts/check-line-limit.ps1` report-only with over-limit 69, context budget WARN 1 and HIGH WARN 0, and auto-cleanup report-only.
