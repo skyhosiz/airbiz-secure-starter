@@ -558,3 +558,10 @@
 - Updated `docs/status/current-status.md` to baseline Gate F on `main` at `9f5e2f2 Add pilot monitoring incident gate`.
 - Kept this docs-only; no product/API/UI/auth/RBAC/payment behavior, tests, Prisma schema, migrations, monitoring implementation, public launch work, or product feature work changed.
 - Validation completed: `git diff --check`, web TypeScript check, `scripts/check-line-limit.ps1` report-only with over-limit 69, context budget WARN 1 and HIGH WARN 0, and auto-cleanup report-only.
+
+## 2026-05-15 - Pilot Gate G staging smoke checklist docs
+
+- Added `docs/pilot-staging-smoke-checklist.md` for controlled pilot rehearsal checks across login/RBAC, customer/job, invoice, public payment link, slip upload, staff review, dashboard/report, backup/storage, and incident readiness.
+- Updated `docs/status/current-status.md` to baseline Gate G on `main` at `e04e7ee Add pilot operator guide`.
+- Kept this docs-only; no product/API/UI/auth/RBAC/payment behavior, tests, Prisma schema, migrations, public launch work, or product feature work changed.
+- Validation completed: `git diff --check`, web TypeScript check, `scripts/check-line-limit.ps1` report-only with over-limit 69, context budget WARN 1 and HIGH WARN 0, and auto-cleanup report-only.
