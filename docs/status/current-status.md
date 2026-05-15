@@ -1,28 +1,33 @@
 # Current Project Status
 
-Updated: 2026-05-14
+Updated: 2026-05-15
 
-## Current Checkpoint
+## Current Baseline
 
-- Baseline before this docs slice: clean `main` at `1e2e512 Add pilot secrets env gate`.
-- Current scope: Pilot Gate D persistent upload storage decision only.
-- No product/API/UI/auth/payment behavior change is included.
+- Branch baseline: `main`.
+- HEAD: `e348eab Add pilot upload storage gate`.
+- Working tree was verified clean before this status sync.
+- Product feature work has not resumed after the pilot-readiness docs gates.
 - `scripts/check-line-limit.ps1 -Enforce` remains disabled.
 - `v1.0.0-demo` is the original Airbiz Service OS v1 Demo Release tag and must not be moved.
+
+## Completed Checkpoints
+
+- E2E critical cleanup is complete.
+- E2E specs are organized by domain folders under `apps/web/e2e/`.
+- Root-level `apps/web/e2e/*.spec.ts` count is 0.
+- Pilot readiness gate audit is merged.
+- Pilot Gate A deployment/access decision is merged.
+- Pilot Gate B backup/restore and data separation decision is merged.
+- Pilot Gate C secrets/env deployment checklist is merged.
+- Pilot Gate D persistent upload storage decision is merged.
 
 ## Product Baseline
 
 - Airbiz is an MVP/internal tool and controlled pilot candidate, not production-ready SaaS.
-- E2E specs are organized by domain folders under `apps/web/e2e/`.
-- Root-level `apps/web/e2e/*.spec.ts` count is 0.
-- Customer Payment Portal foundation is merged:
-  - staff generate/copy/revoke payment links
-  - public `/pay/[token]`
-  - public slip upload by token
-  - staff protected slip viewing
-  - staff verification/rejection
-  - full customer payment happy-path E2E coverage
-- Slip evidence storage hardening, Payment Intent foundation, pending payment review queue, and payment notification outbox metadata are merged.
+- Customer, job, technician, invoice, payment-link, slip upload, and manual payment review foundations exist.
+- Public `/pay/[token]` foundation exists with customer-safe invoice data and public slip upload by token.
+- Staff protected slip viewing, payment verification, and payment rejection paths exist.
 - Reminder behavior remains dry-run only.
 
 ## Payment Trust Rules
@@ -32,43 +37,34 @@ Updated: 2026-05-14
 - Notification events are internal audit/outbox metadata only.
 - Notification events are not delivery proof and are not payment proof.
 - Public upload remains `PENDING_VERIFICATION` only.
-- Invoice `PAID` still requires staff verification.
+- Invoice `PAID` still requires explicit staff verification.
 - Payment Intent does not prove money arrived and does not auto-mark invoices `PAID`.
-- Future trusted source of truth should be a bank/payment-gateway-confirmed transaction.
 - Uncertain cases must fail closed into manual review instead of marking an invoice `PAID`.
-- No real LINE sending, external provider call, worker/scheduler, public event API, bank/payment gateway, webhook receiver, PromptPay QR generation, OCR, auto-paid behavior, matching engine, full exception queue, schema/migration, or storage migration is included in the current milestone.
+- No real LINE sending, worker/scheduler, bank/payment gateway, OCR, auto-paid behavior, schema/migration, or storage migration is included.
 
-## Latest Proof
+## Latest Known Proof
 
-- Latest full runtime proof remains the user-shell E2E proof from the E2E organization checkpoint:
-  - Full Playwright suite proof from user shell: 133 passed in 59.1s.
-- Latest docs/sample-only validation from Pilot Gate C:
-  - `git diff --check`: passed.
-  - `pnpm.cmd --dir apps/web exec tsc --noEmit --project tsconfig.json`: passed.
-  - `scripts/check-line-limit.ps1`: passed report-only; over-limit count is 69.
-  - `scripts/check-context-budget.ps1`: passed warning-only with HIGH WARN 0.
-  - `scripts/auto-cleanup.ps1`: passed report-only.
-- Latest merged checkpoint:
-  - PR #79 merged.
-  - HEAD on synced main after merge: `1e2e512 Add pilot secrets env gate`.
-  - Pilot Gate C documented secrets/env readiness and added the missing `MFA_TOTP_ENCRYPTION_KEY` sample placeholder.
-  - No product/API/UI/auth/RBAC/payment behavior changed.
+- No new E2E run is claimed for this status sync.
+- Latest known full runtime proof remains the earlier user-shell Playwright proof: 133 passed.
+- Latest known line-limit report remains report-only with `over-limit=69`.
+- Latest known context budget result: `HIGH WARN=0`, `WARN=1`.
+- Remaining line-limit debt is tracked in `docs/agent/line-limit-debt-register.md`.
 
 ## Active Risks
 
 - Real business-use deployment remains blocked until pilot gates are closed.
-- Required pilot gates include database backup/restore drill, persistent/backup-safe upload storage decision, account separation, access restriction, monitoring/incident path, and one-page operating guide.
-- Payment automation, OCR, bank API/payment gateway claims, PromptPay QR generation, receipt/tax invoice platform, public SaaS registration, and auto-paid behavior remain deferred.
+- Monitoring and incident path are not decided yet.
+- One-page operating guide is not complete yet.
+- Account separation and real-data operating rules still need pilot approval.
 - Endpoint-specific public rate limiting, real LINE sending, notification worker/scheduler, production object storage, and Payment Trust implementation remain future work.
-- Actual screenshot image files are not included yet; `docs/screenshots-checklist.md` is a manual capture checklist.
-- Remaining line-limit debt is tracked in `docs/agent/line-limit-debt-register.md`.
+- Payment automation, OCR, bank API/payment gateway claims, PromptPay QR generation, receipt/tax invoice platform, public SaaS registration, and auto-paid behavior remain deferred.
 - Existing `invoices-ui` cleanup warning remains intentionally out of scope.
 
 ## Safest Next Step
 
-- Finalize Pilot Gate D as a docs/sample-only persistent upload storage decision.
-- After that, choose one controlled pilot gate at a time; do not start random feature expansion.
-- Do not enable public SaaS registration, real LINE sending, OCR, gateway, bank API, auto-reconcile, or auto-paid behavior without explicit approval and a separate design gate.
+- Start Pilot Gate E as discovery-only for monitoring and incident path.
+- Keep Design.md/public launch work deferred until pilot readiness gates are closed and controlled pilot feedback exists.
+- Do not start product feature work, public SaaS registration, real LINE sending, OCR, gateway, bank API, auto-reconcile, or auto-paid behavior without explicit approval and a separate design gate.
 
 ## Archive Pointers
 
