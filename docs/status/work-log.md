@@ -571,3 +571,9 @@
 - Updated `docs/status/current-status.md` to match `main` at `384801b Add pilot staging smoke checklist`.
 - Recorded Pilot Gate A-G as complete and kept controlled pilot rehearsal as the next safest step with demo-like data only.
 - Kept this docs-only; no product/API/UI/auth/RBAC/payment behavior, tests, Prisma schema, migrations, product feature work, or public launch work changed.
+
+## 2026-05-15 - Current status sync after rehearsal discovery
+
+- Updated `docs/status/current-status.md` to match `main` at `8aac956 Sync current status after pilot gate G`.
+- Recorded that controlled pilot rehearsal discovery is complete and the rehearsal plan is ready for demo-like data only.
+- Kept this docs-only; no rehearsal run, product/API/UI/auth/RBAC/payment behavior, tests, Prisma schema, migrations, product feature work, or public launch work changed.

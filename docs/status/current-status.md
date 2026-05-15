@@ -5,8 +5,9 @@ Updated: 2026-05-15
 ## Current Baseline
 
 - Branch baseline: `main`.
-- Latest baseline: `384801b Add pilot staging smoke checklist`.
+- Latest baseline: `8aac956 Sync current status after pilot gate G`.
 - Pilot Gate A-G docs are complete and merged.
+- Controlled pilot rehearsal discovery is complete and the rehearsal plan is ready.
 - Product feature work has not resumed after the pilot-readiness docs gates.
 - Design.md/public launch work has not started.
 - `scripts/check-line-limit.ps1 -Enforce` remains disabled.
@@ -26,6 +27,7 @@ Updated: 2026-05-15
 - Pilot Gate E monitoring and incident path decision is merged.
 - Pilot Gate F one-page pilot operator guide is merged.
 - Pilot Gate G staging smoke checklist is merged.
+- Current status sync after Gate G is merged.
 
 ## Product Baseline
 
@@ -50,7 +52,7 @@ Updated: 2026-05-15
 
 ## Latest Known Proof
 
-- No new E2E run is claimed for this status sync.
+- No new E2E run is claimed for this status sync or rehearsal discovery.
 - Latest known full runtime proof remains the earlier user-shell Playwright proof: 133 passed.
 - Latest known line-limit report remains report-only with `over-limit=69`.
 - Latest known context budget result: `HIGH WARN=0`, `WARN=1`.
@@ -58,7 +60,7 @@ Updated: 2026-05-15
 
 ## Active Risks
 
-- Real customer data remains blocked until operational proof is completed.
+- Real customer data remains blocked until rehearsal results and operational proof are recorded.
 - Required proof includes private deployment URL, HTTPS, CORS, and cookie behavior.
 - Required proof includes backup and restore drill for PostgreSQL and the upload root.
 - Required proof includes secrets/env separation and persistent backup-safe upload storage.
@@ -69,7 +71,7 @@ Updated: 2026-05-15
 
 ## Safest Next Step
 
-- Run a controlled pilot rehearsal with demo-like data using `docs/pilot-staging-smoke-checklist.md`.
+- After user approval, run a controlled pilot rehearsal with demo-like data using `docs/pilot-staging-smoke-checklist.md`.
 - Record pass/fail evidence and stop if RBAC, branch scope, payment state, secret handling, backup/restore, upload storage, or incident handling is unclear.
 - After rehearsal, the likely next work is Payment Trust / Operations hardening or closing any rehearsal blockers.
 - Keep Design.md/public launch work deferred until pilot readiness gates are closed and controlled pilot feedback exists.
