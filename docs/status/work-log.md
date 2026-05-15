@@ -545,3 +545,9 @@
 - Updated `docs/status/current-status.md` to match `main` at `e348eab Add pilot upload storage gate`.
 - Recorded Gate A/B/C/D as merged and kept Pilot Gate E as discovery-only next work.
 - Kept this docs-only; no product/API/UI/auth/RBAC/payment behavior, tests, Prisma schema, migrations, or public launch work changed.
+
+## 2026-05-15 - Pilot Gate E monitoring incident docs
+
+- Added `docs/pilot-monitoring-incident-gate.md` for controlled pilot monitoring targets, incident channels, severity rules, critical-flow response, and log handling boundaries.
+- Documented that current `/health` is shallow app health only and does not prove database, upload storage, migration, or dependency health.
+- Kept this docs-only; no monitoring runtime, alerting code, deployment config, product/API/UI/auth/RBAC/payment behavior, tests, Prisma schema, migrations, Gate E implementation, or public launch work changed.
