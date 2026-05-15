@@ -539,3 +539,9 @@
 - Added `docs/pilot-upload-storage-gate.md` for persistent private upload root requirements, DB object-key coupling, backup/restore scope, and pilot access-control boundaries.
 - Updated `.env.example` so `UPLOAD_LOCAL_DIR` is a shared local upload root for `payment-slips/` and `job-photos/`.
 - Kept this docs/sample-only; no runtime upload behavior, object storage adapter, CORS, auth, payment behavior, Prisma schema, migrations, LINE, OCR, gateway, bank API, auto-paid behavior, or public SaaS registration changed.
+
+## 2026-05-15 - Current status sync after Gate D
+
+- Updated `docs/status/current-status.md` to match `main` at `e348eab Add pilot upload storage gate`.
+- Recorded Gate A/B/C/D as merged and kept Pilot Gate E as discovery-only next work.
+- Kept this docs-only; no product/API/UI/auth/RBAC/payment behavior, tests, Prisma schema, migrations, or public launch work changed.
