@@ -4,10 +4,10 @@ import { expect, request as playwrightRequest, type APIRequestContext, type Brow
 import { authenticateBrowserContext, getApiURL } from '../auth';
 import type { LoginCredentials } from '../self-contained-fixtures';
 import { expectNoUnsafeQueueText, getPendingReviewRow } from './assertions';
+import { expectQueueGuidance } from './post-action-guidance';
 import { getInvoiceAndPaymentState } from './queries';
 import { getPendingPaymentReviewQueueFixturesOrSkip } from './state';
 import type { PendingPaymentReviewInvoiceFixture } from './types';
-import { openQueueVerifyConfirmation } from './verify-confirmation';
 type QueueCaseContext = { page: Page; context: BrowserContext; request: APIRequestContext };
 async function openReviewPageAs(caseContext: QueueCaseContext, credentials: LoginCredentials) {
   await authenticateBrowserContext(caseContext.request, caseContext.context, credentials);
@@ -23,6 +23,7 @@ export async function authorizedStaffCanAccessBranchScopedPendingEvidence(caseCo
   const { ownerCredentials, branchAInvoice, branchBInvoice } = getPendingPaymentReviewQueueFixturesOrSkip();
   await openReviewPageAs(caseContext, ownerCredentials);
   await expect(page.getByTestId('pending-payment-review-page')).toBeVisible();
+  await expectQueueGuidance(page);
   const branchARow = getPendingReviewRow(page, branchAInvoice.invoiceNumber);
   await expect(branchARow).toHaveCount(1);
   await expect(page.getByText(branchBInvoice.invoiceNumber)).toHaveCount(0);
@@ -51,24 +52,6 @@ export async function queueSurfacesOperationalFlags(caseContext: QueueCaseContex
   for (const invoice of [duplicateInvoice, amountMismatchInvoice, expiredIntentInvoice]) {
     await expectManualReviewFirst(invoice);
   }
-}
-export async function queueLinksToInvoiceDetailReviewPath(caseContext: QueueCaseContext) {
-  const { page } = caseContext;
-  const { ownerCredentials, branchAInvoice } = getPendingPaymentReviewQueueFixturesOrSkip();
-  await openReviewPageAs(caseContext, ownerCredentials);
-  const branchARow = getPendingReviewRow(page, branchAInvoice.invoiceNumber);
-  await expect(branchARow).toHaveCount(1);
-  await branchARow.getByTestId('pending-payment-review-link').click();
-  await expect(page).toHaveURL(new RegExp(`/invoices/${branchAInvoice.invoiceId}$`));
-  await expect(page.getByTestId('invoice-payment-verify')).toBeVisible();
-  await expect(page.getByTestId('invoice-payment-reject')).toBeVisible();
-  await expectManualReviewFirst(branchAInvoice);
-  const verifyResponsePromise = page.waitForResponse((response) => response.request().method() === 'PATCH' && response.url().includes(`/invoices/${branchAInvoice.invoiceId}/payments/${branchAInvoice.paymentId}/verify`));
-  await openQueueVerifyConfirmation(page);
-  await page.getByTestId('invoice-payment-verify-confirm').click();
-  expect((await verifyResponsePromise).status()).toBe(200);
-  await expect.poll(async () => (await getInvoiceAndPaymentState(branchAInvoice.invoiceId, branchAInvoice.paymentId)).invoice?.status).toBe('PAID');
-  await expect.poll(async () => (await getInvoiceAndPaymentState(branchAInvoice.invoiceId, branchAInvoice.paymentId)).payment?.status).toBe('VERIFIED');
 }
 export async function publicAndDisallowedUsersCannotAccessQueue(caseContext: QueueCaseContext) {
   const { page, context, request } = caseContext;

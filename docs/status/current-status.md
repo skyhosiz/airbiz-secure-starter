@@ -16,7 +16,7 @@ Updated: 2026-05-17
 - VPS/staging purchase is deferred due to no budget; future VPS requirements are documented, but prerequisites 1-7 remain not READY.
 - Payment Trust UI Clarity PT-1 is completed and merged as copy/status guidance only; no payment transition, API, DB, schema, auth/RBAC, LINE/OCR/gateway/bank API, auto-paid, or auto-reconcile behavior changed.
 - Payment Trust PT-2 verify confirmation guard is completed and merged as a UI-only inline confirmation before the existing staff verify API; reject behavior, API, DB, schema, auth/RBAC, branch scope, and payment state transitions are unchanged.
-- Payment Trust PT-3 outcome clarity is completed as display-only invoice payment history copy; API, DB, schema, auth/RBAC, branch scope, and payment state transitions are unchanged.
+- Payment Trust PT-3 outcome clarity and PT-4 queue guidance are completed as display-only/UI-status copy; API, DB, schema, auth/RBAC, branch scope, and payment state transitions are unchanged.
 - Controlled pilot rehearsal has not been run yet, must use demo-like data only, and remains NO-GO until prerequisites 1-7 receive operator/environment READY confirmation.
 - Product feature work and Design.md/public launch work have not resumed after the pilot-readiness docs gates.
 - `scripts/check-line-limit.ps1 -Enforce` remains disabled.
@@ -65,8 +65,8 @@ Updated: 2026-05-17
 ## Latest Known Proof
 
 - PT-1 focused E2E proof from user shell: 5 passed for customer payment page and customer payment happy path specs.
-- PT-2/PT-3 focused E2E proof from user shell: PT-2 13 passed across invoice/payment review specs; PT-3 7 passed for invoice UI spec.
-- Full E2E is not rerun for PT-2/PT-3.
+- PT-2/PT-3/PT-4 focused E2E proof from user shell: PT-2 13 passed across invoice/payment review specs; PT-3 7 passed for invoice UI spec; PT-4 5 passed for pending payment review queue spec.
+- Full E2E is not rerun for PT-2/PT-3/PT-4.
 - Latest known full runtime proof remains the earlier user-shell Playwright proof: 133 passed.
 - Latest known line-limit/context reports remain report-only with `over-limit=68`, `WARN=1`, and `HIGH WARN=0`.
 - Remaining line-limit debt is tracked in `docs/agent/line-limit-debt-register.md`.
@@ -85,7 +85,7 @@ Updated: 2026-05-17
 
 ## Safest Next Step
 
-- Next safest options are PT-4 discovery for pending review queue clarity/staff post-action guidance or local rehearsal preparation; do not start PT-4 until explicitly approved.
+- Next safest option is local rehearsal preparation or the next explicitly approved Payment Trust discovery slice.
 - After prerequisites 1-7 become READY, run controlled pilot rehearsal with demo-like data using `docs/pilot-staging-smoke-checklist.md`.
 - Record rehearsal results with `docs/pilot-rehearsal-result-template.md` before any real customer data is used.
 - Defer UI implementation until rehearsal findings show which operational screens need polish first.

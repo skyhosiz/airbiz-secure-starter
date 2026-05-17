@@ -5,10 +5,11 @@ export { cleanupPendingPaymentReviewQueueFixtures } from './cleanup';
 export { getPendingPaymentReviewQueueFixturesOrSkip } from './state';
 export { getInvoiceAndPaymentState } from './queries';
 export { expectNoUnsafeQueueText, getPendingReviewRow } from './assertions';
+export { expectPostVerifyGuidance, expectQueueGuidance, expectQueueReviewLinkGuidance } from './post-action-guidance';
+export { queueLinksToInvoiceDetailReviewPath } from './review-path';
 export {
   authorizedStaffCanAccessBranchScopedPendingEvidence,
   branchScopedStaffCannotSeeAnotherBranchPendingPayment,
   publicAndDisallowedUsersCannotAccessQueue,
-  queueLinksToInvoiceDetailReviewPath,
   queueSurfacesOperationalFlags,
 } from './cases';
