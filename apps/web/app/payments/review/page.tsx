@@ -6,6 +6,7 @@ import { AppShell } from '../../../components/AppShell';
 import { getCurrentAuthIdentity } from '../../auth/session';
 import { formatDateTime, formatMoney, getPaymentStatusBadgeClass } from '../../invoices/invoice-status';
 import { getInvoices, type InvoicePayment, type StaffInvoice, type StaffPaymentIntent } from '../../invoices/invoices.api';
+import { PendingPaymentReviewGuidance } from './PendingPaymentReviewGuidance';
 
 const PAYMENT_REVIEW_ALLOWED_ROLES = new Set(['OWNER', 'ADMIN', 'ACCOUNTANT']);
 
@@ -170,6 +171,9 @@ function PendingPaymentRows({ rows }: { rows: PendingPaymentReviewRow[] }) {
                 <Link className="button" href={`/invoices/${invoice.id}`} data-testid="pending-payment-review-link">
                   เปิดใบแจ้งหนี้เพื่อตรวจ
                 </Link>
+                <div className="jobs-table__secondary" data-testid="pending-payment-review-link-note">
+                  Verify/Reject ทำในหน้าใบแจ้งหนี้หลังตรวจสลิปและเลขอ้างอิง
+                </div>
               </td>
             </tr>
           ))}
@@ -217,6 +221,7 @@ export default async function PendingPaymentReviewPage() {
           </Link>
         </div>
       </section>
+      <PendingPaymentReviewGuidance />
 
       {!invoices ? (
         <section className="card">

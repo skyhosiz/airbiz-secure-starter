@@ -635,3 +635,7 @@
 ## 2026-05-17 - Current status sync after PR 94
 
 - Synced current status to PR #94 squash baseline `0a54493 Add payment review outcome clarity`. PT-1, PT-2, and PT-3 are merged; PT-4 is not started. Official controlled pilot rehearsal remains NO-GO, real customer data remains BLOCKED, and VPS/staging remains deferred due to no budget.
+
+## 2026-05-17 - PT-4 payment review queue guidance
+
+- Added PT-4 staff-facing payment review queue guidance and post-review result guidance without API, DB, schema, payment transition, auth, or RBAC changes. Official controlled pilot rehearsal remains NO-GO and real customer data remains BLOCKED.

@@ -5,20 +5,18 @@
 import { FormEvent, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { InvoicePaymentDecisionNote } from './InvoicePaymentDecisionNote';
+import { InvoicePaymentReviewResultMessage } from './InvoicePaymentReviewResultMessage';
 import { InvoicePaymentVerifyConfirmation } from './InvoicePaymentVerifyConfirmation';
 import { getPaymentReviewApiUrl } from './invoice-payment-review-api-url';
 
-type InvoicePaymentReviewActionsProps = {
-  invoiceId: string;
-  paymentId: string;
-};
+type InvoicePaymentReviewActionsProps = { invoiceId: string; paymentId: string };
 
 export function InvoicePaymentReviewActions({ invoiceId, paymentId }: InvoicePaymentReviewActionsProps) {
   const router = useRouter();
   const [rejectionReason, setRejectionReason] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isConfirmingVerify, setIsConfirmingVerify] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
+  const [message, setMessage] = useState<'verify' | 'reject' | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   async function submitReview(action: 'verify' | 'reject') {
@@ -42,7 +40,7 @@ export function InvoicePaymentReviewActions({ invoiceId, paymentId }: InvoicePay
         throw new Error(responseMessage || 'อัปเดตสถานะการชำระเงินไม่สำเร็จ');
       }
 
-      setMessage(action === 'verify' ? 'ยืนยันการชำระเงินแล้ว' : 'ปฏิเสธหลักฐานการชำระเงินแล้ว');
+      setMessage(action);
       setRejectionReason('');
       router.refresh();
     } catch (caught) {
@@ -93,7 +91,7 @@ export function InvoicePaymentReviewActions({ invoiceId, paymentId }: InvoicePay
           Reject payment
         </button>
       </form>
-      {message ? <p className="muted">{message}</p> : null}
+      {message ? <InvoicePaymentReviewResultMessage action={message} /> : null}
       {error ? <p style={{ color: '#a83232' }}>{error}</p> : null}
     </div>
   );
