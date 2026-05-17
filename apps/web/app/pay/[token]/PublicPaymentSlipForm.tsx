@@ -4,6 +4,7 @@
 // Boundary: public upload only; does not verify payment, view slips, send staff cookies, or mark invoices paid.
 import { FormEvent, useState } from 'react';
 import { formatMoney } from '../../invoices/invoice-status';
+import { PublicPaymentEvidenceNote } from './PublicPaymentEvidenceNote';
 
 const MAX_SLIP_SIZE_BYTES = 5 * 1024 * 1024;
 const ALLOWED_SLIP_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
@@ -132,6 +133,7 @@ export function PublicPaymentSlipForm({ token, amount, disabled = false }: Publi
       <p className="muted">
         ยอดตามใบแจ้งหนี้คือ {formatMoney(amount)} หลังส่งสลิปแล้ว ทีมงานจะตรวจสอบด้วยตนเองก่อนปรับสถานะเป็นชำระแล้ว
       </p>
+      <PublicPaymentEvidenceNote />
       <form className="grid" onSubmit={handleSubmit} data-testid="public-slip-form">
         <input type="hidden" name="amount" value={amount} />
         <label>

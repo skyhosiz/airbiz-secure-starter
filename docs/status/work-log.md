@@ -595,3 +595,19 @@
 - Updated `docs/status/current-status.md` to match `main` at `cf8befd Add Airbiz UI design direction`.
 - Recorded UI-1 as merged and kept controlled pilot rehearsal as ready but not run, with real customer data still blocked.
 - Kept this docs-only; no rehearsal run, product/API/UI/auth/RBAC/payment behavior, tests, Prisma schema, migrations, product feature work, public launch work, or E2E claim changed.
+
+## 2026-05-17 - Staging demo secret generator
+
+- Added `scripts/operator/generate-staging-demo-secrets.ps1` for local operator-only staging/demo secret generation. The script writes generated values only under ignored `.local/secrets`, prints labels/paths only, and supports controlled pilot readiness without exposing secrets. Official rehearsal remains NO-GO until prerequisites 1-7 are READY.
+
+## 2026-05-17 - Staging deployment scaffold
+
+- Added a placeholder-only private VPS + Docker Compose staging deployment scaffold with no secrets added. Official rehearsal remains NO-GO until prerequisites 1-7 receive operator/environment READY confirmation.
+
+## 2026-05-17 - VPS staging purchase deferred
+
+- Recorded that VPS/staging purchase is deferred due to no budget. Future VPS requirements are documented, official rehearsal remains NO-GO, prerequisites 1-7 remain not READY, and real customer data remains BLOCKED; next work should move back to local-safe product work or local rehearsal preparation.
+
+## 2026-05-17 - Payment trust UI clarity PT-1
+
+- Added copy-only payment review guidance on public slip upload and staff verify/reject controls so customers and staff see that slip is evidence only and invoice is not PAID until explicit staff verification. Added focused E2E assertions; no API, DB, schema, auth/RBAC, payment transition, LINE/OCR/gateway/bank API, auto-paid, auto-reconcile, rehearsal, deploy, or public launch work changed.

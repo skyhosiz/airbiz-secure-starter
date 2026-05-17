@@ -1,0 +1,17 @@
+{
+	email {$CADDY_ACME_EMAIL:operator@example.invalid}
+}
+
+{$STAGING_HOST:staging.airbiz-private.example} {
+	encode zstd gzip
+
+	@api path /api/*
+	handle @api {
+		uri strip_prefix /api
+		reverse_proxy api:4000
+	}
+
+	handle {
+		reverse_proxy web:3000
+	}
+}

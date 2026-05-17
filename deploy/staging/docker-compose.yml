@@ -1,0 +1,99 @@
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      - web
+      - api
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./caddy/Caddyfile.example:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks: [public, private]
+  web:
+    image: ${AIRBIZ_WEB_IMAGE:-airbiz-web-staging-placeholder:local}
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      APP_ENV: staging-demo
+      APP_URL: ${APP_URL:-https://staging.airbiz-private.example}
+      API_URL: ${API_URL:-https://staging.airbiz-private.example/api}
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-https://staging.airbiz-private.example/api}
+    networks:
+      - private
+  api:
+    image: ${AIRBIZ_API_IMAGE:-airbiz-api-staging-placeholder:local}
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      APP_ENV: staging-demo
+      APP_URL: ${APP_URL:-https://staging.airbiz-private.example}
+      API_URL: ${API_URL:-https://staging.airbiz-private.example/api}
+      DATABASE_URL: ${DATABASE_URL:-<DATABASE_URL_STORED_IN_SECRET_STORE>}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379}
+      UPLOAD_LOCAL_DIR: ${UPLOAD_LOCAL_DIR:-/var/lib/airbiz/uploads}
+      SESSION_SECRET: ${SESSION_SECRET:-<SESSION_SECRET_STORED_IN_SECRET_STORE>}
+      MFA_TOTP_ENCRYPTION_KEY: ${MFA_TOTP_ENCRYPTION_KEY:-<MFA_TOTP_ENCRYPTION_KEY_STORED_IN_SECRET_STORE>}
+      LINE_CHANNEL_SECRET: ${LINE_CHANNEL_SECRET:-<LINE_CHANNEL_SECRET_BLOCKED_OR_STAGING_PLACEHOLDER>}
+      API_RATE_LIMIT_MAX: ${API_RATE_LIMIT_MAX:-300}
+      API_RATE_LIMIT_WINDOW_MS: ${API_RATE_LIMIT_WINDOW_MS:-900000}
+      REAL_CUSTOMER_DATA: BLOCKED
+      REAL_LINE_TOKEN: BLOCKED_NOT_USED
+      PAYMENT_GATEWAY_SECRET: BLOCKED_NOT_USED
+      BANK_API_CREDENTIALS: BLOCKED_NOT_USED
+      OCR_PROVIDER_KEY: BLOCKED_NOT_USED
+      PRODUCTION_DATABASE_URL: BLOCKED_NOT_USED
+      PRODUCTION_UPLOAD_PATH: BLOCKED_NOT_USED
+    volumes:
+      - airbiz_staging_uploads:/var/lib/airbiz/uploads
+    networks:
+      - private
+  postgres:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-airbiz_staging}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-<POSTGRES_PASSWORD_STORED_IN_SECRET_STORE>}
+      POSTGRES_DB: ${POSTGRES_DB:-airbiz_staging_demo}
+    volumes:
+      - airbiz_staging_postgres_data:/var/lib/postgresql/data
+      - airbiz_staging_backups:/backups
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U airbiz_staging -d airbiz_staging_demo"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - private
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - airbiz_staging_redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - private
+volumes:
+  airbiz_staging_postgres_data:
+  airbiz_staging_redis_data:
+  airbiz_staging_uploads:
+  airbiz_staging_backups:
+  caddy_data:
+  caddy_config:
+networks:
+  public:
+  private:
+    internal: true
