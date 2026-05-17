@@ -6,6 +6,7 @@ import { ONE_PIXEL_PNG } from '../payment-fixtures';
 import { signInAsInvoiceUiAccountant, uploadInvoiceUiSlip } from './actions';
 import { createStoredInvoiceUiSlipPayment, findLatestInvoiceUiPayment } from './queries';
 import { getInvoicesUiFixturesOrSkip, skipInvoicesUiIfSetupBlocked } from './state';
+import { confirmInvoiceUiPayment } from './verify-confirmation';
 type UiCaseContext = { page: Page; context: BrowserContext; request: APIRequestContext };
 export async function invoicesRedirectUnauthenticatedUsersToLogin({ page }: { page: Page }) {
   skipInvoicesUiIfSetupBlocked();
@@ -79,7 +80,7 @@ export async function staffCanUploadSlipImageAndVerifyPayment({ page, context, r
   const response = await request.get(`${getApiURL()}/invoices/${primaryInvoice.invoiceId}/payments/${payment!.id}/slip-file`);
   expect(response.ok(), 'protected slip file route should return the uploaded image').toBeTruthy();
   expect(response.headers()['content-type']).toContain('image/png');
-  await page.getByTestId('invoice-payment-verify').click();
+  await confirmInvoiceUiPayment(page);
   await expect(page.getByText('VERIFIED', { exact: true })).toBeVisible();
   await expect(page.getByText('PAID', { exact: true })).toBeVisible();
   await expect(page.getByTestId('thai-payment-instructions').getByText('ใบแจ้งหนี้นี้ชำระเงินแล้ว')).toBeVisible();
