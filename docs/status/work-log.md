@@ -599,3 +599,7 @@
 ## 2026-05-17 - Staging demo secret generator
 
 - Added `scripts/operator/generate-staging-demo-secrets.ps1` for local operator-only staging/demo secret generation. The script writes generated values only under ignored `.local/secrets`, prints labels/paths only, and supports controlled pilot readiness without exposing secrets. Official rehearsal remains NO-GO until prerequisites 1-7 are READY.
+
+## 2026-05-17 - Staging deployment scaffold
+
+- Added a placeholder-only private VPS + Docker Compose staging deployment scaffold with no secrets added. Official rehearsal remains NO-GO until prerequisites 1-7 receive operator/environment READY confirmation.

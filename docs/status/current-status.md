@@ -5,12 +5,13 @@ Updated: 2026-05-17
 ## Current Baseline
 
 - Branch baseline: `main`.
-- Latest baseline: `cf8befd Add Airbiz UI design direction`.
+- Latest baseline: `b937a0d Add staging demo secret generator`.
 - Pilot Gate A-G docs are complete and merged.
 - Controlled pilot rehearsal discovery is complete and the rehearsal plan is ready.
 - Controlled pilot rehearsal result template is merged.
 - UI-1 Airbiz design docs and unimported token scaffold are merged.
 - Safe staging-demo secret generator is added for local operator-only setup; generated values stay under ignored `.local/secrets`, and console output is labels/paths only.
+- Placeholder-only staging deployment scaffold is added with no secrets; official rehearsal remains NO-GO until prerequisites 1-7 receive operator/environment READY confirmation.
 - Controlled pilot rehearsal has not been run yet and must use demo-like data only.
 - Official controlled pilot rehearsal remains NO-GO until prerequisites 1-7 receive operator/environment READY confirmation.
 - Product feature work has not resumed after the pilot-readiness docs gates.
