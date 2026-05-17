@@ -611,3 +611,7 @@
 ## 2026-05-17 - Payment trust UI clarity PT-1
 
 - Added copy-only payment review guidance on public slip upload and staff verify/reject controls so customers and staff see that slip is evidence only and invoice is not PAID until explicit staff verification. Added focused E2E assertions; no API, DB, schema, auth/RBAC, payment transition, LINE/OCR/gateway/bank API, auto-paid, auto-reconcile, rehearsal, deploy, or public launch work changed.
+
+## 2026-05-17 - Current status sync after PR 90
+
+- Synced current status to PR #90 squash baseline `869ed36`. PT-2 remains planned but not implemented. Official rehearsal remains NO-GO and real customer data remains BLOCKED.
