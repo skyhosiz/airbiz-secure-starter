@@ -5,7 +5,7 @@ Updated: 2026-05-17
 ## Current Baseline
 
 - Branch baseline: `main`.
-- Latest baseline: `7421f44 Sync status after PR 90 merge`.
+- Latest baseline: `21eb8ab Add payment verification confirmation guard`.
 - PR #90 is merged with secure staging readiness tools and Payment Trust UI Clarity PT-1.
 - Pilot Gate A-G docs are complete and merged.
 - Controlled pilot rehearsal discovery is complete and the rehearsal plan is ready.
@@ -15,11 +15,9 @@ Updated: 2026-05-17
 - Placeholder-only staging deployment scaffold is added with no secrets; official rehearsal remains NO-GO until prerequisites 1-7 receive operator/environment READY confirmation.
 - VPS/staging purchase is deferred due to no budget; future VPS requirements are documented, but prerequisites 1-7 remain not READY.
 - Payment Trust UI Clarity PT-1 is completed and merged as copy/status guidance only; no payment transition, API, DB, schema, auth/RBAC, LINE/OCR/gateway/bank API, auto-paid, or auto-reconcile behavior changed.
-- Payment Trust PT-2 verify confirmation guard is implemented in this slice as a UI-only inline confirmation before the existing staff verify API; reject behavior, API, DB, schema, auth/RBAC, branch scope, and payment state transitions are unchanged.
-- Controlled pilot rehearsal has not been run yet and must use demo-like data only.
-- Official controlled pilot rehearsal remains NO-GO until prerequisites 1-7 receive operator/environment READY confirmation.
-- Product feature work has not resumed after the pilot-readiness docs gates.
-- Design.md/public launch work has not started.
+- Payment Trust PT-2 verify confirmation guard is completed and merged as a UI-only inline confirmation before the existing staff verify API; reject behavior, API, DB, schema, auth/RBAC, branch scope, and payment state transitions are unchanged.
+- Controlled pilot rehearsal has not been run yet, must use demo-like data only, and remains NO-GO until prerequisites 1-7 receive operator/environment READY confirmation.
+- Product feature work and Design.md/public launch work have not resumed after the pilot-readiness docs gates.
 - `scripts/check-line-limit.ps1 -Enforce` remains disabled.
 - `v1.0.0-demo` is the original Airbiz Service OS v1 Demo Release tag and must not be moved.
 
@@ -69,8 +67,7 @@ Updated: 2026-05-17
 - PT-2 focused E2E proof from user shell: 13 passed for invoice UI, customer payment happy path, and pending payment review queue specs.
 - Full E2E is not rerun for PT-2.
 - Latest known full runtime proof remains the earlier user-shell Playwright proof: 133 passed.
-- Latest known line-limit report remains report-only with `over-limit=69`.
-- Latest known context budget result: `HIGH WARN=0`, `WARN=1`.
+- Latest known line-limit/context reports remain report-only with `over-limit=68`, `WARN=1`, and `HIGH WARN=0`.
 - Remaining line-limit debt is tracked in `docs/agent/line-limit-debt-register.md`.
 
 ## Active Risks
@@ -87,7 +84,7 @@ Updated: 2026-05-17
 
 ## Safest Next Step
 
-- Next step is to publish PT-2 through PR flow; work stays local-safe until VPS/domain budget is available.
+- Next safest local-safe work is PT-3 discovery; do not start implementation until scope is approved.
 - After prerequisites 1-7 become READY, run controlled pilot rehearsal with demo-like data using `docs/pilot-staging-smoke-checklist.md`.
 - Record rehearsal results with `docs/pilot-rehearsal-result-template.md` before any real customer data is used.
 - Defer UI implementation until rehearsal findings show which operational screens need polish first.

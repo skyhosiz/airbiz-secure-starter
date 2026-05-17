@@ -619,3 +619,7 @@
 ## 2026-05-17 - Payment trust verify guard PT-2
 
 - Added a UI-only inline confirmation guard before staff payment verification. The existing verify API remains the only payment decision path after confirmation; reject behavior, API, DB, schema, auth/RBAC, branch scope, and payment state transitions are unchanged. Official rehearsal remains NO-GO and real customer data remains BLOCKED.
+
+## 2026-05-17 - Current status sync after PR 92
+
+- Synced current status to PR #92 squash baseline `21eb8ab`. PT-2 verify confirmation guard is merged; official controlled pilot rehearsal remains NO-GO and real customer data remains BLOCKED.
