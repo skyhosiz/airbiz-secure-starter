@@ -82,8 +82,11 @@ test('staff creates payment link, customer uploads slip, and staff verification 
     await expect(page.getByTestId('invoice-payment-decision-note')).toContainText('Verify only after checking real-money receipt');
     await expect(page.getByText('PENDING_VERIFICATION')).toBeVisible();
 
-    await page.getByTestId('invoice-payment-verify').click();
     const invoiceSummary = page.locator('section.card').filter({ has: page.getByRole('heading', { name: 'Invoice summary' }) });
+    await page.getByTestId('invoice-payment-verify').click();
+    await expect(page.getByTestId('invoice-payment-verify-confirm')).toBeVisible();
+    await expect(invoiceSummary.locator('dd').filter({ hasText: /^PAID$/ })).toHaveCount(0);
+    await page.getByTestId('invoice-payment-verify-confirm').click();
     await expect(invoiceSummary.locator('dd').filter({ hasText: /^PAID$/ })).toBeVisible();
 
     const detailResponse = await request.get(`${getApiURL()}/invoices/${invoice.invoiceId}`);
