@@ -79,6 +79,7 @@ test('staff creates payment link, customer uploads slip, and staff verification 
     await page.goto(`/invoices/${invoice.invoiceId}`);
     await expect(page.getByTestId('invoice-slip-view')).toBeVisible();
     await expect(page.getByTestId('invoice-payment-verify')).toBeVisible();
+    await expect(page.getByTestId('invoice-payment-decision-note')).toContainText('Verify only after checking real-money receipt');
     await expect(page.getByText('PENDING_VERIFICATION')).toBeVisible();
 
     await page.getByTestId('invoice-payment-verify').click();

@@ -4,6 +4,7 @@
 // Boundary: payment review actions only; does not change auth, upload files, call banks, or send branch scope.
 import { FormEvent, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { InvoicePaymentDecisionNote } from './InvoicePaymentDecisionNote';
 
 type InvoicePaymentReviewActionsProps = {
   invoiceId: string;
@@ -86,6 +87,7 @@ export function InvoicePaymentReviewActions({ invoiceId, paymentId }: InvoicePay
 
   return (
     <div style={{ display: 'grid', gap: 10, minWidth: 220 }}>
+      <InvoicePaymentDecisionNote />
       <button type="button" onClick={() => void submitReview('verify')} disabled={isSubmitting} data-testid="invoice-payment-verify">
         Verify payment
       </button>

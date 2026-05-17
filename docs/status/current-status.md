@@ -5,7 +5,7 @@ Updated: 2026-05-17
 ## Current Baseline
 
 - Branch baseline: `main`.
-- Latest baseline: `b937a0d Add staging demo secret generator`.
+- Latest baseline: `84e7753 Defer staging purchase and return to local product work`.
 - Pilot Gate A-G docs are complete and merged.
 - Controlled pilot rehearsal discovery is complete and the rehearsal plan is ready.
 - Controlled pilot rehearsal result template is merged.
@@ -13,6 +13,7 @@ Updated: 2026-05-17
 - Safe staging-demo secret generator is added for local operator-only setup; generated values stay under ignored `.local/secrets`, and console output is labels/paths only.
 - Placeholder-only staging deployment scaffold is added with no secrets; official rehearsal remains NO-GO until prerequisites 1-7 receive operator/environment READY confirmation.
 - VPS/staging purchase is deferred due to no budget; future VPS requirements are documented, but prerequisites 1-7 remain not READY.
+- Payment Trust UI Clarity PT-1 is added as copy/status guidance only; no payment transition, API, DB, schema, auth/RBAC, LINE/OCR/gateway/bank API, auto-paid, or auto-reconcile behavior changed.
 - Controlled pilot rehearsal has not been run yet and must use demo-like data only.
 - Official controlled pilot rehearsal remains NO-GO until prerequisites 1-7 receive operator/environment READY confirmation.
 - Product feature work has not resumed after the pilot-readiness docs gates.
@@ -62,7 +63,8 @@ Updated: 2026-05-17
 
 ## Latest Known Proof
 
-- No new E2E run is claimed for this UI-1 docs/token scaffold slice.
+- PT-1 focused E2E proof from user shell: 5 passed for customer payment page and customer payment happy path specs.
+- Full E2E is not rerun for PT-1.
 - Latest known full runtime proof remains the earlier user-shell Playwright proof: 133 passed.
 - Latest known line-limit report remains report-only with `over-limit=69`.
 - Latest known context budget result: `HIGH WARN=0`, `WARN=1`.

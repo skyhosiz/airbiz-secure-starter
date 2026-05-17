@@ -14,6 +14,7 @@ export async function requireCustomerSlipUploadPendingUntilStaffVerify(page: Pag
   await page.getByTestId('public-slip-file-input').setInputFiles({ name: 'public-payment-slip.png', mimeType: 'image/png', buffer: ONE_PIXEL_PNG });
   await page.getByTestId('public-slip-submit').click();
 
+  await expect(page.getByTestId('public-payment-evidence-note')).toContainText('Uploaded slip is evidence only');
   await expect(page.getByTestId('public-slip-success')).toContainText('รอเจ้าหน้าที่ตรวจสอบ');
   await expect(page.getByTestId('public-slip-success')).not.toContainText('ชำระแล้ว');
 
