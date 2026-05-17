@@ -5,8 +5,8 @@ Updated: 2026-05-17
 ## Current Baseline
 
 - Branch baseline: `main`.
-- Latest baseline: `21eb8ab Add payment verification confirmation guard`.
-- PR #90 is merged with secure staging readiness tools and Payment Trust UI Clarity PT-1.
+- Latest baseline: `0a54493 Add payment review outcome clarity`.
+- PR #90 is merged with secure staging readiness tools and PT-1; PR #94 is merged with PT-3 outcome clarity.
 - Pilot Gate A-G docs are complete and merged.
 - Controlled pilot rehearsal discovery is complete and the rehearsal plan is ready.
 - Controlled pilot rehearsal result template is merged.
@@ -66,7 +66,7 @@ Updated: 2026-05-17
 
 - PT-1 focused E2E proof from user shell: 5 passed for customer payment page and customer payment happy path specs.
 - PT-2/PT-3 focused E2E proof from user shell: PT-2 13 passed across invoice/payment review specs; PT-3 7 passed for invoice UI spec.
-- Full E2E is not rerun for PT-2.
+- Full E2E is not rerun for PT-2/PT-3.
 - Latest known full runtime proof remains the earlier user-shell Playwright proof: 133 passed.
 - Latest known line-limit/context reports remain report-only with `over-limit=68`, `WARN=1`, and `HIGH WARN=0`.
 - Remaining line-limit debt is tracked in `docs/agent/line-limit-debt-register.md`.
@@ -85,7 +85,7 @@ Updated: 2026-05-17
 
 ## Safest Next Step
 
-- Next safest local-safe work is PT-3 PR flow after commit; do not start another product slice until PT-3 is merged and status is synced.
+- Next safest options are PT-4 discovery for pending review queue clarity/staff post-action guidance or local rehearsal preparation; do not start PT-4 until explicitly approved.
 - After prerequisites 1-7 become READY, run controlled pilot rehearsal with demo-like data using `docs/pilot-staging-smoke-checklist.md`.
 - Record rehearsal results with `docs/pilot-rehearsal-result-template.md` before any real customer data is used.
 - Defer UI implementation until rehearsal findings show which operational screens need polish first.

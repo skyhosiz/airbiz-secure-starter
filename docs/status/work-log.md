@@ -631,3 +631,7 @@
 - Evidence: `git diff --check`, line-limit report-only `over-limit=68`, context-budget `WARN=1`/`HIGH WARN=0`, `scripts/auto-cleanup.ps1` report-only, `tsc --noEmit`, and user-shell focused E2E `e2e/invoices/invoices-ui.spec.ts`: 7 passed.
 - Not done: official controlled pilot rehearsal remains NO-GO, real customer data remains BLOCKED, and no LINE/OCR/gateway/bank API/auto-paid/auto-reconcile work was added.
 - Next step: complete PR flow for PT-3 before starting another product slice.
+
+## 2026-05-17 - Current status sync after PR 94
+
+- Synced current status to PR #94 squash baseline `0a54493 Add payment review outcome clarity`. PT-1, PT-2, and PT-3 are merged; PT-4 is not started. Official controlled pilot rehearsal remains NO-GO, real customer data remains BLOCKED, and VPS/staging remains deferred due to no budget.
