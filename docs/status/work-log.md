@@ -623,3 +623,11 @@
 ## 2026-05-17 - Current status sync after PR 92
 
 - Synced current status to PR #92 squash baseline `21eb8ab`. PT-2 verify confirmation guard is merged; official controlled pilot rehearsal remains NO-GO and real customer data remains BLOCKED.
+
+## 2026-05-17 - Payment trust outcome clarity PT-3
+
+- Added display-only invoice payment history outcome copy for manually verified and rejected payment review rows. Files changed: `apps/web/app/invoices/[id]/page.tsx`, `apps/web/app/invoices/InvoicePaymentHistory.tsx`, `apps/web/e2e/helpers/invoices-ui-fixture/cases.ts`, `apps/web/e2e/helpers/invoices-ui-fixture/review-outcome.ts`, and `apps/web/e2e/helpers/invoices-ui-fixture/safety.ts`.
+- Result: verified rows state that staff manually verified the payment and the invoice became PAID through staff verification; rejected rows label the rejection reason and state the invoice remains unpaid/issued. API, DB, schema, auth/RBAC, branch scope, and payment state transitions are unchanged.
+- Evidence: `git diff --check`, line-limit report-only `over-limit=68`, context-budget `WARN=1`/`HIGH WARN=0`, `scripts/auto-cleanup.ps1` report-only, `tsc --noEmit`, and user-shell focused E2E `e2e/invoices/invoices-ui.spec.ts`: 7 passed.
+- Not done: official controlled pilot rehearsal remains NO-GO, real customer data remains BLOCKED, and no LINE/OCR/gateway/bank API/auto-paid/auto-reconcile work was added.
+- Next step: complete PR flow for PT-3 before starting another product slice.
