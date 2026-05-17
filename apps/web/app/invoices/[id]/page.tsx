@@ -5,11 +5,11 @@ import { notFound, redirect } from 'next/navigation';
 import { AppShell } from '../../../components/AppShell';
 import { getCurrentAuthIdentity } from '../../auth/session';
 import { InvoicePublicPaymentLinkControls } from '../InvoicePublicPaymentLinkControls';
+import { InvoicePaymentHistory } from '../InvoicePaymentHistory';
 import { InvoicePaymentInstructions } from '../InvoicePaymentInstructions';
-import { InvoicePaymentReviewActions } from '../InvoicePaymentReviewActions';
 import { InvoicePaymentSlipForm } from '../InvoicePaymentSlipForm';
-import { formatDateTime, formatMoney, getInvoiceStatusBadgeClass, getPaymentStatusBadgeClass } from '../invoice-status';
-import { getInvoice, type InvoicePayment } from '../invoices.api';
+import { formatDateTime, formatMoney, getInvoiceStatusBadgeClass } from '../invoice-status';
+import { getInvoice } from '../invoices.api';
 
 type InvoiceDetailPageProps = {
   params: Promise<{
@@ -21,79 +21,6 @@ const INVOICE_ALLOWED_ROLES = new Set(['OWNER', 'ADMIN', 'ACCOUNTANT']);
 
 function canAccessInvoices(role: string) {
   return INVOICE_ALLOWED_ROLES.has(role);
-}
-
-function getBrowserApiUrl() {
-  return process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000';
-}
-
-function PaymentHistory({ invoiceId, payments }: { invoiceId: string; payments: InvoicePayment[] }) {
-  if (payments.length === 0) {
-    return (
-      <section className="card">
-        <h2>Payment history</h2>
-        <p className="muted">ยังไม่มีหลักฐานการชำระเงินสำหรับใบแจ้งหนี้นี้</p>
-      </section>
-    );
-  }
-
-  return (
-    <section className="card jobs-table-card">
-      <table className="jobs-table">
-        <thead>
-          <tr>
-            <th className="jobs-table__header">Status</th>
-            <th className="jobs-table__header">Method / amount</th>
-            <th className="jobs-table__header">Slip proof</th>
-            <th className="jobs-table__header">Submitted / verified</th>
-            <th className="jobs-table__header">Review</th>
-          </tr>
-        </thead>
-        <tbody>
-          {payments.map((payment) => (
-            <tr key={payment.id}>
-              <td className="jobs-table__cell">
-                <span className={getPaymentStatusBadgeClass(payment.status)}>{payment.status}</span>
-                {payment.rejectionReason ? <div className="jobs-table__secondary">{payment.rejectionReason}</div> : null}
-              </td>
-              <td className="jobs-table__cell">
-                <div>{payment.method}</div>
-                <div className="jobs-table__secondary">{formatMoney(payment.amount)}</div>
-                {payment.reference ? <div className="jobs-table__secondary">Ref: {payment.reference}</div> : null}
-              </td>
-              <td className="jobs-table__cell">
-                {payment.slipObjectKey ? (
-                  <a
-                    className="button"
-                    href={`${getBrowserApiUrl()}/invoices/${invoiceId}/payments/${payment.id}/slip-file`}
-                    target="_blank"
-                    rel="noreferrer"
-                    data-testid="invoice-slip-view"
-                  >
-                    View slip
-                  </a>
-                ) : (
-                  <span className="muted">No slip file</span>
-                )}
-              </td>
-              <td className="jobs-table__cell">
-                <div>Submitted: {formatDateTime(payment.submittedAt)}</div>
-                <div className="jobs-table__secondary">Paid: {formatDateTime(payment.paidAt)}</div>
-                <div className="jobs-table__secondary">Verified: {formatDateTime(payment.verifiedAt)}</div>
-              </td>
-              <td className="jobs-table__cell">
-                {payment.status === 'PENDING_VERIFICATION' ? (
-                  <InvoicePaymentReviewActions invoiceId={invoiceId} paymentId={payment.id} />
-                ) : (
-                  <span className="muted">No pending action</span>
-                )}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </section>
-  );
 }
 
 export default async function InvoiceDetailPage({ params }: InvoiceDetailPageProps) {
@@ -219,7 +146,7 @@ export default async function InvoiceDetailPage({ params }: InvoiceDetailPagePro
         </section>
       ) : null}
 
-      <PaymentHistory invoiceId={invoice.id} payments={invoice.payments} />
+      <InvoicePaymentHistory invoiceId={invoice.id} payments={invoice.payments} />
     </AppShell>
   );
 }

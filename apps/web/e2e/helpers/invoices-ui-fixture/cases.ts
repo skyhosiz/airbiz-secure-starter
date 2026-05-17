@@ -5,6 +5,7 @@ import { authenticateBrowserContext, createAuthSession, getApiURL } from '../aut
 import { ONE_PIXEL_PNG } from '../payment-fixtures';
 import { signInAsInvoiceUiAccountant, uploadInvoiceUiSlip } from './actions';
 import { createStoredInvoiceUiSlipPayment, findLatestInvoiceUiPayment } from './queries';
+import { expectRejectedPaymentReviewOutcome, expectVerifiedPaymentReviewOutcome } from './review-outcome';
 import { getInvoicesUiFixturesOrSkip, skipInvoicesUiIfSetupBlocked } from './state';
 import { confirmInvoiceUiPayment } from './verify-confirmation';
 type UiCaseContext = { page: Page; context: BrowserContext; request: APIRequestContext };
@@ -81,8 +82,7 @@ export async function staffCanUploadSlipImageAndVerifyPayment({ page, context, r
   expect(response.ok(), 'protected slip file route should return the uploaded image').toBeTruthy();
   expect(response.headers()['content-type']).toContain('image/png');
   await confirmInvoiceUiPayment(page);
-  await expect(page.getByText('VERIFIED', { exact: true })).toBeVisible();
-  await expect(page.getByText('PAID', { exact: true })).toBeVisible();
+  await expectVerifiedPaymentReviewOutcome(page);
   await expect(page.getByTestId('thai-payment-instructions').getByText('ใบแจ้งหนี้นี้ชำระเงินแล้ว')).toBeVisible();
   await expect(page.getByTestId('thai-payment-instructions').getByText('หลังโอนแล้ว ให้ส่งหลักฐานสลิปให้ทีมงานตรวจสอบ')).toHaveCount(0);
 }
@@ -93,7 +93,5 @@ export async function staffCanRejectPaymentWhileInvoiceRemainsIssued({ page, con
   await uploadSlipFromInvoiceDetail(page, 'TRANSFER', 'transfer');
   await page.getByLabel('Rejection reason').fill('Slip amount does not match invoice');
   await page.getByTestId('invoice-payment-reject').click();
-  await expect(page.getByText('REJECTED', { exact: true })).toBeVisible();
-  await expect(page.getByText('Slip amount does not match invoice')).toBeVisible();
-  await expect(page.getByText('ISSUED', { exact: true })).toBeVisible();
+  await expectRejectedPaymentReviewOutcome(page, 'Slip amount does not match invoice');
 }
