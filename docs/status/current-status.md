@@ -1,6 +1,6 @@
 # Current Project Status
 
-Updated: 2026-05-15
+Updated: 2026-05-17
 
 ## Current Baseline
 
@@ -10,7 +10,9 @@ Updated: 2026-05-15
 - Controlled pilot rehearsal discovery is complete and the rehearsal plan is ready.
 - Controlled pilot rehearsal result template is merged.
 - UI-1 Airbiz design docs and unimported token scaffold are merged.
+- Safe staging-demo secret generator is added for local operator-only setup; generated values stay under ignored `.local/secrets`, and console output is labels/paths only.
 - Controlled pilot rehearsal has not been run yet and must use demo-like data only.
+- Official controlled pilot rehearsal remains NO-GO until prerequisites 1-7 receive operator/environment READY confirmation.
 - Product feature work has not resumed after the pilot-readiness docs gates.
 - Design.md/public launch work has not started.
 - `scripts/check-line-limit.ps1 -Enforce` remains disabled.
