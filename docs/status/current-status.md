@@ -12,6 +12,7 @@ Updated: 2026-05-17
 - UI-1 Airbiz design docs and unimported token scaffold are merged.
 - Safe staging-demo secret generator is added for local operator-only setup; generated values stay under ignored `.local/secrets`, and console output is labels/paths only.
 - Placeholder-only staging deployment scaffold is added with no secrets; official rehearsal remains NO-GO until prerequisites 1-7 receive operator/environment READY confirmation.
+- VPS/staging purchase is deferred due to no budget; future VPS requirements are documented, but prerequisites 1-7 remain not READY.
 - Controlled pilot rehearsal has not been run yet and must use demo-like data only.
 - Official controlled pilot rehearsal remains NO-GO until prerequisites 1-7 receive operator/environment READY confirmation.
 - Product feature work has not resumed after the pilot-readiness docs gates.
@@ -81,8 +82,9 @@ Updated: 2026-05-17
 
 ## Safest Next Step
 
-- Confirm rehearsal prerequisites, then run controlled pilot rehearsal with demo-like data using `docs/pilot-staging-smoke-checklist.md`.
-- Record the result with `docs/pilot-rehearsal-result-template.md` before any real customer data is used.
+- Move back to local-safe product work or local rehearsal preparation until VPS/domain budget is available.
+- After prerequisites 1-7 become READY, run controlled pilot rehearsal with demo-like data using `docs/pilot-staging-smoke-checklist.md`.
+- Record rehearsal results with `docs/pilot-rehearsal-result-template.md` before any real customer data is used.
 - Defer UI implementation until rehearsal findings show which operational screens need polish first.
 - Keep Design.md/public launch work deferred until pilot readiness gates are closed and controlled pilot feedback exists.
 - Do not start product feature work, public SaaS registration, real LINE sending, OCR, gateway, bank API, auto-reconcile, or auto-paid behavior without explicit approval and a separate design gate.

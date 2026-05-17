@@ -603,3 +603,7 @@
 ## 2026-05-17 - Staging deployment scaffold
 
 - Added a placeholder-only private VPS + Docker Compose staging deployment scaffold with no secrets added. Official rehearsal remains NO-GO until prerequisites 1-7 receive operator/environment READY confirmation.
+
+## 2026-05-17 - VPS staging purchase deferred
+
+- Recorded that VPS/staging purchase is deferred due to no budget. Future VPS requirements are documented, official rehearsal remains NO-GO, prerequisites 1-7 remain not READY, and real customer data remains BLOCKED; next work should move back to local-safe product work or local rehearsal preparation.
