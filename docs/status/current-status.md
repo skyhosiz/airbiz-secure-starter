@@ -65,7 +65,7 @@ Updated: 2026-05-18
 ## Latest Known Proof
 
 - PT-1 focused E2E proof from user shell: 5 passed for customer payment page and customer payment happy path specs.
-- PT-2/PT-3/PT-4 focused E2E proof from user shell: PT-2 13 passed across invoice/payment review specs; PT-3 7 passed for invoice UI spec; PT-4 5 passed for pending payment review queue spec.
+- PT-2/PT-3/PT-4 focused E2E proof from user shell: PT-2 13 passed across invoice/payment review specs; PT-3 7 passed for invoice UI spec; PT-4 5 passed for pending payment review queue spec; TJF-1 focused technician E2E proof from user shell: 3 passed.
 - Full E2E is not rerun for PT-2/PT-3/PT-4.
 - Latest known full runtime proof remains the earlier user-shell Playwright proof: 133 passed.
 - Latest known line-limit/context reports remain report-only with `over-limit=68`, `WARN=1`, and `HIGH WARN=0`.

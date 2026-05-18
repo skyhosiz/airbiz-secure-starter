@@ -659,3 +659,7 @@
 ## 2026-05-18 - Current status sync after PR 100
 
 - Synced current status after PR #100 merge. Official controlled pilot rehearsal remains NO-GO and real customer data remains BLOCKED.
+
+## 2026-05-18 - TJF-1 technician job next steps guidance
+
+- Added technician job next-step guidance as UI/status-copy only. Official controlled pilot rehearsal remains NO-GO and real customer data remains BLOCKED.

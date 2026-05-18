@@ -1,0 +1,42 @@
+// RTE: Renders display-only technician job workflow guidance near the job detail header.
+// Boundary: presentation-only; does not fetch, mutate, or enforce completion gates.
+
+type TechnicianJobNextStepsProps = {
+  isOwnTechnicianRoute: boolean;
+  hasTechnicianNotes: boolean;
+  hasJobPhotos: boolean;
+};
+
+export function TechnicianJobNextSteps({
+  isOwnTechnicianRoute,
+  hasTechnicianNotes,
+  hasJobPhotos,
+}: TechnicianJobNextStepsProps) {
+  const evidenceSummary = [
+    hasTechnicianNotes ? 'มีโน้ตช่างแล้ว' : 'ยังไม่มีโน้ตช่าง',
+    hasJobPhotos ? 'มีรูปหลักฐานแล้ว' : 'ยังไม่มีรูปหลักฐาน',
+  ].join(' / ');
+
+  return (
+    <section className="card technician-job-detail-card technician-job-detail-section" data-testid="technician-next-steps">
+      <h2>ขั้นตอนถัดไปของงานนี้</h2>
+      {isOwnTechnicianRoute ? (
+        <ol className="technician-job-detail-check-list">
+          <li>ตรวจรายละเอียดงาน ลูกค้า สถานที่ และเครื่องแอร์ก่อนเริ่ม</li>
+          <li>อัปเดตสถานะให้ตรงกับหน้างาน</li>
+          <li>เพิ่มโน้ตช่างเมื่อพบอาการ งานที่ทำ หรือสิ่งที่ต้องติดตาม</li>
+          <li>อัปโหลดรูปหลักฐานก่อน/หลัง หรือรูปปัญหาที่เกี่ยวข้อง</li>
+          <li>เลือก COMPLETED เฉพาะหลังตรวจงานและหลักฐานเรียบร้อยแล้ว</li>
+        </ol>
+      ) : (
+        <p className="muted technician-job-detail-helper">
+          หน้านี้เป็นมุมมองตรวจทานสำหรับทีมปฏิบัติการ การอัปเดตสถานะ โน้ต และรูปหลักฐานทำได้โดยช่างเจ้าของงานเท่านั้น
+        </p>
+      )}
+      <p className="muted technician-job-detail-helper">หลักฐานตอนนี้: {evidenceSummary}</p>
+      <p className="muted technician-job-detail-helper">
+        รายการตรวจงานเป็นตัวช่วยแสดงผลบนหน้านี้เท่านั้น ยังไม่ใช่เงื่อนไขปิดงานที่ระบบบันทึกหรือบังคับ
+      </p>
+    </section>
+  );
+}

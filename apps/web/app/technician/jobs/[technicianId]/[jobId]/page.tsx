@@ -8,6 +8,7 @@ import { getCurrentAuthIdentity } from '../../../../auth/session';
 import { TechnicianJobDegradedState } from './TechnicianJobDegradedState';
 import { TechnicianJobEvidenceChecklist } from './TechnicianJobEvidenceChecklist';
 import { TechnicianJobInfoCard } from './TechnicianJobInfoCard';
+import { TechnicianJobNextSteps } from './TechnicianJobNextSteps';
 import { TechnicianJobNotesForm } from './TechnicianJobNotesForm';
 import { TechnicianJobPhotoUploadForm } from './TechnicianJobPhotoUploadForm';
 import { TechnicianJobPhotosSection } from './TechnicianJobPhotosSection';
@@ -48,7 +49,7 @@ export default async function TechnicianJobDetailPage({ params }: TechnicianJobD
       <AppShell>
         <section className="card">
           <Link href={`/technician/jobs/${technicianId}`} className="muted">
-            เธเธฅเธฑเธเนเธเธซเธเนเธฒเธเธฒเธเธเธญเธเธเนเธฒเธ
+            กลับไปหน้างานของช่าง
           </Link>
           <h1>Access denied</h1>
           <p className="muted">This account cannot view this technician job.</p>
@@ -92,6 +93,11 @@ export default async function TechnicianJobDetailPage({ params }: TechnicianJobD
       </section>
 
       <TechnicianJobInfoCard job={job} />
+      <TechnicianJobNextSteps
+        isOwnTechnicianRoute={isOwnTechnicianRoute}
+        hasTechnicianNotes={hasTechnicianNotes}
+        hasJobPhotos={hasJobPhotos}
+      />
 
       {isOwnTechnicianRoute ? (
         <TechnicianJobStatusForm technicianId={technicianId} jobId={job.id} currentStatus={job.status} />
