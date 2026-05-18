@@ -22,6 +22,11 @@ test('technician can upload a job photo from job detail', async ({ context, page
   await authenticateBrowserContext(request, context, getTechnicianAuthCredentials());
 
   await page.goto(`/technician/jobs/${sample.technicianId}/${sample.jobId}`);
+  await expect(page.getByText('เพิ่มรูปหลักฐานหน้างาน')).toBeVisible();
+  await expect(page.getByText('ใช้รูปนี้เป็นหลักฐานประกอบงานก่อนปิดงาน')).toBeVisible();
+  await expect(page.getByText('รองรับ JPG, PNG หรือ WebP ขนาดไม่เกิน 5 MB')).toBeVisible();
+  await expect(page.getByText('ยังไม่มีรูปหลักฐานหน้างาน แนะนำให้อัปโหลดรูปก่อนเลือก COMPLETED')).toBeVisible();
+
   await page.getByTestId('technician-photo-type-select').selectOption('ISSUE');
   await page.getByTestId('technician-photo-file-input').setInputFiles({
     name: `e2e-photo-${Date.now()}.png`,
@@ -30,7 +35,7 @@ test('technician can upload a job photo from job detail', async ({ context, page
   });
   await page.getByTestId('technician-photo-submit').click();
 
-  await expect(page.getByText('บันทึกรูป ISSUE แล้ว')).toBeVisible();
+  await expect(page.getByText('บันทึกรูปหลักฐานหน้างาน ISSUE แล้ว')).toBeVisible();
 
   const detailResponse = await request.get(`${sample.apiURL}/jobs/technician/${sample.technicianId}/${sample.jobId}`);
   expect(
@@ -48,5 +53,7 @@ test('technician can upload a job photo from job detail', async ({ context, page
   }
 
   await expect(page.getByText(uploadedPhoto.objectKey)).toBeVisible();
+  await expect(page.getByText('หลักฐาน ISSUE').first()).toBeVisible();
+  await expect(page.getByText('บันทึกหลักฐานเมื่อ').first()).toBeVisible();
   await expect(page.getByText(uploadedPhoto.photoType).first()).toBeVisible();
 });
