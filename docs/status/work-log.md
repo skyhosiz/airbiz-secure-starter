@@ -651,3 +651,7 @@
 ## 2026-05-18 - Current status sync after PR 98
 
 - Synced current status to PR #98 squash baseline `7581f72 Add dashboard next actions`. OD-1 is merged, PT-1 through PT-4 remain completed, official controlled pilot rehearsal remains NO-GO, real customer data remains BLOCKED, VPS/staging remains deferred due to no budget, and next work is not started yet.
+
+## 2026-05-18 - Local rehearsal prep checklist
+
+- Added `docs/local-rehearsal-prep-checklist.md` for local demo-like rehearsal preparation only. Local proof is not official staging/pilot proof; official controlled pilot rehearsal remains NO-GO and real customer data remains BLOCKED.

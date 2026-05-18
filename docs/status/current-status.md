@@ -17,7 +17,7 @@ Updated: 2026-05-17
 - Payment Trust UI Clarity PT-1 is completed and merged as copy/status guidance only; no payment transition, API, DB, schema, auth/RBAC, LINE/OCR/gateway/bank API, auto-paid, or auto-reconcile behavior changed.
 - Payment Trust PT-2 verify confirmation guard is completed and merged as a UI-only inline confirmation before the existing staff verify API; reject behavior, API, DB, schema, auth/RBAC, branch scope, and payment state transitions are unchanged.
 - Payment Trust PT-3 outcome clarity, PT-4 queue guidance, and OD-1 dashboard next actions are completed and merged as display-only/UI-navigation changes; API, DB, schema, auth/RBAC, branch scope, and payment state transitions are unchanged.
-- Controlled pilot rehearsal has not been run yet, must use demo-like data only, and remains NO-GO until prerequisites 1-7 receive operator/environment READY confirmation.
+- Local rehearsal prep checklist is added for local demo-like preparation only; local proof is not official staging or controlled pilot rehearsal proof, and controlled pilot rehearsal remains NO-GO until prerequisites 1-7 receive operator/environment READY confirmation.
 - Product feature work and Design.md/public launch work have not resumed after the pilot-readiness docs gates.
 - `scripts/check-line-limit.ps1 -Enforce` remains disabled.
 - `v1.0.0-demo` is the original Airbiz Service OS v1 Demo Release tag and must not be moved.
