@@ -5,8 +5,8 @@ Updated: 2026-05-18
 ## Current Baseline
 
 - Branch baseline: `main`.
-- Latest baseline: `04bd008 Add local rehearsal prep checklist`.
-- PR #90 is merged with secure staging readiness tools and PT-1; PR #94 is merged with PT-3 outcome clarity; PR #96 is merged with PT-4 queue guidance; PR #98 is merged with OD-1 dashboard next actions; PR #100 is merged with the local rehearsal prep checklist.
+- Latest baseline: `c5f43be Add technician job next steps guidance`.
+- PR #90 is merged with secure staging readiness tools and PT-1; PR #94 is merged with PT-3 outcome clarity; PR #96 is merged with PT-4 queue guidance; PR #98 is merged with OD-1 dashboard next actions; PR #100 is merged with the local rehearsal prep checklist; PR #102 is merged with TJF-1 technician job next steps guidance.
 - Pilot Gate A-G docs are complete and merged.
 - Controlled pilot rehearsal discovery is complete and the rehearsal plan is ready.
 - Controlled pilot rehearsal result template is merged.
@@ -16,7 +16,7 @@ Updated: 2026-05-18
 - VPS/staging purchase is deferred due to no budget; future VPS requirements are documented, but prerequisites 1-7 remain not READY.
 - Payment Trust UI Clarity PT-1 is completed and merged as copy/status guidance only; no payment transition, API, DB, schema, auth/RBAC, LINE/OCR/gateway/bank API, auto-paid, or auto-reconcile behavior changed.
 - Payment Trust PT-2 verify confirmation guard is completed and merged as a UI-only inline confirmation before the existing staff verify API; reject behavior, API, DB, schema, auth/RBAC, branch scope, and payment state transitions are unchanged.
-- Payment Trust PT-3 outcome clarity, PT-4 queue guidance, and OD-1 dashboard next actions are completed and merged as display-only/UI-navigation changes; API, DB, schema, auth/RBAC, branch scope, and payment state transitions are unchanged.
+- Payment Trust PT-3 outcome clarity, PT-4 queue guidance, OD-1 dashboard next actions, and TJF-1 technician job next steps guidance are completed and merged as display-only/UI-navigation changes; API, DB, schema, auth/RBAC, branch scope, job state transitions, and payment state transitions are unchanged.
 - Local rehearsal prep checklist is added for local demo-like preparation only; local proof is not official staging or controlled pilot rehearsal proof, and controlled pilot rehearsal remains NO-GO until prerequisites 1-7 receive operator/environment READY confirmation.
 - Product feature work and Design.md/public launch work have not resumed after the pilot-readiness docs gates.
 - `scripts/check-line-limit.ps1 -Enforce` remains disabled.
