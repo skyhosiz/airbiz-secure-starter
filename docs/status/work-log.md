@@ -675,3 +675,7 @@
 ## 2026-05-18 - TJF-3 technician photo evidence upload clarity
 
 - Clarified technician job photo upload and photo list copy as display-only job-site evidence guidance. Focused technician E2E proof from user shell: 3 passed, 0 failed, 0 skipped. Official controlled pilot rehearsal remains NO-GO and real customer data remains BLOCKED.
+
+## 2026-05-18 - Current status sync after PR 105
+
+- Synced current status to PR #105 squash baseline `55aaedf Clarify technician job photo evidence upload`. TJF-3 is merged; next work is not started yet. Official controlled pilot rehearsal remains NO-GO, real customer data remains BLOCKED, and VPS/staging remains deferred due to no budget.
