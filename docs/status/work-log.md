@@ -667,3 +667,7 @@
 ## 2026-05-18 - Current status sync after PR 102
 
 - Synced current status to PR #102 squash baseline `c5f43be Add technician job next steps guidance`. TJF-1 is merged; official controlled pilot rehearsal remains NO-GO and real customer data remains BLOCKED.
+
+## 2026-05-18 - TJF-2 technician completion evidence guidance
+
+- Added display-only completion evidence guidance when technicians select COMPLETED. Official controlled pilot rehearsal remains NO-GO and real customer data remains BLOCKED.

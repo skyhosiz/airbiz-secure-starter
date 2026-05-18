@@ -100,7 +100,7 @@ export default async function TechnicianJobDetailPage({ params }: TechnicianJobD
       />
 
       {isOwnTechnicianRoute ? (
-        <TechnicianJobStatusForm technicianId={technicianId} jobId={job.id} currentStatus={job.status} />
+        <TechnicianJobStatusForm technicianId={technicianId} jobId={job.id} currentStatus={job.status} hasTechnicianNotes={hasTechnicianNotes} hasJobPhotos={hasJobPhotos} />
       ) : null}
 
       <section className="card technician-job-detail-card technician-job-detail-section">
