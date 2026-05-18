@@ -2,18 +2,27 @@
 // Boundary: presentation-only; receives derived state and must not fetch or mutate data.
 
 type TechnicianJobEvidenceChecklistProps = {
+  status: string;
   hasTechnicianNotes: boolean;
   hasJobPhotos: boolean;
 };
 
 export function TechnicianJobEvidenceChecklist({
+  status,
   hasTechnicianNotes,
   hasJobPhotos,
 }: TechnicianJobEvidenceChecklistProps) {
+  const isCompleted = status === 'COMPLETED';
+
   return (
     <>
       <section className="card technician-job-detail-card technician-job-detail-evidence">
-        <h2>สรุปหลักฐานก่อนปิดงาน</h2>
+        <h2>{isCompleted ? 'สรุปหลักฐานหลังปิดงาน' : 'สรุปหลักฐานก่อนปิดงาน'}</h2>
+        {isCompleted ? (
+          <p className="muted technician-job-detail-helper">
+            ใช้เพื่อตรวจทานหลักฐานหลังงานถูกทำเครื่องหมาย COMPLETED เท่านั้น ไม่ใช่หลักฐานการชำระเงินหรือการตรวจรับภายนอก
+          </p>
+        ) : null}
         <ul className="technician-job-detail-check-list">
           <li>{hasTechnicianNotes ? 'มีโน้ตช่างแล้ว' : 'ยังไม่มีโน้ตช่าง'}</li>
           <li>{hasJobPhotos ? 'มีรูปหน้างานแล้ว' : 'ยังไม่มีรูปหน้างาน'}</li>
