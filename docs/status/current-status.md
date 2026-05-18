@@ -5,8 +5,8 @@ Updated: 2026-05-17
 ## Current Baseline
 
 - Branch baseline: `main`.
-- Latest baseline: `0a54493 Add payment review outcome clarity`.
-- PR #90 is merged with secure staging readiness tools and PT-1; PR #94 is merged with PT-3 outcome clarity.
+- Latest baseline: `924027e Add payment review queue guidance`.
+- PR #90 is merged with secure staging readiness tools and PT-1; PR #94 is merged with PT-3 outcome clarity; PR #96 is merged with PT-4 queue guidance.
 - Pilot Gate A-G docs are complete and merged.
 - Controlled pilot rehearsal discovery is complete and the rehearsal plan is ready.
 - Controlled pilot rehearsal result template is merged.
@@ -16,7 +16,7 @@ Updated: 2026-05-17
 - VPS/staging purchase is deferred due to no budget; future VPS requirements are documented, but prerequisites 1-7 remain not READY.
 - Payment Trust UI Clarity PT-1 is completed and merged as copy/status guidance only; no payment transition, API, DB, schema, auth/RBAC, LINE/OCR/gateway/bank API, auto-paid, or auto-reconcile behavior changed.
 - Payment Trust PT-2 verify confirmation guard is completed and merged as a UI-only inline confirmation before the existing staff verify API; reject behavior, API, DB, schema, auth/RBAC, branch scope, and payment state transitions are unchanged.
-- Payment Trust PT-3 outcome clarity and PT-4 queue guidance are completed as display-only/UI-status copy; API, DB, schema, auth/RBAC, branch scope, and payment state transitions are unchanged.
+- Payment Trust PT-3 outcome clarity and PT-4 queue guidance are completed and merged as display-only/UI-status copy; API, DB, schema, auth/RBAC, branch scope, and payment state transitions are unchanged.
 - Controlled pilot rehearsal has not been run yet, must use demo-like data only, and remains NO-GO until prerequisites 1-7 receive operator/environment READY confirmation.
 - Product feature work and Design.md/public launch work have not resumed after the pilot-readiness docs gates.
 - `scripts/check-line-limit.ps1 -Enforce` remains disabled.
@@ -78,14 +78,14 @@ Updated: 2026-05-17
 - Rehearsal prerequisites still need confirmation: private staging URL, HTTPS, demo/real-data separation, and demo accounts by role.
 - Rehearsal prerequisites still need named owners or paths for backup/restore, upload storage, and incident channel.
 - Operational proof still needs CORS, cookie behavior, PostgreSQL plus upload-root recovery, secrets/env separation, and persistent backup-safe upload storage.
-- Endpoint-specific public rate limiting, real LINE sending, notification worker/scheduler, production object storage, and Payment Trust implementation remain future work.
+- Endpoint-specific public rate limiting, real LINE sending, notification worker/scheduler, production object storage, and further Payment Trust hardening remain future work.
 - Payment automation, OCR, bank API/payment gateway claims, PromptPay QR generation, receipt/tax invoice platform, public SaaS registration, and auto-paid behavior remain deferred.
 - Existing `invoices-ui` cleanup warning remains intentionally out of scope.
 - UI-1 token CSS is intentionally not imported yet, so no UI behavior change is included.
 
 ## Safest Next Step
 
-- Next safest option is local rehearsal preparation or the next explicitly approved Payment Trust discovery slice.
+- Next recommended work is local rehearsal preparation discovery; it has not started yet.
 - After prerequisites 1-7 become READY, run controlled pilot rehearsal with demo-like data using `docs/pilot-staging-smoke-checklist.md`.
 - Record rehearsal results with `docs/pilot-rehearsal-result-template.md` before any real customer data is used.
 - Defer UI implementation until rehearsal findings show which operational screens need polish first.

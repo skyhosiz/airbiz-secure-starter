@@ -639,3 +639,7 @@
 ## 2026-05-17 - PT-4 payment review queue guidance
 
 - Added PT-4 staff-facing payment review queue guidance and post-review result guidance without API, DB, schema, payment transition, auth, or RBAC changes. Official controlled pilot rehearsal remains NO-GO and real customer data remains BLOCKED.
+
+## 2026-05-18 - Current status sync after PR 96
+
+- Synced current status to PR #96 squash baseline `924027e Add payment review queue guidance`. PT-1 through PT-4 are merged; local rehearsal preparation discovery is recommended but not started. Official controlled pilot rehearsal remains NO-GO, real customer data remains BLOCKED, and VPS/staging remains deferred due to no budget.
