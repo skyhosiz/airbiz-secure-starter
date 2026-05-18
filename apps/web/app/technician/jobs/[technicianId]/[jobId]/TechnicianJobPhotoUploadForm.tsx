@@ -44,6 +44,24 @@ function getApiUrl() {
   return 'http://localhost:4000';
 }
 
+function getEvidenceUploadErrorMessage(caught: unknown) {
+  const fallback = 'อัปโหลดรูปหลักฐานหน้างานไม่สำเร็จ';
+
+  if (!(caught instanceof Error)) {
+    return fallback;
+  }
+
+  if (caught.message.includes('5 MB')) {
+    return 'รูปหลักฐานหน้างานต้องมีขนาดไม่เกิน 5 MB';
+  }
+
+  if (caught.message.includes('image/jpeg') || caught.message.includes('image/png') || caught.message.includes('image/webp')) {
+    return 'รูปหลักฐานหน้างานต้องเป็นไฟล์ JPG, PNG หรือ WebP';
+  }
+
+  return caught.message || fallback;
+}
+
 export function TechnicianJobPhotoUploadForm({ technicianId, jobId }: TechnicianJobPhotoUploadFormProps) {
   const router = useRouter();
   const [photoType, setPhotoType] = useState<PhotoType>('BEFORE');
@@ -71,15 +89,15 @@ export function TechnicianJobPhotoUploadForm({ technicianId, jobId }: Technician
 
       if (!response.ok) {
         const responseMessage = Array.isArray(result.message) ? result.message.join(', ') : result.message;
-        throw new Error(responseMessage || 'อัปโหลดรูปหน้างานไม่สำเร็จ');
+        throw new Error(responseMessage || 'อัปโหลดรูปหลักฐานหน้างานไม่สำเร็จ');
       }
 
       form.reset();
       setPhotoType('BEFORE');
-      setMessage(`บันทึกรูป ${result.photoType} แล้ว`);
+      setMessage(`บันทึกรูปหลักฐานหน้างาน ${result.photoType} แล้ว`);
       router.refresh();
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : 'อัปโหลดรูปหน้างานไม่สำเร็จ');
+      setError(getEvidenceUploadErrorMessage(caught));
     } finally {
       setIsSubmitting(false);
     }
@@ -87,8 +105,9 @@ export function TechnicianJobPhotoUploadForm({ technicianId, jobId }: Technician
 
   return (
     <form onSubmit={handleSubmit} className="card technician-job-detail-card technician-job-detail-action technician-job-detail-photo-upload">
-      <h2>เพิ่มรูปหน้างาน</h2>
-      <p className="muted technician-job-detail-helper">รอบนี้บันทึกเฉพาะ metadata และไฟล์ใน local dev storage ยังไม่มี preview หรือ signed URL</p>
+      <h2>เพิ่มรูปหลักฐานหน้างาน</h2>
+      <p className="muted technician-job-detail-helper">ใช้รูปนี้เป็นหลักฐานประกอบงานก่อนปิดงาน รองรับ JPG, PNG หรือ WebP ขนาดไม่เกิน 5 MB</p>
+      <p className="muted technician-job-detail-helper">รอบนี้บันทึกเฉพาะ metadata และไฟล์ใน local dev storage ยังไม่มี production-safe media storage หรือ signed URL</p>
       <label className="technician-job-detail-field">
         ประเภทรูป
         <select
@@ -119,7 +138,7 @@ export function TechnicianJobPhotoUploadForm({ technicianId, jobId }: Technician
         />
       </label>
       <button className="technician-job-detail-submit" type="submit" disabled={isSubmitting} data-testid="technician-photo-submit">
-        {isSubmitting ? 'กำลังอัปโหลด...' : 'อัปโหลดรูป'}
+        {isSubmitting ? 'กำลังอัปโหลด...' : 'อัปโหลดรูปหลักฐาน'}
       </button>
       {message ? <p className="muted technician-job-detail-feedback">{message}</p> : null}
       {error ? <p className="technician-job-detail-error">{error}</p> : null}

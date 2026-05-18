@@ -671,3 +671,7 @@
 ## 2026-05-18 - TJF-2 technician completion evidence guidance
 
 - Added display-only completion evidence guidance when technicians select COMPLETED. Official controlled pilot rehearsal remains NO-GO and real customer data remains BLOCKED.
+
+## 2026-05-18 - TJF-3 technician photo evidence upload clarity
+
+- Clarified technician job photo upload and photo list copy as display-only job-site evidence guidance. Focused technician E2E proof from user shell: 3 passed, 0 failed, 0 skipped. Official controlled pilot rehearsal remains NO-GO and real customer data remains BLOCKED.

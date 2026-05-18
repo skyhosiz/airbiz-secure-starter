@@ -14,23 +14,23 @@ export function TechnicianJobPhotosSection({ technicianId, jobId, photos }: Tech
 
   return (
     <section className="card technician-job-detail-card technician-job-detail-photos">
-      <h2>รูปหน้างาน</h2>
+      <h2>รูปหลักฐานหน้างาน</h2>
       {photos.length === 0 ? (
-        <p className="muted">ยังไม่มีรูปหน้างาน</p>
+        <p className="muted">ยังไม่มีรูปหลักฐานหน้างาน แนะนำให้อัปโหลดรูปก่อนเลือก COMPLETED ถ้างานหรือหลักฐานยังไม่ชัดเจน</p>
       ) : (
         <ul className="technician-job-detail-photo-list">
           {photos.map((photo) => (
             <li key={photo.id} className="technician-job-detail-photo-item">
-              <strong className="technician-job-detail-photo-type">{photo.photoType}</strong>
+              <strong className="technician-job-detail-photo-type">หลักฐาน {photo.photoType}</strong>
               <div className="technician-job-detail-photo-frame">
                 <img
                   src={`${apiUrl}/jobs/technician/${technicianId}/${jobId}/photos/${photo.id}/file`}
-                  alt={`รูปหน้างาน ${photo.photoType}`}
+                  alt={`รูปหลักฐานหน้างาน ${photo.photoType}`}
                   className="technician-job-detail-photo"
                 />
               </div>
-              <div className="muted">รหัสไฟล์: {photo.objectKey}</div>
-              <div className="muted">บันทึกเมื่อ: {formatDate(photo.createdAt)}</div>
+              <div className="muted">บันทึกหลักฐานเมื่อ: {formatDate(photo.createdAt)}</div>
+              <div className="muted">รหัสไฟล์ dev storage: {photo.objectKey}</div>
               <div className="muted">ถ้าเปิดรูปไม่ได้ ให้ใช้รหัสไฟล์นี้ตรวจสอบใน dev storage</div>
             </li>
           ))}
