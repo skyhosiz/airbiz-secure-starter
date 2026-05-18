@@ -6,6 +6,7 @@ import { AppShell } from '../../components/AppShell';
 import { SummaryCards } from '../../components/SummaryCards';
 import { formatDate } from '../shared/job-formatters';
 import { getStatusBadgeClass } from '../shared/job-status';
+import { DashboardNextActions } from './DashboardNextActions';
 
 type DashboardJob = {
   id: string;
@@ -99,6 +100,11 @@ export default async function DashboardPage() {
         </section>
 
         <SummaryCards items={metrics} />
+        <DashboardNextActions
+          activeJobCount={activeJobs.length}
+          unassignedJobCount={unassignedJobs.length}
+          totalJobCount={jobs.length}
+        />
 
         <section className="card">
           <h2>งานที่กำลังดำเนินการ</h2>
