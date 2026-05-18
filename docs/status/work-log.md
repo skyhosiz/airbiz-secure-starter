@@ -643,3 +643,7 @@
 ## 2026-05-18 - Current status sync after PR 96
 
 - Synced current status to PR #96 squash baseline `924027e Add payment review queue guidance`. PT-1 through PT-4 are merged; local rehearsal preparation discovery is recommended but not started. Official controlled pilot rehearsal remains NO-GO, real customer data remains BLOCKED, and VPS/staging remains deferred due to no budget.
+
+## 2026-05-18 - OD-1 dashboard next actions
+
+- Added dashboard next-action guidance linking staff to jobs, unassigned jobs, payment review, invoices, and service jobs summary. This is UI/navigation guidance only; official controlled pilot rehearsal remains NO-GO and real customer data remains BLOCKED.

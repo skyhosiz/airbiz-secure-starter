@@ -33,6 +33,17 @@ test('dashboard renders advanced operational metrics', async ({ context, page, r
 
   await page.goto('/dashboard');
 
+  const nextActions = page.getByTestId('dashboard-next-actions');
+  await expect(nextActions).toBeVisible();
+  await expect(nextActions.getByRole('heading', { name: 'สิ่งที่ควรตรวจต่อ' })).toBeVisible();
+  await expect(nextActions.getByRole('link', { name: 'ดูงานทั้งหมดและงานที่กำลังดำเนินการ' })).toBeVisible();
+  await expect(nextActions.getByRole('link', { name: 'ตรวจงานที่ยังไม่ระบุช่าง' })).toBeVisible();
+  await expect(nextActions.getByRole('link', { name: 'เปิดคิวตรวจหลักฐานชำระเงิน' })).toBeVisible();
+  await expect(nextActions.getByRole('link', { name: 'ดูใบแจ้งหนี้และสถานะชำระเงิน' })).toBeVisible();
+  await expect(nextActions.getByRole('link', { name: 'ดูรายงานสรุปงานบริการ' })).toBeVisible();
+  await expect(nextActions).toContainText('การตรวจหลักฐานชำระเงินยังเป็นการตัดสินใจของพนักงาน');
+  await expect(nextActions).toContainText('ตรวจสลิปและเลขอ้างอิงก่อน Verify หรือ Reject');
+
   for (const status of TRACKED_STATUSES) {
     const expectedCount = countJobsByStatus(jobs, status).toString();
     const metricCard = page.locator('.summary-grid .summary-card').filter({ hasText: status });
@@ -52,7 +63,9 @@ test('dashboard renders advanced operational metrics', async ({ context, page, r
     await expect(activeSection.getByText('EN_ROUTE').or(activeSection.getByText('IN_PROGRESS')).first()).toBeVisible();
   }
 
-  const unassignedSection = page.locator('.card').filter({ hasText: 'งานที่ยังไม่ระบุช่าง' });
+  const unassignedSection = page
+    .locator('.card')
+    .filter({ has: page.getByRole('heading', { name: 'งานที่ยังไม่ระบุช่าง' }) });
   await expect(unassignedSection).toBeVisible();
   await expect(page.getByText('นับเฉพาะงานที่ยังไม่มีช่างจาก GET /jobs เท่านั้น')).toBeVisible();
 
