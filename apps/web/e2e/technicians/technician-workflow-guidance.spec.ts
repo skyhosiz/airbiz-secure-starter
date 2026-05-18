@@ -1,0 +1,44 @@
+import { expect, test } from '@playwright/test';
+import { createIsolatedTechnicianJobFixture } from '../helpers/test-fixtures';
+import {
+  addAuthSessionToBrowserContext,
+  authenticateBrowserContext,
+  createAuthSession,
+  getTechnicianAuthCredentials,
+} from '../helpers/auth';
+
+test('technician job detail explains next workflow steps and evidence state', async ({ context, page, request }) => {
+  const sample = await createIsolatedTechnicianJobFixture(request);
+  await authenticateBrowserContext(request, context, getTechnicianAuthCredentials());
+
+  await page.goto(`/technician/jobs/${sample.technicianId}/${sample.jobId}`);
+
+  const nextSteps = page.getByTestId('technician-next-steps');
+  await expect(nextSteps).toBeVisible();
+  await expect(nextSteps).toContainText('ขั้นตอนถัดไปของงานนี้');
+  await expect(nextSteps).toContainText('ตรวจรายละเอียดงาน ลูกค้า สถานที่ และเครื่องแอร์ก่อนเริ่ม');
+  await expect(nextSteps).toContainText('อัปเดตสถานะให้ตรงกับหน้างาน');
+  await expect(nextSteps).toContainText('เพิ่มโน้ตช่างเมื่อพบอาการ งานที่ทำ หรือสิ่งที่ต้องติดตาม');
+  await expect(nextSteps).toContainText('อัปโหลดรูปหลักฐานก่อน/หลัง หรือรูปปัญหาที่เกี่ยวข้อง');
+  await expect(nextSteps).toContainText('เลือก COMPLETED เฉพาะหลังตรวจงานและหลักฐานเรียบร้อยแล้ว');
+  await expect(nextSteps).toContainText('หลักฐานตอนนี้: ยังไม่มีโน้ตช่าง / ยังไม่มีรูปหลักฐาน');
+  await expect(nextSteps).toContainText('ยังไม่ใช่เงื่อนไขปิดงานที่ระบบบันทึกหรือบังคับ');
+
+  await page.getByTestId('technician-notes-textarea').fill(`TJF-1 note ${Date.now()}`);
+  await page.getByTestId('technician-notes-submit').click();
+  await expect(nextSteps).toContainText('หลักฐานตอนนี้: มีโน้ตช่างแล้ว / ยังไม่มีรูปหลักฐาน');
+});
+
+test('dispatcher read-only detail explains that technician owns mutations', async ({ context, page, request }) => {
+  const sample = await createIsolatedTechnicianJobFixture(request);
+  const dispatcherSession = await createAuthSession(request);
+  await addAuthSessionToBrowserContext(context, dispatcherSession);
+
+  await page.goto(`/technician/jobs/${sample.technicianId}/${sample.jobId}`);
+
+  const nextSteps = page.getByTestId('technician-next-steps');
+  await expect(nextSteps).toBeVisible();
+  await expect(nextSteps).toContainText('มุมมองตรวจทานสำหรับทีมปฏิบัติการ');
+  await expect(nextSteps).toContainText('ทำได้โดยช่างเจ้าของงานเท่านั้น');
+  await expect(page.getByTestId('technician-status-submit')).toHaveCount(0);
+});
