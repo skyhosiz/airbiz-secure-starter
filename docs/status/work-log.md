@@ -679,3 +679,7 @@
 ## 2026-05-18 - Current status sync after PR 105
 
 - Synced current status to PR #105 squash baseline `55aaedf Clarify technician job photo evidence upload`. TJF-3 is merged; next work is not started yet. Official controlled pilot rehearsal remains NO-GO, real customer data remains BLOCKED, and VPS/staging remains deferred due to no budget.
+
+## 2026-05-18 - TJF-4 technician post-completion guidance
+
+- Added display-only technician post-completion guidance for completed jobs and evidence review. Focused technician E2E proof from user shell: 2 passed, 0 failed, 0 skipped. Official controlled pilot rehearsal remains NO-GO and real customer data remains BLOCKED.

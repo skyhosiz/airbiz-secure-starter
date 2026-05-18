@@ -95,6 +95,7 @@ export default async function TechnicianJobDetailPage({ params }: TechnicianJobD
       <TechnicianJobInfoCard job={job} />
       <TechnicianJobNextSteps
         isOwnTechnicianRoute={isOwnTechnicianRoute}
+        status={job.status}
         hasTechnicianNotes={hasTechnicianNotes}
         hasJobPhotos={hasJobPhotos}
       />
@@ -121,7 +122,7 @@ export default async function TechnicianJobDetailPage({ params }: TechnicianJobD
 
       {isOwnTechnicianRoute ? <TechnicianJobPhotoUploadForm technicianId={technicianId} jobId={job.id} /> : null}
 
-      <TechnicianJobEvidenceChecklist hasTechnicianNotes={hasTechnicianNotes} hasJobPhotos={hasJobPhotos} />
+      <TechnicianJobEvidenceChecklist status={job.status} hasTechnicianNotes={hasTechnicianNotes} hasJobPhotos={hasJobPhotos} />
     </AppShell>
   );
 }

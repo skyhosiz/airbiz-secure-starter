@@ -3,15 +3,18 @@
 
 type TechnicianJobNextStepsProps = {
   isOwnTechnicianRoute: boolean;
+  status: string;
   hasTechnicianNotes: boolean;
   hasJobPhotos: boolean;
 };
 
 export function TechnicianJobNextSteps({
   isOwnTechnicianRoute,
+  status,
   hasTechnicianNotes,
   hasJobPhotos,
 }: TechnicianJobNextStepsProps) {
+  const isCompleted = status === 'COMPLETED';
   const evidenceSummary = [
     hasTechnicianNotes ? 'มีโน้ตช่างแล้ว' : 'ยังไม่มีโน้ตช่าง',
     hasJobPhotos ? 'มีรูปหลักฐานแล้ว' : 'ยังไม่มีรูปหลักฐาน',
@@ -19,8 +22,19 @@ export function TechnicianJobNextSteps({
 
   return (
     <section className="card technician-job-detail-card technician-job-detail-section" data-testid="technician-next-steps">
-      <h2>ขั้นตอนถัดไปของงานนี้</h2>
-      {isOwnTechnicianRoute ? (
+      <h2>{isCompleted ? 'งาน COMPLETED แล้ว' : 'ขั้นตอนถัดไปของงานนี้'}</h2>
+      {isCompleted ? (
+        <div className="technician-job-detail-helper">
+          <p className="muted">งานนี้ถูกทำเครื่องหมาย COMPLETED แล้ว</p>
+          <p className="muted">
+            {isOwnTechnicianRoute
+              ? 'ตรวจทานโน้ตช่างและรูปหลักฐานหน้างานได้จากหน้านี้'
+              : 'มุมมองตรวจทานสำหรับทีมปฏิบัติการใช้ตรวจโน้ตและรูปหลักฐานเท่านั้น'}
+          </p>
+          <p className="muted">ไม่มีขั้นตอนถัดไปที่ต้องทำ เว้นแต่ทีมงานขอแก้ไขข้อมูล</p>
+          <p className="muted">COMPLETED ไม่ใช่หลักฐานการชำระเงิน และไม่ใช่การตรวจรับจากลูกค้าหรือหน่วยงานภายนอก</p>
+        </div>
+      ) : isOwnTechnicianRoute ? (
         <ol className="technician-job-detail-check-list">
           <li>ตรวจรายละเอียดงาน ลูกค้า สถานที่ และเครื่องแอร์ก่อนเริ่ม</li>
           <li>อัปเดตสถานะให้ตรงกับหน้างาน</li>
