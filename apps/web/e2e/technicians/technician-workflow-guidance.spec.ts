@@ -24,6 +24,15 @@ test('technician job detail explains next workflow steps and evidence state', as
   await expect(nextSteps).toContainText('หลักฐานตอนนี้: ยังไม่มีโน้ตช่าง / ยังไม่มีรูปหลักฐาน');
   await expect(nextSteps).toContainText('ยังไม่ใช่เงื่อนไขปิดงานที่ระบบบันทึกหรือบังคับ');
 
+  await page.getByTestId('technician-status-select').selectOption('COMPLETED');
+  const completionNote = page.getByTestId('technician-completion-evidence-note');
+  await expect(completionNote).toBeVisible();
+  await expect(completionNote).toContainText('ยังไม่มีโน้ตช่าง');
+  await expect(completionNote).toContainText('ยังไม่มีรูปหลักฐาน');
+  await expect(completionNote).toContainText('ตรวจหรือเพิ่มโน้ตช่างและอัปโหลดรูปหลักฐานก่อนส่งสถานะ COMPLETED');
+  await expect(completionNote).toContainText('ไม่ใช่ completion gate ที่ระบบบันทึกหรือบังคับ');
+  await expect(page.getByTestId('technician-status-submit')).toBeEnabled();
+
   await page.getByTestId('technician-notes-textarea').fill(`TJF-1 note ${Date.now()}`);
   await page.getByTestId('technician-notes-submit').click();
   await expect(nextSteps).toContainText('หลักฐานตอนนี้: มีโน้ตช่างแล้ว / ยังไม่มีรูปหลักฐาน');
