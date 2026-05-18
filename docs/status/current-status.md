@@ -1,12 +1,12 @@
 # Current Project Status
 
-Updated: 2026-05-17
+Updated: 2026-05-18
 
 ## Current Baseline
 
 - Branch baseline: `main`.
-- Latest baseline: `7581f72 Add dashboard next actions`.
-- PR #90 is merged with secure staging readiness tools and PT-1; PR #94 is merged with PT-3 outcome clarity; PR #96 is merged with PT-4 queue guidance; PR #98 is merged with OD-1 dashboard next actions.
+- Latest baseline: `04bd008 Add local rehearsal prep checklist`.
+- PR #90 is merged with secure staging readiness tools and PT-1; PR #94 is merged with PT-3 outcome clarity; PR #96 is merged with PT-4 queue guidance; PR #98 is merged with OD-1 dashboard next actions; PR #100 is merged with the local rehearsal prep checklist.
 - Pilot Gate A-G docs are complete and merged.
 - Controlled pilot rehearsal discovery is complete and the rehearsal plan is ready.
 - Controlled pilot rehearsal result template is merged.
