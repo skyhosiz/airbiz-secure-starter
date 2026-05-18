@@ -655,3 +655,7 @@
 ## 2026-05-18 - Local rehearsal prep checklist
 
 - Added `docs/local-rehearsal-prep-checklist.md` for local demo-like rehearsal preparation only. Local proof is not official staging/pilot proof; official controlled pilot rehearsal remains NO-GO and real customer data remains BLOCKED.
+
+## 2026-05-18 - Current status sync after PR 100
+
+- Synced current status after PR #100 merge. Official controlled pilot rehearsal remains NO-GO and real customer data remains BLOCKED.
