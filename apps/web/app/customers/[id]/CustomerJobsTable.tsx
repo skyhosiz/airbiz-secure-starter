@@ -11,10 +11,10 @@ type CustomerJobsTableProps = {
 
 export function CustomerJobsTable({ jobs }: CustomerJobsTableProps) {
   return (
-    <section className="card customer-detail-section">
+    <section className="card customer-detail-section" data-testid="customer-jobs">
       <h2>งานของลูกค้า</h2>
       {jobs.length === 0 ? (
-        <p className="muted">ลูกค้าคนนี้ยังไม่มีงานในระบบ</p>
+        <p className="muted">ลูกค้าคนนี้ยังไม่มีงานในระบบ ไปที่หน้า Jobs แล้วเลือกลูกค้าและที่อยู่บริการนี้เมื่อพร้อมสร้างงาน</p>
       ) : (
         <div className="jobs-table-card customer-detail-jobs-table-card">
           <table className="jobs-table customer-detail-jobs-table">
