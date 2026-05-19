@@ -5,8 +5,8 @@ Updated: 2026-05-19
 ## Current Baseline
 
 - Branch baseline: `main`.
-- Latest baseline: `86408c9 Add job operational next actions`.
-- PR #90 is merged with secure staging readiness tools and PT-1; PR #94 is merged with PT-3 outcome clarity; PR #96 is merged with PT-4 queue guidance; PR #98 is merged with OD-1 dashboard next actions; PR #100 is merged with the local rehearsal prep checklist; PR #102 is merged with TJF-1 technician job next steps guidance; PR #104 is merged with TJF-2 technician completion evidence guidance; PR #105 is merged with TJF-3 technician photo evidence upload clarity; PR #108 is merged with JOF-1 job operational next-action guidance.
+- Latest baseline: `4c1b94e Add customer service-location flow guidance`.
+- PR #90 is merged with secure staging readiness tools and PT-1; PR #94 is merged with PT-3 outcome clarity; PR #96 is merged with PT-4 queue guidance; PR #98 is merged with OD-1 dashboard next actions; PR #100 is merged with the local rehearsal prep checklist; PR #102 is merged with TJF-1 technician job next steps guidance; PR #104 is merged with TJF-2 technician completion evidence guidance; PR #105 is merged with TJF-3 technician photo evidence upload clarity; PR #108 is merged with JOF-1 job operational next-action guidance; PR #110 is merged with CSL-1 customer service-location flow guidance.
 - Pilot Gate A-G docs are complete and merged.
 - Controlled pilot rehearsal discovery is complete and the rehearsal plan is ready.
 - Controlled pilot rehearsal result template is merged.
@@ -67,7 +67,7 @@ Updated: 2026-05-19
 - PT-1 focused E2E proof from user shell: 5 passed for customer payment page and customer payment happy path specs.
 - PT-2/PT-3/PT-4 focused E2E proof from user shell: PT-2 13 passed across invoice/payment review specs; PT-3 7 passed for invoice UI spec; PT-4 5 passed for pending payment review queue spec; TJF-1 focused technician E2E proof from user shell: 3 passed; TJF-2 focused technician E2E proof passed in user shell; TJF-3 focused technician E2E proof from user shell: 3 passed, 0 failed, 0 skipped; TJF-4 focused technician E2E proof from user shell: 2 passed, 0 failed, 0 skipped; JOF-1 focused E2E proof from user shell: 5 passed (3.0s), 0 failed, 0 skipped; CSL-1 focused customer E2E proof from user shell: 1 passed, 0 failed, 0 skipped.
 - Full E2E is not rerun for PT-2/PT-3/PT-4.
-- Latest known full runtime proof remains the earlier user-shell Playwright proof: 133 passed.
+- Latest known full local runtime proof from user shell: 136 passed, 0 failed, 0 skipped; this is local-only proof, not official controlled pilot rehearsal proof.
 - Latest known line-limit/context reports remain report-only with `over-limit=68`, `WARN=1`, and `HIGH WARN=0`.
 - Remaining line-limit debt is tracked in `docs/agent/line-limit-debt-register.md`.
 
