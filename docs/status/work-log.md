@@ -699,3 +699,7 @@
 ## 2026-05-19 - Current status sync after PR 110
 
 - Synced current status to PR #110 squash baseline `4c1b94e Add customer service-location flow guidance`. CSL-1 is merged; full local Playwright proof from user shell is 136 passed, 0 failed, 0 skipped as local-only proof. Official controlled pilot rehearsal remains NO-GO and real customer data remains BLOCKED.
+
+## 2026-05-19 - INV-1 invoice operational next actions
+
+- Added display-only invoice operational next-action guidance on invoice detail. Focused invoice E2E proof from user shell: 8 passed (4.6s), 0 failed, 0 skipped. No API, DB, schema, payment transition, auth/RBAC, branch ownership, VPS/staging/deploy, LINE/OCR/payment gateway/bank API, auto-paid, or auto-reconcile behavior changed. Official controlled pilot rehearsal remains NO-GO and real customer data remains BLOCKED.

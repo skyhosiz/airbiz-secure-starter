@@ -7,6 +7,7 @@ import { getCurrentAuthIdentity } from '../../auth/session';
 import { InvoicePublicPaymentLinkControls } from '../InvoicePublicPaymentLinkControls';
 import { InvoicePaymentHistory } from '../InvoicePaymentHistory';
 import { InvoicePaymentInstructions } from '../InvoicePaymentInstructions';
+import { InvoiceOperationalNextAction } from '../InvoiceOperationalNextAction';
 import { InvoicePaymentSlipForm } from '../InvoicePaymentSlipForm';
 import { formatDateTime, formatMoney, getInvoiceStatusBadgeClass } from '../invoice-status';
 import { getInvoice } from '../invoices.api';
@@ -129,6 +130,12 @@ export default async function InvoiceDetailPage({ params }: InvoiceDetailPagePro
           </div>
         </dl>
       </section>
+
+      <InvoiceOperationalNextAction
+        status={invoice.status}
+        payments={invoice.payments}
+        paymentIntents={invoice.paymentIntents}
+      />
 
       <InvoicePaymentInstructions
         invoiceNumber={invoice.invoiceNumber}
