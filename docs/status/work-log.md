@@ -687,3 +687,7 @@
 ## 2026-05-19 - JOF-1 job operational next action guidance
 
 - Added display-only job operational next-action guidance on job detail using existing job status, technician assignment, invoice state, evidence counts, and user capability. Focused E2E proof from user shell: 5 passed, 0 failed, 0 skipped. Full E2E is not claimed. No API, DB, schema, job transition, auth/RBAC, branch ownership, VPS/staging/deploy, LINE/OCR/payment gateway/bank API, auto-paid, or auto-reconcile behavior changed. Official controlled pilot rehearsal remains NO-GO and real customer data remains BLOCKED.
+
+## 2026-05-19 - Current status sync after PR 108
+
+- Synced current status to PR #108 squash baseline `86408c9 Add job operational next actions`. JOF-1 is merged; next work is not started yet. Official controlled pilot rehearsal remains NO-GO, real customer data remains BLOCKED, and VPS/staging remains deferred due to no budget.
