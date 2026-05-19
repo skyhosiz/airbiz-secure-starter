@@ -7,6 +7,7 @@ import { CreateAirconUnitForm } from './CreateAirconUnitForm';
 import { CustomerAirconUnitsSection } from './CustomerAirconUnitsSection';
 import { CustomerInfoCard } from './CustomerInfoCard';
 import { CustomerJobsTable } from './CustomerJobsTable';
+import { CustomerOperationalNextAction } from './CustomerOperationalNextAction';
 import { CustomerServiceLocationsSection } from './CustomerServiceLocationsSection';
 import { getCustomerDetail } from './customer-detail.api';
 import { buildCustomerMetrics } from './customer-detail.metrics';
@@ -81,6 +82,8 @@ export default async function CustomerDetailPage({ params }: CustomerDetailPageP
       <CustomerInfoCard customer={customer} />
 
       <SummaryCards items={metrics} />
+
+      <CustomerOperationalNextAction locations={customer.locations} jobs={customer.jobs} />
 
       <CustomerServiceLocationsSection locations={customer.locations} />
 
