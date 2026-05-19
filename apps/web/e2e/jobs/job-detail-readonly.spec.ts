@@ -62,7 +62,7 @@ test('job detail renders readonly relation data', async ({ context, page, reques
   await expect(page.getByText(detail.serviceLocation.label)).toBeVisible();
 
   if (detail.technician?.fullName) {
-    await expect(page.getByText(detail.technician.fullName)).toBeVisible();
+    await expect(page.getByText(detail.technician.fullName, { exact: true })).toBeVisible();
   }
 
   await expect(page.getByText('สรุปหลักฐานงานช่าง')).toBeVisible();
