@@ -1,5 +1,6 @@
 // RTE: Renders the branch-scoped service jobs summary report for dispatcher operations.
 // Boundary: SSR page and filter form only; report aggregation stays in the API and this page must not add exports or charts.
+import Link from 'next/link';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { AppShell } from '../../../components/AppShell';
@@ -7,6 +8,7 @@ import { SummaryCards } from '../../../components/SummaryCards';
 import { getCurrentAuthIdentity } from '../../auth/session';
 import { formatAirconUnit, formatDate } from '../../shared/job-formatters';
 import { JOB_STATUSES } from '../../shared/job-status';
+import { ServiceJobsReportNextActions } from './ServiceJobsReportNextActions';
 
 type ReportStatus = (typeof JOB_STATUSES)[number];
 
@@ -144,7 +146,9 @@ function ServiceJobsDrilldownTable({ jobs }: { jobs: ServiceJobDrilldownRow[] })
     return (
       <section className="card">
         <h2>Service job drilldown</h2>
-        <p className="muted">No jobs match the selected report filters.</p>
+        <p className="muted">
+          ไม่พบงานในตัวกรองนี้ ลองปรับช่วงวันที่หรือสถานะเพื่อหางานที่ต้องตรวจต่อ
+        </p>
       </section>
     );
   }
@@ -167,7 +171,9 @@ function ServiceJobsDrilldownTable({ jobs }: { jobs: ServiceJobDrilldownRow[] })
         <tbody>
           {jobs.map((job) => (
             <tr key={job.id}>
-              <td className="jobs-table__cell">{formatShortJobReference(job.id)}</td>
+              <td className="jobs-table__cell">
+                <Link href={`/jobs/${job.id}`}>{formatShortJobReference(job.id)}</Link>
+              </td>
               <td className="jobs-table__cell">
                 <div>{formatDate(job.scheduledStart)}</div>
                 {job.scheduledEnd ? <div className="jobs-table__secondary">End: {formatDate(job.scheduledEnd)}</div> : null}
@@ -279,6 +285,7 @@ export default async function ServiceJobsSummaryPage({ searchParams }: ReportsPa
           </section>
 
           <SummaryCards items={buildMetrics(summary)} />
+          <ServiceJobsReportNextActions />
 
           {drilldownJobs ? (
             <ServiceJobsDrilldownTable jobs={drilldownJobs} />

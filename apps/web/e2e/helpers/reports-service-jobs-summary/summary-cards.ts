@@ -33,6 +33,12 @@ export async function renderDispatcherServiceJobsSummaryCards(
   await page.goto('/reports/service-jobs-summary?from=2030-01-10&to=2030-01-12');
   await expect(page.getByRole('heading', { name: 'Service Jobs Summary' })).toBeVisible();
   await expect(page.getByText(`Branch scope: ${fixture.branchId}`)).toBeVisible();
+  const nextActions = page.getByTestId('service-jobs-report-next-actions');
+  await expect(nextActions).toBeVisible();
+  await expect(nextActions).toContainText('SCHEDULED');
+  await expect(nextActions).toContainText('ตรวจงานที่ยังไม่ระบุช่าง');
+  await expect(nextActions).toContainText('COMPLETED เป็นสถานะงาน ไม่ใช่หลักฐานการชำระเงิน');
+  await expect(nextActions).toContainText('ตรวจชำระเงินผ่านหน้าใบแจ้งหนี้หรือคิวตรวจหลักฐานชำระเงินเท่านั้น');
   await expect(page.getByRole('heading', { name: 'Service job drilldown' })).toBeVisible();
 
   for (const metric of [
@@ -45,11 +51,17 @@ export async function renderDispatcherServiceJobsSummaryCards(
     await expectMetricCard(page, metric.title, metric.value);
   }
 
-  await expect(page.getByText(shortJobReference(fixture.scheduledJobId))).toBeVisible();
+  await expect(page.getByRole('link', { name: shortJobReference(fixture.scheduledJobId) })).toHaveAttribute(
+    'href',
+    `/jobs/${fixture.scheduledJobId}`,
+  );
   await expect(page.getByText(shortJobReference(fixture.completedJobId))).toBeVisible();
   await expect(page.getByText(shortJobReference(fixture.cancelledJobId))).toBeVisible();
   await expect(page.getByText(shortJobReference(fixture.branchBJobId))).toHaveCount(0);
   await expect(page.getByText('Unassigned')).toBeVisible();
+
+  await page.goto('/reports/service-jobs-summary?from=2030-01-10&to=2030-01-12&status=EN_ROUTE');
+  await expect(page.getByText('ไม่พบงานในตัวกรองนี้ ลองปรับช่วงวันที่หรือสถานะเพื่อหางานที่ต้องตรวจต่อ')).toBeVisible();
 }
 
 export async function denyTechnicianServiceJobsSummaryUi(context: BrowserContext, page: Page, request: APIRequestContext) {
