@@ -1,44 +1,17 @@
 import Link from 'next/link';
-import { cookies } from 'next/headers';
 import { notFound, redirect } from 'next/navigation';
 import { Nav } from '../../../components/Nav';
 import { getCurrentAuthIdentity } from '../../auth/session';
 import { CreateInvoiceFromJobForm } from '../../invoices/CreateInvoiceFromJobForm';
 import { getInvoiceStatusBadgeClass } from '../../invoices/invoice-status';
-import { getInvoices, type StaffInvoice } from '../../invoices/invoices.api';
 import { formatAirconUnit, formatDate } from '../../shared/job-formatters';
+import { getInvoiceForJob, getJobDetail } from './job-detail.api';
+import { JobOperationalNextAction } from './JobOperationalNextAction';
 
 type JobDetailPageProps = {
   params: Promise<{
     id: string;
   }>;
-};
-
-type JobDetail = {
-  id: string;
-  status: string;
-  serviceType: string;
-  scheduledStart: string;
-  scheduledEnd: string | null;
-  technicianNotes: string | null;
-  customer: {
-    fullName: string;
-  };
-  serviceLocation: {
-    label: string;
-  };
-  airconUnit: {
-    brand: string | null;
-    model: string | null;
-    serialNumber: string | null;
-    btu: number | null;
-  } | null;
-  technician: {
-    fullName: string;
-  } | null;
-  _count: {
-    photos: number;
-  };
 };
 
 const JOB_DETAIL_ALLOWED_ROLES = new Set(['OWNER', 'ADMIN', 'DISPATCHER']);
@@ -50,48 +23,6 @@ function canAccessJobDetail(role: string) {
 
 function canCreateInvoiceFromJob(role: string) {
   return INVOICE_CREATE_ROLES.has(role);
-}
-
-async function getCookieHeader() {
-  const cookieStore = await cookies();
-  return cookieStore
-    .getAll()
-    .map((cookie) => `${cookie.name}=${cookie.value}`)
-    .join('; ');
-}
-
-async function getJobDetail(id: string): Promise<JobDetail | null | 'unavailable'> {
-  const apiUrl = process.env.API_URL ?? 'http://localhost:4000';
-  try {
-    const response = await fetch(`${apiUrl}/jobs/${id}`, {
-      cache: 'no-store',
-      headers: {
-        Cookie: await getCookieHeader(),
-      },
-    });
-
-    if (response.status === 404) {
-      return null;
-    }
-
-    if (!response.ok) {
-      return 'unavailable';
-    }
-
-    return response.json();
-  } catch {
-    return 'unavailable';
-  }
-}
-
-async function getInvoiceForJob(jobId: string): Promise<StaffInvoice | null | 'unavailable'> {
-  const invoices = await getInvoices();
-
-  if (!invoices) {
-    return 'unavailable';
-  }
-
-  return invoices.find((invoice) => invoice.jobId === jobId) ?? null;
 }
 
 export default async function JobDetailPage({ params }: JobDetailPageProps) {
@@ -183,6 +114,15 @@ export default async function JobDetailPage({ params }: JobDetailPageProps) {
           </div>
         </dl>
       </section>
+
+      <JobOperationalNextAction
+        status={job.status}
+        technician={job.technician}
+        jobInvoice={jobInvoice}
+        canCreateInvoice={canCreateInvoice}
+        hasTechnicianNotes={hasTechnicianNotes}
+        photoCount={photoCount}
+      />
 
       <section className="card">
         <h2>Invoice</h2>

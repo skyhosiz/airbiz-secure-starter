@@ -81,7 +81,7 @@ test('customer detail job link opens readonly job detail', async ({ context, pag
 
   await jobLink.click();
   await expect(page).toHaveURL(new RegExp(`/jobs/${selectedJob.id}$`));
-  await expect(page.getByText(jobDetail.status)).toBeVisible();
+  await expect(page.getByText(jobDetail.status, { exact: true })).toBeVisible();
   await expect(page.getByText(jobDetail.serviceType)).toBeVisible();
   await expect(page.getByText(jobDetail.customer.fullName)).toBeVisible();
   await expect(page.getByText(jobDetail.serviceLocation.label)).toBeVisible();
