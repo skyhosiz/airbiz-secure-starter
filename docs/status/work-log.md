@@ -703,3 +703,7 @@
 ## 2026-05-19 - INV-1 invoice operational next actions
 
 - Added display-only invoice operational next-action guidance on invoice detail. Focused invoice E2E proof from user shell: 8 passed (4.6s), 0 failed, 0 skipped. No API, DB, schema, payment transition, auth/RBAC, branch ownership, VPS/staging/deploy, LINE/OCR/payment gateway/bank API, auto-paid, or auto-reconcile behavior changed. Official controlled pilot rehearsal remains NO-GO and real customer data remains BLOCKED.
+
+## 2026-05-19 - Current status sync after PR 112
+
+- Synced current status to PR #112 squash baseline `cf40b3a Add invoice operational next actions`. INV-1 is merged; full local Playwright proof from user shell remains 136 passed, 0 failed, 0 skipped as local-only proof. Official controlled pilot rehearsal remains NO-GO, real customer data remains BLOCKED, VPS/staging remains deferred due to no budget, and next work has not started.
