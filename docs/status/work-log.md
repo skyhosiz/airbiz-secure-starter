@@ -695,3 +695,7 @@
 ## 2026-05-19 - CSL-1 customer service-location flow guidance
 
 - Added display-only customer detail next-action guidance for customer -> service location -> job flow. Focused customer E2E proof from user shell: 1 passed, 0 failed, 0 skipped. No API, DB, schema, auth/RBAC, branch ownership, VPS/staging/deploy, LINE/OCR/payment gateway/bank API, auto-paid, or auto-reconcile behavior changed. Official controlled pilot rehearsal remains NO-GO and real customer data remains BLOCKED.
+
+## 2026-05-19 - Current status sync after PR 110
+
+- Synced current status to PR #110 squash baseline `4c1b94e Add customer service-location flow guidance`. CSL-1 is merged; full local Playwright proof from user shell is 136 passed, 0 failed, 0 skipped as local-only proof. Official controlled pilot rehearsal remains NO-GO and real customer data remains BLOCKED.
