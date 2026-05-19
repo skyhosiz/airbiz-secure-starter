@@ -9,6 +9,7 @@ const ALLOWED_DIRTY_PATHS = new Set([
   'apps/web/app/invoices',
   'apps/web/app/invoices/page.tsx',
   'apps/web/app/invoices/[id]/page.tsx',
+  'apps/web/app/invoices/InvoiceOperationalNextAction.tsx',
   'apps/web/app/invoices/InvoicePaymentHistory.tsx',
   'apps/web/app/invoices/InvoicePaymentReviewActions.tsx',
   'apps/web/app/invoices/InvoicePaymentVerifyConfirmation.tsx',
