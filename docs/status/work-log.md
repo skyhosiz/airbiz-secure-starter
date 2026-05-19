@@ -683,3 +683,7 @@
 ## 2026-05-18 - TJF-4 technician post-completion guidance
 
 - Added display-only technician post-completion guidance for completed jobs and evidence review. Focused technician E2E proof from user shell: 2 passed, 0 failed, 0 skipped. Official controlled pilot rehearsal remains NO-GO and real customer data remains BLOCKED.
+
+## 2026-05-19 - JOF-1 job operational next action guidance
+
+- Added display-only job operational next-action guidance on job detail using existing job status, technician assignment, invoice state, evidence counts, and user capability. Focused E2E proof from user shell: 5 passed, 0 failed, 0 skipped. Full E2E is not claimed. No API, DB, schema, job transition, auth/RBAC, branch ownership, VPS/staging/deploy, LINE/OCR/payment gateway/bank API, auto-paid, or auto-reconcile behavior changed. Official controlled pilot rehearsal remains NO-GO and real customer data remains BLOCKED.

@@ -62,7 +62,7 @@ test('job detail renders completion evidence summary', async ({ context, page, r
     await expect(page.getByText('ยังไม่มีรูปหน้างาน')).toBeVisible();
   }
 
-  await expect(page.getByText(detail.status)).toBeVisible();
+  await expect(page.getByText(detail.status, { exact: true })).toBeVisible();
   await expect(page.getByText(detail.serviceType)).toBeVisible();
   await expect(page.getByText(detail.customer.fullName)).toBeVisible();
   await expect(page.getByText(detail.serviceLocation.label)).toBeVisible();

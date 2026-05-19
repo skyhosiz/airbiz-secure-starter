@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { authenticateBrowserContext } from '../helpers/auth';
+import { createIsolatedTechnicianJobFixture } from '../helpers/test-fixtures';
 
 type JobListItem = {
   id: string;
@@ -55,7 +56,7 @@ test('job detail renders readonly relation data', async ({ context, page, reques
 
   await page.goto(`/jobs/${job.id}`);
 
-  await expect(page.getByText(detail.status)).toBeVisible();
+  await expect(page.getByText(detail.status, { exact: true })).toBeVisible();
   await expect(page.getByText(detail.serviceType)).toBeVisible();
   await expect(page.getByText(detail.customer.fullName)).toBeVisible();
   await expect(page.getByText(detail.serviceLocation.label)).toBeVisible();
@@ -65,4 +66,26 @@ test('job detail renders readonly relation data', async ({ context, page, reques
   }
 
   await expect(page.getByText('สรุปหลักฐานงานช่าง')).toBeVisible();
+});
+
+test('completed job detail explains dispatcher operational next action without invoice access', async ({ context, page, request }) => {
+  const sample = await createIsolatedTechnicianJobFixture(request);
+  const updateResponse = await request.patch(`${sample.apiURL}/jobs/${sample.jobId}/status`, {
+    data: { status: 'COMPLETED' },
+  });
+  expect(updateResponse.ok(), `PATCH ${sample.apiURL}/jobs/${sample.jobId}/status should complete fixture job`).toBeTruthy();
+  await authenticateBrowserContext(request, context);
+
+  await page.goto(`/jobs/${sample.jobId}`);
+
+  const nextAction = page.getByTestId('job-operational-next-action');
+  await expect(nextAction).toBeVisible();
+  await expect(nextAction).toContainText('งานนี้ถูกทำเครื่องหมาย COMPLETED แล้ว');
+  await expect(nextAction).toContainText('ตรวจทานสถานะงาน โน้ตช่าง และรูปหลักฐานหน้างานจากหน้านี้');
+  await expect(nextAction).toContainText('การสร้างใบแจ้งหนี้ต้องให้ Owner หรือ Admin ดำเนินการ');
+  await expect(nextAction).toContainText('COMPLETED ไม่ใช่หลักฐานการชำระเงิน');
+  await expect(nextAction).toContainText('ไม่ใช่การตรวจรับจากลูกค้าหรือหน่วยงานภายนอก');
+  await expect(nextAction).toContainText('การชำระเงินยังต้องผ่านใบแจ้งหนี้และ manual payment review');
+  await expect(nextAction).not.toContainText('ชำระเงินแล้ว');
+  await expect(nextAction).not.toContainText('ลูกค้าตรวจรับแล้ว');
 });
