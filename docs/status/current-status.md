@@ -5,8 +5,8 @@ Updated: 2026-05-19
 ## Current Baseline
 
 - Branch baseline: `main`.
-- Latest baseline: `4c1b94e Add customer service-location flow guidance`.
-- PR #90 is merged with secure staging readiness tools and PT-1; PR #94 is merged with PT-3 outcome clarity; PR #96 is merged with PT-4 queue guidance; PR #98 is merged with OD-1 dashboard next actions; PR #100 is merged with the local rehearsal prep checklist; PR #102 is merged with TJF-1 technician job next steps guidance; PR #104 is merged with TJF-2 technician completion evidence guidance; PR #105 is merged with TJF-3 technician photo evidence upload clarity; PR #108 is merged with JOF-1 job operational next-action guidance; PR #110 is merged with CSL-1 customer service-location flow guidance.
+- Latest baseline: `cf40b3a Add invoice operational next actions`.
+- PR #90 is merged with secure staging readiness tools and PT-1; PR #94 is merged with PT-3 outcome clarity; PR #96 is merged with PT-4 queue guidance; PR #98 is merged with OD-1 dashboard next actions; PR #100 is merged with the local rehearsal prep checklist; PR #102 is merged with TJF-1 technician job next steps guidance; PR #104 is merged with TJF-2 technician completion evidence guidance; PR #105 is merged with TJF-3 technician photo evidence upload clarity; PR #108 is merged with JOF-1 job operational next-action guidance; PR #110 is merged with CSL-1 customer service-location flow guidance; PR #112 is merged with INV-1 invoice operational next-action guidance.
 - Pilot Gate A-G docs are complete and merged.
 - Controlled pilot rehearsal discovery is complete and the rehearsal plan is ready.
 - Controlled pilot rehearsal result template is merged.
