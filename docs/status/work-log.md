@@ -707,3 +707,7 @@
 ## 2026-05-19 - Current status sync after PR 112
 
 - Synced current status to PR #112 squash baseline `cf40b3a Add invoice operational next actions`. INV-1 is merged; full local Playwright proof from user shell remains 136 passed, 0 failed, 0 skipped as local-only proof. Official controlled pilot rehearsal remains NO-GO, real customer data remains BLOCKED, VPS/staging remains deferred due to no budget, and next work has not started.
+
+## 2026-05-20 - ROP-1 service jobs report guidance
+
+- Added service jobs report operational guidance. Focused reports E2E proof from user shell: 6 passed (3.5s), 0 failed, 0 skipped. No API, DB, auth/RBAC, payment transition, or job transition behavior changed. Official controlled pilot rehearsal remains NO-GO and real customer data remains BLOCKED.
