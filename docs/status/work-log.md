@@ -747,3 +747,9 @@
 - Full local serial Playwright proof from user shell: 138 passed (1.2m), 0 failed, 0 skipped.
 - Local static validation completed: `git diff --check` exit 0; `scripts/check-line-limit.ps1` report-only `over-limit=67`; `scripts/check-context-budget.ps1` report-only `OK=458, WARN=2, HIGH WARN=0`; `scripts/auto-cleanup.ps1` report-only; `pnpm.cmd --dir apps/web exec tsc --noEmit --project tsconfig.json` exit 0.
 - No production API, DB/schema, auth/RBAC, branch-scope, payment transition, job transition, dependency, or real integration behavior changed. Default parallel-worker E2E was not claimed.
+
+## 2026-05-20 - Current status sync to E2E API wait baseline
+
+- Synced `docs/status/current-status.md` latest baseline to `461c7a5 Stabilize E2E API waits` and recorded PR #115 through PR #119 in the merged-work baseline list.
+- This is docs-only status sync after side-work merges. No product/API/UI behavior, auth/RBAC, DB/schema, payment state transition, job state transition, dependency, deployment, or real integration behavior changed.
+- Official controlled pilot rehearsal remains NO-GO and real customer data remains BLOCKED.
