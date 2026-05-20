@@ -2,34 +2,49 @@ import { expect, test } from '@playwright/test';
 import { authenticateBrowserContext } from '../helpers/auth';
 
 type DashboardJob = {
+  id?: string;
+  serviceType?: string;
   status?: string;
   technician?: {
     fullName?: string;
   } | null;
 };
 
-const TRACKED_STATUSES = ['EN_ROUTE', 'COMPLETED', 'CANCELLED'] as const;
+type DashboardSummary = {
+  totalJobs: number;
+  byStatus: Record<string, number>;
+  activeJobCount: number;
+  unassignedJobCount: number;
+  activeJobs: DashboardJob[];
+  unassignedJobs: DashboardJob[];
+  recentJobs: DashboardJob[];
+};
 
-function countJobsByStatus(jobs: DashboardJob[], status: string) {
-  return jobs.filter((job) => job.status === status).length;
-}
+const TRACKED_STATUSES = ['EN_ROUTE', 'COMPLETED', 'CANCELLED'] as const;
 
 test('dashboard renders advanced operational metrics', async ({ context, page, request }) => {
   const apiURL = process.env.PLAYWRIGHT_API_URL ?? 'http://localhost:4000';
   await authenticateBrowserContext(request, context);
 
-  const jobsResponse = await request.get(`${apiURL}/jobs`);
-  expect(jobsResponse.ok(), `GET ${apiURL}/jobs should succeed`).toBeTruthy();
+  const summaryResponse = await request.get(`${apiURL}/jobs/dashboard-summary`);
+  expect(summaryResponse.ok(), `GET ${apiURL}/jobs/dashboard-summary should succeed`).toBeTruthy();
 
-  const jobs = (await jobsResponse.json()) as DashboardJob[];
-  expect(Array.isArray(jobs), 'GET /jobs should return an array').toBeTruthy();
+  const summary = (await summaryResponse.json()) as DashboardSummary;
+  expect(summary.totalJobs).toBeGreaterThanOrEqual(0);
+  expect(summary.activeJobCount).toBeGreaterThanOrEqual(0);
+  expect(summary.unassignedJobCount).toBeGreaterThanOrEqual(0);
+  expect(Array.isArray(summary.activeJobs), 'dashboard summary should include bounded active jobs').toBeTruthy();
+  expect(Array.isArray(summary.unassignedJobs), 'dashboard summary should include bounded unassigned jobs').toBeTruthy();
+  expect(Array.isArray(summary.recentJobs), 'dashboard summary should include bounded recent jobs').toBeTruthy();
+  expect(summary.activeJobs.length).toBeLessThanOrEqual(10);
+  expect(summary.unassignedJobs.length).toBeLessThanOrEqual(10);
+  expect(summary.recentJobs.length).toBeLessThanOrEqual(5);
 
-  for (const job of jobs) {
-    expect(Object.prototype.hasOwnProperty.call(job, 'status'), 'each dashboard job should include status').toBeTruthy();
+  for (const job of [...summary.activeJobs, ...summary.unassignedJobs, ...summary.recentJobs]) {
+    expect(job.id, 'bounded dashboard job should include id').toBeTruthy();
+    expect(job.serviceType, 'bounded dashboard job should include service type').toBeTruthy();
+    expect(job.status, 'bounded dashboard job should include status').toBeTruthy();
   }
-
-  const activeJobCount = jobs.filter((job) => job.status === 'EN_ROUTE' || job.status === 'IN_PROGRESS').length;
-  const unassignedJobCount = jobs.filter((job) => !job.technician).length;
 
   await page.goto('/dashboard');
 
@@ -45,7 +60,7 @@ test('dashboard renders advanced operational metrics', async ({ context, page, r
   await expect(nextActions).toContainText('ตรวจสลิปและเลขอ้างอิงก่อน Verify หรือ Reject');
 
   for (const status of TRACKED_STATUSES) {
-    const expectedCount = countJobsByStatus(jobs, status).toString();
+    const expectedCount = summary.byStatus[status].toString();
     const metricCard = page.locator('.summary-grid .summary-card').filter({ hasText: status });
 
     await expect(metricCard).toBeVisible();
@@ -53,9 +68,9 @@ test('dashboard renders advanced operational metrics', async ({ context, page, r
   }
 
   await expect(page.getByRole('heading', { name: 'งานที่กำลังดำเนินการ' })).toBeVisible();
-  await expect(page.getByText('นับเฉพาะงานสถานะ EN_ROUTE และ IN_PROGRESS จาก GET /jobs เท่านั้น')).toBeVisible();
+  await expect(page.getByText('นับจาก dashboard summary เฉพาะสถานะ EN_ROUTE และ IN_PROGRESS')).toBeVisible();
 
-  if (activeJobCount === 0) {
+  if (summary.activeJobCount === 0) {
     await expect(page.getByText('ยังไม่มีงานสถานะ EN_ROUTE หรือ IN_PROGRESS')).toBeVisible();
   } else {
     const activeSection = page.locator('.card').filter({ hasText: 'งานที่กำลังดำเนินการ' });
@@ -67,9 +82,9 @@ test('dashboard renders advanced operational metrics', async ({ context, page, r
     .locator('.card')
     .filter({ has: page.getByRole('heading', { name: 'งานที่ยังไม่ระบุช่าง' }) });
   await expect(unassignedSection).toBeVisible();
-  await expect(page.getByText('นับเฉพาะงานที่ยังไม่มีช่างจาก GET /jobs เท่านั้น')).toBeVisible();
+  await expect(page.getByText('นับจาก dashboard summary เฉพาะงานที่ยังไม่มีช่าง')).toBeVisible();
 
-  if (unassignedJobCount === 0) {
+  if (summary.unassignedJobCount === 0) {
     await expect(page.getByText('งานทั้งหมดมีช่างแล้ว')).toBeVisible();
   } else {
     await expect(unassignedSection.getByRole('link').first()).toBeVisible();

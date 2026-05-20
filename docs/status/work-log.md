@@ -719,3 +719,7 @@
 ## 2026-05-20 - Current status sync after readonly assertion fix
 
 - Synced `docs/status/current-status.md` to baseline `f412757 Fix job detail readonly technician assertion` and recorded PERF-1 Heavy List Pages Performance Discovery as the next read-only Scout slice. This is status-only; official controlled pilot rehearsal remains NO-GO and real customer data remains BLOCKED.
+
+## 2026-05-20 - PERF-1A dashboard summary
+
+- Added a bounded read-only dashboard summary endpoint and updated `/dashboard` SSR to use `GET /jobs/dashboard-summary` instead of fetching the full jobs list. Focused dashboard E2E proof from user shell: 1 passed (3.8s), 0 failed, 0 skipped. Local static proof completed for diff check, line-limit report-only, context-budget report-only, web TypeScript, API build, and auto-cleanup report-only. No DB/schema, payment transition, job state transition, real integration, official rehearsal, or real customer data behavior changed. Official controlled pilot rehearsal remains NO-GO and real customer data remains BLOCKED.
