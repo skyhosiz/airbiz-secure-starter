@@ -766,3 +766,12 @@
 - Synced `docs/status/current-status.md` latest baseline to `1abd53c Add pilot rehearsal prerequisite audit` and recorded PR #121 in the merged-work baseline list.
 - This is docs-only status sync. No runtime code, API, DB/schema, auth/RBAC, deploy script, secrets handling, payment/job state transition, E2E safety allowlist, official rehearsal, product/performance work, or real customer data changed.
 - Official controlled pilot rehearsal remains NO-GO, real customer data remains BLOCKED, local proof remains local-only, and prerequisites 1-7 still require READY operator/environment evidence.
+
+## 2026-05-20 - PERF-1 reports drilldown cap
+
+- Added a server-side 50-row cap for `/reports/service-jobs-summary` drilldown rows while keeping summary totals as full aggregate counts for all matching jobs.
+- Added UI copy that states the drilldown cap and preserves the existing empty-state path.
+- Added focused E2E coverage for the capped drilldown case using local/dev fixture data only.
+- Focused reports E2E proof from user shell: 7 passed (3.6s), 0 failed, 0 skipped.
+- Agent-run focused E2E attempts are not counted as passed: the first run skipped 7 tests because dirty helper paths were not yet in the exact safety metadata; the later run skipped 7 tests because `database-url-missing` blocked the agent shell. Full local Playwright was not run for this slice.
+- Reports E2E safety metadata was updated with exact touched helper paths only; no schema, auth/RBAC, payment transition, job transition, official rehearsal, or real customer data changed.

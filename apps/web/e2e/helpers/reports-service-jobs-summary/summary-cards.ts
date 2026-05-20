@@ -40,6 +40,7 @@ export async function renderDispatcherServiceJobsSummaryCards(
   await expect(nextActions).toContainText('COMPLETED เป็นสถานะงาน ไม่ใช่หลักฐานการชำระเงิน');
   await expect(nextActions).toContainText('ตรวจชำระเงินผ่านหน้าใบแจ้งหนี้หรือคิวตรวจหลักฐานชำระเงินเท่านั้น');
   await expect(page.getByRole('heading', { name: 'Service job drilldown' })).toBeVisible();
+  await expect(page.getByText('Drilldown shows up to the first 50 matching jobs')).toBeVisible();
 
   for (const metric of [
     { title: 'งานทั้งหมด', value: summary.totalJobs },

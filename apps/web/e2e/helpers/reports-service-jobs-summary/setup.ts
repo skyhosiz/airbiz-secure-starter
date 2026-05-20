@@ -34,6 +34,16 @@ async function createReportsServiceJobsSummaryFixtures() {
       const scheduledJobId = await createReportJob(transaction, { branchId: branchA.id, technicianId: branchATechnician.id, status: 'SCHEDULED', scheduledStart: '2030-01-10', suffix });
       const completedJobId = await createReportJob(transaction, { branchId: branchA.id, technicianId: branchATechnician.id, status: 'COMPLETED', scheduledStart: '2030-01-11', suffix });
       const cancelledJobId = await createReportJob(transaction, { branchId: branchA.id, status: 'CANCELLED', scheduledStart: '2030-01-12', suffix });
+      const overflowJobIds: string[] = [];
+      for (let index = 0; index < 51; index++) {
+        overflowJobIds.push(await createReportJob(transaction, {
+          branchId: branchA.id,
+          technicianId: branchATechnician.id,
+          status: 'SCHEDULED',
+          scheduledStart: '2030-01-20',
+          suffix: `${suffix}-overflow-${index}`,
+        }));
+      }
       const branchBJobId = await createReportJob(transaction, { branchId: branchB.id, technicianId: branchBTechnician.id, status: 'SCHEDULED', scheduledStart: '2030-01-10', suffix });
       reportsServiceJobsSummaryState.fixture = {
         branchId: branchA.id,
@@ -42,6 +52,7 @@ async function createReportsServiceJobsSummaryFixtures() {
         scheduledJobId,
         completedJobId,
         cancelledJobId,
+        overflowJobIds,
         branchBJobId,
       };
     });

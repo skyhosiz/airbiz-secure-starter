@@ -3,6 +3,8 @@
 import { expect } from '@playwright/test';
 import type { BranchFixture, ServiceJobDrilldownRow, ServiceJobsSummary } from './types';
 
+export const SERVICE_JOB_DRILLDOWN_LIMIT = 50;
+
 export function expectBaseSummary(summary: ServiceJobsSummary) {
   expect(summary.range).toEqual({ from: '2030-01-10', to: '2030-01-12' });
   expect(summary.totalJobs).toBe(3);
@@ -53,4 +55,13 @@ export function expectCompletedDateFilter(summary: ServiceJobsSummary, rows: Ser
   expect(summary.byStatus.CANCELLED).toBe(0);
   expect(rows.map((row) => row.id)).toEqual([fixture.completedJobId]);
   expect(rows.every((row) => row.scheduledStart.startsWith('2030-01-11'))).toBeTruthy();
+}
+
+export function expectDrilldownLimit(summary: ServiceJobsSummary, rows: ServiceJobDrilldownRow[], fixture: BranchFixture) {
+  expect(fixture.overflowJobIds).toHaveLength(SERVICE_JOB_DRILLDOWN_LIMIT + 1);
+  expect(summary.totalJobs).toBe(SERVICE_JOB_DRILLDOWN_LIMIT + 1);
+  expect(summary.byStatus.SCHEDULED).toBe(SERVICE_JOB_DRILLDOWN_LIMIT + 1);
+  expect(rows).toHaveLength(SERVICE_JOB_DRILLDOWN_LIMIT);
+  expect(summary.totalJobs, 'summary totals must remain uncapped').toBeGreaterThan(rows.length);
+  expect(rows.every((row) => row.status === 'SCHEDULED')).toBeTruthy();
 }
