@@ -56,7 +56,10 @@
 - ห้าม push เว้นแต่ผู้ใช้สั่งชัดเจน
 - ห้าม push `main` โดยตรง
 - ห้าม force push เว้นแต่ผู้ใช้ authorize ชัดเจน
+- PR body ต้องไม่มี placeholder และต้องใส่ validation output จริง
+- ห้ามใช้คำว่า `codex` ใน branch, PR title, PR heading หรือ commit message
 - ห้าม merge จนกว่า PR scope สะอาดและมี validation proof
+- squash merge ต้องใช้ explicit subject และห้ามปล่อย default title ที่เติม `(#PR)`
 - หลัง merge ต้อง sync local `main` ก่อนเริ่มงานใหม่
 - ลบ feature branch ได้เฉพาะหลังยืนยันว่า merge แล้วและ cleanup ปลอดภัย
 

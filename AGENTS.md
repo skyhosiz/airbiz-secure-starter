@@ -66,8 +66,9 @@
 
 - `docs/agent/workflow/task-execution.md`
 - `docs/agent/workflow/anti-hallucination.md`
+- `docs/agent/workflow/session-handoff-and-review.md`
 
-ใช้สำหรับ required reading, pre-change summary, scope control, local verification mode, environment policy และ status/commit anti-hallucination flow
+ใช้สำหรับ required reading, pre-change summary, scope control, local verification mode, environment policy, session handoff, independent review และ status/commit anti-hallucination flow
 
 ### Status Docs
 

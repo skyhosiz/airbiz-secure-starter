@@ -5,7 +5,7 @@ Updated: 2026-05-20
 ## Current Baseline
 
 - Branch baseline: `main`.
-- Latest baseline: `2e9d256 Sync status after readonly assertion fix`.
+- Latest baseline: `b3ac8ca Add dashboard summary endpoint`.
 - PR #90 is merged with secure staging readiness tools and PT-1; PR #94 is merged with PT-3 outcome clarity; PR #96 is merged with PT-4 queue guidance; PR #98 is merged with OD-1 dashboard next actions; PR #100 is merged with the local rehearsal prep checklist; PR #102 is merged with TJF-1 technician job next steps guidance; PR #104 is merged with TJF-2 technician completion evidence guidance; PR #105 is merged with TJF-3 technician photo evidence upload clarity; PR #108 is merged with JOF-1 job operational next-action guidance; PR #110 is merged with CSL-1 customer service-location flow guidance; PR #112 is merged with INV-1 invoice operational next-action guidance; PR #114 is merged with ROP-1 service jobs report guidance.
 - Pilot Gate A-G docs are complete and merged.
 - Controlled pilot rehearsal discovery is complete and the rehearsal plan is ready.
@@ -18,7 +18,7 @@ Updated: 2026-05-20
 - Payment Trust PT-2 verify confirmation guard is completed and merged as a UI-only inline confirmation before the existing staff verify API; reject behavior, API, DB, schema, auth/RBAC, branch scope, and payment state transitions are unchanged.
 - Payment Trust PT-3 outcome clarity, PT-4 queue guidance, OD-1 dashboard next actions, TJF-1 technician job next steps guidance, TJF-2 technician completion evidence guidance, TJF-3 technician photo evidence upload clarity, TJF-4 technician post-completion guidance, JOF-1 job operational next-action guidance, CSL-1 customer service-location flow guidance, INV-1 invoice operational next actions, and ROP-1 service jobs report guidance are display-only/UI-navigation changes; TJF-3 clarifies job-site evidence upload, file type/size guidance, and evidence copy, TJF-4 clarifies completed-job evidence review, JOF-1 adds job-detail next-action guidance, CSL-1 clarifies customer -> service location -> job next actions, INV-1 clarifies invoice/payment next actions, and ROP-1 clarifies service jobs report next actions. The latest job detail readonly E2E assertion fix is test/status-only. API, DB, schema, auth/RBAC, branch scope, branch ownership, job state transitions, and payment state transitions are unchanged.
 - Local rehearsal prep checklist is added for local demo-like preparation only; local proof is not official staging or controlled pilot rehearsal proof, and controlled pilot rehearsal remains NO-GO until prerequisites 1-7 receive operator/environment READY confirmation.
-- PERF-1A dashboard summary is implemented on branch `perf-1a-dashboard-summary` as a local unmerged performance slice. It adds a bounded read-only `GET /jobs/dashboard-summary` endpoint and updates `/dashboard` SSR to stop fetching the full jobs list. API/DB schema, payment transitions, job state transitions, real integrations, official rehearsal, and real customer data remain unchanged.
+- PERF-1A dashboard summary is merged into `main`. It adds a bounded read-only `GET /jobs/dashboard-summary` endpoint and updates `/dashboard` SSR to stop fetching the full jobs list. API/DB schema, payment transitions, job state transitions, real integrations, official rehearsal, and real customer data remain unchanged.
 - Product feature work and Design.md/public launch work have not resumed after the pilot-readiness docs gates.
 - `scripts/check-line-limit.ps1 -Enforce` remains disabled.
 - `v1.0.0-demo` is the original Airbiz Service OS v1 Demo Release tag and must not be moved.
@@ -87,7 +87,7 @@ Updated: 2026-05-20
 
 ## Safest Next Step
 
-- PERF-1A dashboard summary is the active local unmerged slice. Next step is diff review, then commit/PR only after approval.
+- Keep session handoff, PR hygiene, merge/sync cleanup, and independent review guidance in `docs/agent/workflow/session-handoff-and-review.md` current as agent workflow evolves.
 - After prerequisites 1-7 become READY, run controlled pilot rehearsal with demo-like data using `docs/pilot-staging-smoke-checklist.md` and record results with `docs/pilot-rehearsal-result-template.md` before any real customer data is used.
 - Defer UI implementation and Design.md/public launch work until pilot readiness gates are closed and controlled pilot feedback exists.
 - Do not start product feature work, public SaaS registration, real LINE sending, OCR, gateway, bank API, auto-reconcile, or auto-paid behavior without explicit approval and a separate design gate.
