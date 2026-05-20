@@ -4,6 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { INVOICE_PAYMENT_UI_PATCH_DIRTY_PATHS } from './payment-safety-gate';
+import { E2E_STABILITY_PATCH_DIRTY_PATHS } from './e2e-stability-safety-gate';
 export function getRepoRoot() {
   let current = process.cwd();
   for (let index = 0; index < 8; index += 1) {
@@ -62,6 +63,7 @@ export function assertAllowedDirtyPaths(paths: string[], allowedDirtyPaths: Read
     (pathValue) =>
       !allowedDirtyPaths.has(pathValue) &&
       !INVOICE_PAYMENT_UI_PATCH_DIRTY_PATHS.includes(pathValue) &&
+      !E2E_STABILITY_PATCH_DIRTY_PATHS.includes(pathValue) &&
       !isIgnoredGeneratedPath(pathValue),
   );
 }

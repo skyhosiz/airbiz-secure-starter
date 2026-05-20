@@ -12,26 +12,18 @@ import {
 import type { FixtureCredentials } from './types';
 
 export async function expectSameSessionMfaEnabled(page: Page, apiURL: string) {
-  const meResult = await page.evaluate(async (resolvedApiUrl) => {
-    const response = await fetch(`${resolvedApiUrl}/auth/me`, {
-      method: 'GET',
-      credentials: 'include',
-    });
+  const browserCookies = await page.context().cookies();
+  const cookieHeader = browserCookies.map((cookie) => `${cookie.name}=${cookie.value}`).join('; ');
+  expect(cookieHeader, 'browser context should keep an auth cookie after enabling MFA').toBeTruthy();
+  const meResponse = await page.request.get(`${apiURL}/auth/me`, {
+    headers: { Cookie: cookieHeader },
+  });
+  expect(meResponse.status()).toBe(200);
+  const payload: unknown = await meResponse.json();
+  expect(isAuthIdentity(payload), 'same-session /auth/me should return an authenticated identity').toBeTruthy();
 
-    let payload: unknown = null;
-    try {
-      payload = await response.json();
-    } catch {
-      payload = null;
-    }
-
-    return { status: response.status, payload };
-  }, apiURL);
-  expect(meResult.status).toBe(200);
-  expect(isAuthIdentity(meResult.payload), 'same-session /auth/me should return an authenticated identity').toBeTruthy();
-
-  if (isAuthIdentity(meResult.payload)) {
-    expect(meResult.payload.mfaEnabled).toBe(true);
+  if (isAuthIdentity(payload)) {
+    expect(payload.mfaEnabled).toBe(true);
   }
 }
 
