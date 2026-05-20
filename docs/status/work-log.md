@@ -760,3 +760,9 @@
 - Updated `docs/status/current-status.md` to point the safest next step at the new prerequisite audit artifact.
 - No runtime code, API, DB, schema, auth/RBAC, payment state transition, job state transition, deploy script, secrets handling, `.local/secrets`, E2E safety allowlist, official rehearsal, or real customer data changed.
 - Official controlled pilot rehearsal remains NO-GO, local E2E proof remains local-only, and real customer data remains BLOCKED until all prerequisites are READY with operator/environment evidence.
+
+## 2026-05-20 - Current status sync after PR 121
+
+- Synced `docs/status/current-status.md` latest baseline to `1abd53c Add pilot rehearsal prerequisite audit` and recorded PR #121 in the merged-work baseline list.
+- This is docs-only status sync. No runtime code, API, DB/schema, auth/RBAC, deploy script, secrets handling, payment/job state transition, E2E safety allowlist, official rehearsal, product/performance work, or real customer data changed.
+- Official controlled pilot rehearsal remains NO-GO, real customer data remains BLOCKED, local proof remains local-only, and prerequisites 1-7 still require READY operator/environment evidence.
