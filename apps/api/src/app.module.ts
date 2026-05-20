@@ -10,6 +10,7 @@ import { MfaRecoveryCodesService } from './auth/mfa-recovery-codes.service';
 import { TotpMfaService } from './auth/totp-mfa.service';
 import { LineController } from './line/line.controller';
 import { CustomersController } from './customers/customers.controller';
+import { JobsDashboardController } from './jobs/jobs-dashboard.controller';
 import { JobsController } from './jobs/jobs.controller';
 import { ReportsController } from './reports/reports.controller';
 import { InvoicesController } from './invoices/invoices.controller';
@@ -23,6 +24,7 @@ import { PrismaService } from './prisma/prisma.service';
 import { CustomersService } from './customers/customers.service';
 import { InvoicesService } from './invoices/invoices.service';
 import { JobPhotosService } from './jobs/job-photos.service';
+import { JobsDashboardSummaryService } from './jobs/jobs-dashboard-summary.service';
 import { JobsReadService } from './jobs/jobs-read.service';
 import { JobsService } from './jobs/jobs.service';
 import { JobsWriteService } from './jobs/jobs-write.service';
@@ -41,6 +43,7 @@ import { validateRuntimeEnv } from './config/env.validation';
     AuthController,
     LineController,
     CustomersController,
+    JobsDashboardController,
     JobsController,
     ReportsController,
     InvoicesController,
@@ -64,6 +67,7 @@ import { validateRuntimeEnv } from './config/env.validation';
     PaymentReviewService,
     PaymentSlipStorageService,
     JobsService,
+    JobsDashboardSummaryService,
     JobsReadService,
     JobsWriteService,
     ReportsService,
