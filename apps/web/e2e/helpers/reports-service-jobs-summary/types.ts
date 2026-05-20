@@ -11,6 +11,7 @@ export type BranchFixture = {
   scheduledJobId: string;
   completedJobId: string;
   cancelledJobId: string;
+  overflowJobIds: string[];
   branchBJobId: string;
 };
 export type ServiceJobsSummary = {

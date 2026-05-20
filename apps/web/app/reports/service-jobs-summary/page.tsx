@@ -58,6 +58,7 @@ type ReportsPageProps = {
 };
 
 const REPORT_ALLOWED_ROLES = new Set(['OWNER', 'ADMIN', 'DISPATCHER']);
+const SERVICE_JOB_DRILLDOWN_LIMIT = 50;
 
 function canAccessReports(role: string) {
   return REPORT_ALLOWED_ROLES.has(role);
@@ -147,6 +148,9 @@ function ServiceJobsDrilldownTable({ jobs }: { jobs: ServiceJobDrilldownRow[] })
       <section className="card">
         <h2>Service job drilldown</h2>
         <p className="muted">
+          Drilldown shows up to the first {SERVICE_JOB_DRILLDOWN_LIMIT} matching jobs; summary totals include all matching jobs.
+        </p>
+        <p className="muted">
           ไม่พบงานในตัวกรองนี้ ลองปรับช่วงวันที่หรือสถานะเพื่อหางานที่ต้องตรวจต่อ
         </p>
       </section>
@@ -156,6 +160,9 @@ function ServiceJobsDrilldownTable({ jobs }: { jobs: ServiceJobDrilldownRow[] })
   return (
     <section className="card jobs-table-card">
       <h2>Service job drilldown</h2>
+      <p className="muted">
+        Drilldown shows up to the first {SERVICE_JOB_DRILLDOWN_LIMIT} matching jobs; summary totals include all matching jobs.
+      </p>
       <table className="jobs-table">
         <thead>
           <tr>

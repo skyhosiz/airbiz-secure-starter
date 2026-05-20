@@ -3,6 +3,7 @@
 import { test } from '@playwright/test';
 import {
   applyServiceJobsSummaryFilters,
+  capServiceJobsSummaryDrilldown,
   cleanupReportsServiceJobsSummaryFixtures,
   denyTechnicianServiceJobsSummaryUi,
   renderDispatcherServiceJobsSummaryCards,
@@ -31,6 +32,10 @@ test('service jobs summary API returns branch-scoped dispatcher counts', async (
 
 test('service jobs summary API applies status and date range filters', async ({ request }) => {
   await applyServiceJobsSummaryFilters(request);
+});
+
+test('service jobs summary drilldown is capped while totals remain full', async ({ request }) => {
+  await capServiceJobsSummaryDrilldown(request);
 });
 
 test('dispatcher UI renders service jobs summary cards', async ({ context, page, request }) => {

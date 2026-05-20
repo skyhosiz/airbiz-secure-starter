@@ -11,6 +11,7 @@ const JOB_STATUSES = [
   JobStatus.COMPLETED,
   JobStatus.CANCELLED,
 ] as const;
+const SERVICE_JOB_DRILLDOWN_LIMIT = 50;
 
 type ServiceJobsSummaryInput = {
   branchId: string;
@@ -176,6 +177,7 @@ export class ReportsService {
     return this.prisma.job.findMany({
       where,
       orderBy: { scheduledStart: 'asc' },
+      take: SERVICE_JOB_DRILLDOWN_LIMIT,
       select: SERVICE_JOB_DRILLDOWN_SELECT,
     });
   }
