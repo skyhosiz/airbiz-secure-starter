@@ -24,3 +24,11 @@ export type Job = {
     fullName: string;
   } | null;
 };
+
+export type JobsListSummary = {
+  totalJobs: number;
+  byStatus: Record<string, number>;
+  unassignedJobCount: number;
+  rowLimit: number;
+  jobs: Job[];
+};

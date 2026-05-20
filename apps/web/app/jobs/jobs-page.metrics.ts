@@ -1,16 +1,12 @@
-// RTE: Derives summary metrics for the `/jobs` page from already-loaded jobs.
+// RTE: Derives `/jobs` summary metrics from full aggregate API fields.
 // Boundary: pure metrics only; must not fetch, render JSX, or own UI state.
 import { JOB_STATUSES } from '../shared/job-status';
-import type { Job } from './jobs-page.types';
+import type { JobsListSummary } from './jobs-page.types';
 
-function countJobsByStatus(jobs: Job[], status: string) {
-  return jobs.filter((job) => job.status === status).length;
-}
-
-export function buildJobMetrics(jobs: Job[]) {
+export function buildJobMetrics(summary: JobsListSummary) {
   return [
-    { title: 'งานทั้งหมด', value: jobs.length },
-    ...JOB_STATUSES.map((status) => ({ title: status, value: countJobsByStatus(jobs, status) })),
-    { title: 'ยังไม่ระบุช่าง', value: jobs.filter((job) => !job.technician).length },
+    { title: 'งานทั้งหมด', value: summary.totalJobs },
+    ...JOB_STATUSES.map((status) => ({ title: status, value: summary.byStatus[status] ?? 0 })),
+    { title: 'ยังไม่ระบุช่าง', value: summary.unassignedJobCount },
   ];
 }

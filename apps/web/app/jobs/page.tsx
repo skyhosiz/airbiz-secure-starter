@@ -5,7 +5,7 @@ import { SummaryCards } from '../../components/SummaryCards';
 import { CreateJobForm } from './CreateJobForm';
 import { EmptyJobsState, JobFormOptionsUnavailableState, JobsUnavailableState } from './JobsPageStates';
 import { JobsTable } from './JobsTable';
-import { getJobFormOptions, getJobs } from './jobs-page.api';
+import { getJobFormOptions, getJobsListSummary } from './jobs-page.api';
 import { buildJobMetrics } from './jobs-page.metrics';
 import type { JobFormOptions } from './create-job.types';
 
@@ -44,8 +44,8 @@ export default async function JobsPage() {
     );
   }
 
-  const jobs = await getJobs();
-  const isJobsUnavailable = !jobs;
+  const summary = await getJobsListSummary();
+  const isJobsUnavailable = !summary;
   let formOptions: JobFormOptions | null = null;
 
   if (!isJobsUnavailable) {
@@ -56,7 +56,7 @@ export default async function JobsPage() {
     }
   }
 
-  const metrics = jobs ? buildJobMetrics(jobs) : [];
+  const metrics = summary ? buildJobMetrics(summary) : [];
 
   return (
     <AppShell>
@@ -79,7 +79,14 @@ export default async function JobsPage() {
 
           {formOptions ? <CreateJobForm options={formOptions} /> : <JobFormOptionsUnavailableState />}
 
-          {jobs.length === 0 ? <EmptyJobsState /> : <JobsTable jobs={jobs} />}
+          <section className="card">
+            <h2>รายการงานล่าสุด</h2>
+            <p className="muted">
+              ตารางแสดงงานสูงสุด {summary.rowLimit} รายการแรก ส่วนสรุปด้านบนนับงานทั้งหมดในสาขานี้
+            </p>
+          </section>
+
+          {summary.jobs.length === 0 ? <EmptyJobsState /> : <JobsTable jobs={summary.jobs} />}
         </>
       )}
     </AppShell>

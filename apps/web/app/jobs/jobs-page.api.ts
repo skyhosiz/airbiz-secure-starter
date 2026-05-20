@@ -2,7 +2,7 @@
 // Boundary: server fetch helpers only; must not render JSX or use browser-only APIs.
 import { cookies } from 'next/headers';
 import type { JobFormOptions } from './create-job.types';
-import type { Job } from './jobs-page.types';
+import type { JobsListSummary } from './jobs-page.types';
 
 async function getCookieHeader() {
   const cookieStore = await cookies();
@@ -12,10 +12,10 @@ async function getCookieHeader() {
     .join('; ');
 }
 
-export async function getJobs(): Promise<Job[] | null> {
+export async function getJobsListSummary(): Promise<JobsListSummary | null> {
   const apiUrl = process.env.API_URL ?? 'http://localhost:4000';
   try {
-    const response = await fetch(`${apiUrl}/jobs`, {
+    const response = await fetch(`${apiUrl}/jobs/list-summary`, {
       cache: 'no-store',
       headers: {
         Cookie: await getCookieHeader(),
