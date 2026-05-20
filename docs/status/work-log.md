@@ -738,3 +738,12 @@
 - Additional doc-reference check: `scripts/check-doc-references.ps1` was attempted but blocked by the local PowerShell/.NET runtime missing `[System.IO.Path]::GetRelativePath`; direct `Test-Path` checks for the new workflow doc and handoff script returned `True`.
 - No product/API/UI behavior, auth/RBAC, branch scope, payment state transition, schema, dependency, E2E safety gate, PR, merge, push, or branch deletion changed.
 - E2E was not attempted because this was a docs/script workflow guardrail slice with no runtime product behavior change.
+
+## 2026-05-20 - E2E API wait stability
+
+- Added a shared E2E API pathname matcher and updated MFA/technician E2E waits so tests no longer depend on exact absolute API URL strings.
+- Added a focused exact-path E2E stability dirty-path allowlist and wired it into the shared safety gate, without adding broad directory allowlists.
+- Focused E2E proof from user shell: 5 passed (5.9s), 0 failed, 0 skipped.
+- Full local serial Playwright proof from user shell: 138 passed (1.2m), 0 failed, 0 skipped.
+- Local static validation completed: `git diff --check` exit 0; `scripts/check-line-limit.ps1` report-only `over-limit=67`; `scripts/check-context-budget.ps1` report-only `OK=458, WARN=2, HIGH WARN=0`; `scripts/auto-cleanup.ps1` report-only; `pnpm.cmd --dir apps/web exec tsc --noEmit --project tsconfig.json` exit 0.
+- No production API, DB/schema, auth/RBAC, branch-scope, payment transition, job transition, dependency, or real integration behavior changed. Default parallel-worker E2E was not claimed.

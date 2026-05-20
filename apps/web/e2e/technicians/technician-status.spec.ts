@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { createIsolatedTechnicianJobFixture, type JobStatus } from '../helpers/test-fixtures';
 import { addAuthSessionToBrowserContext, createAuthSession, getTechnicianAuthCredentials } from '../helpers/auth';
+import { hasApiPath } from '../helpers/api-path';
 
 type JobDetail = {
   status: JobStatus;
@@ -24,7 +25,7 @@ test('technician can update status from job detail', async ({ context, page, req
   await page.getByTestId('technician-status-select').selectOption(nextStatus);
   const updateResponsePromise = page.waitForResponse(
     (response) =>
-      response.url() === `${sample.apiURL}/jobs/technician/${sample.technicianId}/${sample.jobId}/status` &&
+      hasApiPath(response, `/jobs/technician/${sample.technicianId}/${sample.jobId}/status`) &&
       response.request().method() === 'PATCH',
   );
   await page.getByTestId('technician-status-submit').click();

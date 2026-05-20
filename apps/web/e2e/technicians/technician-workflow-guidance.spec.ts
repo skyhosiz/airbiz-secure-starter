@@ -7,6 +7,7 @@ import {
   createAuthSession,
   getTechnicianAuthCredentials,
 } from '../helpers/auth';
+import { hasApiPath } from '../helpers/api-path';
 
 test('technician job detail explains next workflow steps and evidence state', async ({ context, page, request }) => {
   const sample = await createIsolatedTechnicianJobFixture(request);
@@ -36,7 +37,7 @@ test('technician job detail explains next workflow steps and evidence state', as
 
   const updateResponsePromise = page.waitForResponse(
     (response) =>
-      response.url() === `${sample.apiURL}/jobs/technician/${sample.technicianId}/${sample.jobId}/status` &&
+      hasApiPath(response, `/jobs/technician/${sample.technicianId}/${sample.jobId}/status`) &&
       response.request().method() === 'PATCH',
   );
   await page.getByTestId('technician-status-submit').click();
