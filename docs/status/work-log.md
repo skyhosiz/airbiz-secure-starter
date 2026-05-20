@@ -753,3 +753,10 @@
 - Synced `docs/status/current-status.md` latest baseline to `461c7a5 Stabilize E2E API waits` and recorded PR #115 through PR #119 in the merged-work baseline list.
 - This is docs-only status sync after side-work merges. No product/API/UI behavior, auth/RBAC, DB/schema, payment state transition, job state transition, dependency, deployment, or real integration behavior changed.
 - Official controlled pilot rehearsal remains NO-GO and real customer data remains BLOCKED.
+
+## 2026-05-20 - Controlled pilot prerequisite audit artifact
+
+- Added `docs/pilot-rehearsal-prerequisite-audit.md` as a docs-only checklist for controlled pilot rehearsal prerequisites 1-7 with current NOT READY / NEEDS OPERATOR CONFIRMATION status, existing source references, and operator evidence blanks.
+- Updated `docs/status/current-status.md` to point the safest next step at the new prerequisite audit artifact.
+- No runtime code, API, DB, schema, auth/RBAC, payment state transition, job state transition, deploy script, secrets handling, `.local/secrets`, E2E safety allowlist, official rehearsal, or real customer data changed.
+- Official controlled pilot rehearsal remains NO-GO, local E2E proof remains local-only, and real customer data remains BLOCKED until all prerequisites are READY with operator/environment evidence.
