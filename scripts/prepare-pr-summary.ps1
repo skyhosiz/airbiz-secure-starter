@@ -38,8 +38,14 @@ try {
   if ($LASTEXITCODE -ne 0 -or $status.Count -eq 0) {
     $status = @("(clean)")
   }
+  $untracked = @($status | Where-Object { $_.StartsWith("?? ") } | ForEach-Object { $_.Substring(3) })
+  if ($untracked.Count -eq 0) {
+    $untracked = @("(none)")
+  }
 
   Write-Host "## Summary"
+  Write-Host ""
+  Write-Host "Scaffold only: replace every TODO before using this as a PR body."
   Write-Host ""
   Write-Host "TODO: Describe the focused change."
   Write-Host ""
@@ -76,6 +82,12 @@ try {
   Write-Host ""
   Write-Host '```text'
   $stat | ForEach-Object { Write-Host $_ }
+  Write-Host '```'
+  Write-Host ""
+  Write-Host "## Untracked files not included in diff stat"
+  Write-Host ""
+  Write-Host '```text'
+  $untracked | ForEach-Object { Write-Host $_ }
   Write-Host '```'
   Write-Host ""
   Write-Host "## Local git status"

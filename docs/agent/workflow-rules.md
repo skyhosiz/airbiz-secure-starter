@@ -5,6 +5,7 @@
 
 - `docs/agent/workflow/task-execution.md`
 - `docs/agent/workflow/anti-hallucination.md`
+- `docs/agent/workflow/session-handoff-and-review.md`
 
 ## Discovery Gate
 
@@ -55,6 +56,8 @@
 ## PR Gate
 
 - PR must explain summary, what changed, security/RBAC/privacy impact, validation, out-of-scope items และ risks
+- PR body must have no placeholders and validation must be real output
+- branch, PR title, PR heading, and commit message must not contain `codex`
 - keep PR focused
 - do not merge unless instructed
 - use separate PRs for E2E helper extraction or source refactors
@@ -64,5 +67,13 @@
 - confirm no conflicts
 - confirm validation proof
 - prefer squash merge for small single-scope PRs when appropriate
+- use an explicit squash merge subject
 - delete remote feature branch after merge only when safe and instructed/confirmed
 - sync local `main` after merge before starting new work
+
+## Session Handoff Gate
+
+- open a new session after a finished slice when status docs are updated, merge/sync is complete, or context pressure is high
+- do not reset while waiting for validation output or before writing a compact handoff
+- handoff must include branch, HEAD, diff scope, validation output, skipped tests, risks, PR/merge/sync/delete-branch state, and next step
+- use subagents for narrow discovery or independent review only; main agent remains accountable for scope and approval gates

@@ -723,3 +723,18 @@
 ## 2026-05-20 - PERF-1A dashboard summary
 
 - Added a bounded read-only dashboard summary endpoint and updated `/dashboard` SSR to use `GET /jobs/dashboard-summary` instead of fetching the full jobs list. Focused dashboard E2E proof from user shell: 1 passed (3.8s), 0 failed, 0 skipped. Local static proof completed for diff check, line-limit report-only, context-budget report-only, web TypeScript, API build, and auto-cleanup report-only. No DB/schema, payment transition, job state transition, real integration, official rehearsal, or real customer data behavior changed. Official controlled pilot rehearsal remains NO-GO and real customer data remains BLOCKED.
+
+## 2026-05-20 - Agent session handoff and PR hygiene guardrails
+
+- Added `docs/agent/workflow/session-handoff-and-review.md` for start-of-session bootstrap, old-work discovery, session reset timing, handoff content, subagent boundaries, and independent review gates.
+- Added `scripts/prepare-session-handoff.ps1` as a read-only local evidence scaffold; smoke test printed branch `main`, HEAD `b3ac8ca`, working tree status, diff stat, and recent commits.
+- Routed the new workflow doc from `AGENTS.md` and `docs/agent/workflow-rules.md`.
+- Tightened PR/merge hygiene docs for no placeholders, real validation output, no `codex` naming, explicit squash subjects, post-merge sync, and safe branch cleanup.
+- Updated `docs/status/current-status.md` from stale baseline `2e9d256` to `b3ac8ca Add dashboard summary endpoint`.
+- Added a scaffold warning to `scripts/prepare-pr-summary.ps1`.
+- Independent review found both handoff and PR summary scaffolds under-reported untracked files; both scripts now print untracked files separately because `git diff --stat` omits them before staging.
+- Independent re-review confirmed the two Medium untracked-file findings are closed and found no new regression in scope.
+- Validation completed: `git diff --check` exit 0 with an LF-to-CRLF Git warning for `scripts/prepare-pr-summary.ps1`; `scripts/check-line-limit.ps1` report-only `over-limit=67`; `scripts/check-context-budget.ps1` report-only `OK=456, WARN=2, HIGH WARN=0`; `scripts/auto-cleanup.ps1` report-only; `pnpm.cmd --dir apps/web exec tsc --noEmit --project tsconfig.json` exit 0 with no output.
+- Additional doc-reference check: `scripts/check-doc-references.ps1` was attempted but blocked by the local PowerShell/.NET runtime missing `[System.IO.Path]::GetRelativePath`; direct `Test-Path` checks for the new workflow doc and handoff script returned `True`.
+- No product/API/UI behavior, auth/RBAC, branch scope, payment state transition, schema, dependency, E2E safety gate, PR, merge, push, or branch deletion changed.
+- E2E was not attempted because this was a docs/script workflow guardrail slice with no runtime product behavior change.
