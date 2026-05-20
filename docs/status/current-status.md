@@ -1,5 +1,5 @@
 # Current Project Status
-Updated: 2026-05-20
+Updated: 2026-05-21
 
 ## Current Baseline
 
@@ -19,6 +19,7 @@ Updated: 2026-05-20
 - Local rehearsal prep checklist is added for local demo-like preparation only; local proof is not official staging or controlled pilot rehearsal proof, and controlled pilot rehearsal remains NO-GO until prerequisites 1-7 receive operator/environment READY confirmation.
 - PERF-1A dashboard summary is merged into `main`. It adds a bounded read-only `GET /jobs/dashboard-summary` endpoint and updates `/dashboard` SSR to stop fetching the full jobs list. API/DB schema, payment transitions, job state transitions, real integrations, official rehearsal, and real customer data remain unchanged.
 - PERF-1 reports drilldown cap is merged into `main` via PR #123 with focused reports E2E proof from user shell: 7 passed (3.6s), 0 failed, 0 skipped. Service jobs summary drilldown is capped to 50 rows while summary totals remain full aggregate totals. API/DB schema, auth/RBAC, payment transitions, job transitions, official rehearsal, and real customer data remain unchanged.
+- PERF-1 jobs bounded list summary is ready for draft PR review. It adds read-only `GET /jobs/list-summary`, keeps aggregate metrics full-branch, caps rendered `/jobs` rows server-side at 50, and leaves existing `GET /jobs` plus `/jobs/form-options` contracts unchanged. No schema/migration, auth/RBAC behavior, branch scope, job/payment transition, deploy/secrets, or real customer data behavior changed.
 - E2E API wait stability patch remains test-only. It adds shared E2E API pathname matching and an exact-path safety-gate allowlist for the patch; production API, DB/schema, auth/RBAC, branch scope, payment transitions, and job transitions are unchanged.
 - Product feature work and Design.md/public launch work have not resumed after the pilot-readiness docs gates.
 - `scripts/check-line-limit.ps1 -Enforce` remains disabled.
@@ -67,11 +68,11 @@ Updated: 2026-05-20
 ## Latest Known Proof
 
 - PT-1 focused E2E proof from user shell: 5 passed for customer payment page and customer payment happy path specs.
-- PT-2/PT-3/PT-4 focused E2E proof from user shell: PT-2 13 passed across invoice/payment review specs; PT-3 7 passed for invoice UI spec; PT-4 5 passed for pending payment review queue spec; TJF-1 focused technician E2E proof from user shell: 3 passed; TJF-2 focused technician E2E proof passed in user shell; TJF-3 focused technician E2E proof from user shell: 3 passed, 0 failed, 0 skipped; TJF-4 focused technician E2E proof from user shell: 2 passed, 0 failed, 0 skipped; JOF-1 focused E2E proof from user shell: 5 passed (3.0s), 0 failed, 0 skipped; CSL-1 focused customer E2E proof from user shell: 1 passed, 0 failed, 0 skipped; INV-1 focused invoice E2E proof from user shell: 8 passed (4.6s), 0 failed, 0 skipped; ROP-1 focused reports E2E proof from user shell: 6 passed (3.5s), 0 failed, 0 skipped; latest job detail readonly focused E2E proof from user shell: 2 passed (1.9s), 0 failed, 0 skipped; PERF-1A focused dashboard E2E proof from user shell: 1 passed (3.8s), 0 failed, 0 skipped; E2E API wait stability focused proof from user shell: 5 passed (5.9s), 0 failed, 0 skipped; PERF-1 reports drilldown cap focused reports E2E proof from user shell: 7 passed (3.6s), 0 failed, 0 skipped.
-- Full E2E is not rerun for PT-2/PT-3/PT-4 and full local Playwright was not run for the PERF-1 reports drilldown cap slice.
+- PT-2/PT-3/PT-4 focused E2E proof from user shell: PT-2 13 passed across invoice/payment review specs; PT-3 7 passed for invoice UI spec; PT-4 5 passed for pending payment review queue spec; TJF-1 focused technician E2E proof from user shell: 3 passed; TJF-2 focused technician E2E proof passed in user shell; TJF-3 focused technician E2E proof from user shell: 3 passed, 0 failed, 0 skipped; TJF-4 focused technician E2E proof from user shell: 2 passed, 0 failed, 0 skipped; JOF-1 focused E2E proof from user shell: 5 passed (3.0s), 0 failed, 0 skipped; CSL-1 focused customer E2E proof from user shell: 1 passed, 0 failed, 0 skipped; INV-1 focused invoice E2E proof from user shell: 8 passed (4.6s), 0 failed, 0 skipped; ROP-1 focused reports E2E proof from user shell: 6 passed (3.5s), 0 failed, 0 skipped; latest job detail readonly focused E2E proof from user shell: 2 passed (1.9s), 0 failed, 0 skipped; PERF-1A focused dashboard E2E proof from user shell: 1 passed (3.8s), 0 failed, 0 skipped; E2E API wait stability focused proof from user shell: 5 passed (5.9s), 0 failed, 0 skipped; PERF-1 reports drilldown cap focused reports E2E proof from user shell: 7 passed (3.6s), 0 failed, 0 skipped; PERF-1 jobs bounded list summary focused E2E proof from user shell: 2 passed (2.5s).
+- Full E2E is not rerun for PT-2/PT-3/PT-4 and full local Playwright was not run for the PERF-1 reports drilldown cap or PERF-1 jobs bounded list summary slices.
 - Latest known full local serial runtime proof from user shell: 138 passed (1.2m), 0 failed, 0 skipped; this is local-only proof, not official controlled pilot rehearsal proof. Default parallel-worker E2E is not claimed.
-- PERF-1A local static proof: `git diff --check`, line-limit report-only, context-budget report-only, `apps/web` TypeScript check, API build, and auto-cleanup report-only completed locally. Context-budget still reports existing `invoices.service.ts` WARN only.
-- Latest known line-limit/context reports remain report-only with `over-limit=68`, `WARN=2`, and `HIGH WARN=0`.
+- PERF-1 jobs bounded list summary local static proof: `git diff --check` exit 0; `scripts/check-line-limit.ps1` exit 0 report-only with `over-limit=67`; `scripts/check-context-budget.ps1` exit 0 with `OK=460, WARN=2, HIGH WARN=0`; `scripts/auto-cleanup.ps1` exit 0 report-only with no files modified; `pnpm.cmd --dir apps/web exec tsc --noEmit --project tsconfig.json` exit 0 with no output; `pnpm.cmd --dir apps/api run build` exit 0 with `nest build`.
+- Latest known line-limit/context reports remain report-only with `over-limit=67`, `WARN=2`, and `HIGH WARN=0`.
 - Remaining line-limit debt is tracked in `docs/agent/line-limit-debt-register.md`.
 
 ## Active Risks
@@ -88,6 +89,7 @@ Updated: 2026-05-20
 
 ## Safest Next Step
 
+- Review the draft PR for PERF-1 jobs bounded list summary before merge; do not start `/customers` or `/jobs/form-options` search/dependent loading yet.
 - Keep session handoff, PR hygiene, merge/sync cleanup, and independent review guidance in `docs/agent/workflow/session-handoff-and-review.md` current as agent workflow evolves.
 - Use `docs/pilot-rehearsal-prerequisite-audit.md` to collect operator/environment evidence for prerequisites 1-7; after all are READY, run controlled pilot rehearsal with demo-like data using `docs/pilot-staging-smoke-checklist.md` and record results with `docs/pilot-rehearsal-result-template.md` before any real customer data is used.
 - Defer UI implementation and Design.md/public launch work until pilot readiness gates are closed and controlled pilot feedback exists.

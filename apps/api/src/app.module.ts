@@ -11,6 +11,7 @@ import { TotpMfaService } from './auth/totp-mfa.service';
 import { LineController } from './line/line.controller';
 import { CustomersController } from './customers/customers.controller';
 import { JobsDashboardController } from './jobs/jobs-dashboard.controller';
+import { JobsListSummaryController } from './jobs/jobs-list-summary.controller';
 import { JobsController } from './jobs/jobs.controller';
 import { ReportsController } from './reports/reports.controller';
 import { InvoicesController } from './invoices/invoices.controller';
@@ -25,6 +26,7 @@ import { CustomersService } from './customers/customers.service';
 import { InvoicesService } from './invoices/invoices.service';
 import { JobPhotosService } from './jobs/job-photos.service';
 import { JobsDashboardSummaryService } from './jobs/jobs-dashboard-summary.service';
+import { JobsListSummaryService } from './jobs/jobs-list-summary.service';
 import { JobsReadService } from './jobs/jobs-read.service';
 import { JobsService } from './jobs/jobs.service';
 import { JobsWriteService } from './jobs/jobs-write.service';
@@ -44,6 +46,7 @@ import { validateRuntimeEnv } from './config/env.validation';
     LineController,
     CustomersController,
     JobsDashboardController,
+    JobsListSummaryController,
     JobsController,
     ReportsController,
     InvoicesController,
@@ -68,6 +71,7 @@ import { validateRuntimeEnv } from './config/env.validation';
     PaymentSlipStorageService,
     JobsService,
     JobsDashboardSummaryService,
+    JobsListSummaryService,
     JobsReadService,
     JobsWriteService,
     ReportsService,

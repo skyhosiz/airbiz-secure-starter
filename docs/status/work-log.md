@@ -784,3 +784,12 @@
 - This is docs-only status sync; no product/API/UI behavior, auth/RBAC, DB/schema, payment state transition, job state transition, dependency, deployment, real integration, E2E safety allowlist, or real customer data changed.
 - Validation completed: `git diff --check` exit 0; `scripts/check-line-limit.ps1` report-only exit 0 with `over-limit=67`; `scripts/check-context-budget.ps1` report-only exit 0 with `OK=458, WARN=2, HIGH WARN=0`; `scripts/auto-cleanup.ps1` report-only exit 0 with no files modified; `pnpm.cmd --dir apps/web exec tsc --noEmit --project tsconfig.json` exit 0 with no output.
 - Next step: review this docs-only diff before any commit, push, or PR; after this status-sync PR is merged, do not start another status-sync loop solely to chase the status-sync merge commit.
+
+## 2026-05-21 - PERF-1 jobs bounded list summary
+
+- Added `GET /jobs/list-summary` and updated `/jobs` to render capped list rows from that endpoint while keeping existing `/jobs` and `/jobs/form-options` contracts unchanged.
+- Files changed: `apps/api/src/app.module.ts`, `apps/api/src/jobs/jobs-list-summary.controller.ts`, `apps/api/src/jobs/jobs-list-summary.service.ts`, `apps/web/app/jobs/jobs-page.api.ts`, `apps/web/app/jobs/jobs-page.metrics.ts`, `apps/web/app/jobs/jobs-page.types.ts`, `apps/web/app/jobs/page.tsx`, `apps/web/e2e/jobs/jobs-summary.spec.ts`, and this minimal work-log entry required by pre-commit.
+- Result: aggregate metrics remain full-branch via count/groupBy/unassigned count, rendered jobs rows are capped server-side at 50, and auth/RBAC follows the existing jobs read guards/roles.
+- Evidence: `git diff --check` exit 0; `scripts/check-line-limit.ps1` exit 0 report-only `over-limit=67`; `scripts/check-context-budget.ps1` exit 0 `OK=460, WARN=2, HIGH WARN=0`; `scripts/auto-cleanup.ps1` exit 0 report-only with no files modified; `pnpm.cmd --dir apps/web exec tsc --noEmit --project tsconfig.json` exit 0 with no output; `pnpm.cmd --dir apps/api run build` exit 0 with `nest build`; user-shell focused E2E `pnpm.cmd --filter web test:e2e -- e2e/jobs/jobs-summary.spec.ts --workers=1` returned 2 passed (2.5s).
+- Not done: full E2E was not run and is not claimed; agent-shell focused E2E was blocked by missing auth env and is not counted as passed; no `/customers`, `/jobs/form-options` search/dependent loading, schema/migration, job/payment transition, deploy/secrets, or real customer data work was done.
+- Next step: open a draft PR for diff review; do not merge or start the next PERF-1 slice yet.
