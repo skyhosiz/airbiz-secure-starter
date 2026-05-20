@@ -775,3 +775,12 @@
 - Focused reports E2E proof from user shell: 7 passed (3.6s), 0 failed, 0 skipped.
 - Agent-run focused E2E attempts are not counted as passed: the first run skipped 7 tests because dirty helper paths were not yet in the exact safety metadata; the later run skipped 7 tests because `database-url-missing` blocked the agent shell. Full local Playwright was not run for this slice.
 - Reports E2E safety metadata was updated with exact touched helper paths only; no schema, auth/RBAC, payment transition, job transition, official rehearsal, or real customer data changed.
+
+## 2026-05-20 - Current status sync after PR 123
+
+- Synced `docs/status/current-status.md` latest baseline to `7506be8 Cap service jobs report drilldown` and recorded PR #123 as merged.
+- Changed PERF-1 reports drilldown cap wording from working-tree/in-progress state to merged state.
+- Preserved the safety status: official controlled pilot rehearsal remains NO-GO, real customer data remains BLOCKED, local proof remains local-only, full local Playwright was not run for this slice, and focused reports E2E proof from user shell remains 7 passed (3.6s), 0 failed, 0 skipped.
+- This is docs-only status sync; no product/API/UI behavior, auth/RBAC, DB/schema, payment state transition, job state transition, dependency, deployment, real integration, E2E safety allowlist, or real customer data changed.
+- Validation completed: `git diff --check` exit 0; `scripts/check-line-limit.ps1` report-only exit 0 with `over-limit=67`; `scripts/check-context-budget.ps1` report-only exit 0 with `OK=458, WARN=2, HIGH WARN=0`; `scripts/auto-cleanup.ps1` report-only exit 0 with no files modified; `pnpm.cmd --dir apps/web exec tsc --noEmit --project tsconfig.json` exit 0 with no output.
+- Next step: review this docs-only diff before any commit, push, or PR; after this status-sync PR is merged, do not start another status-sync loop solely to chase the status-sync merge commit.
