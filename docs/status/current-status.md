@@ -89,7 +89,7 @@ Updated: 2026-05-20
 ## Safest Next Step
 
 - Keep session handoff, PR hygiene, merge/sync cleanup, and independent review guidance in `docs/agent/workflow/session-handoff-and-review.md` current as agent workflow evolves.
-- After prerequisites 1-7 become READY, run controlled pilot rehearsal with demo-like data using `docs/pilot-staging-smoke-checklist.md` and record results with `docs/pilot-rehearsal-result-template.md` before any real customer data is used.
+- Use `docs/pilot-rehearsal-prerequisite-audit.md` to collect operator/environment evidence for prerequisites 1-7; after all are READY, run controlled pilot rehearsal with demo-like data using `docs/pilot-staging-smoke-checklist.md` and record results with `docs/pilot-rehearsal-result-template.md` before any real customer data is used.
 - Defer UI implementation and Design.md/public launch work until pilot readiness gates are closed and controlled pilot feedback exists.
 - Do not start product feature work, public SaaS registration, real LINE sending, OCR, gateway, bank API, auto-reconcile, or auto-paid behavior without explicit approval and a separate design gate.
 
@@ -97,5 +97,4 @@ Updated: 2026-05-20
 
 - Historical work-log sections are stored under `docs/status/archive/`.
 - April 2026 active-log sections moved to `docs/status/archive/2026-04.md`.
-- May 2026 historical sections and the pre-hygiene current-status snapshot moved to `docs/status/archive/2026-05.md`.
-- Older existing archive remains at `docs/status/archive/work-log-2026-04-20-to-2026-04-22.md`.
+- May 2026 historical sections and the pre-hygiene current-status snapshot moved to `docs/status/archive/2026-05.md`; older existing archive remains at `docs/status/archive/work-log-2026-04-20-to-2026-04-22.md`.
