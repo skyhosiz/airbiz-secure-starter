@@ -715,3 +715,7 @@
 ## 2026-05-20 - Job detail readonly E2E assertion fix
 
 - Tightened the job detail readonly technician name assertion to exact text to avoid duplicate copy matches. Focused job detail E2E proof from user shell: 2 passed (1.9s), 0 failed, 0 skipped. Full local Playwright proof from user shell: 138 passed (1.2m), 0 failed, 0 skipped as local-only proof. No application code, API, DB, auth/RBAC, payment transition, or job transition behavior changed. Official controlled pilot rehearsal remains NO-GO and real customer data remains BLOCKED.
+
+## 2026-05-20 - Current status sync after readonly assertion fix
+
+- Synced `docs/status/current-status.md` to baseline `f412757 Fix job detail readonly technician assertion` and recorded PERF-1 Heavy List Pages Performance Discovery as the next read-only Scout slice. This is status-only; official controlled pilot rehearsal remains NO-GO and real customer data remains BLOCKED.

@@ -5,7 +5,7 @@ Updated: 2026-05-20
 ## Current Baseline
 
 - Branch baseline: `main`.
-- Latest baseline: `23942f5 Add service jobs report guidance`.
+- Latest baseline: `f412757 Fix job detail readonly technician assertion`.
 - PR #90 is merged with secure staging readiness tools and PT-1; PR #94 is merged with PT-3 outcome clarity; PR #96 is merged with PT-4 queue guidance; PR #98 is merged with OD-1 dashboard next actions; PR #100 is merged with the local rehearsal prep checklist; PR #102 is merged with TJF-1 technician job next steps guidance; PR #104 is merged with TJF-2 technician completion evidence guidance; PR #105 is merged with TJF-3 technician photo evidence upload clarity; PR #108 is merged with JOF-1 job operational next-action guidance; PR #110 is merged with CSL-1 customer service-location flow guidance; PR #112 is merged with INV-1 invoice operational next-action guidance; PR #114 is merged with ROP-1 service jobs report guidance.
 - Pilot Gate A-G docs are complete and merged.
 - Controlled pilot rehearsal discovery is complete and the rehearsal plan is ready.
@@ -85,7 +85,7 @@ Updated: 2026-05-20
 
 ## Safest Next Step
 
-- Next work is not started yet; the next recommended slice is local rehearsal preparation discovery.
+- Next work is not started yet; the next recommended slice is PERF-1 Heavy List Pages Performance Discovery in read-only Scout mode.
 - After prerequisites 1-7 become READY, run controlled pilot rehearsal with demo-like data using `docs/pilot-staging-smoke-checklist.md`.
 - Record rehearsal results with `docs/pilot-rehearsal-result-template.md` before any real customer data is used.
 - Defer UI implementation until rehearsal findings show which operational screens need polish first.
