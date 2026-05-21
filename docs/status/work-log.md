@@ -825,3 +825,12 @@
 - This is docs-only status cleanup; no product/API/web behavior, auth/RBAC, schema, payment/job state transition, deploy/secrets, `.local/secrets`, real customer data, or `/customers` work changed.
 - Official controlled pilot rehearsal remains NO-GO, real customer data remains BLOCKED, and local proof remains local-only, not official staging/pilot proof.
 - Next step: proceed with the PowerShell operator-proof runbook audit and read-only full repository security audit.
+
+## 2026-05-22 - SEC-01 technician branch isolation
+
+- Implemented SEC-01 branch isolation for privileged technician read/detail/photo paths so technician lookup must match the request branch, job lookup must match technician/job/branch, and photo file lookup scopes through job technician/branch.
+- Files changed: technician job/photo API services/controllers, focused technician branch-isolation E2E helpers/spec, and this minimal status entry required before commit.
+- Focused user-shell E2E proof: `pnpm.cmd --filter web test:e2e -- e2e/technicians/technician-branch-isolation.spec.ts --workers=1` returned 3 passed.
+- Full E2E is pending post-commit; local proof remains local-only, not official staging or pilot proof.
+- Safety status: official controlled pilot rehearsal remains NO-GO, real customer data remains BLOCKED, and no schema/migration, broad auth/RBAC change, job/payment transition, deploy/secrets, `.local/secrets`, real customer data, or `/customers` work changed.
+- Next step: commit the reviewed SEC-01 diff, rerun static/build validation and full E2E, then continue PR lifecycle only if clean.
