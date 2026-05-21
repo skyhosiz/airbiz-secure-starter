@@ -805,3 +805,9 @@
 - Focused user-shell E2E proof: `pnpm.cmd --filter web test:e2e -- e2e/jobs/jobs-api-auth.spec.ts --workers=1` returned 9 passed.
 - Full E2E is not yet accepted before commit because the dirty-worktree safety gate blocked the broader run.
 - Next step: commit this reviewed PERF-1 slice, rerun static/build validation, then run full E2E from a clean worktree before push/PR.
+
+## 2026-05-21 - Full E2E API readiness helper fix
+
+- Fixed `scripts/full-e2e-local.ps1` API readiness preflight to use existing `GET /health` and to treat HTTP responses with status codes as reachable while keeping connection refused/timeouts unreachable.
+- This is a scoped local E2E helper fix for the PERF-1 validation path, not a status-sync loop and not a product API behavior change.
+- Full E2E has not passed yet; rerun `scripts/full-e2e-local.ps1 -Run` from a clean worktree before push/PR.

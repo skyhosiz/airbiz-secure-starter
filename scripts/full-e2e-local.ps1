@@ -63,6 +63,14 @@ function Test-HttpReachable {
       $statusCode = [int] $_.Exception.Response.StatusCode
     }
 
+    if ($null -ne $statusCode) {
+      return [pscustomobject]@{
+        Reachable = $true
+        StatusCode = $statusCode
+        Error = $_.Exception.Message
+      }
+    }
+
     return [pscustomobject]@{
       Reachable = $false
       StatusCode = $statusCode
@@ -156,11 +164,11 @@ try {
     Write-Check "MFA_TOTP_ENCRYPTION_KEY" "not set" "default non-MFA run path"
   }
 
-  $apiCheck = Test-HttpReachable "http://127.0.0.1:4000"
+  $apiCheck = Test-HttpReachable "http://127.0.0.1:4000/health"
   if ($apiCheck.Reachable) {
-    Write-Check "API http://127.0.0.1:4000" "reachable" "status $($apiCheck.StatusCode)"
+    Write-Check "API http://127.0.0.1:4000/health" "reachable" "status $($apiCheck.StatusCode)"
   } else {
-    Write-Check "API http://127.0.0.1:4000" "unreachable" "start API before -Run"
+    Write-Check "API http://127.0.0.1:4000/health" "unreachable" "start API before -Run"
     $blockingIssues.Add("API is unreachable at 127.0.0.1:4000")
   }
 
