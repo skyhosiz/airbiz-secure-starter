@@ -8,9 +8,9 @@ import { PrismaService } from '../prisma/prisma.service';
 export class TechnicianAccessService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async ensureTechnician(technicianId: string) {
-    const technician = await this.prisma.user.findUnique({
-      where: { id: technicianId },
+  async ensureTechnician(technicianId: string, branchId: string) {
+    const technician = await this.prisma.user.findFirst({
+      where: { id: technicianId, branchId },
       select: { id: true, role: true },
     });
 
@@ -19,9 +19,9 @@ export class TechnicianAccessService {
     }
   }
 
-  async findAssignedJobOrThrow(technicianId: string, jobId: string) {
+  async findAssignedJobOrThrow(technicianId: string, jobId: string, branchId: string) {
     const job = await this.prisma.job.findFirst({
-      where: { id: jobId, technicianId },
+      where: { id: jobId, technicianId, branchId },
       select: { id: true },
     });
 

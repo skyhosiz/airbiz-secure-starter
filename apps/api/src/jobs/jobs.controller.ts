@@ -94,25 +94,30 @@ export class JobsController {
 
   @Get('technician/:technicianId')
   @UseGuards(SessionAuthGuard, TechnicianReadAccessGuard)
-  findByTechnician(@Param('technicianId') technicianId: string) {
-    return this.jobs.findByTechnician(technicianId);
+  findByTechnician(@Req() request: AuthenticatedRequest, @Param('technicianId') technicianId: string) {
+    return this.jobs.findByTechnician(technicianId, request.user!.branchId);
   }
 
   @Get('technician/:technicianId/:jobId')
   @UseGuards(SessionAuthGuard, TechnicianReadAccessGuard)
-  findTechnicianJobDetail(@Param('technicianId') technicianId: string, @Param('jobId') jobId: string) {
-    return this.jobs.findTechnicianJobDetail(technicianId, jobId);
+  findTechnicianJobDetail(
+    @Req() request: AuthenticatedRequest,
+    @Param('technicianId') technicianId: string,
+    @Param('jobId') jobId: string,
+  ) {
+    return this.jobs.findTechnicianJobDetail(technicianId, jobId, request.user!.branchId);
   }
 
   @Get('technician/:technicianId/:jobId/photos/:photoId/file')
   @UseGuards(SessionAuthGuard, TechnicianReadAccessGuard)
   async getTechnicianPhotoFile(
+    @Req() request: AuthenticatedRequest,
     @Param('technicianId') technicianId: string,
     @Param('jobId') jobId: string,
     @Param('photoId') photoId: string,
     @Res() response: Response,
   ) {
-    const photoFile = await this.jobs.getTechnicianPhotoFile(technicianId, jobId, photoId);
+    const photoFile = await this.jobs.getTechnicianPhotoFile(technicianId, jobId, photoId, request.user!.branchId);
 
     response.setHeader('Content-Type', photoFile.contentType);
     response.setHeader('Cache-Control', 'no-store');
@@ -152,32 +157,35 @@ export class JobsController {
   @Patch('technician/:technicianId/:jobId/notes')
   @UseGuards(SessionAuthGuard, TechnicianMutationAccessGuard)
   updateTechnicianNotes(
+    @Req() request: AuthenticatedRequest,
     @Param('technicianId') technicianId: string,
     @Param('jobId') jobId: string,
     @Body() dto: UpdateTechnicianNotesDto,
   ) {
-    return this.jobs.updateTechnicianNotes(technicianId, jobId, dto.technicianNotes);
+    return this.jobs.updateTechnicianNotes(technicianId, jobId, request.user!.branchId, dto.technicianNotes);
   }
 
   @Patch('technician/:technicianId/:jobId/status')
   @UseGuards(SessionAuthGuard, TechnicianMutationAccessGuard)
   updateTechnicianStatus(
+    @Req() request: AuthenticatedRequest,
     @Param('technicianId') technicianId: string,
     @Param('jobId') jobId: string,
     @Body() dto: UpdateTechnicianStatusDto,
   ) {
-    return this.jobs.updateTechnicianStatus(technicianId, jobId, dto.status as JobStatus);
+    return this.jobs.updateTechnicianStatus(technicianId, jobId, request.user!.branchId, dto.status as JobStatus);
   }
 
   @Post('technician/:technicianId/:jobId/photos')
   @UseGuards(SessionAuthGuard, TechnicianMutationAccessGuard)
   @UseInterceptors(FileInterceptor('photo', { limits: { fileSize: 5 * 1024 * 1024 } }))
   uploadTechnicianPhoto(
+    @Req() request: AuthenticatedRequest,
     @Param('technicianId') technicianId: string,
     @Param('jobId') jobId: string,
     @Body() dto: UploadTechnicianPhotoDto,
     @UploadedFile() photo?: UploadedPhoto,
   ) {
-    return this.jobs.uploadTechnicianPhoto(technicianId, jobId, dto.photoType, photo);
+    return this.jobs.uploadTechnicianPhoto(technicianId, jobId, request.user!.branchId, dto.photoType, photo);
   }
 }

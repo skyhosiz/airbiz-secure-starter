@@ -24,9 +24,9 @@ export class JobPhotosService {
     private readonly technicianAccess: TechnicianAccessService,
   ) {}
 
-  async uploadTechnicianPhoto(technicianId: string, jobId: string, photoType: string, photo?: UploadPhotoFile) {
-    await this.technicianAccess.ensureTechnician(technicianId);
-    const job = await this.technicianAccess.findAssignedJobOrThrow(technicianId, jobId);
+  async uploadTechnicianPhoto(technicianId: string, jobId: string, branchId: string, photoType: string, photo?: UploadPhotoFile) {
+    await this.technicianAccess.ensureTechnician(technicianId, branchId);
+    const job = await this.technicianAccess.findAssignedJobOrThrow(technicianId, jobId, branchId);
 
     if (!PHOTO_TYPES.includes(photoType as PhotoType)) {
       throw new BadRequestException('photoType must be BEFORE, AFTER, ISSUE, or OTHER');
@@ -92,14 +92,14 @@ export class JobPhotosService {
     }
   }
 
-  async getTechnicianPhotoFile(technicianId: string, jobId: string, photoId: string) {
-    await this.technicianAccess.ensureTechnician(technicianId);
+  async getTechnicianPhotoFile(technicianId: string, jobId: string, photoId: string, branchId: string) {
+    await this.technicianAccess.ensureTechnician(technicianId, branchId);
 
     const photo = await this.prisma.jobPhoto.findFirst({
       where: {
         id: photoId,
         jobId,
-        job: { technicianId },
+        job: { technicianId, branchId },
       },
       select: {
         objectKey: true,

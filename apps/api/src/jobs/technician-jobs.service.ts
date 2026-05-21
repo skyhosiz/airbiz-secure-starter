@@ -13,21 +13,21 @@ export class TechnicianJobsService {
     private readonly technicianAccess: TechnicianAccessService,
   ) {}
 
-  async findByTechnician(technicianId: string) {
-    await this.technicianAccess.ensureTechnician(technicianId);
+  async findByTechnician(technicianId: string, branchId: string) {
+    await this.technicianAccess.ensureTechnician(technicianId, branchId);
 
     return this.prisma.job.findMany({
-      where: { technicianId },
+      where: { technicianId, branchId },
       orderBy: { scheduledStart: 'asc' },
       select: TECHNICIAN_JOB_LIST_SELECT,
     });
   }
 
-  async findTechnicianJobDetail(technicianId: string, jobId: string) {
-    await this.technicianAccess.ensureTechnician(technicianId);
+  async findTechnicianJobDetail(technicianId: string, jobId: string, branchId: string) {
+    await this.technicianAccess.ensureTechnician(technicianId, branchId);
 
     const job = await this.prisma.job.findFirst({
-      where: { id: jobId, technicianId },
+      where: { id: jobId, technicianId, branchId },
       select: TECHNICIAN_JOB_DETAIL_SELECT,
     });
 
@@ -38,9 +38,9 @@ export class TechnicianJobsService {
     return job;
   }
 
-  async updateTechnicianNotes(technicianId: string, jobId: string, technicianNotes?: string) {
-    await this.technicianAccess.ensureTechnician(technicianId);
-    const job = await this.technicianAccess.findAssignedJobOrThrow(technicianId, jobId);
+  async updateTechnicianNotes(technicianId: string, jobId: string, branchId: string, technicianNotes?: string) {
+    await this.technicianAccess.ensureTechnician(technicianId, branchId);
+    const job = await this.technicianAccess.findAssignedJobOrThrow(technicianId, jobId, branchId);
     const normalizedNotes = technicianNotes?.trim() || null;
 
     return this.prisma.job.update({
@@ -53,9 +53,9 @@ export class TechnicianJobsService {
     });
   }
 
-  async updateTechnicianStatus(technicianId: string, jobId: string, status: JobStatus) {
-    await this.technicianAccess.ensureTechnician(technicianId);
-    const job = await this.technicianAccess.findAssignedJobOrThrow(technicianId, jobId);
+  async updateTechnicianStatus(technicianId: string, jobId: string, branchId: string, status: JobStatus) {
+    await this.technicianAccess.ensureTechnician(technicianId, branchId);
+    const job = await this.technicianAccess.findAssignedJobOrThrow(technicianId, jobId, branchId);
 
     return this.prisma.job.update({
       where: { id: job.id },

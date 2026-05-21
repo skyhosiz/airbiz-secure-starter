@@ -27,12 +27,12 @@ export class JobsService {
     return this.jobsRead.getFormOptions(branchId);
   }
 
-  findByTechnician(technicianId: string) {
-    return this.technicianJobs.findByTechnician(technicianId);
+  findByTechnician(technicianId: string, branchId: string) {
+    return this.technicianJobs.findByTechnician(technicianId, branchId);
   }
 
-  findTechnicianJobDetail(technicianId: string, jobId: string) {
-    return this.technicianJobs.findTechnicianJobDetail(technicianId, jobId);
+  findTechnicianJobDetail(technicianId: string, jobId: string, branchId: string) {
+    return this.technicianJobs.findTechnicianJobDetail(technicianId, jobId, branchId);
   }
 
   create(branchId: string, data: Omit<Prisma.JobCreateInput, 'branch'>) {
@@ -43,19 +43,19 @@ export class JobsService {
     return this.jobsWrite.updateStatus(id, branchId, status);
   }
 
-  updateTechnicianNotes(technicianId: string, jobId: string, technicianNotes?: string) {
-    return this.technicianJobs.updateTechnicianNotes(technicianId, jobId, technicianNotes);
+  updateTechnicianNotes(technicianId: string, jobId: string, branchId: string, technicianNotes?: string) {
+    return this.technicianJobs.updateTechnicianNotes(technicianId, jobId, branchId, technicianNotes);
   }
 
-  updateTechnicianStatus(technicianId: string, jobId: string, status: JobStatus) {
-    return this.technicianJobs.updateTechnicianStatus(technicianId, jobId, status);
+  updateTechnicianStatus(technicianId: string, jobId: string, branchId: string, status: JobStatus) {
+    return this.technicianJobs.updateTechnicianStatus(technicianId, jobId, branchId, status);
   }
 
-  uploadTechnicianPhoto(technicianId: string, jobId: string, photoType: string, photo?: UploadPhotoFile) {
-    return this.jobPhotos.uploadTechnicianPhoto(technicianId, jobId, photoType, photo);
+  uploadTechnicianPhoto(technicianId: string, jobId: string, branchId: string, photoType: string, photo?: UploadPhotoFile) {
+    return this.jobPhotos.uploadTechnicianPhoto(technicianId, jobId, branchId, photoType, photo);
   }
 
-  getTechnicianPhotoFile(technicianId: string, jobId: string, photoId: string) {
-    return this.jobPhotos.getTechnicianPhotoFile(technicianId, jobId, photoId);
+  getTechnicianPhotoFile(technicianId: string, jobId: string, photoId: string, branchId: string) {
+    return this.jobPhotos.getTechnicianPhotoFile(technicianId, jobId, photoId, branchId);
   }
 }
