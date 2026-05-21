@@ -842,3 +842,11 @@
 - This is docs-only status cleanup; no product/API/web behavior, auth/RBAC, schema, payment/job state transition, deploy/secrets, `.local/secrets`, real customer data, `/customers`, or SEC-02 work changed.
 - Official controlled pilot rehearsal remains NO-GO, real customer data remains BLOCKED, and local proof remains local-only, not official staging/pilot proof.
 - Next step: do not start SEC-02, `/customers`, unrelated security fixes, or a baseline-only status-sync loop without explicit approval.
+
+## 2026-05-22 - SEC-02 sessionVersion revocation
+
+- Implemented SEC-02 session revocation with `User.sessionVersion`, signed-cookie version checks, logout revocation for valid current sessions, and password-reset completion revocation.
+- Focused reset/session revocation user-shell E2E proof: `pnpm.cmd --filter web test:e2e -- e2e/auth/reset-required-auth.spec.ts --workers=1` returned 6 passed.
+- MFA regression user-shell E2E proof: `pnpm.cmd --filter web test:e2e -- e2e/auth/mfa-setup-ui.spec.ts e2e/auth/mfa-recovery-codes.spec.ts e2e/auth/mfa-totp-auth.spec.ts --workers=1` returned 16 passed.
+- Full E2E is pending post-commit; do not claim PR merged yet.
+- Safety status: official controlled pilot rehearsal remains NO-GO, real customer data remains BLOCKED, and local proof remains local-only, not official staging/pilot proof.

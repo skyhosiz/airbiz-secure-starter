@@ -33,6 +33,7 @@ export type LoginResult =
   | {
       type: 'authenticated';
       identity: AuthIdentity;
+      sessionVersion: number;
     }
   | {
       type: 'resetRequired';
@@ -116,6 +117,7 @@ export class AuthService {
         isActive: true,
         passwordResetRequired: true,
         passwordResetExpiresAt: true,
+        sessionVersion: true,
         mfaEnabled: true,
         mfaTotpSecretEncrypted: true,
       },
@@ -213,6 +215,7 @@ export class AuthService {
     return {
       type: 'authenticated',
       identity: toAuthIdentity(user),
+      sessionVersion: user.sessionVersion,
     };
   }
 
@@ -321,9 +324,9 @@ export class AuthService {
     };
   }
 
-  async findActiveSessionIdentity(userId: string): Promise<SessionIdentityResult | null> {
+  async findActiveSessionIdentity(userId: string, sessionVersion: number): Promise<SessionIdentityResult | null> {
     const user = await this.prisma.user.findFirst({
-      where: { id: userId, isActive: true },
+      where: { id: userId, isActive: true, sessionVersion },
       select: {
         ...AUTH_IDENTITY_SELECT,
         passwordResetRequired: true,
@@ -342,6 +345,13 @@ export class AuthService {
       type: 'authenticated',
       identity: toAuthIdentity(user),
     };
+  }
+
+  async revokeSession(userId: string, sessionVersion: number) {
+    await this.prisma.user.updateMany({
+      where: { id: userId, isActive: true, sessionVersion },
+      data: { sessionVersion: { increment: 1 } },
+    });
   }
 
   async completeRequiredPasswordReset(email: string, currentPassword: string, newPassword: string) {
@@ -400,6 +410,7 @@ export class AuthService {
         passwordResetRequired: false,
         passwordChangedAt: new Date(),
         passwordResetExpiresAt: null,
+        sessionVersion: { increment: 1 },
       },
     });
 

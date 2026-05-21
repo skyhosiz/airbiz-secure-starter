@@ -34,6 +34,11 @@ export async function completeResetAndRequireRelogin(request: APIRequestContext)
   const resetPayload = (await resetResponse.json()) as { message?: unknown };
   expect(resetPayload.message).toBe('Password reset complete. Please log in again.');
 
+  const staleSessionAfterResetResponse = await request.get(`${apiURL}/auth/me`, {
+    headers: { Cookie: fixture.staleCookieHeader },
+  });
+  expect(staleSessionAfterResetResponse.status()).toBe(401);
+
   const meBeforeReloginResponse = await request.get(`${apiURL}/auth/me`);
   expect(meBeforeReloginResponse.status()).toBe(401);
 
