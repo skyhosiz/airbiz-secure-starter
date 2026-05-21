@@ -834,3 +834,11 @@
 - Full E2E is pending post-commit; local proof remains local-only, not official staging or pilot proof.
 - Safety status: official controlled pilot rehearsal remains NO-GO, real customer data remains BLOCKED, and no schema/migration, broad auth/RBAC change, job/payment transition, deploy/secrets, `.local/secrets`, real customer data, or `/customers` work changed.
 - Next step: commit the reviewed SEC-01 diff, rerun static/build validation and full E2E, then continue PR lifecycle only if clean.
+
+## 2026-05-22 - Current status sync after PR 129
+
+- Updated current status after PR #129 merge to main HEAD `f56c9f5 Enforce technician branch isolation`.
+- Replaced stale SEC-01 pre-merge wording with accepted proof: focused SEC-01 E2E returned 3 passed; full E2E `scripts/full-e2e-local.ps1 -Run` returned 145 passed, 0 failed, 0 skipped, 0 did-not-run, exitCode 0, with cleanup completed successfully.
+- This is docs-only status cleanup; no product/API/web behavior, auth/RBAC, schema, payment/job state transition, deploy/secrets, `.local/secrets`, real customer data, `/customers`, or SEC-02 work changed.
+- Official controlled pilot rehearsal remains NO-GO, real customer data remains BLOCKED, and local proof remains local-only, not official staging/pilot proof.
+- Next step: do not start SEC-02, `/customers`, unrelated security fixes, or a baseline-only status-sync loop without explicit approval.
