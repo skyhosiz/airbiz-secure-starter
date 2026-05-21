@@ -1,26 +1,39 @@
 'use client';
 
 import { CreateJobFormFields } from './CreateJobFormFields';
-import type { JobFormOptions } from './create-job.types';
+import type { JobFormBootstrap } from './create-job.types';
 import { useCreateJobForm } from './useCreateJobForm';
+import { useJobFormDependentOptions } from './useJobFormDependentOptions';
 
 type CreateJobFormProps = {
-  options: JobFormOptions;
+  bootstrap: JobFormBootstrap;
 };
 
-export function CreateJobForm({ options }: CreateJobFormProps) {
-  const form = useCreateJobForm(options);
+export function CreateJobForm({ bootstrap }: CreateJobFormProps) {
+  const dependentOptions = useJobFormDependentOptions(bootstrap);
+  const form = useCreateJobForm(dependentOptions.options, {
+    onCustomerSelected: dependentOptions.loadCustomerRelations,
+    onCustomerCleared: dependentOptions.clearCustomerRelations,
+  });
+
+  function handleCustomerChange(customerId: string) {
+    if (customerId) dependentOptions.keepOnlySelectedCustomer(customerId);
+    form.setCustomerId(customerId);
+  }
 
   return (
     <section className="card">
       <h2>เพิ่มงาน</h2>
       <CreateJobFormFields
-        options={options}
+        options={dependentOptions.options}
+        customerSearch={dependentOptions.customerSearch}
+        relationsState={dependentOptions.relationsState}
         formState={form.formState}
         derived={form.derived}
         isSubmitting={form.isSubmitting}
         onSubmit={form.handleSubmit}
-        onCustomerChange={form.setCustomerId}
+        onCustomerQueryChange={dependentOptions.setCustomerQuery}
+        onCustomerChange={handleCustomerChange}
         onServiceLocationChange={form.setServiceLocationId}
         onAirconUnitChange={form.setAirconUnitId}
         onTechnicianChange={form.setTechnicianId}

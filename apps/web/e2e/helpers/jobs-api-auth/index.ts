@@ -4,4 +4,6 @@ export * from './setup';
 export * from './cleanup';
 export * from './auth';
 export * from './branch-scope';
+export * from './dependent-options';
 export * from './jobs';
+export * from './ui';

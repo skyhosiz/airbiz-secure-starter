@@ -5,9 +5,9 @@ import { SummaryCards } from '../../components/SummaryCards';
 import { CreateJobForm } from './CreateJobForm';
 import { EmptyJobsState, JobFormOptionsUnavailableState, JobsUnavailableState } from './JobsPageStates';
 import { JobsTable } from './JobsTable';
-import { getJobFormOptions, getJobsListSummary } from './jobs-page.api';
+import { getJobFormBootstrap, getJobsListSummary } from './jobs-page.api';
 import { buildJobMetrics } from './jobs-page.metrics';
-import type { JobFormOptions } from './create-job.types';
+import type { JobFormBootstrap } from './create-job.types';
 
 const JOBS_ALLOWED_ROLES = new Set(['OWNER', 'ADMIN', 'DISPATCHER']);
 
@@ -46,13 +46,13 @@ export default async function JobsPage() {
 
   const summary = await getJobsListSummary();
   const isJobsUnavailable = !summary;
-  let formOptions: JobFormOptions | null = null;
+  let formBootstrap: JobFormBootstrap | null = null;
 
   if (!isJobsUnavailable) {
     try {
-      formOptions = await getJobFormOptions();
+      formBootstrap = await getJobFormBootstrap();
     } catch {
-      formOptions = null;
+      formBootstrap = null;
     }
   }
 
@@ -77,7 +77,7 @@ export default async function JobsPage() {
         <>
           <SummaryCards items={metrics} />
 
-          {formOptions ? <CreateJobForm options={formOptions} /> : <JobFormOptionsUnavailableState />}
+          {formBootstrap ? <CreateJobForm bootstrap={formBootstrap} /> : <JobFormOptionsUnavailableState />}
 
           <section className="card">
             <h2>รายการงานล่าสุด</h2>

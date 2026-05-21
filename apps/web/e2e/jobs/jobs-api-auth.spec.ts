@@ -4,10 +4,12 @@ import { test } from '@playwright/test';
 import {
   allowDispatcherListAndDetailReads,
   cleanupJobsApiAuthFixtures,
+  createJobThroughDependentForm,
   createJobsUnderDispatcherBranch,
   enforceBranchADispatcherScopeAgainstBranchBFixtures,
   rejectTechnicianDispatcherReads,
   rejectUnauthenticatedDispatcherReads,
+  scopeDependentJobFormOptionsToDispatcherBranch,
   scopeJobFormOptionsToDispatcherBranch,
   setupJobsApiAuthFixtures,
   updateJobsStatusUnderDispatcherBranch,
@@ -34,6 +36,10 @@ test('jobs form options are scoped to the dispatcher session branch', async ({ r
   await scopeJobFormOptionsToDispatcherBranch(request);
 });
 
+test('dependent jobs form options are capped and scoped to the dispatcher session branch', async ({ request }) => {
+  await scopeDependentJobFormOptionsToDispatcherBranch(request);
+});
+
 test('jobs API creates jobs under the dispatcher session branch', async ({ request }) => {
   await createJobsUnderDispatcherBranch(request);
 });
@@ -44,4 +50,8 @@ test('jobs API status updates are scoped to dispatcher branch jobs', async ({ re
 
 test('jobs API enforces Branch A dispatcher scope against explicit Branch B fixture records', async ({ request }) => {
   await enforceBranchADispatcherScopeAgainstBranchBFixtures(request);
+});
+
+test('jobs page creates a job through dependent form option loading', async ({ context, page, request }) => {
+  await createJobThroughDependentForm({ context, page, request });
 });

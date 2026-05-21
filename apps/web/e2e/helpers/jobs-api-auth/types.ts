@@ -10,6 +10,15 @@ export type JobFormOptions = {
   airconUnits: Array<{ id: string; customerId: string; serviceLocationId: string }>;
   technicians: Array<{ id: string; fullName: string }>;
 };
+export type JobFormBootstrap = { technicians: Array<{ id: string; fullName: string }> };
+export type JobFormCustomerSearch = {
+  customers: Array<{ id: string; branchId: string; fullName: string; phone: string }>;
+  limit: number;
+};
+export type JobFormCustomerRelations = {
+  serviceLocations: Array<{ id: string; customerId: string }>;
+  airconUnits: Array<{ id: string; customerId: string; serviceLocationId: string }>;
+};
 export type CreatedJob = { id: string; branchId: string; status: string };
 export type BranchFixture = {
   branchId: string;

@@ -1,12 +1,8 @@
 // RTE: Self-contained setup for jobs API auth E2E fixtures.
 // Boundary: seeds local/dev test rows only; no jobs API code path changes.
 import { uniqueSuffix } from '../self-contained-fixtures';
-import {
-  buildJobsApiCredentials,
-  createJobsApiPrismaClient,
-  createJobsApiUserFixture,
-  createJobsBranchFixture,
-} from './fixtures';
+import { createCustomerSearchOverflowFixtures } from './customer-overflow';
+import { buildJobsApiCredentials, createJobsApiPrismaClient, createJobsApiUserFixture, createJobsBranchFixture } from './fixtures';
 import { assertJobsApiAuthSafetyGate } from './safety';
 import { jobsApiAuthState, setJobsApiAuthBlocker } from './state';
 
@@ -57,6 +53,7 @@ export async function createJobsApiAuthFixtures() {
 
       jobsApiAuthState.branchA = await createJobsBranchFixture(transaction, branchA.id, 'Branch A', branchATechnician.id, suffix);
       jobsApiAuthState.branchB = await createJobsBranchFixture(transaction, branchB.id, 'Branch B', branchBTechnician.id, suffix);
+      await createCustomerSearchOverflowFixtures(transaction, branchA.id, suffix);
       jobsApiAuthState.dispatcherCredentials = dispatcherCredentials;
       jobsApiAuthState.technicianCredentials = technicianCredentials;
     });
