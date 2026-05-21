@@ -15,11 +15,19 @@ $repoRoot = Get-RepoRoot
 Push-Location $repoRoot
 try {
   $lastRunPath = "apps/web/test-results/.last-run.json"
-  & git restore -- $lastRunPath
-  if ($LASTEXITCODE -ne 0) {
-    throw "Failed to restore $lastRunPath"
+  $trackedLastRun = @(& git ls-files -- $lastRunPath)
+  if ($trackedLastRun.Count -gt 0) {
+    & git restore -- $lastRunPath
+    if ($LASTEXITCODE -ne 0) {
+      throw "Failed to restore $lastRunPath"
+    }
+    Write-Host "restored tracked artifact: $lastRunPath"
+  } elseif (Test-Path -LiteralPath $lastRunPath) {
+    Remove-Item -LiteralPath $lastRunPath -Force
+    Write-Host "removed generated artifact: $lastRunPath"
+  } else {
+    Write-Host "generated artifact not present: $lastRunPath"
   }
-  Write-Host "restored tracked artifact: $lastRunPath"
 
   $generatedFiles = @(
     "apps/api/tsconfig.tsbuildinfo",

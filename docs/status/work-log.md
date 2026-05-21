@@ -811,3 +811,9 @@
 - Fixed `scripts/full-e2e-local.ps1` API readiness preflight to use existing `GET /health` and to treat HTTP responses with status codes as reachable while keeping connection refused/timeouts unreachable.
 - This is a scoped local E2E helper fix for the PERF-1 validation path, not a status-sync loop and not a product API behavior change.
 - Full E2E has not passed yet; rerun `scripts/full-e2e-local.ps1 -Run` from a clean worktree before push/PR.
+
+## 2026-05-21 - Generated test cleanup helper fix
+
+- Fixed `scripts/clean-generated.ps1` so ignored/untracked `apps/web/test-results/.last-run.json` is removed when present instead of restored from git.
+- User-shell full E2E Playwright proof for this branch passed before the cleanup fix: 142 passed, 0 failed, 0 skipped, 0 did-not-run, exitCode 0.
+- Remaining issue was post-E2E cleanup tooling only; this does not change PERF-1 feature behavior, product API/web code, tests, schema, auth/RBAC, branch scope, deploy/secrets, real customer data, or `/customers`.
