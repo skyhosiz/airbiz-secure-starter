@@ -817,3 +817,11 @@
 - Fixed `scripts/clean-generated.ps1` so ignored/untracked `apps/web/test-results/.last-run.json` is removed when present instead of restored from git.
 - User-shell full E2E Playwright proof for this branch passed before the cleanup fix: 142 passed, 0 failed, 0 skipped, 0 did-not-run, exitCode 0.
 - Remaining issue was post-E2E cleanup tooling only; this does not change PERF-1 feature behavior, product API/web code, tests, schema, auth/RBAC, branch scope, deploy/secrets, real customer data, or `/customers`.
+
+## 2026-05-21 - Current status sync after PR 127
+
+- Updated current status after PR #127 merge to main HEAD `75cde30 Add dependent jobs form option loading`.
+- Removed stale branch/commit/rerun wording and recorded accepted user-shell full E2E proof: `scripts/full-e2e-local.ps1 -Run` returned 142 passed, 0 failed, 0 skipped, 0 did-not-run, exitCode 0, with cleanup completed successfully.
+- This is docs-only status cleanup; no product/API/web behavior, auth/RBAC, schema, payment/job state transition, deploy/secrets, `.local/secrets`, real customer data, or `/customers` work changed.
+- Official controlled pilot rehearsal remains NO-GO, real customer data remains BLOCKED, and local proof remains local-only, not official staging/pilot proof.
+- Next step: proceed with the PowerShell operator-proof runbook audit and read-only full repository security audit.
