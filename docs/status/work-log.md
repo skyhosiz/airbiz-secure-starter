@@ -795,3 +795,25 @@
 - Safety status: official controlled pilot rehearsal remains NO-GO, real customer data remains BLOCKED, and local proof remains local-only, not official staging or pilot proof.
 - Not done: full E2E was not run and is not claimed; agent-shell focused E2E was blocked by missing auth env and is not counted as passed; no `/customers`, `/jobs/form-options` search/dependent loading, schema/migration, job/payment transition, deploy/secrets, or real customer data work was done.
 - Next step: run read-only `/jobs/form-options` search/dependent loading discovery; do not start implementation or the next PERF-1 slice without approval.
+
+## 2026-05-21 - PERF-1 jobs form-options dependent loading
+
+- Implemented PERF-1 `/jobs/form-options` dependent loading with bounded endpoints `GET /jobs/form-options/bootstrap`, `GET /jobs/form-options/customers?query=...`, and `GET /jobs/form-options/customer-relations?customerId=...`.
+- Updated `/jobs` so the page no longer SSR-fetches full `GET /jobs/form-options`; existing `GET /jobs/form-options` contract and `POST /jobs` server behavior remain unchanged.
+- Files changed: reviewed 31 staged PERF-1 files plus this minimal work-log entry required by pre-commit.
+- Preserved branch scope/auth/RBAC and did not include schema/migration, job/payment transition, deploy/secrets, real customer data, or `/customers` work.
+- Focused user-shell E2E proof: `pnpm.cmd --filter web test:e2e -- e2e/jobs/jobs-api-auth.spec.ts --workers=1` returned 9 passed.
+- Full E2E is not yet accepted before commit because the dirty-worktree safety gate blocked the broader run.
+- Next step: commit this reviewed PERF-1 slice, rerun static/build validation, then run full E2E from a clean worktree before push/PR.
+
+## 2026-05-21 - Full E2E API readiness helper fix
+
+- Fixed `scripts/full-e2e-local.ps1` API readiness preflight to use existing `GET /health` and to treat HTTP responses with status codes as reachable while keeping connection refused/timeouts unreachable.
+- This is a scoped local E2E helper fix for the PERF-1 validation path, not a status-sync loop and not a product API behavior change.
+- Full E2E has not passed yet; rerun `scripts/full-e2e-local.ps1 -Run` from a clean worktree before push/PR.
+
+## 2026-05-21 - Generated test cleanup helper fix
+
+- Fixed `scripts/clean-generated.ps1` so ignored/untracked `apps/web/test-results/.last-run.json` is removed when present instead of restored from git.
+- User-shell full E2E Playwright proof for this branch passed before the cleanup fix: 142 passed, 0 failed, 0 skipped, 0 did-not-run, exitCode 0.
+- Remaining issue was post-E2E cleanup tooling only; this does not change PERF-1 feature behavior, product API/web code, tests, schema, auth/RBAC, branch scope, deploy/secrets, real customer data, or `/customers`.

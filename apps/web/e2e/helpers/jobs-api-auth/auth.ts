@@ -3,7 +3,13 @@
 import { expect, type APIRequestContext } from '@playwright/test';
 import { authenticateApiRequest } from '../auth';
 import { getJobsApiAuthFixturesOrFail, skipIfJobsApiAuthSetupBlocked } from './state';
-import { getJobDetail, getJobsList } from './requests';
+import {
+  getJobDetail,
+  getJobFormCustomerRelations,
+  getJobFormOptionsBootstrap,
+  getJobsList,
+  searchJobFormCustomers,
+} from './requests';
 import type { JobListItem } from './types';
 
 export async function rejectUnauthenticatedDispatcherReads(request: APIRequestContext) {
@@ -14,14 +20,32 @@ export async function rejectUnauthenticatedDispatcherReads(request: APIRequestCo
 
   const detailResponse = await getJobDetail(request, 'not-a-real-job-id');
   expect(detailResponse.status()).toBe(401);
+
+  const bootstrapResponse = await getJobFormOptionsBootstrap(request);
+  expect(bootstrapResponse.status()).toBe(401);
+
+  const searchResponse = await searchJobFormCustomers(request, 'Jobs E2E Customer');
+  expect(searchResponse.status()).toBe(401);
+
+  const relationsResponse = await getJobFormCustomerRelations(request, 'not-a-real-customer-id');
+  expect(relationsResponse.status()).toBe(401);
 }
 
 export async function rejectTechnicianDispatcherReads(request: APIRequestContext) {
-  const { technicianCredentials } = getJobsApiAuthFixturesOrFail();
+  const { branchA, technicianCredentials } = getJobsApiAuthFixturesOrFail();
   await authenticateApiRequest(request, technicianCredentials);
 
   const response = await getJobsList(request);
   expect(response.status()).toBe(403);
+
+  const bootstrapResponse = await getJobFormOptionsBootstrap(request);
+  expect(bootstrapResponse.status()).toBe(403);
+
+  const searchResponse = await searchJobFormCustomers(request, 'Jobs E2E Customer');
+  expect(searchResponse.status()).toBe(403);
+
+  const relationsResponse = await getJobFormCustomerRelations(request, branchA.customerId);
+  expect(relationsResponse.status()).toBe(403);
 }
 
 export async function allowDispatcherListAndDetailReads(request: APIRequestContext) {

@@ -1,5 +1,4 @@
-/* RTE: Styles the jobs page table and inline update-status action column.
-   Boundary: `/jobs` page presentation only; shared table styling remains in tables.css. */
+/* RTE: Styles jobs page presentation only; shared table styling remains in tables.css. */
 .jobs-page-table {
   table-layout: auto;
 }
@@ -27,52 +26,57 @@
   text-decoration-thickness: 1px;
   text-underline-offset: 4px;
 }
-
 .jobs-page-table__job-link {
   display: inline-flex;
   max-width: 100%;
   line-height: 1.25;
   overflow-wrap: anywhere;
 }
-
 .jobs-page-table__customer {
   min-width: 220px;
 }
-
 .jobs-page-table__customer .jobs-table__secondary {
   margin-top: 6px;
 }
-
 .jobs-page-table__customer .jobs-table__secondary:first-of-type {
   color: #34495e;
   font-weight: 700;
 }
-
 .jobs-page-table__technician {
   min-width: 150px;
   color: #4f6274;
   font-weight: 700;
 }
-
 .jobs-page-table__action {
   min-width: 190px;
 }
-
 .jobs-page-table__action > div {
   display: grid;
   gap: 7px;
 }
-
 .jobs-page-table__action select {
   min-width: 165px;
   padding-top: 10px;
   padding-bottom: 10px;
   font-weight: 700;
 }
-
 .jobs-page-table__action .muted {
   font-size: 0.85rem;
   line-height: 1.35;
+}
+.jobs-customer-results {
+  display: grid;
+  gap: 8px;
+  max-height: 240px;
+  margin-top: 8px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.jobs-customer-results .button {
+  justify-content: flex-start;
+  width: 100%;
+  text-align: left;
+  white-space: normal;
 }
 
 @media (max-width: 720px) {
@@ -80,18 +84,15 @@
     padding-top: 14px;
     padding-bottom: 14px;
   }
-
   .jobs-page-table__job-link,
   .jobs-page-table__customer-link,
   .jobs-page-table__technician-link {
     overflow-wrap: anywhere;
     word-break: break-word;
   }
-
   .jobs-page-table__action {
     min-width: 170px;
   }
-
   .jobs-page-table__action select {
     min-width: 150px;
   }

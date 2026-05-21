@@ -4,7 +4,7 @@ Updated: 2026-05-21
 ## Current Baseline
 
 - Branch baseline: `main`.
-- Latest baseline: `98f301c Cap jobs page list summary`.
+- Latest baseline: `cdbfbfb Sync status after PR 125 merge`.
 - PR #90 is merged with secure staging readiness tools and PT-1; PR #94 is merged with PT-3 outcome clarity; PR #96 is merged with PT-4 queue guidance; PR #98 is merged with OD-1 dashboard next actions; PR #100 is merged with the local rehearsal prep checklist; PR #102 is merged with TJF-1 technician job next steps guidance; PR #104 is merged with TJF-2 technician completion evidence guidance; PR #105 is merged with TJF-3 technician photo evidence upload clarity; PR #108 is merged with JOF-1 job operational next-action guidance; PR #110 is merged with CSL-1 customer service-location flow guidance; PR #112 is merged with INV-1 invoice operational next-action guidance; PR #114 is merged with ROP-1 service jobs report guidance; PR #115 is merged with the job detail readonly assertion fix; PR #116 is merged with status sync after that fix; PR #117 is merged with PERF-1A dashboard summary; PR #118 is merged with session handoff guardrails; PR #119 is merged with E2E API wait stability; PR #121 is merged with the controlled pilot prerequisite audit artifact; PR #122 is merged with status sync after PR #121; PR #123 is merged with PERF-1 reports drilldown cap; PR #125 is merged with PERF-1 jobs bounded list summary.
 - Pilot Gate A-G docs are complete and merged.
 - Controlled pilot rehearsal discovery is complete and the rehearsal plan is ready.
@@ -20,6 +20,9 @@ Updated: 2026-05-21
 - PERF-1A dashboard summary is merged into `main`. It adds a bounded read-only `GET /jobs/dashboard-summary` endpoint and updates `/dashboard` SSR to stop fetching the full jobs list. API/DB schema, payment transitions, job state transitions, real integrations, official rehearsal, and real customer data remain unchanged.
 - PERF-1 reports drilldown cap is merged into `main` via PR #123 with focused reports E2E proof from user shell: 7 passed (3.6s), 0 failed, 0 skipped. Service jobs summary drilldown is capped to 50 rows while summary totals remain full aggregate totals. API/DB schema, auth/RBAC, payment transitions, job transitions, official rehearsal, and real customer data remain unchanged.
 - PERF-1 jobs bounded list summary is merged into `main` via PR #125 squash commit `98f301c Cap jobs page list summary`. It adds read-only `GET /jobs/list-summary`, keeps aggregate metrics full-branch, caps rendered `/jobs` rows server-side at 50, and leaves existing `GET /jobs` plus `/jobs/form-options` contracts unchanged. No schema/migration, auth/RBAC behavior, branch scope, job/payment transition, deploy/secrets, or real customer data behavior changed.
+- PERF-1 `/jobs/form-options` dependent loading is implemented on branch `perf/jobs-form-options-dependent-loading` and ready for commit/post-commit validation. It adds bounded/dependent form-option loading while preserving the existing `GET /jobs/form-options` contract, `POST /jobs` server behavior, auth/RBAC, and branch scope; no schema/migration, job/payment transition, deploy/secrets, real customer data, or `/customers` work is included.
+- The local full E2E helper now uses existing `GET /health` for API readiness and treats HTTP responses with status codes as reachable; this is a scoped validation helper fix, not a product API behavior change.
+- Generated test cleanup handling is fixed so ignored/untracked `apps/web/test-results/.last-run.json` is removed when present instead of restored from git; this is post-E2E cleanup tooling only.
 - E2E API wait stability patch remains test-only. It adds shared E2E API pathname matching and an exact-path safety-gate allowlist for the patch; production API, DB/schema, auth/RBAC, branch scope, payment transitions, and job transitions are unchanged.
 - Product feature work and Design.md/public launch work have not resumed after the pilot-readiness docs gates.
 - `scripts/check-line-limit.ps1 -Enforce` remains disabled.
@@ -72,6 +75,9 @@ Updated: 2026-05-21
 - Full E2E is not rerun for PT-2/PT-3/PT-4 and full local Playwright was not run for the PERF-1 reports drilldown cap or PERF-1 jobs bounded list summary slices.
 - Latest known full local serial runtime proof from user shell: 138 passed (1.2m), 0 failed, 0 skipped; this is local-only proof, not official controlled pilot rehearsal proof. Default parallel-worker E2E is not claimed.
 - PERF-1 jobs bounded list summary local static proof: `git diff --check` exit 0; `scripts/check-line-limit.ps1` exit 0 report-only with `over-limit=67`; `scripts/check-context-budget.ps1` exit 0 with `OK=460, WARN=2, HIGH WARN=0`; `scripts/auto-cleanup.ps1` exit 0 report-only with no files modified; `pnpm.cmd --dir apps/web exec tsc --noEmit --project tsconfig.json` exit 0 with no output; `pnpm.cmd --dir apps/api run build` exit 0 with `nest build`.
+- PERF-1 `/jobs/form-options` dependent loading focused user-shell E2E proof: `pnpm.cmd --filter web test:e2e -- e2e/jobs/jobs-api-auth.spec.ts --workers=1` returned 9 passed. Broader/full E2E while the worktree was dirty is not accepted: jobs tests 61-69 passed, but full E2E was blocked/failed by an unrelated dirty-worktree safety gate in `reminders-api-auth`; full E2E must be rerun after commit from a clean worktree.
+- Full E2E helper fix dry-run proof: `scripts/full-e2e-local.ps1 -DryRun` reported API `/health` reachable with status 200 and did not start Playwright. Full E2E is still not claimed until `scripts/full-e2e-local.ps1 -Run` runs Playwright with failed=0, skipped=0, and did-not-run=0.
+- User-shell full E2E Playwright proof for branch `perf/jobs-form-options-dependent-loading`: `scripts/full-e2e-local.ps1 -Run` ran 142 tests with 142 passed, 0 failed, 0 skipped, 0 did-not-run, exitCode 0, and printed `full E2E proof: passed`; the remaining issue was post-test cleanup tooling.
 - Latest known line-limit/context reports remain report-only with `over-limit=67`, `WARN=2`, and `HIGH WARN=0`.
 - Remaining line-limit debt is tracked in `docs/agent/line-limit-debt-register.md`.
 
@@ -89,7 +95,7 @@ Updated: 2026-05-21
 
 ## Safest Next Step
 
-- Next read-only discovery target is `/jobs/form-options` search/dependent loading; do not start `/customers` or `/jobs/form-options` implementation yet.
+- Next step is to commit the implemented PERF-1 `/jobs/form-options` dependent loading branch, run post-commit static/build validation, then rerun full E2E from a clean worktree before push/PR; do not start `/customers`.
 - Keep session handoff, PR hygiene, merge/sync cleanup, and independent review guidance in `docs/agent/workflow/session-handoff-and-review.md` current as agent workflow evolves.
 - Use `docs/pilot-rehearsal-prerequisite-audit.md` to collect operator/environment evidence for prerequisites 1-7; after all are READY, run controlled pilot rehearsal with demo-like data using `docs/pilot-staging-smoke-checklist.md` and record results with `docs/pilot-rehearsal-result-template.md` before any real customer data is used.
 - Defer UI implementation and Design.md/public launch work until pilot readiness gates are closed and controlled pilot feedback exists.

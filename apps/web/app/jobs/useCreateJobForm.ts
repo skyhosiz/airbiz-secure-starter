@@ -5,25 +5,26 @@
 import { FormEvent, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createJob } from './create-job-api';
+import { INITIAL_CREATE_JOB_FORM_STATE } from './create-job-initial-state';
 import { getCreateJobDerivedOptions } from './create-job-options';
 import type { CreateJobFormState, CreateJobResult, JobFormOptions } from './create-job.types';
 
-const INITIAL_FORM_STATE: CreateJobFormState = {
-  customerId: '',
-  serviceLocationId: '',
-  airconUnitId: '',
-  technicianId: '',
-  serviceType: 'cleaning',
-  scheduledStart: '',
+type UseCreateJobFormCallbacks = {
+  onCustomerSelected: (customerId: string) => void;
+  onCustomerCleared: () => void;
 };
 
-export function useCreateJobForm(options: JobFormOptions) {
+export function useCreateJobForm(options: JobFormOptions, callbacks: UseCreateJobFormCallbacks) {
   const router = useRouter();
-  const [formState, setFormState] = useState<CreateJobFormState>(INITIAL_FORM_STATE);
+  const [formState, setFormState] = useState<CreateJobFormState>(INITIAL_CREATE_JOB_FORM_STATE);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [success, setSuccess] = useState<CreateJobResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const derived = getCreateJobDerivedOptions(options, formState);
+
+  function updateField<Key extends keyof CreateJobFormState>(key: Key, value: CreateJobFormState[Key]) {
+    setFormState((current) => ({ ...current, [key]: value }));
+  }
 
   function setCustomerId(customerId: string) {
     setFormState((current) => ({
@@ -32,6 +33,11 @@ export function useCreateJobForm(options: JobFormOptions) {
       serviceLocationId: '',
       airconUnitId: '',
     }));
+    if (customerId) {
+      callbacks.onCustomerSelected(customerId);
+    } else {
+      callbacks.onCustomerCleared();
+    }
   }
 
   function setServiceLocationId(serviceLocationId: string) {
@@ -40,22 +46,6 @@ export function useCreateJobForm(options: JobFormOptions) {
       serviceLocationId,
       airconUnitId: '',
     }));
-  }
-
-  function setAirconUnitId(airconUnitId: string) {
-    setFormState((current) => ({ ...current, airconUnitId }));
-  }
-
-  function setTechnicianId(technicianId: string) {
-    setFormState((current) => ({ ...current, technicianId }));
-  }
-
-  function setServiceType(serviceType: string) {
-    setFormState((current) => ({ ...current, serviceType }));
-  }
-
-  function setScheduledStart(scheduledStart: string) {
-    setFormState((current) => ({ ...current, scheduledStart }));
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -82,7 +72,7 @@ export function useCreateJobForm(options: JobFormOptions) {
       });
 
       setSuccess(result);
-      setFormState(INITIAL_FORM_STATE);
+      setFormState(INITIAL_CREATE_JOB_FORM_STATE);
       router.refresh();
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : 'สร้างงานไม่สำเร็จ');
@@ -100,9 +90,9 @@ export function useCreateJobForm(options: JobFormOptions) {
     handleSubmit,
     setCustomerId,
     setServiceLocationId,
-    setAirconUnitId,
-    setTechnicianId,
-    setServiceType,
-    setScheduledStart,
+    setAirconUnitId: (airconUnitId: string) => updateField('airconUnitId', airconUnitId),
+    setTechnicianId: (technicianId: string) => updateField('technicianId', technicianId),
+    setServiceType: (serviceType: string) => updateField('serviceType', serviceType),
+    setScheduledStart: (scheduledStart: string) => updateField('scheduledStart', scheduledStart),
   };
 }

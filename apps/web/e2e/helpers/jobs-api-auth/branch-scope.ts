@@ -9,7 +9,13 @@ import {
   selectBranchARelations,
 } from './assertions';
 import { futureScheduledStart } from './fixtures';
-import { createJob, getJobDetail, getJobFormOptions, getJobsList, updateJobStatus } from './requests';
+import {
+  createJob,
+  getJobDetail,
+  getJobFormOptions,
+  getJobsList,
+  updateJobStatus,
+} from './requests';
 import { getJobsApiAuthFixturesOrFail, jobsApiAuthState } from './state';
 import type { CreatedJob, JobFormOptions, JobListItem } from './types';
 
@@ -24,6 +30,7 @@ export async function scopeJobFormOptionsToDispatcherBranch(request: APIRequestC
   const options = (await optionsResponse.json()) as JobFormOptions;
   expectFormOptionsScopedToBranch(options, branchA, branchB, identity.branchId);
 }
+
 
 export async function enforceBranchADispatcherScopeAgainstBranchBFixtures(request: APIRequestContext) {
   const { branchA, branchB, dispatcherCredentials } = getJobsApiAuthFixturesOrFail();

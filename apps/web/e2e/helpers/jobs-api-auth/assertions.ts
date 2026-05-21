@@ -1,7 +1,14 @@
 // RTE: Branch-scope assertions for jobs API auth E2E.
 // Boundary: response checks only; no fixture setup or app behavior.
 import { expect } from '@playwright/test';
-import type { BranchARelations, BranchFixture, JobFormOptions } from './types';
+import type {
+  BranchARelations,
+  BranchFixture,
+  JobFormBootstrap,
+  JobFormCustomerRelations,
+  JobFormCustomerSearch,
+  JobFormOptions,
+} from './types';
 
 export function expectFormOptionsScopedToBranch(
   options: JobFormOptions,
@@ -33,6 +40,30 @@ export function expectBranchBExcludedFromFormOptions(options: JobFormOptions, br
   ).toBeFalsy();
   expect(options.airconUnits.some((unit) => unit.id === branchB.airconUnitId), 'form options must exclude Branch B aircon unit').toBeFalsy();
   expect(options.technicians.some((technician) => technician.id === branchB.technicianId), 'form options must exclude Branch B technician').toBeFalsy();
+}
+
+export function expectBootstrapScopedToBranch(bootstrap: JobFormBootstrap, branchA: BranchFixture, branchB: BranchFixture) {
+  expect(bootstrap.technicians.some((technician) => technician.id === branchA.technicianId)).toBeTruthy();
+  expect(bootstrap.technicians.some((technician) => technician.id === branchB.technicianId)).toBeFalsy();
+}
+
+export function expectCustomerSearchScopedAndCapped(
+  search: JobFormCustomerSearch,
+  branchA: BranchFixture,
+  branchB: BranchFixture,
+) {
+  expect(search.limit).toBe(20);
+  expect(search.customers.length).toBeLessThanOrEqual(search.limit);
+  expect(search.customers.every((customer) => customer.branchId === branchA.branchId)).toBeTruthy();
+  expect(search.customers.some((customer) => customer.id === branchA.customerId)).toBeTruthy();
+  expect(search.customers.some((customer) => customer.id === branchB.customerId)).toBeFalsy();
+}
+
+export function expectCustomerRelationsOnlySelectedCustomer(relations: JobFormCustomerRelations, branchA: BranchFixture) {
+  expect(relations.serviceLocations.some((location) => location.id === branchA.serviceLocationId)).toBeTruthy();
+  expect(relations.airconUnits.some((unit) => unit.id === branchA.airconUnitId)).toBeTruthy();
+  expect(relations.serviceLocations.every((location) => location.customerId === branchA.customerId)).toBeTruthy();
+  expect(relations.airconUnits.every((unit) => unit.customerId === branchA.customerId)).toBeTruthy();
 }
 
 export function selectBranchARelations(options: JobFormOptions, branchBFixture: BranchFixture): BranchARelations {

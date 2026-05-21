@@ -6,32 +6,54 @@ export type CreateJobResult = {
   status: string;
 };
 
+export type JobCustomerOption = {
+  id: string;
+  branchId: string;
+  fullName: string;
+  phone: string;
+};
+
+export type JobServiceLocationOption = {
+  id: string;
+  customerId: string;
+  label: string;
+  addressLine1: string;
+};
+
+export type JobAirconUnitOption = {
+  id: string;
+  customerId: string;
+  serviceLocationId: string;
+  brand: string | null;
+  model: string | null;
+  serialNumber: string | null;
+  btu: number | null;
+};
+
+export type JobTechnicianOption = {
+  id: string;
+  fullName: string;
+};
+
+export type JobFormBootstrap = {
+  technicians: JobTechnicianOption[];
+};
+
 export type JobFormOptions = {
-  customers: Array<{
-    id: string;
-    branchId: string;
-    fullName: string;
-    phone: string;
-  }>;
-  serviceLocations: Array<{
-    id: string;
-    customerId: string;
-    label: string;
-    addressLine1: string;
-  }>;
-  airconUnits: Array<{
-    id: string;
-    customerId: string;
-    serviceLocationId: string;
-    brand: string | null;
-    model: string | null;
-    serialNumber: string | null;
-    btu: number | null;
-  }>;
-  technicians: Array<{
-    id: string;
-    fullName: string;
-  }>;
+  customers: JobCustomerOption[];
+  serviceLocations: JobServiceLocationOption[];
+  airconUnits: JobAirconUnitOption[];
+  technicians: JobTechnicianOption[];
+};
+
+export type JobCustomerSearchResult = {
+  customers: JobCustomerOption[];
+  limit: number;
+};
+
+export type JobCustomerRelations = {
+  serviceLocations: JobServiceLocationOption[];
+  airconUnits: JobAirconUnitOption[];
 };
 
 export type CreateJobFormState = {
@@ -41,6 +63,20 @@ export type CreateJobFormState = {
   technicianId: string;
   serviceType: string;
   scheduledStart: string;
+};
+
+export type CustomerSearchState = {
+  query: string;
+  isLoading: boolean;
+  hasSearched: boolean;
+  error: string | null;
+  limit: number;
+};
+
+export type CustomerRelationsState = {
+  isLoading: boolean;
+  error: string | null;
+  loadedCustomerId: string | null;
 };
 
 export type CreateJobPayload = {

@@ -16,6 +16,18 @@ export function getJobFormOptions(request: APIRequestContext) {
   return request.get(`${getApiURL()}/jobs/form-options`);
 }
 
+export function getJobFormOptionsBootstrap(request: APIRequestContext) {
+  return request.get(`${getApiURL()}/jobs/form-options/bootstrap`);
+}
+
+export function searchJobFormCustomers(request: APIRequestContext, query: string) {
+  return request.get(`${getApiURL()}/jobs/form-options/customers`, { params: { query } });
+}
+
+export function getJobFormCustomerRelations(request: APIRequestContext, customerId: string) {
+  return request.get(`${getApiURL()}/jobs/form-options/customer-relations`, { params: { customerId } });
+}
+
 export function createJob(request: APIRequestContext, data: JobCreateData) {
   return request.post(`${getApiURL()}/jobs`, { data });
 }

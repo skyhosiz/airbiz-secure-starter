@@ -1,11 +1,13 @@
 // RTE: Performs the create-job browser mutation against the existing jobs API contract.
 // Boundary: API request/response parsing only; must not own React state, router refresh, or presentation.
 import type { CreateJobPayload, CreateJobResult } from './create-job.types';
+import { getJobsBrowserApiUrl } from './jobs-api-url';
 
 export async function createJob(payload: CreateJobPayload): Promise<CreateJobResult> {
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000';
+  const apiUrl = getJobsBrowserApiUrl();
   const response = await fetch(`${apiUrl}/jobs`, {
     method: 'POST',
+    cache: 'no-store',
     credentials: 'include',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
