@@ -97,7 +97,7 @@ export class AuthController {
       throw new UnauthorizedException('invalid credentials');
     }
 
-    setAuthSessionCookie(response, loginResult.identity.id);
+    setAuthSessionCookie(response, loginResult.identity.id, loginResult.sessionVersion);
     return loginResult.identity;
   }
 
@@ -109,9 +109,10 @@ export class AuthController {
       throw new UnauthorizedException('authentication required');
     }
 
-    const identityResult = await this.auth.findActiveSessionIdentity(session.userId);
+    const identityResult = await this.auth.findActiveSessionIdentity(session.userId, session.sessionVersion);
 
     if (!identityResult) {
+      clearAuthSessionCookie(response);
       throw new UnauthorizedException('authentication required');
     }
 
@@ -141,7 +142,13 @@ export class AuthController {
 
   @Post('logout')
   @HttpCode(200)
-  logout(@Res({ passthrough: true }) response: Response) {
+  async logout(@Req() request: Request, @Res({ passthrough: true }) response: Response) {
+    const session = readAuthSessionCookie(request);
+
+    if (session) {
+      await this.auth.revokeSession(session.userId, session.sessionVersion);
+    }
+
     clearAuthSessionCookie(response);
     return { ok: true };
   }

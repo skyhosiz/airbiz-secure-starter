@@ -22,7 +22,7 @@ export class SessionAuthGuard implements CanActivate {
       throw new UnauthorizedException('authentication required');
     }
 
-    const identityResult = await this.auth.findActiveSessionIdentity(session.userId);
+    const identityResult = await this.auth.findActiveSessionIdentity(session.userId, session.sessionVersion);
 
     if (!identityResult) {
       throw new UnauthorizedException('authentication required');

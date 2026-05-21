@@ -3,6 +3,7 @@
 export * from './audit';
 export * from './cases-browser';
 export * from './cases-login';
+export * from './cases-logout';
 export * from './cases-reset';
 export * from './cases-roles';
 export * from './cleanup';

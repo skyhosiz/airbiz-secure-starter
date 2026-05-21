@@ -87,6 +87,7 @@ model User {
   passwordChangedAt       DateTime?
   passwordResetRequiredAt DateTime?
   passwordResetExpiresAt  DateTime?
+  sessionVersion          Int         @default(0)
   role                    UserRole
   mfaEnabled              Boolean     @default(false)
   mfaTotpSecretEncrypted  String?

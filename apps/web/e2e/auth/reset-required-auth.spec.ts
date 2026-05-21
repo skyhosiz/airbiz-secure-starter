@@ -6,6 +6,7 @@ import {
   cleanupResetRequiredAuthFixtures,
   clearStaleCookieAndShowResetForm,
   completeResetAndRequireRelogin,
+  logoutInvalidatesCopiedSessionCookie,
   rejectResetRequiredLoginChallenge,
   rejectStaleSessionFromProtectedRoutes,
   setupResetRequiredAuthFixtures,
@@ -30,6 +31,10 @@ test('reset-required stale session is rejected by auth/me and jobs access', asyn
 
 test('normal dispatcher and technician login flows still authenticate', async ({ request }) => {
   await authenticateNormalDispatcherAndTechnician(request);
+});
+
+test('logout invalidates a copied session cookie server-side', async ({ request }) => {
+  await logoutInvalidatesCopiedSessionCookie(request);
 });
 
 test('reset completion invalidates the temp password and allows the new password after re-login', async ({ request }) => {
