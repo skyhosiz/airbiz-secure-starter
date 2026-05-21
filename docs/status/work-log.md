@@ -850,3 +850,11 @@
 - MFA regression user-shell E2E proof: `pnpm.cmd --filter web test:e2e -- e2e/auth/mfa-setup-ui.spec.ts e2e/auth/mfa-recovery-codes.spec.ts e2e/auth/mfa-totp-auth.spec.ts --workers=1` returned 16 passed.
 - Full E2E is pending post-commit; do not claim PR merged yet.
 - Safety status: official controlled pilot rehearsal remains NO-GO, real customer data remains BLOCKED, and local proof remains local-only, not official staging/pilot proof.
+
+## 2026-05-22 - Current status sync after PR 131
+
+- Updated current status after PR #131 merge to main HEAD `f9b1596 Enforce session version revocation`.
+- Replaced stale SEC-02 pre-merge wording with accepted proof: focused reset/session revocation E2E returned 6 passed; MFA regression E2E returned 16 passed; full E2E `scripts/full-e2e-local.ps1 -Run` returned 146 passed, 0 failed, 0 skipped, 0 did-not-run, exitCode 0, with cleanup completed successfully.
+- This is docs-only status cleanup; no product/API/web behavior, auth/RBAC, schema beyond the already-merged SEC-02 migration, payment/job state transition, deploy/secrets, `.local/secrets`, real customer data, `/customers`, or SEC-03 work changed.
+- Official controlled pilot rehearsal remains NO-GO, real customer data remains BLOCKED, and local proof remains local-only, not official staging/pilot proof.
+- Next step: do not start SEC-03, `/customers`, unrelated security fixes, or a baseline-only status-sync loop without explicit approval.
