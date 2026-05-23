@@ -883,3 +883,11 @@
 - Focused user-shell proof: invoices API E2E returned 8 passed; invoices UI E2E returned 8 passed with a residual fixture cleanup warning that created users will be deactivated, not a test failure.
 - Full E2E is pending post-commit; do not claim PR merged yet.
 - Safety status: official controlled pilot rehearsal remains NO-GO, real customer data remains BLOCKED, and local proof remains local-only, not official staging/pilot proof.
+
+## 2026-05-23 - Current status sync after PR 135
+
+- Updated current status after PR #135 merge to main HEAD `9038fbc Harden invoice list summary loading`.
+- This entry supersedes stale SEC-04 pre-merge wording above: SEC-04 invoice list hardening is merged into `main`.
+- Accepted proof: focused invoices API E2E returned 8 passed; focused invoices UI E2E returned 8 passed with a residual fixture cleanup warning that created users will be deactivated, not a test failure; full E2E `scripts/full-e2e-local.ps1 -Run` returned 149 passed, failed=0, skipped=0, did-not-run=0, exitCode=0, with cleanup completed successfully; `scripts/sec-post-write-review.ps1` returned warnings=0.
+- This is docs-only status cleanup; no product/API/web behavior, auth/RBAC, schema/migration, job/payment state transition, public payment token behavior, slip upload/verification behavior, deploy/secrets, `.local/secrets`, real customer data, `/customers`, or SEC-05 work changed.
+- Official controlled pilot rehearsal remains NO-GO, real customer data remains BLOCKED, and local proof remains local-only, not official staging/pilot proof.
