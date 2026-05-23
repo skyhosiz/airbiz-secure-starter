@@ -897,3 +897,11 @@
 - Implemented bounded customer list reads with `/customers/list-summary` and bounded customer form search with `/customers/options`, preserving legacy `GET /customers` and `GET /customers/:id`.
 - Focused customer E2E user-shell proof on the latest worktree returned 7 passed; full E2E is pending post-commit.
 - Safety status: official controlled pilot rehearsal remains NO-GO, real customer data remains BLOCKED, and local proof remains local-only, not official staging/pilot proof.
+
+## 2026-05-24 - Current status sync after PR 137
+
+- Updated current status after PR #137 merge to main HEAD `d7586f6 Harden customer list reads`.
+- This entry supersedes stale SEC-04 customer list pre-merge wording above: SEC-04 customer list hardening is merged into `main`.
+- Accepted proof: focused customer E2E returned 7 passed, 0 failed, 0 unexpected skipped; full E2E returned passed=153, failed=0, skipped=0, did-not-run=0, exitCode=0; `scripts/clean-generated.ps1` ran and git status remained clean.
+- This is docs-only status cleanup; no product/API/web behavior, auth/RBAC, schema/migration, job/payment state transition, deploy/secrets, `.local/secrets`, real customer data, `/customers` new work, or SEC-05 work changed.
+- Official controlled pilot rehearsal remains NO-GO, real customer data remains BLOCKED, and local proof remains local-only, not official staging/pilot proof.
