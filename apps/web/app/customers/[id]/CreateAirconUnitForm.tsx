@@ -2,6 +2,7 @@
 
 import { FormEvent, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { getCustomersBrowserApiUrl } from '../customers-api-url';
 
 type ServiceLocationOption = {
   id: string;
@@ -53,8 +54,7 @@ export function CreateAirconUnitForm({ customerId, serviceLocations }: CreateAir
     setError(null);
 
     try {
-      const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000';
-      const response = await fetch(`${apiUrl}/customers/${customerId}/aircon-units`, {
+      const response = await fetch(`${getCustomersBrowserApiUrl()}/customers/${customerId}/aircon-units`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',

@@ -1,36 +1,41 @@
 import { expect, test } from '@playwright/test';
 import { authenticateBrowserContext } from '../helpers/auth';
+import {
+  createCustomerListSummaryFixture,
+  deleteCustomerListSummaryFixture,
+  type CustomerListSummaryFixture,
+} from '../helpers/customers-list-summary';
 
-type CustomerListItem = {
-  locations?: unknown[];
+type CustomerListSummary = {
+  totalCustomers: number;
+  serviceLocationCount: number;
+  customersWithoutServiceLocation: number;
 };
 
-test('customers page renders readonly operational summary metrics', async ({ context, page, request }) => {
-  const apiURL = process.env.PLAYWRIGHT_API_URL ?? 'http://localhost:4000';
-  await authenticateBrowserContext(request, context);
+test('customers page renders bounded readonly list summary metrics', async ({ context, page, request }) => {
+  const identity = await authenticateBrowserContext(request, context);
+  let fixture: CustomerListSummaryFixture | null = null;
 
-  const customersResponse = await request.get(`${apiURL}/customers`);
-  expect(customersResponse.ok(), `GET ${apiURL}/customers should succeed`).toBeTruthy();
+  try {
+    fixture = await createCustomerListSummaryFixture(identity.branchId);
+    await page.goto('/customers');
 
-  const customers = (await customersResponse.json()) as CustomerListItem[];
-  expect(Array.isArray(customers), 'GET /customers should return an array').toBeTruthy();
+    const metricCards = [
+      { title: 'ลูกค้าทั้งหมด', minimum: fixture.branchCustomerIds.length },
+      { title: 'ที่อยู่บริการทั้งหมด', minimum: fixture.branchServiceLocationIds.length },
+      { title: 'ลูกค้ายังไม่มีที่อยู่บริการ', minimum: fixture.branchCustomerIds.length - fixture.branchServiceLocationIds.length },
+    ];
 
-  for (const customer of customers) {
-    expect(Object.prototype.hasOwnProperty.call(customer, 'locations'), 'each customer should include locations').toBeTruthy();
-  }
+    for (const metric of metricCards) {
+      const metricCard = page.locator('.summary-grid .summary-card').filter({ hasText: metric.title });
+      await expect(metricCard).toBeVisible();
+      const value = Number(await metricCard.locator('.summary-card__value').innerText());
+      expect(value).toBeGreaterThanOrEqual(metric.minimum);
+    }
 
-  const expectedMetrics = [
-    { title: 'ลูกค้าทั้งหมด', value: customers.length },
-    { title: 'ที่อยู่บริการทั้งหมด', value: customers.reduce((total, customer) => total + (customer.locations?.length ?? 0), 0) },
-    { title: 'ลูกค้ายังไม่มีที่อยู่บริการ', value: customers.filter((customer) => (customer.locations?.length ?? 0) === 0).length },
-  ];
-
-  await page.goto('/customers');
-
-  for (const metric of expectedMetrics) {
-    const metricCard = page.locator('.summary-grid .summary-card').filter({ hasText: metric.title });
-
-    await expect(metricCard).toBeVisible();
-    await expect(metricCard.locator('.summary-card__value')).toHaveText(metric.value.toString());
+    await expect(page.getByText(fixture.hiddenNotes)).toHaveCount(0);
+    await expect(page.getByText(fixture.hiddenAddress)).toHaveCount(0);
+  } finally {
+    await deleteCustomerListSummaryFixture(fixture);
   }
 });

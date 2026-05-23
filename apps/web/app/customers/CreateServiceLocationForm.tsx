@@ -2,12 +2,8 @@
 
 import { FormEvent, useState } from 'react';
 import { useRouter } from 'next/navigation';
-
-type CustomerOption = {
-  id: string;
-  fullName: string;
-  phone: string;
-};
+import { CustomerOptionSelect } from './CustomerOptionSelect';
+import { getCustomersBrowserApiUrl } from './customers-api-url';
 
 type CreateServiceLocationResult = {
   id: string;
@@ -15,12 +11,12 @@ type CreateServiceLocationResult = {
 };
 
 type CreateServiceLocationFormProps = {
-  customers: CustomerOption[];
+  initialCustomerId?: string;
 };
 
-export function CreateServiceLocationForm({ customers }: CreateServiceLocationFormProps) {
+export function CreateServiceLocationForm({ initialCustomerId = '' }: CreateServiceLocationFormProps) {
   const router = useRouter();
-  const [customerId, setCustomerId] = useState('');
+  const [customerId, setCustomerId] = useState(initialCustomerId);
   const [label, setLabel] = useState('');
   const [addressLine1, setAddressLine1] = useState('');
   const [addressLine2, setAddressLine2] = useState('');
@@ -50,8 +46,7 @@ export function CreateServiceLocationForm({ customers }: CreateServiceLocationFo
     setError(null);
 
     try {
-      const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000';
-      const response = await fetch(`${apiUrl}/customers/${customerId}/service-locations`, {
+      const response = await fetch(`${getCustomersBrowserApiUrl()}/customers/${customerId}/service-locations`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
@@ -95,22 +90,7 @@ export function CreateServiceLocationForm({ customers }: CreateServiceLocationFo
     <section className="card">
       <h2>เพิ่มที่อยู่บริการ</h2>
       <form onSubmit={handleSubmit}>
-        <div>
-          <label htmlFor="serviceLocationCustomerId">ลูกค้า</label>
-          <select
-            id="serviceLocationCustomerId"
-            value={customerId}
-            onChange={(event) => setCustomerId(event.target.value)}
-            disabled={customers.length === 0}
-          >
-            <option value="">{customers.length === 0 ? 'ยังไม่มีลูกค้า' : 'เลือกลูกค้า'}</option>
-            {customers.map((customer) => (
-              <option key={customer.id} value={customer.id}>
-                {customer.fullName} ({customer.phone})
-              </option>
-            ))}
-          </select>
-        </div>
+        <CustomerOptionSelect value={customerId} onChange={setCustomerId} />
         <div>
           <label htmlFor="serviceLocationLabel">ชื่อสถานที่</label>
           <input id="serviceLocationLabel" value={label} onChange={(event) => setLabel(event.target.value)} />
