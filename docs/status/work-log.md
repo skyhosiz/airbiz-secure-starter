@@ -874,3 +874,12 @@
 - Accepted proof: focused SEC-03 E2E returned 2 passed, 0 failed, 0 unexpected skipped; full E2E `scripts/full-e2e-local.ps1 -Run` returned 148 passed, failed=0, skipped=0, did-not-run=0, exitCode=0, with cleanup completed successfully.
 - This is docs-only status cleanup; no product/API/web behavior, auth/RBAC, schema/migration, job/payment state transition, EXIF stripping, storage key redesign, object storage migration, deploy/secrets, `.local/secrets`, real customer data, `/customers`, or SEC-04 work changed.
 - Official controlled pilot rehearsal remains NO-GO, real customer data remains BLOCKED, and local proof remains local-only, not official staging/pilot proof.
+
+## 2026-05-23 - SEC-04 invoice list hardening
+
+- Implemented SEC-04 invoice list hardening with bounded staff `GET /invoices/list-summary`, explicit select, 50-row cap, latest payment only, and no full payment history in the list summary.
+- Updated `/invoices` to use the bounded summary while preserving legacy `GET /invoices`, invoice detail, payment verify/reject, public payment token, and slip upload/verification behavior.
+- Added report-only `scripts/sec-post-write-review.ps1` and tightened invoice E2E safety allowlists to exact paths; the script reports warnings=0.
+- Focused user-shell proof: invoices API E2E returned 8 passed; invoices UI E2E returned 8 passed with a residual fixture cleanup warning that created users will be deactivated, not a test failure.
+- Full E2E is pending post-commit; do not claim PR merged yet.
+- Safety status: official controlled pilot rehearsal remains NO-GO, real customer data remains BLOCKED, and local proof remains local-only, not official staging/pilot proof.

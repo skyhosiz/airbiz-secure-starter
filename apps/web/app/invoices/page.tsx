@@ -5,7 +5,7 @@ import { redirect } from 'next/navigation';
 import { AppShell } from '../../components/AppShell';
 import { getCurrentAuthIdentity } from '../auth/session';
 import { formatDateTime, formatMoney, getInvoiceStatusBadgeClass, getPaymentStatusBadgeClass } from './invoice-status';
-import { getInvoices, type StaffInvoice } from './invoices.api';
+import { getInvoiceListSummary, type StaffInvoiceListItem } from './invoices-list-summary.api';
 
 const INVOICE_ALLOWED_ROLES = new Set(['OWNER', 'ADMIN', 'ACCOUNTANT']);
 
@@ -13,11 +13,11 @@ function canAccessInvoices(role: string) {
   return INVOICE_ALLOWED_ROLES.has(role);
 }
 
-function getLatestPayment(invoice: StaffInvoice) {
+function getLatestPayment(invoice: StaffInvoiceListItem) {
   return invoice.payments[0] ?? null;
 }
 
-function InvoiceRows({ invoices }: { invoices: StaffInvoice[] }) {
+function InvoiceRows({ invoices }: { invoices: StaffInvoiceListItem[] }) {
   if (invoices.length === 0) {
     return (
       <section className="card">
@@ -107,7 +107,7 @@ export default async function InvoicesPage() {
     );
   }
 
-  const invoices = await getInvoices();
+  const summary = await getInvoiceListSummary();
 
   return (
     <AppShell>
@@ -122,13 +122,21 @@ export default async function InvoicesPage() {
         </div>
       </section>
 
-      {!invoices ? (
+      {!summary ? (
         <section className="card">
           <h2>ยังโหลดใบแจ้งหนี้ไม่ได้</h2>
           <p className="muted">ตรวจสอบ API แล้วลองใหม่อีกครั้ง</p>
         </section>
       ) : (
-        <InvoiceRows invoices={invoices} />
+        <>
+          <section className="card">
+            <h2>รายการใบแจ้งหนี้ล่าสุด</h2>
+            <p className="muted">
+              ตารางแสดงใบแจ้งหนี้สูงสุด {summary.rowLimit} รายการแรก จากทั้งหมด {summary.totalInvoices} รายการในสาขานี้
+            </p>
+          </section>
+          <InvoiceRows invoices={summary.invoices} />
+        </>
       )}
     </AppShell>
   );

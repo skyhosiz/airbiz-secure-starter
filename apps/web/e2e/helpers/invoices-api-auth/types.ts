@@ -23,6 +23,18 @@ export type PaymentResponse = {
   rejectionReason?: string | null;
 };
 
+export type InvoiceListSummaryResponse = {
+  totalInvoices: number;
+  rowLimit: number;
+  invoices: Array<{
+    id: string;
+    jobId: string;
+    invoiceNumber: string;
+    status: InvoiceStatus;
+    payments: PaymentResponse[];
+  }>;
+};
+
 export type BranchFixture = {
   branchId: string;
   invoiceJobId: string;

@@ -5,6 +5,7 @@ import {
   branchAccountantCannotAccessBranchBPayments,
   cleanupInvoicesApiAuthFixtures,
   createListAndReadBranchScopedInvoice,
+  listSummaryIsBoundedAndNarrow,
   markPaymentVerifiedAndInvoicePaid,
   rejectPaymentAndLeaveInvoiceIssued,
   rejectTechnicianInvoiceAccess,
@@ -28,6 +29,10 @@ test('invoice API rejects technician role', async ({ request }) => {
 
 test('accountant can create, list, and read a branch-scoped invoice', async ({ request }) => {
   await createListAndReadBranchScopedInvoice(request);
+});
+
+test('invoice list summary is bounded and omits full payment history', async ({ request }) => {
+  await listSummaryIsBoundedAndNarrow(request);
 });
 
 test('Branch A accountant cannot read or update Branch B invoice payments', async ({ request }) => {
