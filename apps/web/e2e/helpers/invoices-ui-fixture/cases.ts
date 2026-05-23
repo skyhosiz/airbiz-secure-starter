@@ -52,7 +52,8 @@ export async function accountantCanOpenInvoiceListAndDetail({ page, context, req
   const { primaryInvoice } = getInvoicesUiFixturesOrSkip();
   await signInAsInvoiceUiAccountant(request, context);
   await page.goto('/invoices');
-  await expect(page.getByRole('heading', { name: 'ใบแจ้งหนี้' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'ใบแจ้งหนี้', exact: true })).toBeVisible();
+  await expect(page.getByText(/ตารางแสดงใบแจ้งหนี้สูงสุด 50 รายการแรก/)).toBeVisible();
   await expect(page.getByText(primaryInvoice.invoiceNumber)).toBeVisible();
   await page.getByRole('link', { name: primaryInvoice.invoiceNumber }).click();
   await expect(page).toHaveURL(new RegExp(`/invoices/${primaryInvoice.invoiceId}$`));

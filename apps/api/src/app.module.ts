@@ -16,6 +16,7 @@ import { JobsListSummaryController } from './jobs/jobs-list-summary.controller';
 import { JobsController } from './jobs/jobs.controller';
 import { ReportsController } from './reports/reports.controller';
 import { InvoicesController } from './invoices/invoices.controller';
+import { InvoicesListSummaryController } from './invoices/invoices-list-summary.controller';
 import { PublicInvoicesController } from './invoices/public-invoices.controller';
 import { PaymentIntentLifecycleService } from './invoices/payment-intent-lifecycle.service';
 import { PaymentLinkLifecycleService } from './invoices/payment-link-lifecycle.service';
@@ -25,6 +26,7 @@ import { RemindersController } from './reminders/reminders.controller';
 import { PrismaService } from './prisma/prisma.service';
 import { CustomersService } from './customers/customers.service';
 import { InvoicesService } from './invoices/invoices.service';
+import { InvoicesListSummaryService } from './invoices/invoices-list-summary.service';
 import { JobPhotosService } from './jobs/job-photos.service';
 import { JobsDashboardSummaryService } from './jobs/jobs-dashboard-summary.service';
 import { JobsFormOptionsService } from './jobs/jobs-form-options.service';
@@ -52,6 +54,7 @@ import { validateRuntimeEnv } from './config/env.validation';
     JobsListSummaryController,
     JobsController,
     ReportsController,
+    InvoicesListSummaryController,
     InvoicesController,
     PublicInvoicesController,
     RemindersController,
@@ -67,6 +70,7 @@ import { validateRuntimeEnv } from './config/env.validation';
     TechnicianReadAccessGuard,
     TechnicianMutationAccessGuard,
     CustomersService,
+    InvoicesListSummaryService,
     InvoicesService,
     PaymentIntentLifecycleService,
     PaymentLinkLifecycleService,

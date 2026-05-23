@@ -11,6 +11,9 @@ export async function rejectUnauthenticatedInvoiceAccess(request: APIRequestCont
   const listResponse = await request.get(`${apiURL}/invoices`);
   expect(listResponse.status()).toBe(401);
 
+  const listSummaryResponse = await request.get(`${apiURL}/invoices/list-summary`);
+  expect(listSummaryResponse.status()).toBe(401);
+
   const createResponse = await request.post(`${apiURL}/invoices`, {
     data: {
       jobId: 'not-a-real-job-id',
@@ -30,4 +33,7 @@ export async function rejectTechnicianInvoiceAccess(request: APIRequestContext) 
 
   const listResponse = await request.get(`${apiURL}/invoices`);
   expect(listResponse.status()).toBe(403);
+
+  const listSummaryResponse = await request.get(`${apiURL}/invoices/list-summary`);
+  expect(listSummaryResponse.status()).toBe(403);
 }
