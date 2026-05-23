@@ -1,29 +1,11 @@
 import Link from 'next/link';
-import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { getCurrentAuthIdentity } from '../auth/session';
 import { AppShell } from '../../components/AppShell';
 import { SummaryCards } from '../../components/SummaryCards';
 import { CreateCustomerForm } from './CreateCustomerForm';
 import { CreateServiceLocationForm } from './CreateServiceLocationForm';
-
-type Customer = {
-  id: string;
-  fullName: string;
-  phone: string;
-  notes: string | null;
-  createdAt: string;
-  locations: ServiceLocation[];
-};
-
-type ServiceLocation = {
-  id: string;
-  label: string;
-  addressLine1: string;
-  district: string | null;
-  province: string | null;
-  postalCode: string | null;
-};
+import { getCustomerListSummary, type CustomerListSummary } from './customers-list-summary.api';
 
 const CUSTOMERS_ALLOWED_ROLES = new Set(['OWNER', 'ADMIN', 'DISPATCHER']);
 
@@ -31,46 +13,11 @@ function canAccessCustomers(role: string) {
   return CUSTOMERS_ALLOWED_ROLES.has(role);
 }
 
-async function getCookieHeader() {
-  const cookieStore = await cookies();
-  return cookieStore
-    .getAll()
-    .map((cookie) => `${cookie.name}=${cookie.value}`)
-    .join('; ');
-}
-
-async function getCustomers(): Promise<Customer[]> {
-  const apiUrl = process.env.API_URL ?? 'http://localhost:4000';
-  const response = await fetch(`${apiUrl}/customers`, {
-    cache: 'no-store',
-    headers: {
-      Cookie: await getCookieHeader(),
-    },
-  });
-
-  if (!response.ok) {
-    throw new Error('โหลดรายชื่อลูกค้าไม่สำเร็จ');
-  }
-
-  return response.json();
-}
-
-function maskPhone(phone: string) {
-  return phone.replace(/(\d{3})\d+(\d{2})$/, '$1***$2');
-}
-
-function formatServiceLocationArea(location: ServiceLocation) {
-  return [location.district, location.province, location.postalCode].filter(Boolean).join(' ') || '-';
-}
-
-function buildCustomerMetrics(customers: Customer[]) {
-  const serviceLocationCount = customers.reduce((total, customer) => total + customer.locations.length, 0);
-  const customersWithoutServiceLocation = customers.filter((customer) => customer.locations.length === 0).length;
-
+function buildCustomerMetrics(summary: CustomerListSummary) {
   return [
-    { title: 'ลูกค้าทั้งหมด', value: customers.length },
-    { title: 'ที่อยู่บริการทั้งหมด', value: serviceLocationCount },
-    { title: 'ลูกค้ายังไม่มีที่อยู่บริการ', value: customersWithoutServiceLocation },
+    { title: 'ลูกค้าทั้งหมด', value: summary.totalCustomers },
+    { title: 'ที่อยู่บริการทั้งหมด', value: summary.serviceLocationCount },
+    { title: 'ลูกค้ายังไม่มีที่อยู่บริการ', value: summary.customersWithoutServiceLocation },
   ];
 }
 
@@ -91,7 +38,7 @@ export default async function CustomersPage() {
             <p className="page-header__subtitle">รายชื่อลูกค้าจากระบบจริง</p>
           </div>
           <div className="page-header__actions">
-            <p className="muted">GET /customers</p>
+            <p className="muted">GET /customers/list-summary</p>
           </div>
         </section>
 
@@ -103,8 +50,9 @@ export default async function CustomersPage() {
     );
   }
 
-  const customers = await getCustomers();
-  const metrics = buildCustomerMetrics(customers);
+  const summary = await getCustomerListSummary();
+  const customers = summary.customers;
+  const metrics = buildCustomerMetrics(summary);
 
   return (
     <AppShell>
@@ -115,14 +63,14 @@ export default async function CustomersPage() {
           <p className="page-header__subtitle">รายชื่อลูกค้าจากระบบจริง</p>
         </div>
         <div className="page-header__actions">
-          <p className="muted">GET /customers</p>
+          <p className="muted">GET /customers/list-summary</p>
         </div>
       </section>
 
       <SummaryCards items={metrics} />
 
       <CreateCustomerForm />
-      <CreateServiceLocationForm customers={customers} />
+      <CreateServiceLocationForm />
 
       {customers.length === 0 ? (
         <section className="card">
@@ -136,7 +84,7 @@ export default async function CustomersPage() {
               <tr>
                 <th className="jobs-table__header">ชื่อ</th>
                 <th className="jobs-table__header">เบอร์โทร</th>
-                <th className="jobs-table__header">หมายเหตุ</th>
+                <th className="jobs-table__header">ที่อยู่บริการ</th>
               </tr>
             </thead>
             <tbody>
@@ -148,26 +96,17 @@ export default async function CustomersPage() {
                         {customer.fullName}
                       </Link>
                     </div>
-                    <div className="customer-table__locations">
-                      {customer.locations.length === 0 ? (
-                        <span className="muted">ยังไม่มีที่อยู่บริการ</span>
-                      ) : (
-                        <ul className="customer-service-location-list">
-                          {customer.locations.map((location) => (
-                            <li key={location.id} className="customer-service-location-list__item">
-                              <strong className="customer-service-location-list__label">{location.label}</strong>
-                              <div className="customer-service-location-list__address">{location.addressLine1}</div>
-                              <div className="muted">{formatServiceLocationArea(location)}</div>
-                            </li>
-                          ))}
-                        </ul>
-                      )}
-                    </div>
                   </td>
                   <td className="jobs-table__cell">
-                    <span className="customer-table__phone">{maskPhone(customer.phone)}</span>
+                    <span className="customer-table__phone">***{customer.phoneLast4}</span>
                   </td>
-                  <td className="jobs-table__cell customer-table__notes">{customer.notes ?? '-'}</td>
+                  <td className="jobs-table__cell">
+                    {customer.locationCount === 0 ? (
+                      <span className="muted">ยังไม่มีที่อยู่บริการ</span>
+                    ) : (
+                      <span>{customer.latestLocationLabel ?? `${customer.locationCount} แห่ง`}</span>
+                    )}
+                  </td>
                 </tr>
               ))}
             </tbody>

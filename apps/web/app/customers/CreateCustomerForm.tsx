@@ -2,6 +2,7 @@
 
 import { FormEvent, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { getCustomersBrowserApiUrl } from './customers-api-url';
 
 type CreateCustomerResult = {
   id: string;
@@ -25,8 +26,7 @@ export function CreateCustomerForm() {
     setError(null);
 
     try {
-      const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000';
-      const response = await fetch(`${apiUrl}/customers`, {
+      const response = await fetch(`${getCustomersBrowserApiUrl()}/customers`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',

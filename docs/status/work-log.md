@@ -891,3 +891,9 @@
 - Accepted proof: focused invoices API E2E returned 8 passed; focused invoices UI E2E returned 8 passed with a residual fixture cleanup warning that created users will be deactivated, not a test failure; full E2E `scripts/full-e2e-local.ps1 -Run` returned 149 passed, failed=0, skipped=0, did-not-run=0, exitCode=0, with cleanup completed successfully; `scripts/sec-post-write-review.ps1` returned warnings=0.
 - This is docs-only status cleanup; no product/API/web behavior, auth/RBAC, schema/migration, job/payment state transition, public payment token behavior, slip upload/verification behavior, deploy/secrets, `.local/secrets`, real customer data, `/customers`, or SEC-05 work changed.
 - Official controlled pilot rehearsal remains NO-GO, real customer data remains BLOCKED, and local proof remains local-only, not official staging/pilot proof.
+
+## 2026-05-24 - SEC-04 customer list hardening follow-up
+
+- Implemented bounded customer list reads with `/customers/list-summary` and bounded customer form search with `/customers/options`, preserving legacy `GET /customers` and `GET /customers/:id`.
+- Focused customer E2E user-shell proof on the latest worktree returned 7 passed; full E2E is pending post-commit.
+- Safety status: official controlled pilot rehearsal remains NO-GO, real customer data remains BLOCKED, and local proof remains local-only, not official staging/pilot proof.
