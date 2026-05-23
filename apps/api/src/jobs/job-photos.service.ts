@@ -13,6 +13,7 @@ import {
   PHOTO_TYPES,
   PhotoType,
   UploadPhotoFile,
+  assertJobPhotoSignature,
 } from './job-photo.rules';
 import { TechnicianAccessService } from './technician-access.service';
 
@@ -50,6 +51,8 @@ export class JobPhotosService {
       throw new BadRequestException('photo file must be image/jpeg, image/png, or image/webp');
     }
 
+    assertJobPhotoSignature(photo);
+
     const uploadLocalDir = this.config.get<string>('UPLOAD_LOCAL_DIR')?.trim();
 
     if (!uploadLocalDir) {
@@ -68,7 +71,7 @@ export class JobPhotosService {
     }
 
     await mkdir(join(uploadRoot, 'job-photos', job.id), { recursive: true });
-    await writeFile(targetPath, photo.buffer);
+    await writeFile(targetPath, photo.buffer, { flag: 'wx' });
 
     try {
       return await this.prisma.jobPhoto.create({

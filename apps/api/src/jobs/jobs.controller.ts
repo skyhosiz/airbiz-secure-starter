@@ -121,6 +121,7 @@ export class JobsController {
 
     response.setHeader('Content-Type', photoFile.contentType);
     response.setHeader('Cache-Control', 'no-store');
+    response.setHeader('X-Content-Type-Options', 'nosniff');
     return createReadStream(photoFile.filePath).pipe(response);
   }
 

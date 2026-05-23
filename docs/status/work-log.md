@@ -858,3 +858,11 @@
 - This is docs-only status cleanup; no product/API/web behavior, auth/RBAC, schema beyond the already-merged SEC-02 migration, payment/job state transition, deploy/secrets, `.local/secrets`, real customer data, `/customers`, or SEC-03 work changed.
 - Official controlled pilot rehearsal remains NO-GO, real customer data remains BLOCKED, and local proof remains local-only, not official staging/pilot proof.
 - Next step: do not start SEC-03, `/customers`, unrelated security fixes, or a baseline-only status-sync loop without explicit approval.
+
+## 2026-05-23 - SEC-03 job photo upload storage hardening
+
+- Implemented SEC-03 job photo upload/storage hardening with PNG/JPEG/WebP magic-byte validation, spoofed MIME rejection, MIME/signature mismatch rejection, protected photo `nosniff`, and local write `{ flag: 'wx' }`.
+- Focused user-shell E2E proof: `pnpm.cmd --filter web test:e2e -- e2e/technicians/technician-photo-storage-hardening.spec.ts --workers=1` returned 2 passed.
+- Full E2E is pending post-commit; do not claim PR merged yet.
+- Safety status: official controlled pilot rehearsal remains NO-GO, real customer data remains BLOCKED, and local proof remains local-only, not official staging/pilot proof.
+- No schema/migration, auth/RBAC, job/payment state transition, EXIF stripping, storage key redesign, object storage migration, deploy/secrets, `.local/secrets`, real customer data, `/customers`, or SEC-04 work changed.
