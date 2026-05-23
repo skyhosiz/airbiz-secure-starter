@@ -866,3 +866,11 @@
 - Full E2E is pending post-commit; do not claim PR merged yet.
 - Safety status: official controlled pilot rehearsal remains NO-GO, real customer data remains BLOCKED, and local proof remains local-only, not official staging/pilot proof.
 - No schema/migration, auth/RBAC, job/payment state transition, EXIF stripping, storage key redesign, object storage migration, deploy/secrets, `.local/secrets`, real customer data, `/customers`, or SEC-04 work changed.
+
+## 2026-05-23 - Current status sync after PR 133
+
+- Updated current status after PR #133 merge to main HEAD `ba9715d Harden job photo upload storage validation`.
+- This entry supersedes stale SEC-03 pre-merge wording above: SEC-03 job photo upload/storage hardening is merged into `main`.
+- Accepted proof: focused SEC-03 E2E returned 2 passed, 0 failed, 0 unexpected skipped; full E2E `scripts/full-e2e-local.ps1 -Run` returned 148 passed, failed=0, skipped=0, did-not-run=0, exitCode=0, with cleanup completed successfully.
+- This is docs-only status cleanup; no product/API/web behavior, auth/RBAC, schema/migration, job/payment state transition, EXIF stripping, storage key redesign, object storage migration, deploy/secrets, `.local/secrets`, real customer data, `/customers`, or SEC-04 work changed.
+- Official controlled pilot rehearsal remains NO-GO, real customer data remains BLOCKED, and local proof remains local-only, not official staging/pilot proof.
