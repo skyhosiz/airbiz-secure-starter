@@ -42,6 +42,20 @@ export type CustomerDetail = {
   fullName: string;
   phone: string;
   notes: string | null;
+};
+
+export type CustomerDetailMetrics = {
+  locationCount: number;
+  unitCount: number;
+  totalJobs: number;
+  activeJobCount: number;
+  unassignedJobCount: number;
+};
+
+export type CustomerDetailSummary = {
+  customer: CustomerDetail;
+  metrics: CustomerDetailMetrics;
+  rowLimit: number;
   locations: ServiceLocation[];
   jobs: CustomerJob[];
   units: AirconUnit[];

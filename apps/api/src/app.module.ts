@@ -10,6 +10,7 @@ import { MfaRecoveryCodesService } from './auth/mfa-recovery-codes.service';
 import { TotpMfaService } from './auth/totp-mfa.service';
 import { LineController } from './line/line.controller';
 import { CustomersController } from './customers/customers.controller';
+import { CustomersDetailSummaryController } from './customers/customers-detail-summary.controller';
 import { CustomersListSummaryController } from './customers/customers-list-summary.controller';
 import { CustomersOptionsController } from './customers/customers-options.controller';
 import { JobsDashboardController } from './jobs/jobs-dashboard.controller';
@@ -43,17 +44,14 @@ import { RemindersService } from './reminders/reminders.service';
 import { NotificationEventsService } from './notifications/notification-events.service';
 import { TechnicianAccessService } from './jobs/technician-access.service';
 import { TechnicianJobsService } from './jobs/technician-jobs.service';
+import { CustomersDetailSummaryService } from './customers/customers-detail-summary.service';
 import { TechnicianMutationAccessGuard, TechnicianReadAccessGuard } from './jobs/technician-ownership.guard';
 import { validateRuntimeEnv } from './config/env.validation';
 @Module({
   imports: [ConfigModule.forRoot({ isGlobal: true, envFilePath: ['.env', '../../.env'], validate: validateRuntimeEnv })],
   controllers: [
-    HealthController,
-    AuthController,
-    LineController,
-    CustomersListSummaryController,
-    CustomersOptionsController,
-    CustomersController,
+    HealthController, AuthController, LineController,
+    CustomersDetailSummaryController, CustomersListSummaryController, CustomersOptionsController, CustomersController,
     JobsDashboardController,
     JobsFormOptionsController,
     JobsListSummaryController,
@@ -65,15 +63,11 @@ import { validateRuntimeEnv } from './config/env.validation';
     RemindersController,
   ],
   providers: [
-    PrismaService,
-    AuthService,
-    ResetRequiredAuditService,
-    TotpMfaService,
-    MfaRecoveryCodesService,
-    SessionAuthGuard,
-    RolesGuard,
+    PrismaService, AuthService, ResetRequiredAuditService, TotpMfaService, MfaRecoveryCodesService,
+    SessionAuthGuard, RolesGuard,
     TechnicianReadAccessGuard,
     TechnicianMutationAccessGuard,
+    CustomersDetailSummaryService,
     CustomersListSummaryService,
     CustomersOptionsService,
     CustomersService,

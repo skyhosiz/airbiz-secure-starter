@@ -905,3 +905,11 @@
 - Accepted proof: focused customer E2E returned 7 passed, 0 failed, 0 unexpected skipped; full E2E returned passed=153, failed=0, skipped=0, did-not-run=0, exitCode=0; `scripts/clean-generated.ps1` ran and git status remained clean.
 - This is docs-only status cleanup; no product/API/web behavior, auth/RBAC, schema/migration, job/payment state transition, deploy/secrets, `.local/secrets`, real customer data, `/customers` new work, or SEC-05 work changed.
 - Official controlled pilot rehearsal remains NO-GO, real customer data remains BLOCKED, and local proof remains local-only, not official staging/pilot proof.
+
+## 2026-05-24 - SEC-04 customer detail summary hardening
+
+- Implemented bounded `GET /customers/:id/detail-summary` and updated the customer detail page to use it while preserving legacy `GET /customers/:id`.
+- Jobs rows are capped at 50 while full aggregate metrics remain correct; unit capping is deferred to preserve the visible unit edit workflow, and locations are not capped.
+- Focused user-shell E2E proof: `pnpm.cmd --filter web test:e2e -- e2e/customers/customer-detail-summary-overfetch.spec.ts --workers=1` returned 3 passed, 0 failed.
+- Full E2E is pending post-commit; do not claim PR merged yet.
+- Safety status: official controlled pilot rehearsal remains NO-GO, real customer data remains BLOCKED, and local proof remains local-only, not official staging or pilot proof.

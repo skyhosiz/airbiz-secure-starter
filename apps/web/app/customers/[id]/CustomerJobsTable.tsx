@@ -7,9 +7,13 @@ import type { CustomerJob } from './customer-detail.types';
 
 type CustomerJobsTableProps = {
   jobs: CustomerJob[];
+  totalJobs: number;
+  rowLimit: number;
 };
 
-export function CustomerJobsTable({ jobs }: CustomerJobsTableProps) {
+export function CustomerJobsTable({ jobs, totalJobs, rowLimit }: CustomerJobsTableProps) {
+  const isCapped = totalJobs > jobs.length;
+
   return (
     <section className="card customer-detail-section" data-testid="customer-jobs">
       <h2>งานของลูกค้า</h2>
@@ -17,6 +21,11 @@ export function CustomerJobsTable({ jobs }: CustomerJobsTableProps) {
         <p className="muted">ลูกค้าคนนี้ยังไม่มีงานในระบบ ไปที่หน้า Jobs แล้วเลือกลูกค้าและที่อยู่บริการนี้เมื่อพร้อมสร้างงาน</p>
       ) : (
         <div className="jobs-table-card customer-detail-jobs-table-card">
+          {isCapped ? (
+            <p className="muted">
+              แสดงงานล่าสุด {rowLimit} รายการจากทั้งหมด {totalJobs} รายการ
+            </p>
+          ) : null}
           <table className="jobs-table customer-detail-jobs-table">
             <thead>
               <tr>
