@@ -9,7 +9,7 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
-    "next": "latest",
+    "next": "16.2.6",
     "react": "latest",
     "react-dom": "latest"
   },
