@@ -913,3 +913,12 @@
 - Focused user-shell E2E proof: `pnpm.cmd --filter web test:e2e -- e2e/customers/customer-detail-summary-overfetch.spec.ts --workers=1` returned 3 passed, 0 failed.
 - Full E2E is pending post-commit; do not claim PR merged yet.
 - Safety status: official controlled pilot rehearsal remains NO-GO, real customer data remains BLOCKED, and local proof remains local-only, not official staging or pilot proof.
+
+## 2026-05-24 - Current status sync after PR 139
+
+- Updated current status after PR #139 merge to main HEAD `d758073 Harden customer detail summary loading`.
+- This entry supersedes stale SEC-04 customer detail pre-merge wording above: SEC-04 customer detail summary loading is merged into `main`.
+- Accepted proof: focused customer detail E2E `pnpm.cmd --filter web test:e2e -- e2e/customers/customer-detail-summary-overfetch.spec.ts --workers=1` returned 3 passed, 0 failed; full E2E `scripts/full-e2e-local.ps1 -Run` returned passed=156, failed=0, skipped=0, did-not-run=0, exitCode=0.
+- Implementation notes preserved: bounded `GET /customers/:id/detail-summary` added, jobs rows capped at 50, full aggregate metrics preserved, unit capping deferred to preserve the visible unit edit workflow, locations not capped, and legacy `GET /customers/:id` unchanged.
+- This is docs-only status cleanup; no product/API/web behavior, auth/RBAC, schema/migration, job/payment state transition, deploy/secrets, `.local/secrets`, real customer data, or SEC-05 work changed.
+- Official controlled pilot rehearsal remains NO-GO, real customer data remains BLOCKED, and local proof remains local-only, not official staging/pilot proof.
