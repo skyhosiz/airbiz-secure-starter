@@ -929,3 +929,11 @@
 - Audit commands completed with FINDINGS and did not upgrade, pin, or fix dependencies; `pnpm-lock.yaml`, CI workflows, deploy/secrets, `.local/secrets`, product/API/web behavior, and real customer data were not changed.
 - Prod audit reported 17 advisories and all-deps audit reported 20 advisories; dependency triage and runtime pinning remain a separate next slice.
 - Official controlled pilot rehearsal remains NO-GO, real customer data remains BLOCKED, and local proof remains local-only.
+
+## 2026-05-24 - Current status sync after PR 141
+
+- Updated current status after PR #141 merge to main HEAD `5c2c19c Add report-only dependency audit tooling`.
+- This entry supersedes stale SEC-05 local/lifecycle wording above: SEC-05 report-only dependency audit tooling is merged into `main`.
+- Accepted audit proof remains FINDINGS, not fixed dependencies: prod audit reported 17 advisories (8 high, 7 moderate, 2 low), and all-deps audit reported 20 advisories (10 high, 8 moderate, 2 low), including `effect`, `next`, `ip-address`, `postcss`, `qs`, `fast-uri`, and `brace-expansion`.
+- No dependency upgrade, dependency pinning, `pnpm-lock.yaml` change, CI workflow, product/API/web behavior change, deploy/secrets change, `.local/secrets` access, or real customer data use is included; dependency triage and runtime pinning remain a separate next slice.
+- Official controlled pilot rehearsal remains NO-GO, real customer data remains BLOCKED, and local proof remains local-only, not official staging/pilot proof.
