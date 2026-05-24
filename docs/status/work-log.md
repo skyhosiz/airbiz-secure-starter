@@ -971,3 +971,11 @@
 - Audit state: the `effect` advisory is removed; remaining prod advisories are `ip-address`, `postcss`, and `qs`; remaining all-deps advisories are `fast-uri`, `brace-expansion`, `ip-address`, `postcss`, and `qs`.
 - No override, Prisma v7 package bump, schema/migration change, product/API/web behavior change, CI workflow, deploy/secrets change, `.local/secrets` access, or real customer data use is included. `ip-address`, `postcss`, `qs`, `fast-uri`, and `brace-expansion` remain separate future slices.
 - Official controlled pilot rehearsal remains NO-GO, real customer data remains BLOCKED, and local proof remains local-only, not official staging/pilot proof.
+
+## 2026-05-25 - SEC-05 qs advisory override slice
+
+- Implemented the SEC-05 qs advisory slice by adding root `pnpm.overrides.qs = 6.15.2`; `pnpm-lock.yaml` now resolves `body-parser` and `express` to `qs@6.15.2`.
+- Audit output removed the `qs` advisory, but audit remains FINDINGS: prod still has `ip-address` and `postcss`; all-deps still has `fast-uri`, `brace-expansion`, `ip-address`, and `postcss`.
+- Validation passed locally for dependency audit, post-write review, diff check, line/context report-only checks, auto-cleanup report-only, web TypeScript noEmit, and API build. Full E2E remains pending post-commit.
+- No `ip-address`, `postcss`, `fast-uri`, or `brace-expansion` fix, CI workflow, deploy/secrets change, `.local/secrets` access, or real customer data use is included.
+- Official controlled pilot rehearsal remains NO-GO, real customer data remains BLOCKED, and local proof remains local-only, not official staging/pilot proof.

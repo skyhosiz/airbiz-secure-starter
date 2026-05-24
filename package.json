@@ -12,5 +12,10 @@
     "db:generate": "pnpm --dir prisma run generate",
     "db:migrate": "pnpm --dir prisma run migrate",
     "db:studio": "pnpm --dir prisma run studio"
+  },
+  "pnpm": {
+    "overrides": {
+      "qs": "6.15.2"
+    }
   }
 }
