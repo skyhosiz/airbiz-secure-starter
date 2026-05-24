@@ -962,3 +962,12 @@
 - User-shell proof: `pnpm.cmd run db:generate` generated Prisma Client v6.19.3 successfully. Focused DB-backed E2E and full E2E remain pending post-commit.
 - No override, Prisma v7 package bump, schema/migration change, app code change, CI workflow, deploy/secrets change, `.local/secrets` access, or real customer data use is included.
 - Official controlled pilot rehearsal remains NO-GO, real customer data remains BLOCKED, and local proof remains local-only.
+
+## 2026-05-24 - Current status sync after PR 145
+
+- Updated current status after PR #145 merge to main HEAD `c3ff10a Bump Prisma dependencies for effect advisory`; this is PR #145 stale wording cleanup, not a baseline-only status-sync loop.
+- This entry supersedes stale SEC-05 Prisma/effect local/pending wording above: the slice is merged into `main`, `@prisma/client` and `prisma` are bumped to `6.19.3`, and `@prisma/config` resolves `effect` to `3.21.0`.
+- Accepted proof: user-shell `pnpm.cmd run db:generate` generated Prisma Client v6.19.3 successfully; focused DB-backed E2E returned 23 passed (3.4s); full E2E `scripts/full-e2e-local.ps1 -Run` returned 156 passed (1.1m), failed=0, skipped=0, did-not-run=0, exitCode=0.
+- Audit state: the `effect` advisory is removed; remaining prod advisories are `ip-address`, `postcss`, and `qs`; remaining all-deps advisories are `fast-uri`, `brace-expansion`, `ip-address`, `postcss`, and `qs`.
+- No override, Prisma v7 package bump, schema/migration change, product/API/web behavior change, CI workflow, deploy/secrets change, `.local/secrets` access, or real customer data use is included. `ip-address`, `postcss`, `qs`, `fast-uri`, and `brace-expansion` remain separate future slices.
+- Official controlled pilot rehearsal remains NO-GO, real customer data remains BLOCKED, and local proof remains local-only, not official staging/pilot proof.
