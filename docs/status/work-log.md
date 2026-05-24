@@ -937,3 +937,11 @@
 - Accepted audit proof remains FINDINGS, not fixed dependencies: prod audit reported 17 advisories (8 high, 7 moderate, 2 low), and all-deps audit reported 20 advisories (10 high, 8 moderate, 2 low), including `effect`, `next`, `ip-address`, `postcss`, `qs`, `fast-uri`, and `brace-expansion`.
 - No dependency upgrade, dependency pinning, `pnpm-lock.yaml` change, CI workflow, product/API/web behavior change, deploy/secrets change, `.local/secrets` access, or real customer data use is included; dependency triage and runtime pinning remain a separate next slice.
 - Official controlled pilot rehearsal remains NO-GO, real customer data remains BLOCKED, and local proof remains local-only, not official staging/pilot proof.
+
+## 2026-05-24 - SEC-05 Web runtime Next advisory slice
+
+- Implemented the SEC-05 Web runtime Next advisory slice by bumping `apps/web` Next to `16.2.6`; `pnpm-lock.yaml` changed only for Next-related packages.
+- Audit remains FINDINGS, not fully fixed dependencies: prod audit is reduced from 17 advisories to 4 and all-deps audit is reduced from 20 advisories to 7; Next advisories are removed, while `effect`, `ip-address`, `postcss`, `qs`, `fast-uri`, and `brace-expansion` remain for separate slices.
+- Focused dashboard smoke returned 1 passed; full E2E remains pending post-commit.
+- No Prisma/effect fix, Express/qs/ip-address fix, dev-only advisory fix, CI workflow, deploy/secrets change, `.local/secrets` access, or real customer data use is included.
+- Official controlled pilot rehearsal remains NO-GO, real customer data remains BLOCKED, and local proof remains local-only, not official staging/pilot proof.
