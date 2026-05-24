@@ -922,3 +922,10 @@
 - Implementation notes preserved: bounded `GET /customers/:id/detail-summary` added, jobs rows capped at 50, full aggregate metrics preserved, unit capping deferred to preserve the visible unit edit workflow, locations not capped, and legacy `GET /customers/:id` unchanged.
 - This is docs-only status cleanup; no product/API/web behavior, auth/RBAC, schema/migration, job/payment state transition, deploy/secrets, `.local/secrets`, real customer data, or SEC-05 work changed.
 - Official controlled pilot rehearsal remains NO-GO, real customer data remains BLOCKED, and local proof remains local-only, not official staging/pilot proof.
+
+## 2026-05-24 - SEC-05 report-only dependency audit tooling
+
+- Implemented report-only dependency audit tooling with `pnpm.cmd run security:audit:prod` and `pnpm.cmd run security:audit:all`.
+- Audit commands completed with FINDINGS and did not upgrade, pin, or fix dependencies; `pnpm-lock.yaml`, CI workflows, deploy/secrets, `.local/secrets`, product/API/web behavior, and real customer data were not changed.
+- Prod audit reported 17 advisories and all-deps audit reported 20 advisories; dependency triage and runtime pinning remain a separate next slice.
+- Official controlled pilot rehearsal remains NO-GO, real customer data remains BLOCKED, and local proof remains local-only.
