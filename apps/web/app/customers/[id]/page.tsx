@@ -56,13 +56,14 @@ export default async function CustomerDetailPage({ params }: CustomerDetailPageP
     );
   }
 
-  const customer = await getCustomerDetail(id);
+  const detail = await getCustomerDetail(id);
 
-  if (!customer) {
+  if (!detail) {
     notFound();
   }
 
-  const metrics = buildCustomerMetrics(customer);
+  const { customer, locations, jobs, units, rowLimit } = detail;
+  const metrics = buildCustomerMetrics(detail.metrics);
 
   return (
     <AppShell>
@@ -83,15 +84,15 @@ export default async function CustomerDetailPage({ params }: CustomerDetailPageP
 
       <SummaryCards items={metrics} />
 
-      <CustomerOperationalNextAction locations={customer.locations} jobs={customer.jobs} />
+      <CustomerOperationalNextAction locations={locations} jobs={jobs} />
 
-      <CustomerServiceLocationsSection locations={customer.locations} />
+      <CustomerServiceLocationsSection locations={locations} />
 
-      <CreateAirconUnitForm customerId={customer.id} serviceLocations={customer.locations} />
+      <CreateAirconUnitForm customerId={customer.id} serviceLocations={locations} />
 
-      <CustomerAirconUnitsSection customerId={customer.id} units={customer.units} />
+      <CustomerAirconUnitsSection customerId={customer.id} units={units} />
 
-      <CustomerJobsTable jobs={customer.jobs} />
+      <CustomerJobsTable jobs={jobs} totalJobs={detail.metrics.totalJobs} rowLimit={rowLimit} />
     </AppShell>
   );
 }

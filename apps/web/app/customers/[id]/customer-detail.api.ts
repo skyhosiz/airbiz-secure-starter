@@ -1,7 +1,7 @@
 // RTE: Loads server-side customer detail data for the customer detail route.
 // Boundary: server fetch helper only; must not render JSX or use browser-only APIs.
 import { cookies } from 'next/headers';
-import type { CustomerDetail } from './customer-detail.types';
+import type { CustomerDetailSummary } from './customer-detail.types';
 
 async function getCookieHeader() {
   const cookieStore = await cookies();
@@ -11,9 +11,9 @@ async function getCookieHeader() {
     .join('; ');
 }
 
-export async function getCustomerDetail(id: string): Promise<CustomerDetail | null> {
+export async function getCustomerDetail(id: string): Promise<CustomerDetailSummary | null> {
   const apiUrl = process.env.API_URL ?? 'http://localhost:4000';
-  const response = await fetch(`${apiUrl}/customers/${id}`, {
+  const response = await fetch(`${apiUrl}/customers/${id}/detail-summary`, {
     cache: 'no-store',
     headers: {
       Cookie: await getCookieHeader(),
