@@ -945,3 +945,12 @@
 - Focused dashboard smoke returned 1 passed; full E2E remains pending post-commit.
 - No Prisma/effect fix, Express/qs/ip-address fix, dev-only advisory fix, CI workflow, deploy/secrets change, `.local/secrets` access, or real customer data use is included.
 - Official controlled pilot rehearsal remains NO-GO, real customer data remains BLOCKED, and local proof remains local-only, not official staging/pilot proof.
+
+## 2026-05-24 - Current status sync after PR 143
+
+- Updated current status after PR #143 merge to main HEAD `7c9bd63 Bump Next runtime dependency`; this is PR #143 stale wording cleanup, not a baseline-only status-sync loop.
+- This entry supersedes stale SEC-05 Web runtime Next pre-merge wording above: the slice is merged into `main`, `apps/web` Next is bumped to `16.2.6`, and Next advisories are removed.
+- Accepted proof: focused dashboard smoke `pnpm.cmd --filter web test:e2e -- e2e/dashboard/dashboard-auth.spec.ts --workers=1` returned 1 passed (1.4s); full E2E `scripts/full-e2e-local.ps1 -Run` returned passed=156, failed=0, skipped=0, did-not-run=0, exitCode=0. Cleanup completion is not claimed because exact cleanup output was not provided.
+- Audit remains FINDINGS, not fully fixed dependencies: prod audit remains 4 advisories and all-deps audit remains 7 advisories, including `effect`, `ip-address`, `postcss`, `qs`, `fast-uri`, and `brace-expansion`; remaining dependency fixes require separate slices.
+- This is docs-only status cleanup; no product/API/web behavior, Prisma/effect fix, Express/qs/ip-address fix, postcss follow-up, dev-only advisory fix, CI workflow, deploy/secrets change, `.local/secrets` access, or real customer data use is included.
+- Official controlled pilot rehearsal remains NO-GO, real customer data remains BLOCKED, and local proof remains local-only, not official staging/pilot proof.
