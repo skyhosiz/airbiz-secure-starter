@@ -954,3 +954,11 @@
 - Audit remains FINDINGS, not fully fixed dependencies: prod audit remains 4 advisories and all-deps audit remains 7 advisories, including `effect`, `ip-address`, `postcss`, `qs`, `fast-uri`, and `brace-expansion`; remaining dependency fixes require separate slices.
 - This is docs-only status cleanup; no product/API/web behavior, Prisma/effect fix, Express/qs/ip-address fix, postcss follow-up, dev-only advisory fix, CI workflow, deploy/secrets change, `.local/secrets` access, or real customer data use is included.
 - Official controlled pilot rehearsal remains NO-GO, real customer data remains BLOCKED, and local proof remains local-only, not official staging/pilot proof.
+
+## 2026-05-24 - SEC-05 Prisma/effect advisory fix
+
+- Implemented the SEC-05 Prisma/effect advisory slice by bumping `@prisma/client` and `prisma` to `6.19.3`; `@prisma/config` now resolves `effect` to `3.21.0`.
+- Audit output removed the `effect` advisory; remaining `ip-address`, `postcss`, `qs`, `fast-uri`, and `brace-expansion` advisories are separate future slices.
+- User-shell proof: `pnpm.cmd run db:generate` generated Prisma Client v6.19.3 successfully. Focused DB-backed E2E and full E2E remain pending post-commit.
+- No override, Prisma v7 package bump, schema/migration change, app code change, CI workflow, deploy/secrets change, `.local/secrets` access, or real customer data use is included.
+- Official controlled pilot rehearsal remains NO-GO, real customer data remains BLOCKED, and local proof remains local-only.

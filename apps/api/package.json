@@ -14,7 +14,7 @@
     "@nestjs/config": "latest",
     "@nestjs/core": "latest",
     "@nestjs/platform-express": "latest",
-    "@prisma/client": "6.18.0",
+    "@prisma/client": "6.19.3",
     "argon2": "0.44.0",
     "class-transformer": "latest",
     "class-validator": "latest",
