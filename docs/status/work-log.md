@@ -979,3 +979,12 @@
 - Validation passed locally for dependency audit, post-write review, diff check, line/context report-only checks, auto-cleanup report-only, web TypeScript noEmit, and API build. Full E2E remains pending post-commit.
 - No `ip-address`, `postcss`, `fast-uri`, or `brace-expansion` fix, CI workflow, deploy/secrets change, `.local/secrets` access, or real customer data use is included.
 - Official controlled pilot rehearsal remains NO-GO, real customer data remains BLOCKED, and local proof remains local-only, not official staging/pilot proof.
+
+## 2026-05-25 - Current status sync after PR 147
+
+- Updated current status after PR #147 merge to main HEAD `5f2e73a Override qs for security advisory`; this is PR #147 stale wording cleanup, not a baseline-only status-sync loop.
+- This entry supersedes stale SEC-05 qs local/pending wording above: the slice is merged into `main`, root `pnpm.overrides.qs` pins `qs` to `6.15.2`, and `pnpm-lock.yaml` resolves `body-parser` and `express` to `qs@6.15.2`.
+- Accepted proof: focused API E2E `pnpm.cmd --filter web test:e2e -- e2e/auth/reset-required-auth.spec.ts e2e/invoices/invoices-api-auth.spec.ts e2e/payments/customer-payment-link-api.spec.ts --workers=1` returned 23 passed (2.7s), 0 failed, 0 unexpected skipped; full E2E `scripts/full-e2e-local.ps1 -Run` returned 156 passed (1.0m), passed=156, failed=0, skipped=0, did-not-run=0, exitCode=0.
+- Audit state: the `qs` advisory is removed; remaining prod advisories are `ip-address` and `postcss`; remaining all-deps advisories are `fast-uri`, `brace-expansion`, `ip-address`, and `postcss`.
+- No `ip-address`, `postcss`, `fast-uri`, or `brace-expansion` fix, product/API/web behavior change, CI workflow, deploy/secrets change, `.local/secrets` access, or real customer data use is included. Remaining advisory fixes are separate future slices.
+- Official controlled pilot rehearsal remains NO-GO, real customer data remains BLOCKED, and local proof remains local-only, not official staging/pilot proof.
