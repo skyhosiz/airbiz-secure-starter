@@ -204,8 +204,24 @@ try {
   }
 
   Write-Host "running: pnpm.cmd --filter web exec playwright test --workers=1 --reporter=list"
-  $playwrightOutput = @(& pnpm.cmd --filter web exec playwright test --workers=1 --reporter=list 2>&1)
-  $playwrightExitCode = $LASTEXITCODE
+  $stdoutPath = [System.IO.Path]::GetTempFileName()
+  $stderrPath = [System.IO.Path]::GetTempFileName()
+  try {
+    $process = Start-Process -FilePath "pnpm.cmd" `
+      -ArgumentList @("--filter", "web", "exec", "playwright", "test", "--workers=1", "--reporter=list") `
+      -NoNewWindow `
+      -Wait `
+      -PassThru `
+      -RedirectStandardOutput $stdoutPath `
+      -RedirectStandardError $stderrPath
+    $playwrightExitCode = $process.ExitCode
+    $playwrightOutput = @(
+      if (Test-Path -LiteralPath $stdoutPath) { Get-Content -LiteralPath $stdoutPath }
+      if (Test-Path -LiteralPath $stderrPath) { Get-Content -LiteralPath $stderrPath }
+    )
+  } finally {
+    Remove-Item -LiteralPath $stdoutPath, $stderrPath -Force -ErrorAction SilentlyContinue
+  }
   $playwrightOutput | ForEach-Object { Write-Host $_ }
   $counts = Get-PlaywrightCounts -Output $playwrightOutput
 
