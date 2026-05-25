@@ -1005,3 +1005,11 @@
 - Audit state: the `ip-address` advisory is removed; prod audit remains FINDINGS with `postcss`; all-deps audit remains FINDINGS with `fast-uri`, `brace-expansion`, and `postcss`.
 - No `postcss`, `fast-uri`, or `brace-expansion` fix, product/API/web behavior change, CI workflow, deploy/secrets change, `.local/secrets` access, or real customer data use is included. Remaining advisory fixes are separate future slices.
 - Official controlled pilot rehearsal remains NO-GO, real customer data remains BLOCKED, and local proof remains local-only, not official staging/pilot proof.
+
+## 2026-05-25 - SEC-05 postcss advisory override slice
+
+- Implemented the SEC-05 postcss advisory slice by adding root `pnpm.overrides.postcss = 8.5.10`; `pnpm-lock.yaml` now resolves `next@16.2.6` to `postcss@8.5.10`.
+- Audit output removed the `postcss` advisory: prod audit returned PASS, while all-deps audit still reports FINDINGS for `fast-uri` and `brace-expansion`.
+- Focused dashboard smoke returned 1 passed (1.9s), 0 failed, 0 unexpected skipped. Full E2E is pending post-commit.
+- No `fast-uri` fix, `brace-expansion` fix, CI workflow, deploy/secrets change, `.local/secrets` access, product behavior change, or real customer data use is included.
+- Official controlled pilot rehearsal remains NO-GO, real customer data remains BLOCKED, and local proof remains local-only, not official staging/pilot proof.
