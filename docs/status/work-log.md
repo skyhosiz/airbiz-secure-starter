@@ -1023,3 +1023,12 @@
 
 - Hardened `scripts/full-e2e-local.ps1` to run Playwright through `Start-Process` with redirected stdout/stderr, preserving warning text without PowerShell aborting before summary parsing.
 - User-shell full E2E returned 156 passed (1.1m), summary passed=156, failed=0, skipped=0, did-not-run=0, exitCode=0, with the residual invoices-ui cleanup warning preserved and final git status clean. The SEC-05 postcss slice remains pending PR lifecycle.
+
+## 2026-05-25 - Current status sync after PR 151
+
+- Updated current status after PR #151 merge to main HEAD `2b6f675 Override postcss for security advisory`; this is PR #151 stale wording cleanup, not a baseline-only status-sync loop.
+- This entry supersedes stale SEC-05 postcss pre-merge wording above: the slice is merged into `main`, root `pnpm.overrides.postcss` pins `postcss` to `8.5.10`, and `pnpm-lock.yaml` resolves `next@16.2.6` to `postcss@8.5.10`.
+- Accepted proof: focused dashboard smoke returned 1 passed (1.1s), 0 failed, 0 unexpected skipped; full E2E returned 156 passed (1.1m), passed=156, failed=0, skipped=0, did-not-run=0, exitCode=0, with the residual invoices-ui cleanup warning preserved and final git status clean.
+- Audit state: prod audit returned PASS; all-deps audit remains FINDINGS only for `fast-uri` and `brace-expansion`.
+- No `fast-uri` fix, `brace-expansion` fix, product/API/web behavior change, CI workflow, deploy/secrets change, `.local/secrets` access, or real customer data use is included. Remaining advisory fixes are separate future slices.
+- Official controlled pilot rehearsal remains NO-GO, real customer data remains BLOCKED, and local proof remains local-only, not official staging/pilot proof.
