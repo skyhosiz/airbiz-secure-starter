@@ -988,3 +988,11 @@
 - Audit state: the `qs` advisory is removed; remaining prod advisories are `ip-address` and `postcss`; remaining all-deps advisories are `fast-uri`, `brace-expansion`, `ip-address`, and `postcss`.
 - No `ip-address`, `postcss`, `fast-uri`, or `brace-expansion` fix, product/API/web behavior change, CI workflow, deploy/secrets change, `.local/secrets` access, or real customer data use is included. Remaining advisory fixes are separate future slices.
 - Official controlled pilot rehearsal remains NO-GO, real customer data remains BLOCKED, and local proof remains local-only, not official staging/pilot proof.
+
+## 2026-05-25 - SEC-05 ip-address advisory parent bump
+
+- Implemented the SEC-05 ip-address advisory slice by pinning `apps/api` `express-rate-limit` to `8.5.2`; `pnpm-lock.yaml` now resolves `express-rate-limit@8.5.2` to `ip-address@10.2.0`.
+- Audit output removed the `ip-address` advisory, but audit remains FINDINGS: prod still has `postcss`; all-deps still has `fast-uri`, `brace-expansion`, and `postcss`.
+- Validation passed locally for dependency audit, post-write review, diff check, line/context report-only checks, auto-cleanup report-only, web TypeScript noEmit, and API build. Focused API E2E and full E2E remain pending post-commit.
+- No `postcss`, `fast-uri`, or `brace-expansion` fix, CI workflow, deploy/secrets change, `.local/secrets` access, or real customer data use is included.
+- Official controlled pilot rehearsal remains NO-GO, real customer data remains BLOCKED, and local proof remains local-only, not official staging/pilot proof.
