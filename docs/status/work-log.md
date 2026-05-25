@@ -1018,3 +1018,8 @@
 
 - Hardened `scripts/full-e2e-local.ps1` so non-fatal stderr warnings are preserved but no longer abort before Playwright summary parsing.
 - Full E2E remains pending rerun, and the SEC-05 postcss slice remains pending PR lifecycle.
+
+## 2026-05-25 - Full E2E helper process capture
+
+- Hardened `scripts/full-e2e-local.ps1` to run Playwright through `Start-Process` with redirected stdout/stderr, preserving warning text without PowerShell aborting before summary parsing.
+- Full E2E remains pending rerun, and the SEC-05 postcss slice remains pending PR lifecycle.

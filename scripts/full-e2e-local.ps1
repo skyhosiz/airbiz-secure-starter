@@ -207,8 +207,14 @@ try {
   $stdoutPath = [System.IO.Path]::GetTempFileName()
   $stderrPath = [System.IO.Path]::GetTempFileName()
   try {
-    & pnpm.cmd --filter web exec playwright test --workers=1 --reporter=list > $stdoutPath 2> $stderrPath
-    $playwrightExitCode = $LASTEXITCODE
+    $process = Start-Process -FilePath "pnpm.cmd" `
+      -ArgumentList @("--filter", "web", "exec", "playwright", "test", "--workers=1", "--reporter=list") `
+      -NoNewWindow `
+      -Wait `
+      -PassThru `
+      -RedirectStandardOutput $stdoutPath `
+      -RedirectStandardError $stderrPath
+    $playwrightExitCode = $process.ExitCode
     $playwrightOutput = @(
       if (Test-Path -LiteralPath $stdoutPath) { Get-Content -LiteralPath $stdoutPath }
       if (Test-Path -LiteralPath $stderrPath) { Get-Content -LiteralPath $stderrPath }
