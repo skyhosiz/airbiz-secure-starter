@@ -1013,3 +1013,8 @@
 - Focused dashboard smoke returned 1 passed (1.9s), 0 failed, 0 unexpected skipped. Full E2E is pending post-commit.
 - No `fast-uri` fix, `brace-expansion` fix, CI workflow, deploy/secrets change, `.local/secrets` access, product behavior change, or real customer data use is included.
 - Official controlled pilot rehearsal remains NO-GO, real customer data remains BLOCKED, and local proof remains local-only, not official staging/pilot proof.
+
+## 2026-05-25 - Full E2E helper stderr handling
+
+- Hardened `scripts/full-e2e-local.ps1` so non-fatal stderr warnings are preserved but no longer abort before Playwright summary parsing.
+- Full E2E remains pending rerun, and the SEC-05 postcss slice remains pending PR lifecycle.
