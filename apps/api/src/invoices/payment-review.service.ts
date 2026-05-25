@@ -1,6 +1,6 @@
 // RTE: Handles payment review write operations inside caller-owned transactions.
 // Boundary: Does not authorize branches, write slip files, expose public APIs, or call external payment providers.
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import { InvoiceStatus, NotificationEventType, PaymentMethod, PaymentStatus, Prisma } from '@prisma/client';
 import { NotificationEventsService } from '../notifications/notification-events.service';
 
@@ -138,8 +138,8 @@ export class PaymentReviewService {
   }
 
   async verifyPendingPayment(transaction: Prisma.TransactionClient, input: VerifyPaymentInput) {
-    const verifiedPayment = await transaction.payment.update({
-      where: { id: input.paymentId },
+    const transition = await transaction.payment.updateMany({
+      where: this.pendingReviewWhere(input),
       data: {
         status: PaymentStatus.VERIFIED,
         verifiedAt: input.verifiedAt,
@@ -148,6 +148,11 @@ export class PaymentReviewService {
       },
     });
 
+    if (transition.count !== 1) {
+      throw new BadRequestException('payment must be pending verification');
+    }
+
+    const verifiedPayment = await this.findReviewedPayment(transaction, input);
     await transaction.invoice.update({
       where: { id: input.invoiceId },
       data: {
@@ -169,14 +174,19 @@ export class PaymentReviewService {
   }
 
   async rejectPendingPayment(transaction: Prisma.TransactionClient, input: RejectPaymentInput) {
-    const rejectedPayment = await transaction.payment.update({
-      where: { id: input.paymentId },
+    const transition = await transaction.payment.updateMany({
+      where: this.pendingReviewWhere(input),
       data: {
         status: PaymentStatus.REJECTED,
         rejectionReason: input.rejectionReason,
       },
     });
 
+    if (transition.count !== 1) {
+      throw new BadRequestException('payment must be pending verification');
+    }
+
+    const rejectedPayment = await this.findReviewedPayment(transaction, input);
     await this.createPaymentReviewedEvent(transaction, {
       branchId: input.branchId,
       invoiceId: input.invoiceId,
@@ -187,6 +197,31 @@ export class PaymentReviewService {
     });
 
     return rejectedPayment;
+  }
+
+  private pendingReviewWhere(input: ReviewPaymentInput) {
+    return {
+      id: input.paymentId,
+      invoiceId: input.invoiceId,
+      status: PaymentStatus.PENDING_VERIFICATION,
+      invoice: { job: { branchId: input.branchId } },
+    };
+  }
+
+  private async findReviewedPayment(transaction: Prisma.TransactionClient, input: ReviewPaymentInput) {
+    const payment = await transaction.payment.findFirst({
+      where: {
+        id: input.paymentId,
+        invoiceId: input.invoiceId,
+        invoice: { job: { branchId: input.branchId } },
+      },
+    });
+
+    if (!payment) {
+      throw new BadRequestException('payment must be pending verification');
+    }
+
+    return payment;
   }
 
   private createPaymentSlipSubmittedEvent(

@@ -83,5 +83,6 @@ export type PrismaClientLike = {
     }): Promise<NotificationEventRecord[]>;
   };
   $transaction<T>(callback: (transaction: PrismaClientLike) => Promise<T>): Promise<T>;
+  $queryRawUnsafe<T = unknown>(query: string, ...values: unknown[]): Promise<T>;
   $disconnect(): Promise<void>;
 };

@@ -6,6 +6,7 @@ import {
   createPaymentNotificationOutboxFixtures,
   requireBranchScopedEventsAndNoPublicEndpoint,
   requirePublicSlipUploadSubmittedEvent,
+  requireConcurrentReviewTransitionIsAtomic,
   requireStaffManualSlipSubmittedEvent,
   requireStaffPaymentLinkLifecycleEvents,
   requireStaffRejectEventAndUnpaidState,
@@ -35,6 +36,10 @@ test('staff verify creates PAYMENT_VERIFIED and marks invoice paid only through 
 
 test('staff reject creates PAYMENT_REJECTED and leaves invoice unpaid', async ({ request }) => {
   await requireStaffRejectEventAndUnpaidState(request);
+});
+
+test('concurrent verify and reject allow exactly one review transition event', async ({ request }) => {
+  await requireConcurrentReviewTransitionIsAtomic(request);
 });
 
 test('events stay branch-scoped and no public notification event endpoint exists', async () => {
