@@ -19,7 +19,7 @@
     "class-transformer": "latest",
     "class-validator": "latest",
     "cookie-parser": "latest",
-    "express-rate-limit": "latest",
+    "express-rate-limit": "8.5.2",
     "helmet": "latest",
     "otplib": "^13.4.0",
     "reflect-metadata": "latest",
