@@ -1010,16 +1010,16 @@
 
 - Implemented the SEC-05 postcss advisory slice by adding root `pnpm.overrides.postcss = 8.5.10`; `pnpm-lock.yaml` now resolves `next@16.2.6` to `postcss@8.5.10`.
 - Audit output removed the `postcss` advisory: prod audit returned PASS, while all-deps audit still reports FINDINGS for `fast-uri` and `brace-expansion`.
-- Focused dashboard smoke returned 1 passed (1.9s), 0 failed, 0 unexpected skipped. Full E2E is pending post-commit.
+- Focused dashboard smoke returned 1 passed (1.9s), 0 failed, 0 unexpected skipped; full E2E returned 156 passed (1.1m), summary passed=156, failed=0, skipped=0, did-not-run=0, exitCode=0, with the residual invoices-ui cleanup warning preserved and final git status clean.
 - No `fast-uri` fix, `brace-expansion` fix, CI workflow, deploy/secrets change, `.local/secrets` access, product behavior change, or real customer data use is included.
 - Official controlled pilot rehearsal remains NO-GO, real customer data remains BLOCKED, and local proof remains local-only, not official staging/pilot proof.
 
 ## 2026-05-25 - Full E2E helper stderr handling
 
 - Hardened `scripts/full-e2e-local.ps1` so non-fatal stderr warnings are preserved but no longer abort before Playwright summary parsing.
-- Full E2E remains pending rerun, and the SEC-05 postcss slice remains pending PR lifecycle.
+- The later full E2E rerun after process capture hardening returned a clean summary; the SEC-05 postcss slice remains pending PR lifecycle.
 
 ## 2026-05-25 - Full E2E helper process capture
 
 - Hardened `scripts/full-e2e-local.ps1` to run Playwright through `Start-Process` with redirected stdout/stderr, preserving warning text without PowerShell aborting before summary parsing.
-- Full E2E remains pending rerun, and the SEC-05 postcss slice remains pending PR lifecycle.
+- User-shell full E2E returned 156 passed (1.1m), summary passed=156, failed=0, skipped=0, did-not-run=0, exitCode=0, with the residual invoices-ui cleanup warning preserved and final git status clean. The SEC-05 postcss slice remains pending PR lifecycle.
