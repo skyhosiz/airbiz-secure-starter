@@ -1032,3 +1032,17 @@
 - Audit state: prod audit returned PASS; all-deps audit remains FINDINGS only for `fast-uri` and `brace-expansion`.
 - No `fast-uri` fix, `brace-expansion` fix, product/API/web behavior change, CI workflow, deploy/secrets change, `.local/secrets` access, or real customer data use is included. Remaining advisory fixes are separate future slices.
 - Official controlled pilot rehearsal remains NO-GO, real customer data remains BLOCKED, and local proof remains local-only, not official staging/pilot proof.
+
+## 2026-05-25 - F-01 payment review atomicity fix
+
+- Implemented transaction-safe compare-and-swap payment review transitions so verify/reject update only `PENDING_VERIFICATION` payments matching payment id, invoice id, and invoice branch scope.
+- Verify marks invoice `PAID` and creates `PAYMENT_VERIFIED` only after a successful CAS; reject creates `PAYMENT_REJECTED` only after a successful CAS; stale review attempts return `payment must be pending verification`.
+- Added focused race E2E coverage for concurrent verify-vs-reject, replay denial, and single outbox event consistency.
+- Accepted user-shell focused proof: `pnpm.cmd --filter web test:e2e -- e2e/payments/payment-notification-outbox.spec.ts --grep "concurrent verify and reject" --workers=1` returned 7 passed (1.8s), 0 failed, 0 skipped.
+- Local static validation returned exit 0 for `git diff --check`, report-only line/context/auto-cleanup checks, web TypeScript noEmit, and API build; full E2E remains pending after commit because the helper requires a clean working tree.
+- No schema/migration, auth/RBAC broad change, public upload behavior change, auto-paid, auto-reconcile, LINE/OCR/gateway/bank API, deploy/secrets, `.local/secrets`, status sync, or real customer data use is included.
+
+## 2026-05-25 - F-01 validation status correction
+
+- Corrected `docs/status/current-status.md` for PR #153 to record accepted full E2E proof: passed=157, failed=0, skipped=0, did-not-run=0, exitCode=0, with the residual invoices-ui cleanup warning preserved.
+- This is a docs-only hook-required correction; no production code, E2E tests, broad docs cleanup, status-sync loop, or merge is included.

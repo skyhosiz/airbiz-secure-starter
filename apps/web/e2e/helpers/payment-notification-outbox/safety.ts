@@ -26,6 +26,7 @@ const ALLOWED_DIRTY_PATHS = new Set([
   'apps/web/e2e/helpers/payment-notification-outbox/cases-branch-scope.ts',
   'apps/web/e2e/helpers/payment-notification-outbox/cases-link-lifecycle.ts',
   'apps/web/e2e/helpers/payment-notification-outbox/cases-public-upload.ts',
+  'apps/web/e2e/helpers/payment-notification-outbox/cases-race.ts',
   'apps/web/e2e/helpers/payment-notification-outbox/cases-reject.ts',
   'apps/web/e2e/helpers/payment-notification-outbox/cases-staff-submit.ts',
   'apps/web/e2e/helpers/payment-notification-outbox/cases-verify.ts',
