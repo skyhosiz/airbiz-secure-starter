@@ -996,3 +996,12 @@
 - Validation passed locally for dependency audit, post-write review, diff check, line/context report-only checks, auto-cleanup report-only, web TypeScript noEmit, and API build. Focused API E2E and full E2E remain pending post-commit.
 - No `postcss`, `fast-uri`, or `brace-expansion` fix, CI workflow, deploy/secrets change, `.local/secrets` access, or real customer data use is included.
 - Official controlled pilot rehearsal remains NO-GO, real customer data remains BLOCKED, and local proof remains local-only, not official staging/pilot proof.
+
+## 2026-05-25 - Current status sync after PR 149
+
+- Updated current status after PR #149 merge to main HEAD `e8063bb Bump express-rate-limit for ip-address advisory`; this is PR #149 stale wording cleanup, not a baseline-only status-sync loop.
+- This entry supersedes stale SEC-05 ip-address local/pending wording above: the slice is merged into `main`, `apps/api` `express-rate-limit` is pinned to `8.5.2`, and `pnpm-lock.yaml` resolves `express-rate-limit@8.5.2` to `ip-address@10.2.0`.
+- Accepted proof: focused API E2E returned 27 passed (3.2s), 0 failed, 0 unexpected skipped; full E2E returned passed=156, failed=0, skipped=0, did-not-run=0, exitCode=0.
+- Audit state: the `ip-address` advisory is removed; prod audit remains FINDINGS with `postcss`; all-deps audit remains FINDINGS with `fast-uri`, `brace-expansion`, and `postcss`.
+- No `postcss`, `fast-uri`, or `brace-expansion` fix, product/API/web behavior change, CI workflow, deploy/secrets change, `.local/secrets` access, or real customer data use is included. Remaining advisory fixes are separate future slices.
+- Official controlled pilot rehearsal remains NO-GO, real customer data remains BLOCKED, and local proof remains local-only, not official staging/pilot proof.
