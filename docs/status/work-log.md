@@ -1041,3 +1041,8 @@
 - Accepted user-shell focused proof: `pnpm.cmd --filter web test:e2e -- e2e/payments/payment-notification-outbox.spec.ts --grep "concurrent verify and reject" --workers=1` returned 7 passed (1.8s), 0 failed, 0 skipped.
 - Local static validation returned exit 0 for `git diff --check`, report-only line/context/auto-cleanup checks, web TypeScript noEmit, and API build; full E2E remains pending after commit because the helper requires a clean working tree.
 - No schema/migration, auth/RBAC broad change, public upload behavior change, auto-paid, auto-reconcile, LINE/OCR/gateway/bank API, deploy/secrets, `.local/secrets`, status sync, or real customer data use is included.
+
+## 2026-05-25 - F-01 validation status correction
+
+- Corrected `docs/status/current-status.md` for PR #153 to record accepted full E2E proof: passed=157, failed=0, skipped=0, did-not-run=0, exitCode=0, with the residual invoices-ui cleanup warning preserved.
+- This is a docs-only hook-required correction; no production code, E2E tests, broad docs cleanup, status-sync loop, or merge is included.
