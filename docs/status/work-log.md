@@ -1039,10 +1039,17 @@
 - Verify marks invoice `PAID` and creates `PAYMENT_VERIFIED` only after a successful CAS; reject creates `PAYMENT_REJECTED` only after a successful CAS; stale review attempts return `payment must be pending verification`.
 - Added focused race E2E coverage for concurrent verify-vs-reject, replay denial, and single outbox event consistency.
 - Accepted user-shell focused proof: `pnpm.cmd --filter web test:e2e -- e2e/payments/payment-notification-outbox.spec.ts --grep "concurrent verify and reject" --workers=1` returned 7 passed (1.8s), 0 failed, 0 skipped.
-- Local static validation returned exit 0 for `git diff --check`, report-only line/context/auto-cleanup checks, web TypeScript noEmit, and API build; full E2E remains pending after commit because the helper requires a clean working tree.
+- Local static validation returned exit 0 for `git diff --check`, report-only line/context/auto-cleanup checks, web TypeScript noEmit, and API build; clean-tree full E2E proof was recorded later and supersedes the pending wording from this implementation entry.
 - No schema/migration, auth/RBAC broad change, public upload behavior change, auto-paid, auto-reconcile, LINE/OCR/gateway/bank API, deploy/secrets, `.local/secrets`, status sync, or real customer data use is included.
 
 ## 2026-05-25 - F-01 validation status correction
 
 - Corrected `docs/status/current-status.md` for PR #153 to record accepted full E2E proof: passed=157, failed=0, skipped=0, did-not-run=0, exitCode=0, with the residual invoices-ui cleanup warning preserved.
 - This is a docs-only hook-required correction; no production code, E2E tests, broad docs cleanup, status-sync loop, or merge is included.
+
+## 2026-05-26 - F-01 post-merge docs cleanup
+
+- Recorded F-01 payment review atomicity as merged to `main` via PR #153 at merge commit `652947dfe286abf8197fec9ee68dc6a0e63bfed8`.
+- Preserved accepted proof: focused concurrent verify/reject E2E returned 7 passed, and full E2E returned passed=157, failed=0, skipped=0, did-not-run=0, exitCode=0.
+- Cleanup warning remains a note only: fixture delete was incomplete and created users will be deactivated.
+- This is docs-only post-merge wording cleanup; no production code, tests, broad status sync, archive, or unrelated baseline cleanup is included.
