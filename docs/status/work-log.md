@@ -1062,4 +1062,4 @@
 - Local static validation before commit returned exit 0 for `git diff --check`, context/line report-only checks, and web TypeScript noEmit.
 - Accepted full E2E proof: `powershell -ExecutionPolicy Bypass -File scripts/full-e2e-local.ps1 -Run` returned 157 passed, failed=0, skipped=0, did-not-run=0, exitCode=0.
 - No production code, dependency, deployment, safety gate or allowlist change, warning suppression, feature work, status sync, staging/pilot proof, or real customer data use is included. Local proof only.
-- Next step: rerun the PR #154 review/merge gate; do not merge without explicit user instruction.
+- PR #154 is merged into `main` at `b11ea25f014c8cd65442a48c1a8be9a731131b47`; next step is to pause before unrelated status sync, dependency, deployment, or feature work.
