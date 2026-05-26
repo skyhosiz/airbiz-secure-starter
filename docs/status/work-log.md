@@ -1053,3 +1053,13 @@
 - Preserved accepted proof: focused concurrent verify/reject E2E returned 7 passed, and full E2E returned passed=157, failed=0, skipped=0, did-not-run=0, exitCode=0.
 - Cleanup warning remains a note only: fixture delete was incomplete and created users will be deactivated.
 - This is docs-only post-merge wording cleanup; no production code, tests, broad status sync, archive, or unrelated baseline cleanup is included.
+
+## 2026-05-26 - Invoices UI fixture cleanup warning fix
+
+- Added invoices-ui fixture cleanup coverage for created notification events by passing `deleteNotificationEvents: true` to the existing payment fixture row cleanup.
+- Files changed: `apps/web/e2e/helpers/invoices-ui-fixture/cleanup.ts`.
+- Accepted focused E2E proof: `pnpm.cmd --filter web test:e2e -- e2e/invoices/invoices-ui.spec.ts --workers=1` returned 8 passed, failed=0, skipped=0, did-not-run=0; cleanup warning was not visible in the provided output.
+- Local static validation before commit returned exit 0 for `git diff --check`, context/line report-only checks, and web TypeScript noEmit.
+- Full E2E remains pending until the clean-tree helper is rerun after this local commit; no full E2E pass is claimed in this entry.
+- No production code, safety gate or allowlist change, warning suppression, deployment/secrets, dependency pinning, feature work, status sync, or real customer data use is included.
+- Next step: rerun `powershell -ExecutionPolicy Bypass -File scripts/full-e2e-local.ps1 -Run` from user PowerShell on the clean committed tree.

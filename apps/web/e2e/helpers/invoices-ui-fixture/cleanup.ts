@@ -31,6 +31,7 @@ export async function teardownInvoicesUiFixtures() {
     await deleteCreatedPaymentFixtureRows(prisma, invoicesUiState, {
       deleteAuditLogs: true,
       deleteJobPhotos: true,
+      deleteNotificationEvents: true,
       includePaymentsByInvoice: true,
     });
     invoicesUiState.cleanup = 'completed';
