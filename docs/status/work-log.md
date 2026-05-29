@@ -1071,3 +1071,11 @@
 - Local validation: `git diff --check` exit 0; line-limit check report-only with `over-limit=65`; context-budget check returned `OK=509, WARN=3, HIGH WARN=0`; auto-cleanup was report-only and made no edits; web TypeScript noEmit exit 0; API build exit 0.
 - `security:audit:all` no longer reports `fast-uri`; it remains FINDINGS for separate future `brace-expansion` work. Prod audit was not run and remains BLOCKED/not run.
 - Accepted Full E2E proof for PR #155 returned 157 passed, failed=0, skipped=0, did-not-run=0, exitCode=0. PR #155 is merged into `main` at `537c5833d799e1098eaf6638db4a8523c771797e`; no staging proof or real customer data use is included.
+
+## 2026-05-30 - SEC-05 brace-expansion targeted override
+
+- Added only root `pnpm.overrides["minimatch@10.2.5>brace-expansion"] = 5.0.6`; no broad `brace-expansion` override, fast-uri work, parent package bump, production source, test, deployment, secret, or credential change is included.
+- `pnpm-lock.yaml` now resolves `minimatch@10.2.5` to `brace-expansion@5.0.6`; `minimatch@3.1.5` still resolves to `brace-expansion@1.1.14`.
+- Validation: `pnpm.cmd install --lockfile-only --ignore-scripts` exit 0 with existing ESLint peer warnings; `git diff --check` exit 0; line-limit check report-only with `over-limit=65`; context-budget check returned `OK=509, WARN=3, HIGH WARN=0`; auto-cleanup was report-only and made no edits; web TypeScript noEmit exit 0; API build exit 0.
+- `pnpm.cmd run security:audit:all` returned PASS and no longer reports `brace-expansion`. Prod audit was not run and remains BLOCKED/not run.
+- Full E2E remains pending in the user shell before push/PR/merge; no staging proof, PR, push, merge, or real customer data use is included.
