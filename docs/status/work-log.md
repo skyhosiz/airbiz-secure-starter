@@ -1078,4 +1078,4 @@
 - `pnpm-lock.yaml` now resolves `minimatch@10.2.5` to `brace-expansion@5.0.6`; `minimatch@3.1.5` still resolves to `brace-expansion@1.1.14`.
 - Validation: `pnpm.cmd install --lockfile-only --ignore-scripts` exit 0 with existing ESLint peer warnings; `git diff --check` exit 0; line-limit check report-only with `over-limit=65`; context-budget check returned `OK=509, WARN=3, HIGH WARN=0`; auto-cleanup was report-only and made no edits; web TypeScript noEmit exit 0; API build exit 0.
 - `pnpm.cmd run security:audit:all` returned PASS and no longer reports `brace-expansion`. Prod audit was not run and remains BLOCKED/not run.
-- Full E2E remains pending in the user shell before push/PR/merge; no staging proof, PR, push, merge, or real customer data use is included.
+- PR #156 is open for this slice. Accepted Full E2E proof returned 157 passed, failed=0, skipped=0, did-not-run=0, exitCode=0. Scope is package.json, pnpm-lock.yaml, and hook-required status docs; prod audit remains BLOCKED/not run, staging/pilot proof remains NOT AVAILABLE/BLOCKED and not claimed, and this docs correction is not a broad status-sync loop or merge.
