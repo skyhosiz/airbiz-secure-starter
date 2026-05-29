@@ -1070,4 +1070,4 @@
 - Lockfile-only dependency resolution caused ESLint peer snapshot key normalization only; no parent version bump for `@nestjs/cli`, Angular devkit, ajv, eslint, glob, minimatch, or `brace-expansion` is included, and no production source, test, deployment, or secret changes are included.
 - Local validation: `git diff --check` exit 0; line-limit check report-only with `over-limit=65`; context-budget check returned `OK=509, WARN=3, HIGH WARN=0`; auto-cleanup was report-only and made no edits; web TypeScript noEmit exit 0; API build exit 0.
 - `security:audit:all` no longer reports `fast-uri`; it remains FINDINGS for separate future `brace-expansion` work. Prod audit was not run and remains BLOCKED/not run.
-- Accepted Full E2E proof for PR #155 returned 157 passed, failed=0, skipped=0, did-not-run=0, exitCode=0; no merge, staging proof, or real customer data use is included.
+- Accepted Full E2E proof for PR #155 returned 157 passed, failed=0, skipped=0, did-not-run=0, exitCode=0. PR #155 is merged into `main` at `537c5833d799e1098eaf6638db4a8523c771797e`; no staging proof or real customer data use is included.
