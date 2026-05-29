@@ -1063,3 +1063,11 @@
 - Accepted full E2E proof: `powershell -ExecutionPolicy Bypass -File scripts/full-e2e-local.ps1 -Run` returned 157 passed, failed=0, skipped=0, did-not-run=0, exitCode=0.
 - No production code, dependency, deployment, safety gate or allowlist change, warning suppression, feature work, status sync, staging/pilot proof, or real customer data use is included. Local proof only.
 - PR #154 is merged into `main` at `b11ea25f014c8cd65442a48c1a8be9a731131b47`; next step is to pause before unrelated status sync, dependency, deployment, or feature work.
+
+## 2026-05-29 - SEC-05 fast-uri advisory override
+
+- Added root `pnpm.overrides.fast-uri = 3.1.2`; `pnpm-lock.yaml` now resolves `fast-uri@3.1.2` and `ajv@8.18.0` to `fast-uri: 3.1.2`.
+- Lockfile-only dependency resolution caused ESLint peer snapshot key normalization only; no parent version bump for `@nestjs/cli`, Angular devkit, ajv, eslint, glob, minimatch, or `brace-expansion` is included, and no production source, test, deployment, or secret changes are included.
+- Local validation: `git diff --check` exit 0; line-limit check report-only with `over-limit=65`; context-budget check returned `OK=509, WARN=3, HIGH WARN=0`; auto-cleanup was report-only and made no edits; web TypeScript noEmit exit 0; API build exit 0.
+- `security:audit:all` no longer reports `fast-uri`; it remains FINDINGS for separate future `brace-expansion` work. Prod audit was not run and remains BLOCKED/not run.
+- Full E2E is still required before push/PR/merge; no push, PR, merge, staging proof, or real customer data use is included.
