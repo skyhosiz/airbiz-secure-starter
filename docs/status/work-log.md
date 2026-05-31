@@ -1079,3 +1079,11 @@
 - Validation: `pnpm.cmd install --lockfile-only --ignore-scripts` exit 0 with existing ESLint peer warnings; `git diff --check` exit 0; line-limit check report-only with `over-limit=65`; context-budget check returned `OK=509, WARN=3, HIGH WARN=0`; auto-cleanup was report-only and made no edits; web TypeScript noEmit exit 0; API build exit 0.
 - `pnpm.cmd run security:audit:all` returned PASS and no longer reports `brace-expansion`. Prod audit was not run and remains BLOCKED/not run.
 - PR #156 is merged to `main` at merge commit `72215d29e6e562b412cdf391227759fbc89000a0`; the brace-expansion targeted override is merged. Accepted Full E2E proof returned 157 passed, failed=0, skipped=0, did-not-run=0, exitCode=0. Merged slice scope was package.json, pnpm-lock.yaml, and hook-required status docs; prod audit remains BLOCKED/not run, staging/pilot proof remains NOT AVAILABLE/BLOCKED and not claimed, and this docs correction is not a broad status-sync loop.
+
+## 2026-06-01 - Public payment endpoint rate limiting
+
+- Added endpoint-specific public payment rate limiting only for `GET /public/invoices/:token` and `POST /public/invoices/:token/payment-slips/upload`.
+- Files changed: `apps/api/src/main.ts`, `apps/api/src/invoices/public-payment-rate-limit.ts`, `apps/web/e2e/payments/customer-payment-link-api.spec.ts`, `apps/web/e2e/helpers/customer-payment-link-api/cases-rate-limit.ts`, `apps/web/e2e/helpers/customer-payment-link-api/index.ts`, `apps/web/e2e/helpers/customer-payment-link-api/safety.ts`.
+- The limiter is registered before upload parsing for the public upload route, returns a generic 429 response, uses `express-rate-limit` `ipKeyGenerator`, and hashes the public token before including it in the limiter key.
+- Validation: `git diff --check` exit 0; line-limit/context-budget/auto-cleanup checks were report-only; web TypeScript noEmit exit 0; API build exit 0; accepted user-shell focused E2E returned 10 passed.
+- No staff payment review API change, payment state transition change, auto-paid, auto-reconcile, OCR, bank API, gateway, real LINE sending, worker, scheduler, deployment, secrets, status-sync loop, staging proof, or pilot proof is included. Full E2E remains required before push/PR/merge.
