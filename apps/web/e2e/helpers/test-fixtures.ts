@@ -284,12 +284,10 @@ export async function deleteSecondaryTechnicianFixture(fixture: SecondaryTechnic
   }
 }
 
-export async function createIsolatedCustomerFixture(request: APIRequestContext): Promise<IsolatedCustomerFixture> {
-  const dispatcherIdentity = await authenticateApiRequest(request);
-
+export async function createIsolatedCustomerFixture(request: APIRequestContext, branchIdOverride?: string): Promise<IsolatedCustomerFixture> {
+  const branchId = branchIdOverride ?? (await authenticateApiRequest(request)).branchId;
   const apiURL = getApiURL();
   const suffix = uniqueRandomSuffix();
-  const branchId = dispatcherIdentity.branchId;
   const prisma = createPrismaClient();
 
   try {
@@ -349,7 +347,8 @@ export async function createIsolatedTechnicianJobFixture(
   const technicianIdentity = await authenticateApiRequest(request, getTechnicianAuthCredentials());
   expect(technicianIdentity.role, 'technician fixture owner should be authenticated as TECHNICIAN').toBe('TECHNICIAN');
 
-  const customerFixture = await createIsolatedCustomerFixture(request);
+  const customerFixture = await createIsolatedCustomerFixture(request, technicianIdentity.branchId);
+  expect(customerFixture.branchId, 'technician job fixture branch should match technician branch').toBe(technicianIdentity.branchId);
   const suffix = uniqueRandomSuffix();
   const technicianId = technicianIdentity.id;
 

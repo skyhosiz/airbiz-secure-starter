@@ -1079,3 +1079,29 @@
 - Validation: `pnpm.cmd install --lockfile-only --ignore-scripts` exit 0 with existing ESLint peer warnings; `git diff --check` exit 0; line-limit check report-only with `over-limit=65`; context-budget check returned `OK=509, WARN=3, HIGH WARN=0`; auto-cleanup was report-only and made no edits; web TypeScript noEmit exit 0; API build exit 0.
 - `pnpm.cmd run security:audit:all` returned PASS and no longer reports `brace-expansion`. Prod audit was not run and remains BLOCKED/not run.
 - PR #156 is merged to `main` at merge commit `72215d29e6e562b412cdf391227759fbc89000a0`; the brace-expansion targeted override is merged. Accepted Full E2E proof returned 157 passed, failed=0, skipped=0, did-not-run=0, exitCode=0. Merged slice scope was package.json, pnpm-lock.yaml, and hook-required status docs; prod audit remains BLOCKED/not run, staging/pilot proof remains NOT AVAILABLE/BLOCKED and not claimed, and this docs correction is not a broad status-sync loop.
+
+## 2026-06-01 - Public payment endpoint rate limiting
+
+- Added endpoint-specific public payment rate limiting only for `GET /public/invoices/:token` and `POST /public/invoices/:token/payment-slips/upload`.
+- Files changed: `apps/api/src/main.ts`, `apps/api/src/invoices/public-payment-rate-limit.ts`, `apps/web/e2e/payments/customer-payment-link-api.spec.ts`, `apps/web/e2e/helpers/customer-payment-link-api/cases-rate-limit.ts`, `apps/web/e2e/helpers/customer-payment-link-api/index.ts`, `apps/web/e2e/helpers/customer-payment-link-api/safety.ts`.
+- The limiter is registered before upload parsing for the public upload route, returns a generic 429 response, uses `express-rate-limit` `ipKeyGenerator`, and hashes the public token before including it in the limiter key.
+- Validation: `git diff --check` exit 0; line-limit/context-budget/auto-cleanup checks were report-only; web TypeScript noEmit exit 0; API build exit 0; accepted user-shell focused payment E2E returned 10 passed.
+- No staff payment review API change, payment state transition change, auto-paid, auto-reconcile, OCR, bank API, gateway, real LINE sending, worker, scheduler, deployment, secrets, status-sync loop, staging proof, or pilot proof is included. PR #157 is open; Full E2E proof was accepted later at 158 passed, failed=0, skipped=0, did-not-run=0, exitCode=0.
+
+## 2026-06-01 - Technician fixture branch alignment
+
+- Fixed the technician job E2E fixture so isolated customer/job records are created in the authenticated technician branch instead of the default dispatcher branch.
+- Files changed: `apps/web/e2e/helpers/test-fixtures.ts`.
+- This keeps the public payment rate-limit implementation unchanged and does not change production technician API/auth/schema, payment state transitions, deployment, secrets, or real customer data behavior.
+- Accepted focused proof from user PowerShell: direct Playwright focused technician run used `--workers=1`, reported `Running 8 tests using 1 worker`, and returned 8 passed, failed=0, skipped=0, did-not-run=0.
+- Earlier payment limiter focused proof remains accepted: `apps/web/e2e/payments/customer-payment-link-api.spec.ts` returned 10 passed.
+- Local static validation before commit returned `git diff --check` exit 0, web TypeScript noEmit exit 0, line-limit report-only `over-limit=65`, and context-budget report-only `OK=511, WARN=3, HIGH WARN=0`; `scripts/auto-cleanup.ps1` was not run because approval review blocked the mutating cleanup helper.
+- PR #157 is open; accepted Full E2E proof was recorded later at 158 passed, failed=0, skipped=0, did-not-run=0, exitCode=0, with no staging/pilot proof claimed.
+
+## 2026-06-02 - Dispatcher actor/session explicit E2E fix
+
+- Made dispatcher-intended E2E tests explicitly re-authenticate the shared API request as dispatcher after `createIsolatedTechnicianJobFixture(request)`.
+- Files changed: `apps/web/e2e/jobs/job-detail-readonly.spec.ts`, `apps/web/e2e/technicians/technician-api-auth.spec.ts`.
+- Accepted user-shell focused proof: `pnpm.cmd --dir apps/web exec playwright test --workers=1 --reporter=list e2e/jobs/job-detail-readonly.spec.ts e2e/technicians/technician-api-auth.spec.ts` returned 6 passed, failed=0, skipped=0, did-not-run=0.
+- Local static validation before commit returned `git diff --check` exit 0, web TypeScript noEmit exit 0, line-limit report-only `over-limit=65`, context-budget report-only `OK=511, WARN=3, HIGH WARN=0`, and `scripts/auto-cleanup.ps1` report-only with no files modified.
+- PR #157 is open; accepted Full E2E proof was recorded later at 158 passed, failed=0, skipped=0, did-not-run=0, exitCode=0. No production API/auth/schema, payment limiter, deployment, secrets, diagnostics, assertion weakening, staging proof, or pilot proof is included.

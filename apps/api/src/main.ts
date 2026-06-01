@@ -7,6 +7,7 @@ import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
 import { AppModule } from './app.module';
 import { getSessionSecret } from './auth/session-cookie';
+import { publicPaymentReadRateLimit, publicPaymentUploadRateLimit } from './invoices/public-payment-rate-limit';
 
 function readPositiveIntegerEnv(name: string, fallback: number) {
   const rawValue = process.env[name]?.trim();
@@ -32,7 +33,10 @@ async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   const rateLimitWindowMs = readPositiveIntegerEnv('API_RATE_LIMIT_WINDOW_MS', 15 * 60 * 1000);
   const rateLimitMax = readPositiveIntegerEnv('API_RATE_LIMIT_MAX', getDefaultRateLimitMax());
+  const expressApp = app.getHttpAdapter().getInstance();
 
+  expressApp.get('/public/invoices/:token', publicPaymentReadRateLimit);
+  expressApp.post('/public/invoices/:token/payment-slips/upload', publicPaymentUploadRateLimit);
   app.use('/line/webhook', raw({ type: '*/*' }));
   app.use(json({ limit: '1mb' }));
   app.use(urlencoded({ extended: true, limit: '1mb' }));

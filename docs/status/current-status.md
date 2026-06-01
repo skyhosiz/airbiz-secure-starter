@@ -1,5 +1,5 @@
 # Current Project Status
-Updated: 2026-05-26
+Updated: 2026-06-01
 
 ## Current Baseline
 
@@ -103,6 +103,7 @@ Updated: 2026-05-26
 - Invoices UI fixture cleanup warning fix proof for merged PR #154: focused E2E `pnpm.cmd --filter web test:e2e -- e2e/invoices/invoices-ui.spec.ts --workers=1` returned 8 passed, failed=0, skipped=0, did-not-run=0, and the cleanup warning was not visible in the provided output; full E2E `powershell -ExecutionPolicy Bypass -File scripts/full-e2e-local.ps1 -Run` returned 157 passed, failed=0, skipped=0, did-not-run=0, exitCode=0. Local proof only; no staging/pilot proof is claimed.
 - SEC-05 fast-uri override is merged into `main` via PR #155 at merge commit `537c5833d799e1098eaf6638db4a8523c771797e`: root `pnpm.overrides.fast-uri = 3.1.2` is added, `pnpm-lock.yaml` resolves `fast-uri@3.1.2`, and `security:audit:all` no longer reports `fast-uri`; all-deps audit remains FINDINGS for separate future `brace-expansion` work. Accepted Full E2E returned 157 passed, failed=0, skipped=0, did-not-run=0, exitCode=0. Prod audit was not run and remains BLOCKED/not run; local proof only, with no staging/pilot proof claimed.
 - SEC-05 brace-expansion targeted override PR #156 is merged to `main` at merge commit `72215d29e6e562b412cdf391227759fbc89000a0`: root `pnpm.overrides["minimatch@10.2.5>brace-expansion"] = 5.0.6` is added, `pnpm-lock.yaml` resolves `minimatch@10.2.5` to `brace-expansion@5.0.6`, and `minimatch@3.1.5` still resolves to `brace-expansion@1.1.14`. `security:audit:all` returned PASS. Accepted Full E2E returned 157 passed, failed=0, skipped=0, did-not-run=0, exitCode=0. Prod audit was not run and remains BLOCKED/not run; staging/pilot proof remains NOT AVAILABLE/BLOCKED and is not claimed. Merged slice scope was package.json, pnpm-lock.yaml, and hook-required status docs only; no production source, tests, deployment/secrets, or broad status-sync loop is included.
+- PR #157 is open for public payment endpoint-specific rate limiting. Accepted proof: focused payment E2E returned 10 passed; focused technician E2E returned 8 passed, failed=0, skipped=0, did-not-run=0; focused actor/session E2E returned 6 passed, failed=0, skipped=0, did-not-run=0; Full E2E returned 158 passed, failed=0, skipped=0, did-not-run=0, exitCode=0. No staging/pilot proof is claimed.
 - PERF-1 jobs bounded list summary local static proof: `git diff --check` exit 0; `scripts/check-line-limit.ps1` exit 0 report-only with `over-limit=67`; `scripts/check-context-budget.ps1` exit 0 with `OK=460, WARN=2, HIGH WARN=0`; `scripts/auto-cleanup.ps1` exit 0 report-only with no files modified; `pnpm.cmd --dir apps/web exec tsc --noEmit --project tsconfig.json` exit 0 with no output; `pnpm.cmd --dir apps/api run build` exit 0 with `nest build`.
 - PERF-1 `/jobs/form-options` dependent loading focused user-shell E2E proof: `pnpm.cmd --filter web test:e2e -- e2e/jobs/jobs-api-auth.spec.ts --workers=1` returned 9 passed.
 - Full E2E helper fix dry-run proof: `scripts/full-e2e-local.ps1 -DryRun` reported API `/health` reachable with status 200 and did not start Playwright.
@@ -116,7 +117,7 @@ Updated: 2026-05-26
 - Rehearsal prerequisites still need confirmation: private staging URL, HTTPS, demo/real-data separation, and demo accounts by role.
 - Rehearsal prerequisites still need named owners or paths for backup/restore, upload storage, and incident channel.
 - Operational proof still needs CORS, cookie behavior, PostgreSQL plus upload-root recovery, secrets/env separation, and persistent backup-safe upload storage.
-- Endpoint-specific public rate limiting, real LINE sending, notification worker/scheduler, production object storage, and further Payment Trust hardening remain future work.
+- PR #157 validation proof is accepted locally; no deployment/secrets changes, no payment state transition changes, and no auto-paid, auto-reconcile, OCR, bank API, gateway, real LINE sending, worker, or scheduler behavior are included. Staging/pilot proof is not claimed.
 - Payment automation, OCR, bank API/payment gateway claims, PromptPay QR generation, receipt/tax invoice platform, public SaaS registration, and auto-paid behavior remain deferred.
 - PR #154 invoices-ui cleanup warning fix is merged; no production code, dependency, deployment, safety gate, or allowlist changes are included.
 - UI-1 token CSS is intentionally not imported yet, so no UI behavior change is included.

@@ -12,6 +12,7 @@ import {
   requireBranchScopedStaffAccess,
   requireCustomerSafePublicInvoicePayload,
   requireMetadataWithoutPlaintextToken,
+  requirePublicPaymentRoutesRateLimitedSafely,
   requirePublicSlipUploadPendingUntilStaffVerify,
 } from '../helpers/customer-payment-link-api';
 
@@ -54,4 +55,8 @@ test('public slip upload rejects branchId in multipart body', async ({ request }
 
 test('invalid expired and revoked tokens are rejected without invoice disclosure', async ({ request }) => {
   await rejectInvalidExpiredAndRevokedTokens(request);
+});
+
+test('public payment read and upload routes return safe 429 responses when rate limited', async ({ request }) => {
+  await requirePublicPaymentRoutesRateLimitedSafely(request);
 });

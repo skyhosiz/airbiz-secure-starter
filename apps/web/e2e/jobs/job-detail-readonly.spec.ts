@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { authenticateBrowserContext } from '../helpers/auth';
+import { authenticateApiRequest, authenticateBrowserContext } from '../helpers/auth';
 import { createIsolatedTechnicianJobFixture } from '../helpers/test-fixtures';
 
 type JobListItem = {
@@ -70,6 +70,7 @@ test('job detail renders readonly relation data', async ({ context, page, reques
 
 test('completed job detail explains dispatcher operational next action without invoice access', async ({ context, page, request }) => {
   const sample = await createIsolatedTechnicianJobFixture(request);
+  await authenticateApiRequest(request);
   const updateResponse = await request.patch(`${sample.apiURL}/jobs/${sample.jobId}/status`, {
     data: { status: 'COMPLETED' },
   });
