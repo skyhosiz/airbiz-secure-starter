@@ -1086,7 +1086,7 @@
 - Files changed: `apps/api/src/main.ts`, `apps/api/src/invoices/public-payment-rate-limit.ts`, `apps/web/e2e/payments/customer-payment-link-api.spec.ts`, `apps/web/e2e/helpers/customer-payment-link-api/cases-rate-limit.ts`, `apps/web/e2e/helpers/customer-payment-link-api/index.ts`, `apps/web/e2e/helpers/customer-payment-link-api/safety.ts`.
 - The limiter is registered before upload parsing for the public upload route, returns a generic 429 response, uses `express-rate-limit` `ipKeyGenerator`, and hashes the public token before including it in the limiter key.
 - Validation: `git diff --check` exit 0; line-limit/context-budget/auto-cleanup checks were report-only; web TypeScript noEmit exit 0; API build exit 0; accepted user-shell focused payment E2E returned 10 passed.
-- No staff payment review API change, payment state transition change, auto-paid, auto-reconcile, OCR, bank API, gateway, real LINE sending, worker, scheduler, deployment, secrets, status-sync loop, staging proof, or pilot proof is included. PR #157 is open; Full E2E proof was accepted later at 158 passed, failed=0, skipped=0, did-not-run=0, exitCode=0.
+- No staff payment review API change, payment state transition change, auto-paid, auto-reconcile, OCR, bank API, gateway, real LINE sending, worker, scheduler, deployment, secrets, status-sync loop, staging proof, or pilot proof is included. PR #157 is merged to `main` at `f077eebaa76deb305396ebcfc8f20ac1aeb34263`; Full E2E proof was accepted later at 158 passed, failed=0, skipped=0, did-not-run=0, exitCode=0.
 
 ## 2026-06-01 - Technician fixture branch alignment
 
@@ -1096,7 +1096,7 @@
 - Accepted focused proof from user PowerShell: direct Playwright focused technician run used `--workers=1`, reported `Running 8 tests using 1 worker`, and returned 8 passed, failed=0, skipped=0, did-not-run=0.
 - Earlier payment limiter focused proof remains accepted: `apps/web/e2e/payments/customer-payment-link-api.spec.ts` returned 10 passed.
 - Local static validation before commit returned `git diff --check` exit 0, web TypeScript noEmit exit 0, line-limit report-only `over-limit=65`, and context-budget report-only `OK=511, WARN=3, HIGH WARN=0`; `scripts/auto-cleanup.ps1` was not run because approval review blocked the mutating cleanup helper.
-- PR #157 is open; accepted Full E2E proof was recorded later at 158 passed, failed=0, skipped=0, did-not-run=0, exitCode=0, with no staging/pilot proof claimed.
+- PR #157 is merged to `main` at `f077eebaa76deb305396ebcfc8f20ac1aeb34263`; accepted Full E2E proof was recorded later at 158 passed, failed=0, skipped=0, did-not-run=0, exitCode=0, with no staging/pilot proof claimed.
 
 ## 2026-06-02 - Dispatcher actor/session explicit E2E fix
 
@@ -1104,4 +1104,4 @@
 - Files changed: `apps/web/e2e/jobs/job-detail-readonly.spec.ts`, `apps/web/e2e/technicians/technician-api-auth.spec.ts`.
 - Accepted user-shell focused proof: `pnpm.cmd --dir apps/web exec playwright test --workers=1 --reporter=list e2e/jobs/job-detail-readonly.spec.ts e2e/technicians/technician-api-auth.spec.ts` returned 6 passed, failed=0, skipped=0, did-not-run=0.
 - Local static validation before commit returned `git diff --check` exit 0, web TypeScript noEmit exit 0, line-limit report-only `over-limit=65`, context-budget report-only `OK=511, WARN=3, HIGH WARN=0`, and `scripts/auto-cleanup.ps1` report-only with no files modified.
-- PR #157 is open; accepted Full E2E proof was recorded later at 158 passed, failed=0, skipped=0, did-not-run=0, exitCode=0. No production API/auth/schema, payment limiter, deployment, secrets, diagnostics, assertion weakening, staging proof, or pilot proof is included.
+- PR #157 is merged to `main` at `f077eebaa76deb305396ebcfc8f20ac1aeb34263`; accepted Full E2E proof was recorded later at 158 passed, failed=0, skipped=0, did-not-run=0, exitCode=0. No production API/auth/schema, payment limiter, deployment, secrets, diagnostics, assertion weakening, staging proof, or pilot proof is included.
