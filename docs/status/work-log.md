@@ -1087,3 +1087,13 @@
 - The limiter is registered before upload parsing for the public upload route, returns a generic 429 response, uses `express-rate-limit` `ipKeyGenerator`, and hashes the public token before including it in the limiter key.
 - Validation: `git diff --check` exit 0; line-limit/context-budget/auto-cleanup checks were report-only; web TypeScript noEmit exit 0; API build exit 0; accepted user-shell focused E2E returned 10 passed.
 - No staff payment review API change, payment state transition change, auto-paid, auto-reconcile, OCR, bank API, gateway, real LINE sending, worker, scheduler, deployment, secrets, status-sync loop, staging proof, or pilot proof is included. Full E2E remains required before push/PR/merge.
+
+## 2026-06-01 - Technician fixture branch alignment
+
+- Fixed the technician job E2E fixture so isolated customer/job records are created in the authenticated technician branch instead of the default dispatcher branch.
+- Files changed: `apps/web/e2e/helpers/test-fixtures.ts`.
+- This keeps the public payment rate-limit implementation unchanged and does not change production technician API/auth/schema, payment state transitions, deployment, secrets, or real customer data behavior.
+- Accepted focused proof from user PowerShell: direct Playwright focused technician run used `--workers=1`, reported `Running 8 tests using 1 worker`, and returned 8 passed, failed=0, skipped=0, did-not-run=0.
+- Earlier payment limiter focused proof remains accepted: `apps/web/e2e/payments/customer-payment-link-api.spec.ts` returned 10 passed.
+- Local static validation before commit returned `git diff --check` exit 0, web TypeScript noEmit exit 0, line-limit report-only `over-limit=65`, and context-budget report-only `OK=511, WARN=3, HIGH WARN=0`; `scripts/auto-cleanup.ps1` was not run because approval review blocked the mutating cleanup helper.
+- Full E2E remains required before push/PR/merge; next step is user-shell `powershell -ExecutionPolicy Bypass -File scripts/full-e2e-local.ps1 -Run` with failed=0, skipped=0, did-not-run=0, exitCode=0.
