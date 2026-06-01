@@ -27,6 +27,7 @@ test('technician workflow API rejects unauthenticated reads', async ({ request }
 
 test('dispatcher can read technician workflow but cannot mutate it', async ({ request }) => {
   const sample = await createIsolatedTechnicianJobFixture(request);
+  await authenticateApiRequest(request);
 
   const listResponse = await request.get(`${sample.apiURL}/jobs/technician/${sample.technicianId}`);
   expect(listResponse.status()).toBe(200);

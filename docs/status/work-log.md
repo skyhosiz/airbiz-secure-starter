@@ -1097,3 +1097,11 @@
 - Earlier payment limiter focused proof remains accepted: `apps/web/e2e/payments/customer-payment-link-api.spec.ts` returned 10 passed.
 - Local static validation before commit returned `git diff --check` exit 0, web TypeScript noEmit exit 0, line-limit report-only `over-limit=65`, and context-budget report-only `OK=511, WARN=3, HIGH WARN=0`; `scripts/auto-cleanup.ps1` was not run because approval review blocked the mutating cleanup helper.
 - Full E2E remains required before push/PR/merge; next step is user-shell `powershell -ExecutionPolicy Bypass -File scripts/full-e2e-local.ps1 -Run` with failed=0, skipped=0, did-not-run=0, exitCode=0.
+
+## 2026-06-02 - Dispatcher actor/session explicit E2E fix
+
+- Made dispatcher-intended E2E tests explicitly re-authenticate the shared API request as dispatcher after `createIsolatedTechnicianJobFixture(request)`.
+- Files changed: `apps/web/e2e/jobs/job-detail-readonly.spec.ts`, `apps/web/e2e/technicians/technician-api-auth.spec.ts`.
+- Accepted user-shell focused proof: `pnpm.cmd --dir apps/web exec playwright test --workers=1 --reporter=list e2e/jobs/job-detail-readonly.spec.ts e2e/technicians/technician-api-auth.spec.ts` returned 6 passed, failed=0, skipped=0, did-not-run=0.
+- Local static validation before commit returned `git diff --check` exit 0, web TypeScript noEmit exit 0, line-limit report-only `over-limit=65`, context-budget report-only `OK=511, WARN=3, HIGH WARN=0`, and `scripts/auto-cleanup.ps1` report-only with no files modified.
+- Full E2E remains required before push/PR/merge; no production API/auth/schema, payment limiter, deployment, secrets, diagnostics, or assertion weakening is included.
