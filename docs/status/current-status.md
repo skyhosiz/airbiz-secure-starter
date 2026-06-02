@@ -129,6 +129,12 @@ Updated: 2026-06-01
 - Use `docs/pilot-rehearsal-prerequisite-audit.md` to collect operator/environment evidence for prerequisites 1-7; after all are READY, run controlled pilot rehearsal with demo-like data using `docs/pilot-staging-smoke-checklist.md` and record results with `docs/pilot-rehearsal-result-template.md` before any real customer data is used.
 - Defer UI implementation and Design.md/public launch work until pilot readiness gates are closed and controlled pilot feedback exists.
 - Do not start product feature work, public SaaS registration, real LINE sending, OCR, gateway, bank API, auto-reconcile, or auto-paid behavior without explicit approval and a separate design gate.
+- `security:audit:prod:enforce` package script is being added on branch `chore/prod-audit-enforce-script`
+- command is `powershell -ExecutionPolicy Bypass -File scripts/dependency-audit.ps1 -ProdOnly`
+- existing report-only audit scripts remain unchanged
+- no audit was run in this task
+- no `ENFORCEMENT_PASS` is claimed; future `ENFORCEMENT_PASS` requires separate user approval to run `pnpm.cmd run security:audit:prod:enforce`
+- no dependency, lockfile, source, test, fixture, deployment, or secrets changes
 
 ## Archive Pointers
 
