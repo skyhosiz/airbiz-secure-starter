@@ -1,5 +1,5 @@
 # Current Project Status
-Updated: 2026-06-01
+Updated: 2026-06-03
 
 ## Current Baseline
 
@@ -107,6 +107,7 @@ Updated: 2026-06-01
 - PERF-1 jobs bounded list summary local static proof: `git diff --check` exit 0; `scripts/check-line-limit.ps1` exit 0 report-only with `over-limit=67`; `scripts/check-context-budget.ps1` exit 0 with `OK=460, WARN=2, HIGH WARN=0`; `scripts/auto-cleanup.ps1` exit 0 report-only with no files modified; `pnpm.cmd --dir apps/web exec tsc --noEmit --project tsconfig.json` exit 0 with no output; `pnpm.cmd --dir apps/api run build` exit 0 with `nest build`.
 - PERF-1 `/jobs/form-options` dependent loading focused user-shell E2E proof: `pnpm.cmd --filter web test:e2e -- e2e/jobs/jobs-api-auth.spec.ts --workers=1` returned 9 passed.
 - Full E2E helper fix dry-run proof: `scripts/full-e2e-local.ps1 -DryRun` reported API `/health` reachable with status 200 and did not start Playwright.
+- Prod enforcement audit proof from user PowerShell: `security:audit:prod:enforce` returned `ENFORCEMENT_PASS` with report-only `False`, result `PASS`, pnpm audit exit code `0`, `AUDIT_EXIT_CODE: 0`, and no advisories found at audit-level low for prod mode. `security:audit:all` remains PASS from accepted evidence. No staging/pilot proof is claimed.
 - Latest known line-limit/context reports remain report-only with `over-limit=67`, `WARN=2`, and `HIGH WARN=0`.
 - Remaining line-limit debt is tracked in `docs/agent/line-limit-debt-register.md`.
 
@@ -132,8 +133,9 @@ Updated: 2026-06-01
 - PR #158 is merged into `main`; `security:audit:prod:enforce` package script is now part of the main baseline
 - command is `powershell -ExecutionPolicy Bypass -File scripts/dependency-audit.ps1 -ProdOnly`
 - existing report-only audit scripts remain unchanged
-- no audit was run in this task
-- no `ENFORCEMENT_PASS` is claimed; future `ENFORCEMENT_PASS` requires separate user approval to run `pnpm.cmd run security:audit:prod:enforce`
+- `security:audit:prod:enforce` has `ENFORCEMENT_PASS` proof from user PowerShell: report-only `False`, result `PASS`, pnpm audit exit code `0`, `AUDIT_EXIT_CODE: 0`, and no advisories found at audit-level low for prod mode
+- No audit was rerun in this docs-only recording task; proof came from user PowerShell output
+- `security:audit:all` remains PASS from accepted evidence; staging proof remains NOT AVAILABLE/BLOCKED and no new deploy/pilot readiness is claimed
 - no dependency, lockfile, source, test, fixture, deployment, or secrets changes
 - PR #158 post-merge status is recorded in a separate docs commit above the merge commit, matching the PR #157 reporting pattern; the PR #158 commit body has no co-author trailer
 
