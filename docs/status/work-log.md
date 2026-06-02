@@ -1105,3 +1105,7 @@
 - Accepted user-shell focused proof: `pnpm.cmd --dir apps/web exec playwright test --workers=1 --reporter=list e2e/jobs/job-detail-readonly.spec.ts e2e/technicians/technician-api-auth.spec.ts` returned 6 passed, failed=0, skipped=0, did-not-run=0.
 - Local static validation before commit returned `git diff --check` exit 0, web TypeScript noEmit exit 0, line-limit report-only `over-limit=65`, context-budget report-only `OK=511, WARN=3, HIGH WARN=0`, and `scripts/auto-cleanup.ps1` report-only with no files modified.
 - PR #157 is merged to `main` at `f077eebaa76deb305396ebcfc8f20ac1aeb34263`; accepted Full E2E proof was recorded later at 158 passed, failed=0, skipped=0, did-not-run=0, exitCode=0. No production API/auth/schema, payment limiter, deployment, secrets, diagnostics, assertion weakening, staging proof, or pilot proof is included.
+- Added package script `security:audit:prod:enforce`
+- Command is `powershell -ExecutionPolicy Bypass -File scripts/dependency-audit.ps1 -ProdOnly`
+- Existing report-only scripts remain unchanged. No audit was run. No dependencies, lockfile, source, test, deployment, or secrets changes.
+- Note: Future ENFORCEMENT_PASS requires separate user approval to run `pnpm.cmd run security:audit:prod:enforce`
