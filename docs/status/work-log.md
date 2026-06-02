@@ -1109,3 +1109,10 @@
 - Command is `powershell -ExecutionPolicy Bypass -File scripts/dependency-audit.ps1 -ProdOnly`
 - Existing report-only scripts remain unchanged. No audit was run. No dependencies, lockfile, source, test, deployment, or secrets changes.
 - Note: Future ENFORCEMENT_PASS requires separate user approval to run `pnpm.cmd run security:audit:prod:enforce`
+
+## 2026-06-03 - PR 158 post-merge status
+
+- Recorded PR #158 as merged into `main` with `security:audit:prod:enforce` now part of the main baseline.
+- Kept the report-only audit scripts unchanged and preserved the boundary that no audit was run and no `ENFORCEMENT_PASS` is claimed.
+- Kept the post-merge report as a separate docs commit, matching the PR #157 reporting pattern, and removed the co-author trailer from the PR #158 commit body.
+- This docs commit changes only `docs/status/current-status.md` and `docs/status/work-log.md`; no package, script, source, test, fixture, deployment, or secrets files are changed.
