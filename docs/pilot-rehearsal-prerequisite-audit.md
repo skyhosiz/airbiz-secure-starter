@@ -66,6 +66,23 @@ Additional evidence required for prerequisites 5 and 6:
   evidence; FAIL if any required proof is missing, unverifiable, or contains
   prohibited secret or customer data.
 
+Additional evidence required for prerequisites 1, 2, and 3:
+
+- pilot Web origin label: ____; pilot API origin label: ____
+- CORS allowlist decision/proof reference: ____
+- HTTPS/TLS proof reference: ____; secure-cookie production implication
+  reviewed: ____
+- staging DB label: ____; pilot DB label: ____
+- staging upload root label: ____; pilot upload root label: ____
+- secret manager or protected server env storage proof: ____
+- no-secret-values review for docs/logs/screenshots: ____
+- operator/date: ____
+- pass/fail criteria: PASS only when every field above has dated operator
+  evidence; FAIL if any required proof is missing, unverifiable, or contains
+  secret values, `DATABASE_URL`, tokens, cookies, credentials, private keys,
+  private URLs with tokens, screenshots containing secrets, or real customer
+  data.
+
 ## Readiness Rule
 
 The official controlled pilot rehearsal can start only after all seven

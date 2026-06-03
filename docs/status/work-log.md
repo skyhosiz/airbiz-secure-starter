@@ -1132,3 +1132,9 @@
 - Added docs-only operator evidence checklist fields for upload-root persistence, paired PostgreSQL plus upload-root backup artifacts, isolated restore target labels, restored `payment-slips/` and `job-photos/` sample checks, permissions, backup protection, and pass/fail criteria.
 - Files changed: `docs/pilot-upload-storage-gate.md`, `docs/pilot-backup-restore-gate.md`, `docs/pilot-rehearsal-prerequisite-audit.md`, `docs/status/work-log.md`.
 - No source code, scripts, runtime/app start, secrets/env access, audit, E2E, deploy, push, PR, or merge is included.
+
+## 2026-06-03 - Pilot env CORS cookie evidence checklist
+
+- Added docs-only operator evidence checklist fields for fixed pilot Web/API origins, CORS allowlist decision, HTTPS/TLS proof, production secure-cookie review, separate staging/pilot DB and upload-root labels, protected env/secret storage proof, no-secret-values review, operator/date fields, and pass/fail criteria.
+- Files changed: `docs/pilot-secrets-env-gate.md`, `docs/pilot-rehearsal-prerequisite-audit.md`, `docs/status/current-status.md`, `docs/status/work-log.md`.
+- No source code, scripts, runtime/app start, secrets/env access, audit, E2E, deploy, push, PR, or merge is included.

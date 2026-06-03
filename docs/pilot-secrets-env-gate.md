@@ -70,6 +70,26 @@ treated as active production features without a separate implementation gate:
 - `NODE_ENV=production` makes auth cookies secure cookies, so HTTPS is required.
 - Public `/pay/[token]` remains token-only and scoped.
 
+## Operator Evidence Checklist
+Status: NOT READY until operator evidence is recorded.
+
+Use labels and proof references only. Do not paste secret values, `DATABASE_URL`,
+tokens, cookies, credentials, private keys, private URLs with tokens, screenshots
+containing secrets, or real customer data.
+
+- pilot Web origin label: ____; pilot API origin label: ____; CORS allowlist
+  decision/proof reference: ____; operator/date: ____
+- HTTPS/TLS proof reference: ____; `NODE_ENV=production` secure-cookie
+  implication reviewed: ____; operator/date: ____
+- staging DB label: ____; pilot DB label: ____; staging upload root label: ____;
+  pilot upload root label: ____; operator/date: ____
+- secret manager or protected server env storage proof: ____; no-secret-values
+  review for docs/logs/screenshots: ____; operator/date: ____
+- pass/fail criteria: PASS only when every field above has dated operator
+  evidence; FAIL if any field is missing, unverifiable, or exposes prohibited
+  secrets, private URLs with tokens, screenshots containing secrets, or real
+  customer data.
+
 ## Upload Storage Gate
 - `UPLOAD_LOCAL_DIR` stores payment slips and job photos outside the database.
 - The upload root must be persistent and included in backup/restore scope.
