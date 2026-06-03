@@ -71,7 +71,7 @@ Current foundation scope:
 - Does not expose a public notification event API.
 - Does not change payment state or mark invoices `PAID`.
 - Staff verification remains required before `PAID`.
-- `PAYMENT_INTENT_EXPIRED` eventing remains deferred because current expiry hygiene uses lazy update paths that need a separate duplicate-safe event design.
+- `PAYMENT_INTENT_EXPIRED` eventing remains deferred because current expiry hygiene uses lazy update paths that need a separate duplicate-safe event design; see `docs/payments/payment-intent-expiry-event-design.md`.
 
 ## External Confirmation
 

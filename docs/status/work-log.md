@@ -1162,3 +1162,12 @@
 - No scripts, source code, runtime/app start, secrets/env access, audit, E2E, deploy, push, PR, or merge is included.
 - Real customer data remains BLOCKED and controlled pilot rehearsal remains NO-GO.
 - Next step: operator must perform and record the restore drill with allowed labels/proof references only before any READY claim.
+
+## 2026-06-03 - PaymentIntent expiry event design note
+
+- Added docs-only design guidance for deferred `PAYMENT_INTENT_EXPIRED` notification eventing.
+- Files changed: `docs/payments/payment-intent-expiry-event-design.md`, `docs/payments/payment-trust-reconciliation-roadmap.md`, `docs/status/current-status.md`, and `docs/status/work-log.md`.
+- The design note defines future internal outbox semantics, dedupe key guidance, payload allowlist/forbidden fields, hard boundaries, and future implementation gates.
+- No source code, Prisma schema, enum, migration, producer, runtime/app start, secrets/env access, audit, E2E, deploy, push, PR, merge, real LINE sending, worker/scheduler/retry/backoff/dead-letter behavior, NotificationEvent processing/status mutation, or payment/invoice/job state transition change is included.
+- Real customer data remains BLOCKED and staging/pilot/production readiness is not claimed.
+- Next step: require a separate approved schema/code design gate before any implementation of `PAYMENT_INTENT_EXPIRED`.

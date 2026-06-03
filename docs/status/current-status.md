@@ -76,6 +76,7 @@ Updated: 2026-06-03
 - Slip image is evidence only.
 - Payment Intent is expected-payment metadata only.
 - Notification events are internal audit/outbox metadata only.
+- `PAYMENT_INTENT_EXPIRED` has a docs-only design note at `docs/payments/payment-intent-expiry-event-design.md`; it remains deferred and is not implemented in schema/code, producer logic, workers, schedulers, LINE sending, or payment automation.
 - Notification events are not delivery proof and are not payment proof.
 - Public upload remains `PENDING_VERIFICATION` only.
 - Invoice `PAID` still requires explicit staff verification.
@@ -125,6 +126,7 @@ Updated: 2026-06-03
 - Pilot env/CORS/cookie evidence checklist is being clarified in pilot docs; operator proof is still required for fixed pilot Web/API origins, CORS allowlist decision, HTTPS/TLS proof, production secure-cookie review, separate staging/pilot DB and upload-root labels, and protected env/secret storage. No staging/pilot readiness is claimed.
 - PR #157 public payment endpoint-specific rate limiting is merged into `main` at `f077eebaa76deb305396ebcfc8f20ac1aeb34263`; no deployment/secrets changes, no payment state transition changes, and no auto-paid, auto-reconcile, OCR, bank API, gateway, real LINE sending, worker, or scheduler behavior are included. Staging/pilot proof is not claimed.
 - Payment automation, OCR, bank API/payment gateway claims, PromptPay QR generation, receipt/tax invoice platform, public SaaS registration, and auto-paid behavior remain deferred.
+- `PAYMENT_INTENT_EXPIRED` eventing remains deferred as docs-only design guidance; no source code, schema, enum, producer, worker, scheduler, NotificationEvent processing/status mutation, LINE sending, or payment/invoice/job state transition change is included.
 - PR #154 invoices-ui cleanup warning fix is merged; no production code, dependency, deployment, safety gate, or allowlist changes are included.
 - UI-1 token CSS is intentionally not imported yet, so no UI behavior change is included.
 
