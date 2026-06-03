@@ -44,6 +44,26 @@ enough because payment slips and job photos are stored as files under
 - The drill result records date, operator, source environment, restore target,
   pass/fail status, and follow-up actions.
 
+## Operator Evidence Checklist
+
+Status: NOT READY until an isolated restore drill records operator evidence.
+
+Use labels and references only. Do not paste secret values, `DATABASE_URL`,
+tokens, credentials, private keys, raw customer data, or real payment evidence
+into docs.
+
+- PostgreSQL dump artifact label: ____
+- upload root archive or snapshot artifact label: ____
+- restore target label: ____
+- restored `payment-slips/` object-key sample check: ____
+- restored `job-photos/` object-key sample check: ____
+- upload root ownership and file-permission proof: ____
+- backup encryption or access-restriction proof: ____
+- pass/fail criteria: PASS only when the database dump and upload-root artifact
+  are restored together and both sample object keys resolve to files in the
+  isolated target; FAIL if either artifact, sample check, permission proof, or
+  protection proof is missing.
+
 ## Data Separation Rules
 
 - Keep local, test, demo, pilot, and real-data databases separate.

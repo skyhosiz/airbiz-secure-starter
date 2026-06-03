@@ -1126,3 +1126,9 @@
 - `security:audit:all` remains PASS from accepted evidence.
 - Files changed: `docs/status/current-status.md`, `docs/status/work-log.md`.
 - No package, lockfile, source, test, fixture, deployment, or secrets files changed; no audit rerun, E2E, staging proof, pilot proof, deploy readiness, commit to `main`, merge, or auto-merge is included.
+
+## 2026-06-03 - Upload-root recovery evidence checklist
+
+- Added docs-only operator evidence checklist fields for upload-root persistence, paired PostgreSQL plus upload-root backup artifacts, isolated restore target labels, restored `payment-slips/` and `job-photos/` sample checks, permissions, backup protection, and pass/fail criteria.
+- Files changed: `docs/pilot-upload-storage-gate.md`, `docs/pilot-backup-restore-gate.md`, `docs/pilot-rehearsal-prerequisite-audit.md`, `docs/status/work-log.md`.
+- No source code, scripts, runtime/app start, secrets/env access, audit, E2E, deploy, push, PR, or merge is included.

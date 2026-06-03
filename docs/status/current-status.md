@@ -118,6 +118,7 @@ Updated: 2026-06-03
 - Rehearsal prerequisites still need confirmation: private staging URL, HTTPS, demo/real-data separation, and demo accounts by role.
 - Rehearsal prerequisites still need named owners or paths for backup/restore, upload storage, and incident channel.
 - Operational proof still needs CORS, cookie behavior, PostgreSQL plus upload-root recovery, secrets/env separation, and persistent backup-safe upload storage.
+- Upload-root recovery evidence checklist is being clarified in pilot docs; operator proof is still required for upload-root persistence, paired PostgreSQL/upload-root backup artifacts, and restore checks for `payment-slips/` and `job-photos/`. No staging/pilot readiness is claimed.
 - PR #157 public payment endpoint-specific rate limiting is merged into `main` at `f077eebaa76deb305396ebcfc8f20ac1aeb34263`; no deployment/secrets changes, no payment state transition changes, and no auto-paid, auto-reconcile, OCR, bank API, gateway, real LINE sending, worker, or scheduler behavior are included. Staging/pilot proof is not claimed.
 - Payment automation, OCR, bank API/payment gateway claims, PromptPay QR generation, receipt/tax invoice platform, public SaaS registration, and auto-paid behavior remain deferred.
 - PR #154 invoices-ui cleanup warning fix is merged; no production code, dependency, deployment, safety gate, or allowlist changes are included.
