@@ -69,10 +69,10 @@ payment evidence into docs.
 
 - Payment slip viewing was verified during discovery as guarded and sending
   `Cache-Control: no-store` plus `X-Content-Type-Options: nosniff`.
-- Technician photo viewing was verified during discovery as guarded and sending
-  `Cache-Control: no-store`.
-- Discovery did not confirm `nosniff` on the technician photo route. Review that
-  in a separate behavior-hardening slice before real-data pilot if required.
+- Technician/job photo viewing has local-only proof as guarded and sending
+  `Cache-Control: no-store` plus `X-Content-Type-Options: nosniff`.
+- This proof is local-only and does not claim staging, pilot, or production
+  readiness.
 
 ## Restore Drill
 
