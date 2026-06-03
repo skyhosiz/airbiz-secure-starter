@@ -1171,3 +1171,21 @@
 - No source code, Prisma schema, enum, migration, producer, runtime/app start, secrets/env access, audit, E2E, deploy, push, PR, merge, real LINE sending, worker/scheduler/retry/backoff/dead-letter behavior, NotificationEvent processing/status mutation, or payment/invoice/job state transition change is included.
 - Real customer data remains BLOCKED and staging/pilot/production readiness is not claimed.
 - Next step: require a separate approved schema/code design gate before any implementation of `PAYMENT_INTENT_EXPIRED`.
+
+## 2026-06-03 - Stale technician photo nosniff docs cleanup
+
+- Cleared the stale upload-storage note that said technician photo `nosniff`
+  was not confirmed.
+- Files changed: `docs/pilot-upload-storage-gate.md`,
+  `docs/status/current-status.md`, and `docs/status/work-log.md`.
+- Result: protected technician/job photo responses are now documented as having
+  local-only `X-Content-Type-Options: nosniff` proof, while upload-root
+  persistence, paired backup/restore evidence, and real customer data remain
+  operator-gated.
+- Validation: `git diff --check` passed; `scripts/check-line-limit.ps1`
+  passed report-only with `over-limit=68`; `scripts/check-context-budget.ps1`
+  passed warning-only with `OK=524, WARN=3, HIGH WARN=0`;
+  `scripts/auto-cleanup.ps1` passed report-only with no files modified.
+- Not done: no source, tests, runtime, secrets/env access, audit, E2E, deploy,
+  push, PR, or merge.
+- Next step: commit exact docs files.
