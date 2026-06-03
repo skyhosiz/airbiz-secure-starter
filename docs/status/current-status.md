@@ -69,6 +69,7 @@ Updated: 2026-06-03
 - Public `/pay/[token]` foundation exists with customer-safe invoice data and public slip upload by token.
 - Staff protected slip viewing, payment verification, and payment rejection paths exist.
 - Reminder behavior remains dry-run only.
+- Staff-only internal `GET /notifications/events` now provides branch-scoped notification event metadata for OWNER/ADMIN only; it is read-only and does not expose raw `payloadJson` or process/send/retry events.
 
 ## Payment Trust Rules
 
@@ -108,7 +109,8 @@ Updated: 2026-06-03
 - PERF-1 `/jobs/form-options` dependent loading focused user-shell E2E proof: `pnpm.cmd --filter web test:e2e -- e2e/jobs/jobs-api-auth.spec.ts --workers=1` returned 9 passed.
 - Full E2E helper fix dry-run proof: `scripts/full-e2e-local.ps1 -DryRun` reported API `/health` reachable with status 200 and did not start Playwright.
 - Prod enforcement audit proof from user PowerShell: `security:audit:prod:enforce` returned `ENFORCEMENT_PASS` with report-only `False`, result `PASS`, pnpm audit exit code `0`, `AUDIT_EXIT_CODE: 0`, and no advisories found at audit-level low for prod mode. `security:audit:all` remains PASS from accepted evidence. No staging/pilot proof is claimed.
-- Latest known line-limit/context reports remain report-only with `over-limit=67`, `WARN=2`, and `HIGH WARN=0`.
+- Notification events read API local proof: user PowerShell focused E2E for `e2e/notifications/notification-events-api-auth.spec.ts` returned 5 passed, failed=0, skipped=0; user PowerShell payment notification outbox regression rerun returned 7 passed, failed=0, skipped=0. User PowerShell full Playwright direct run `pnpm.cmd --filter web exec playwright test --workers=1 --reporter=list` showed `Running 163 tests using 1 worker` and `163 passed (1.2m)`; no failed/skipped/did-not-run were shown in the provided Playwright summary. Local static validation before commit returned `git diff --check` exit 0, line-limit report-only `over-limit=68`, context-budget report-only `OK=524, WARN=3, HIGH WARN=0`, `scripts/auto-cleanup.ps1` report-only with no files modified, web TypeScript noEmit exit 0, and API build exit 0.
+- Latest known line-limit/context reports remain report-only with `over-limit=68`, `WARN=3`, and `HIGH WARN=0`.
 - Remaining line-limit debt is tracked in `docs/agent/line-limit-debt-register.md`.
 
 ## Active Risks
@@ -132,6 +134,7 @@ Updated: 2026-06-03
 - Use `docs/pilot-rehearsal-prerequisite-audit.md` to collect operator/environment evidence for prerequisites 1-7; after all are READY, run controlled pilot rehearsal with demo-like data using `docs/pilot-staging-smoke-checklist.md` and record results with `docs/pilot-rehearsal-result-template.md` before any real customer data is used.
 - Defer UI implementation and Design.md/public launch work until pilot readiness gates are closed and controlled pilot feedback exists.
 - Do not start product feature work, public SaaS registration, real LINE sending, OCR, gateway, bank API, auto-reconcile, or auto-paid behavior without explicit approval and a separate design gate.
+- Full Playwright direct-run proof for the notification events read API slice is recorded as local-only proof; no staging, pilot, or production readiness is claimed.
 - PR #158 is merged into `main`; `security:audit:prod:enforce` package script is now part of the main baseline
 - command is `powershell -ExecutionPolicy Bypass -File scripts/dependency-audit.ps1 -ProdOnly`
 - existing report-only audit scripts remain unchanged

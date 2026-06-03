@@ -26,6 +26,7 @@ import { PaymentLinkLifecycleService } from './invoices/payment-link-lifecycle.s
 import { PaymentReviewService } from './invoices/payment-review.service';
 import { PaymentSlipStorageService } from './invoices/payment-slip-storage.service';
 import { RemindersController } from './reminders/reminders.controller';
+import { NotificationEventsController } from './notifications/notification-events.controller';
 import { PrismaService } from './prisma/prisma.service';
 import { CustomersListSummaryService } from './customers/customers-list-summary.service';
 import { CustomersOptionsService } from './customers/customers-options.service';
@@ -41,6 +42,7 @@ import { JobsService } from './jobs/jobs.service';
 import { JobsWriteService } from './jobs/jobs-write.service';
 import { ReportsService } from './reports/reports.service';
 import { RemindersService } from './reminders/reminders.service';
+import { NotificationEventsReadService } from './notifications/notification-events-read.service';
 import { NotificationEventsService } from './notifications/notification-events.service';
 import { TechnicianAccessService } from './jobs/technician-access.service';
 import { TechnicianJobsService } from './jobs/technician-jobs.service';
@@ -61,6 +63,7 @@ import { validateRuntimeEnv } from './config/env.validation';
     InvoicesController,
     PublicInvoicesController,
     RemindersController,
+    NotificationEventsController,
   ],
   providers: [
     PrismaService, AuthService, ResetRequiredAuditService, TotpMfaService, MfaRecoveryCodesService,
@@ -85,6 +88,7 @@ import { validateRuntimeEnv } from './config/env.validation';
     JobsWriteService,
     ReportsService,
     RemindersService,
+    NotificationEventsReadService,
     NotificationEventsService,
     TechnicianAccessService,
     TechnicianJobsService,
