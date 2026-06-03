@@ -1,5 +1,7 @@
 # บันทึกงาน
 
+- docs: sync current status baseline to 9053ecb (stale f077eebaa -> 9053ecbdd; docs-only; no source/tests/secrets/audit/E2E/deploy)
+
 หมายเหตุ archive:
 - historical dated sections are archived under `docs/status/archive/`.
 - April 2026 active-log sections moved to `docs/status/archive/2026-04.md`.
