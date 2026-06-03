@@ -8,7 +8,7 @@ staging readiness, pilot readiness, production readiness, or official proof.
 
 - Use demo-like data only until every prerequisite below is READY.
 - Do not put secrets, cookies, sessions, tokens, database URLs, raw customer
-  evidence, or real customer data in this file.
+  evidence, credentials, private keys, or real customer data in this file.
 - Local E2E proof remains local-only proof. It is not official staging proof or
   controlled pilot rehearsal proof.
 - Real customer data remains BLOCKED.
@@ -38,7 +38,7 @@ staging readiness, pilot readiness, production readiness, or official proof.
 
 Fill these blanks with labels, paths, dates, and evidence references only. Do
 not paste secret values, private URLs with tokens, real customer data, cookies,
-sessions, database URLs, or raw payment evidence.
+sessions, database URLs, credentials, private keys, or raw payment evidence.
 
 | # | Required operator evidence | Operator fill-in |
 | --- | --- | --- |
@@ -49,6 +49,22 @@ sessions, database URLs, or raw payment evidence.
 | 5 | Backup/restore | owner: ____; backup path label: ____; isolated restore target: ____; drill result reference: ____; operator/date: ____ |
 | 6 | Upload storage | owner: ____; upload root/storage path label: ____; backup coupling proof: ____; restore file proof: ____; operator/date: ____ |
 | 7 | Incident path | incident owner: ____; channel label: ____; SEV-1/SEV-2 response path: ____; operator/date: ____ |
+
+Additional evidence required for prerequisites 5 and 6:
+
+- upload root label/name: ____
+- proof upload root is outside the repository and build output: ____
+- deploy, restart, and container-replacement persistence proof: ____
+- paired backup artifact labels: PostgreSQL dump ____; upload root archive or
+  snapshot ____
+- restore target label: ____
+- restored `payment-slips/` object-key sample check: ____
+- restored `job-photos/` object-key sample check: ____
+- file ownership and permission proof: ____
+- backup encryption or access-restriction proof: ____
+- pass/fail criteria: PASS only when every field above has dated operator
+  evidence; FAIL if any required proof is missing, unverifiable, or contains
+  prohibited secret or customer data.
 
 ## Readiness Rule
 

@@ -33,6 +33,27 @@ only if the operator can prove all of these conditions:
 If these conditions cannot be met, do not use real pilot uploads yet. Choose a
 private object storage adapter in a separate approved implementation slice.
 
+## Operator Evidence Checklist
+
+Status: NOT READY until operator evidence is recorded.
+
+Record labels and proof references only. Do not paste secret values,
+`DATABASE_URL`, tokens, credentials, private keys, raw customer data, or real
+payment evidence into docs.
+
+- upload root label/name: ____
+- proof upload root is outside the repo and build output: ____
+- deploy, restart, and container-replacement persistence proof: ____
+- paired backup artifact labels: PostgreSQL dump ____; upload root archive or
+  snapshot ____
+- restore target label: ____
+- restored `payment-slips/` object-key sample check: ____
+- restored `job-photos/` object-key sample check: ____
+- file ownership and permission proof: ____
+- backup encryption or access-restriction proof: ____
+- pass/fail criteria: PASS only when all fields above have dated operator
+  evidence; FAIL if any field is missing, unverifiable, or exposes secrets.
+
 ## Access Control
 
 - Uploaded evidence must remain private by default.
