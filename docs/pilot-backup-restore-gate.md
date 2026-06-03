@@ -106,5 +106,6 @@ into docs.
 
 ## Next Gate
 
-After this decision is accepted, create either a manual operator runbook or a
-small backup/restore verification script in a separate implementation slice.
+Use `docs/pilot-backup-restore-runbook.md` to record labels and proof
+references for the manual operator drill. A backup/restore verification script,
+if needed, remains a separate approved implementation slice.
