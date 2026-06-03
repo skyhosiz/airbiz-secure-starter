@@ -1138,3 +1138,18 @@
 - Added docs-only operator evidence checklist fields for fixed pilot Web/API origins, CORS allowlist decision, HTTPS/TLS proof, production secure-cookie review, separate staging/pilot DB and upload-root labels, protected env/secret storage proof, no-secret-values review, operator/date fields, and pass/fail criteria.
 - Files changed: `docs/pilot-secrets-env-gate.md`, `docs/pilot-rehearsal-prerequisite-audit.md`, `docs/status/current-status.md`, `docs/status/work-log.md`.
 - No source code, scripts, runtime/app start, secrets/env access, audit, E2E, deploy, push, PR, or merge is included.
+
+## 2026-06-03 - Staff notification events read API
+
+- Added protected API-only `GET /notifications/events` for OWNER/ADMIN staff to list latest branch-scoped `NotificationEvent` metadata.
+- The endpoint selects metadata only: id, type, entityType, entityId, status, timestamps, processedAt, errorMessage, and createdByUserId. It does not return raw `payloadJson`, `dedupeKey`, branch-wide public data, LINE tokens, payment URLs, object keys, or storage paths.
+- Added safe `status` and `type` filters plus limit handling with default 50 and hard max 100.
+- Added focused E2E coverage for unauthenticated rejection, non-OWNER/ADMIN rejection, OWNER/ADMIN access, branch scope, raw-payload omission, no status mutation, and no public endpoint.
+- Updated the existing payment notification outbox safety gate with exact paths for this slice and exact untracked-file status parsing; broad/obsolete allowlist entries were removed instead of broadening the gate.
+- Files changed: `apps/api/src/app.module.ts`, `apps/api/src/notifications/notification-events.controller.ts`, `apps/api/src/notifications/notification-events-read.service.ts`, `apps/web/e2e/notifications/notification-events-api-auth.spec.ts`, `apps/web/e2e/helpers/notification-events-api-auth/*`, `apps/web/e2e/helpers/payment-notification-outbox/safety.ts`, `docs/status/current-status.md`, and `docs/status/work-log.md`.
+- Local/static validation: `git diff --check` exit 0; `scripts/check-line-limit.ps1` exit 0 report-only with `over-limit=68`; `scripts/check-context-budget.ps1` exit 0 report-only with `OK=524, WARN=3, HIGH WARN=0`; `scripts/auto-cleanup.ps1` exit 0 report-only with no files modified; `pnpm.cmd --dir apps/web exec tsc --noEmit --project tsconfig.json` exit 0; `pnpm.cmd --dir apps/api run build` exit 0 with `nest build`.
+- Accepted user PowerShell focused proof: `pnpm.cmd --dir apps/web exec playwright test --workers=1 --reporter=list e2e/notifications/notification-events-api-auth.spec.ts` returned 5 passed in 1.4s with no skipped tests shown.
+- Accepted user PowerShell regression proof: first `payment-notification-outbox.spec.ts` rerun hit a transient Prisma engine connection error; the second rerun returned 7 passed in 1.7s with no skipped tests shown.
+- Accepted user PowerShell full Playwright direct-run proof: `pnpm.cmd --filter web exec playwright test --workers=1 --reporter=list` showed `Running 163 tests using 1 worker` and `163 passed (1.2m)`; no failed/skipped/did-not-run were shown in the provided Playwright summary.
+- No real LINE sending, worker/scheduler/retry/backoff/dead-letter behavior, NotificationEvent processing/status mutation, public endpoint, payment/invoice/job state transition change, audit/deploy, runtime start by agent, push, PR, merge, secrets/env value access, or real customer data use is included.
+- Full Playwright direct-run proof is local-only; no staging/pilot/production readiness is claimed.
