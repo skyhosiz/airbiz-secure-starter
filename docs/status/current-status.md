@@ -120,6 +120,7 @@ Updated: 2026-06-03
 - Rehearsal prerequisites still need confirmation: private staging URL, HTTPS, demo/real-data separation, and demo accounts by role.
 - Rehearsal prerequisites still need named owners or paths for backup/restore, upload storage, and incident channel.
 - Operational proof still needs CORS, cookie behavior, PostgreSQL plus upload-root recovery, secrets/env separation, and persistent backup-safe upload storage.
+- The backup/restore operator runbook is docs-only evidence guidance; it does not create scripts, run restore commands, touch runtime/secrets/audit/E2E/deploy, or claim readiness. Restore drill proof is still required.
 - Upload-root recovery evidence checklist is being clarified in pilot docs; operator proof is still required for upload-root persistence, paired PostgreSQL/upload-root backup artifacts, and restore checks for `payment-slips/` and `job-photos/`. No staging/pilot readiness is claimed.
 - Pilot env/CORS/cookie evidence checklist is being clarified in pilot docs; operator proof is still required for fixed pilot Web/API origins, CORS allowlist decision, HTTPS/TLS proof, production secure-cookie review, separate staging/pilot DB and upload-root labels, and protected env/secret storage. No staging/pilot readiness is claimed.
 - PR #157 public payment endpoint-specific rate limiting is merged into `main` at `f077eebaa76deb305396ebcfc8f20ac1aeb34263`; no deployment/secrets changes, no payment state transition changes, and no auto-paid, auto-reconcile, OCR, bank API, gateway, real LINE sending, worker, or scheduler behavior are included. Staging/pilot proof is not claimed.
@@ -132,6 +133,7 @@ Updated: 2026-06-03
 - Next step is to pause before dependency triage, runtime pinning, unrelated security fixes, or another status-sync loop solely to chase this docs cleanup commit.
 - Keep session handoff, PR hygiene, merge/sync cleanup, and independent review guidance in `docs/agent/workflow/session-handoff-and-review.md` current as agent workflow evolves.
 - Use `docs/pilot-rehearsal-prerequisite-audit.md` to collect operator/environment evidence for prerequisites 1-7; after all are READY, run controlled pilot rehearsal with demo-like data using `docs/pilot-staging-smoke-checklist.md` and record results with `docs/pilot-rehearsal-result-template.md` before any real customer data is used.
+- Use `docs/pilot-backup-restore-runbook.md` to record backup/restore operator labels and proof references only; do not paste secrets, customer data, or raw payment evidence.
 - Defer UI implementation and Design.md/public launch work until pilot readiness gates are closed and controlled pilot feedback exists.
 - Do not start product feature work, public SaaS registration, real LINE sending, OCR, gateway, bank API, auto-reconcile, or auto-paid behavior without explicit approval and a separate design gate.
 - Full Playwright direct-run proof for the notification events read API slice is recorded as local-only proof; no staging, pilot, or production readiness is claimed.

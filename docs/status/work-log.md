@@ -1153,3 +1153,12 @@
 - Accepted user PowerShell full Playwright direct-run proof: `pnpm.cmd --filter web exec playwright test --workers=1 --reporter=list` showed `Running 163 tests using 1 worker` and `163 passed (1.2m)`; no failed/skipped/did-not-run were shown in the provided Playwright summary.
 - No real LINE sending, worker/scheduler/retry/backoff/dead-letter behavior, NotificationEvent processing/status mutation, public endpoint, payment/invoice/job state transition change, audit/deploy, runtime start by agent, push, PR, merge, secrets/env value access, or real customer data use is included.
 - Full Playwright direct-run proof is local-only; no staging/pilot/production readiness is claimed.
+
+## 2026-06-03 - Backup restore operator runbook
+
+- Added docs-only backup/restore operator runbook for controlled pilot planning.
+- Files changed: `docs/pilot-backup-restore-runbook.md`, `docs/pilot-backup-restore-gate.md`, `docs/pilot-rehearsal-prerequisite-audit.md`, `docs/status/current-status.md`, and `docs/status/work-log.md`.
+- The runbook keeps proof fields blank/evidence-required and records labels only for PostgreSQL backup artifacts, upload-root artifacts, isolated restore targets, owner/operator fields, sample `payment-slips/` and `job-photos/` restore checks, permissions, backup protection, and pass/fail criteria.
+- No scripts, source code, runtime/app start, secrets/env access, audit, E2E, deploy, push, PR, or merge is included.
+- Real customer data remains BLOCKED and controlled pilot rehearsal remains NO-GO.
+- Next step: operator must perform and record the restore drill with allowed labels/proof references only before any READY claim.
