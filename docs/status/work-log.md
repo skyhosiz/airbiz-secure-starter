@@ -1198,3 +1198,9 @@
 - Boundaries: no LINE sending, worker/scheduler, payment automation, NotificationEvent processing/status mutation, delivery-proof claim, payment-proof claim, deploy, secrets, or real customer data.
 - Not done: full E2E was not run before commit; no current-status update, baseline sync, push, PR, merge, staging, pilot, or production readiness claim.
 - Next step: commit the slice, then run full local E2E before any push/PR.
+
+## 2026-06-04 - Pilot env preflight checklist
+
+- Tightened the docs-only pilot env/CORS/cookie preflight checklist with label-only operator evidence fields, never-paste boundaries, localhost/placeholder proof warnings, and explicit pass/fail criteria.
+- Files changed: `docs/pilot-secrets-env-gate.md`, `docs/pilot-rehearsal-prerequisite-audit.md`, `docs/status/current-status.md`, and `docs/status/work-log.md`.
+- No runtime source, CORS/cookie/auth/env implementation, deploy/staging config, scripts, E2E, secrets/env value access, staging proof, pilot proof, production readiness claim, status-sync, baseline update, or real customer data use is included.

@@ -66,6 +66,9 @@ treated as active production features without a separate implementation gate:
 ## Domain, CORS, And Cookie Gate
 - Choose fixed pilot Web and API origins before changing runtime CORS behavior.
 - Current API CORS is local-only and is not pilot-ready.
+- `localhost` and `127.0.0.1` are local-only proof, not staging proof.
+- Placeholder URLs, scaffold examples, and example hostnames are not staging
+  proof or deployment proof.
 - Use HTTPS before real data.
 - `NODE_ENV=production` makes auth cookies secure cookies, so HTTPS is required.
 - Public `/pay/[token]` remains token-only and scoped.
@@ -73,22 +76,37 @@ treated as active production features without a separate implementation gate:
 ## Operator Evidence Checklist
 Status: NOT READY until operator evidence is recorded.
 
-Use labels and proof references only. Do not paste secret values, `DATABASE_URL`,
-tokens, cookies, credentials, private keys, private URLs with tokens, screenshots
-containing secrets, or real customer data.
+Use labels and proof references only. Do not request or paste secret values.
 
-- pilot Web origin label: ____; pilot API origin label: ____; CORS allowlist
-  decision/proof reference: ____; operator/date: ____
+Required operator evidence labels:
+
+- pilot Web origin label: ____; pilot API origin label: ____; operator/date: ____
+- private/restricted access method label: ____; CORS allowlist decision/proof
+  reference: ____; operator/date: ____
 - HTTPS/TLS proof reference: ____; `NODE_ENV=production` secure-cookie
   implication reviewed: ____; operator/date: ____
-- staging DB label: ____; pilot DB label: ____; staging upload root label: ____;
-  pilot upload root label: ____; operator/date: ____
-- secret manager or protected server env storage proof: ____; no-secret-values
-  review for docs/logs/screenshots: ____; operator/date: ____
-- pass/fail criteria: PASS only when every field above has dated operator
-  evidence; FAIL if any field is missing, unverifiable, or exposes prohibited
-  secrets, private URLs with tokens, screenshots containing secrets, or real
-  customer data.
+- staging DB label: ____; pilot DB label: ____; demo/real-data separation proof
+  reference: ____; operator/date: ____
+- staging upload-root label: ____; pilot upload-root label: ____; upload-root
+  persistence/restore proof reference: ____; operator/date: ____
+- protected env or secret manager storage proof: ____; no-secret-values review
+  for docs/logs/screenshots: ____; operator/date: ____
+- role account labels only: OWNER/ADMIN ____; DISPATCHER ____; ACCOUNTANT ____;
+  TECHNICIAN ____; operator/date: ____
+- backup/restore proof reference: ____; incident owner/channel/path label: ____;
+  operator/date: ____
+
+Never paste `.env` contents, secret values, `DATABASE_URL`, tokens, cookies,
+sessions, credentials, private keys, MFA/recovery secrets, private URLs with
+tokens, raw customer data, raw payment evidence, or screenshots containing
+secrets.
+
+PASS only when every required label/proof reference is dated, operator-owned,
+non-secret, and verifies fixed origins, HTTPS, cookie implication, env
+separation, CORS decision, storage separation, protected secret storage,
+restricted access, and incident path. FAIL if any field is missing,
+unverifiable, uses localhost/demo placeholders as staging proof, exposes
+prohibited content, or mixes demo/pilot/real-data resources.
 
 ## Upload Storage Gate
 - `UPLOAD_LOCAL_DIR` stores payment slips and job photos outside the database.
