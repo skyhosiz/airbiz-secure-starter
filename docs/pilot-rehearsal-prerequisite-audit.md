@@ -68,6 +68,9 @@ Additional evidence required for prerequisites 5 and 6:
 
 Additional evidence required for prerequisites 1, 2, and 3:
 
+Use `docs/pilot-secrets-env-gate.md` as the detailed env/CORS/cookie preflight
+checklist. Record labels and proof references only.
+
 - pilot Web origin label: ____; pilot API origin label: ____
 - CORS allowlist decision/proof reference: ____
 - HTTPS/TLS proof reference: ____; secure-cookie production implication
