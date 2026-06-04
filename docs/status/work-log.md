@@ -1189,3 +1189,12 @@
 - Not done: no source, tests, runtime, secrets/env access, audit, E2E, deploy,
   push, PR, or merge.
 - Next step: commit exact docs files.
+
+## 2026-06-04 - Notification events read-only UI
+
+- Added Owner/Admin read-only web UI for protected notification event metadata, plus focused UI E2E coverage and exact safety allowlist paths.
+- Files changed: `apps/web/app/notifications/events/*`, `apps/web/e2e/notifications/notification-events-ui.spec.ts`, `apps/web/e2e/helpers/notification-events-api-auth/safety.ts`, and `docs/status/work-log.md`.
+- Evidence: static/type checks passed; user PowerShell proof showed UI focused E2E 4 passed and API focused E2E 5 passed with no skipped tests shown.
+- Boundaries: no LINE sending, worker/scheduler, payment automation, NotificationEvent processing/status mutation, delivery-proof claim, payment-proof claim, deploy, secrets, or real customer data.
+- Not done: full E2E was not run before commit; no current-status update, baseline sync, push, PR, merge, staging, pilot, or production readiness claim.
+- Next step: commit the slice, then run full local E2E before any push/PR.

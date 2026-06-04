@@ -70,6 +70,7 @@ Updated: 2026-06-03
 - Staff protected slip viewing, payment verification, and payment rejection paths exist.
 - Reminder behavior remains dry-run only.
 - Staff-only internal `GET /notifications/events` now provides branch-scoped notification event metadata for OWNER/ADMIN only; it is read-only and does not expose raw `payloadJson` or process/send/retry events.
+- Owner/Admin `/notifications/events` web UI is local/dev MVP scope only. It uses the existing protected `GET /notifications/events` and renders read-only notification metadata only, with no raw `payloadJson`, no `dedupeKey`, no LINE sending, no worker/scheduler/retry, no payment automation, and no delivery-proof or payment-proof claim.
 
 ## Payment Trust Rules
 
@@ -111,6 +112,7 @@ Updated: 2026-06-03
 - Full E2E helper fix dry-run proof: `scripts/full-e2e-local.ps1 -DryRun` reported API `/health` reachable with status 200 and did not start Playwright.
 - Prod enforcement audit proof from user PowerShell: `security:audit:prod:enforce` returned `ENFORCEMENT_PASS` with report-only `False`, result `PASS`, pnpm audit exit code `0`, `AUDIT_EXIT_CODE: 0`, and no advisories found at audit-level low for prod mode. `security:audit:all` remains PASS from accepted evidence. No staging/pilot proof is claimed.
 - Notification events read API local proof: user PowerShell focused E2E for `e2e/notifications/notification-events-api-auth.spec.ts` returned 5 passed, failed=0, skipped=0; user PowerShell payment notification outbox regression rerun returned 7 passed, failed=0, skipped=0. User PowerShell full Playwright direct run `pnpm.cmd --filter web exec playwright test --workers=1 --reporter=list` showed `Running 163 tests using 1 worker` and `163 passed (1.2m)`; no failed/skipped/did-not-run were shown in the provided Playwright summary. Local static validation before commit returned `git diff --check` exit 0, line-limit report-only `over-limit=68`, context-budget report-only `OK=524, WARN=3, HIGH WARN=0`, `scripts/auto-cleanup.ps1` report-only with no files modified, web TypeScript noEmit exit 0, and API build exit 0.
+- Notification events read-only UI local proof: static/type checks passed; user PowerShell focused UI E2E returned 4 passed; user PowerShell focused API E2E returned 5 passed. Full E2E is pending until after commit and clean worktree. Local/dev MVP proof only; no staging, pilot, production, or real customer data readiness is claimed.
 - Latest known line-limit/context reports remain report-only with `over-limit=68`, `WARN=3`, and `HIGH WARN=0`.
 - Remaining line-limit debt is tracked in `docs/agent/line-limit-debt-register.md`.
 
