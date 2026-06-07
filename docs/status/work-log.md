@@ -1213,3 +1213,13 @@
 - Boundaries: UI/copy-only Thai payment trust cleanup; no API, Prisma schema, invoice/payment state transition, auth/RBAC, branch scope, route/fetch URL/HTTP method, upload/token/verify/reject behavior, OCR, gateway, bank API, auto-paid, auto-reconcile, PromptPay QR, LINE, deploy, secrets/env access, legal/tax/accounting claim, status-sync, or baseline/HEAD update.
 - Airbiz remains local/dev MVP and controlled-pilot candidate only; real customer data remains BLOCKED. No staging, pilot, production, or real customer data readiness is claimed.
 - Next step: commit this PR-prep branch, run full local E2E only when DB/API/Web runtime supports it, then push/open PR only if full E2E returns failed=0, skipped=0, did-not-run=0, exitCode=0.
+
+## 2026-06-07 - Job access-denied Thai copy cleanup
+
+- Polished Thai access-denied copy for job detail and technician workload/detail unauthorized states, including mojibake back-link cleanup.
+- Files changed: `apps/web/app/jobs/[id]/page.tsx`, `apps/web/app/technician/jobs/[technicianId]/page.tsx`, `apps/web/app/technician/jobs/[technicianId]/[jobId]/page.tsx`, `apps/web/e2e/jobs/jobs-auth.spec.ts`, `apps/web/e2e/technicians/technician-route-auth.spec.ts`, and hook-required status docs.
+- Validation: static/type checks passed, including `git diff --check`, report-only line/context/auto-cleanup scripts, and `pnpm.cmd --dir apps/web exec tsc --noEmit --project tsconfig.json`.
+- Accepted user PowerShell focused proof: jobs/technician auth focused E2E returned 7 passed, failed=0, skipped=0, did-not-run=0, exitCode=0.
+- Boundaries: copy-only Thai access-denied and E2E assertion sync; no auth/RBAC, branch scope, route behavior, redirect, API/fetch, DB/schema, job status transition, technician access logic, payment, LINE, deploy, status-sync, or baseline/HEAD update.
+- Airbiz remains local/dev MVP and controlled-pilot candidate only; real customer data remains BLOCKED. No staging, pilot, production, or real customer data readiness is claimed.
+- Next step: commit this PR-prep branch, run full local E2E only when DB/API/Web/auth runtime supports it, then push/open PR only if full E2E returns failed=0, skipped=0, did-not-run=0, exitCode=0.

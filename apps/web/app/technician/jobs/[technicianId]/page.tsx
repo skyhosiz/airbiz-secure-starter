@@ -101,10 +101,10 @@ export default async function TechnicianJobsPage({ params }: TechnicianJobsPageP
       <AppShell>
         <section className="card">
           <Link href="/jobs" className="muted">
-            เธเธฅเธฑเธเนเธเธซเธเนเธฒเธเธฒเธ
+            กลับไปหน้าช่าง
           </Link>
-          <h1>Access denied</h1>
-          <p className="muted">This account cannot view this technician workload.</p>
+          <h1>ไม่มีสิทธิ์ดูรายการงานของช่างคนนี้</h1>
+          <p className="muted">บัญชีนี้ดูได้เฉพาะรายการงานของช่างที่ได้รับอนุญาตเท่านั้น</p>
         </section>
       </AppShell>
     );

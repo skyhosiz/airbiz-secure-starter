@@ -51,8 +51,8 @@ export default async function TechnicianJobDetailPage({ params }: TechnicianJobD
           <Link href={`/technician/jobs/${technicianId}`} className="muted">
             กลับไปหน้างานของช่าง
           </Link>
-          <h1>Access denied</h1>
-          <p className="muted">This account cannot view this technician job.</p>
+          <h1>ไม่มีสิทธิ์เข้าถึงรายละเอียดงานช่าง</h1>
+          <p className="muted">บัญชีนี้ยังไม่มีสิทธิ์ดูงานช่างรายการนี้ โปรดตรวจสอบบทบาทหรือการมอบหมายงาน</p>
         </section>
       </AppShell>
     );

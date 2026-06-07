@@ -39,10 +39,10 @@ export default async function JobDetailPage({ params }: JobDetailPageProps) {
         <Nav />
         <section className="card">
           <Link href="/jobs" className="muted">
-            เธเธฅเธฑเธเนเธเธซเธเนเธฒเธเธฒเธ
+            กลับไปหน้างาน
           </Link>
-          <h1>Access denied</h1>
-          <p className="muted">This account cannot view dispatcher job details.</p>
+          <h1>ไม่มีสิทธิ์เข้าถึงงานนี้</h1>
+          <p className="muted">บัญชีนี้ยังไม่มีสิทธิ์ดูรายละเอียดงานนี้ หากต้องใช้สิทธิ์นี้ให้ติดต่อ Owner หรือ Admin</p>
         </section>
       </main>
     );
