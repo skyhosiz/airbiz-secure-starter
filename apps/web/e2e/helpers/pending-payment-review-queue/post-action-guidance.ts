@@ -6,7 +6,7 @@ export async function expectQueueGuidance(page: Page) {
   const guidance = page.getByTestId('pending-payment-review-guidance');
   await expect(guidance).toContainText('คิวนี้แสดงหลักฐานการชำระเงินที่รอพนักงานตรวจสอบเท่านั้น');
   await expect(guidance).toContainText('การยืนยันหรือปฏิเสธทำในหน้าใบแจ้งหนี้');
-  await expect(guidance).toContainText('รายการที่ยืนยันหรือปฏิเสธแล้วจะออกจากคิว pending review');
+  await expect(guidance).toContainText('รายการที่ยืนยันหรือปฏิเสธแล้วจะออกจากคิวรอตรวจสอบ');
 }
 
 export async function expectQueueReviewLinkGuidance(row: Locator) {

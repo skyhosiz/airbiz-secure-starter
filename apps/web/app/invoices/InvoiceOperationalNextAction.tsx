@@ -20,7 +20,7 @@ function StateGuidance({ status, payments }: { status: string; payments: Invoice
     return (
       <>
         <p className="muted">ใบแจ้งหนี้นี้เป็น PAID แล้ว</p>
-        <p className="muted">PAID มาจากการกด Verify โดย staff เท่านั้น หลังตรวจหลักฐานการรับเงินจริง</p>
+        <p className="muted">PAID มาจากการกดยืนยันโดยเจ้าหน้าที่เท่านั้น หลังตรวจรายการเงินจริงแล้ว</p>
       </>
     );
   }
@@ -29,7 +29,9 @@ function StateGuidance({ status, payments }: { status: string; payments: Invoice
     return (
       <>
         <p className="muted">มีหลักฐานการชำระเงินที่รอการตรวจสอบ</p>
-        <p className="muted">ตรวจสลิป เลขอ้างอิง และยอดเงินใน Payment history แล้วใช้ปุ่ม Verify/Reject เดิมใน Payment history</p>
+        <p className="muted">
+          ตรวจสลิป เลขอ้างอิง และยอดเงินในประวัติหลักฐานชำระเงิน แล้วใช้ปุ่มยืนยันหรือปฏิเสธเดิมในหน้านี้
+        </p>
         <p className="muted">หลักฐานที่รอตรวจยังไม่ใช่การยืนยันว่าเงินเข้าแล้ว และยังไม่ทำให้ใบแจ้งหนี้เป็น PAID</p>
       </>
     );
@@ -40,7 +42,7 @@ function StateGuidance({ status, payments }: { status: string; payments: Invoice
       <>
         <p className="muted">มีหลักฐานที่ถูก Reject แล้ว</p>
         <p className="muted">หลักฐานที่ถูกปฏิเสธไม่ทำให้ใบแจ้งหนี้เป็น PAID</p>
-        <p className="muted">ใบแจ้งหนี้ยังไม่ถือว่าชำระแล้วจนกว่าจะมีหลักฐานที่ถูก Verify โดย staff</p>
+        <p className="muted">ใบแจ้งหนี้ยังไม่ถือว่าชำระแล้วจนกว่าจะมีหลักฐานที่เจ้าหน้าที่ยืนยันแล้ว</p>
       </>
     );
   }
@@ -49,7 +51,7 @@ function StateGuidance({ status, payments }: { status: string; payments: Invoice
     return (
       <>
         <p className="muted">ใบแจ้งหนี้นี้ออกแล้ว แต่ยังไม่เป็น PAID</p>
-        <p className="muted">รอลูกค้าชำระเงินหรือส่งหลักฐานการชำระเงินเข้ามาให้ staff ตรวจสอบ</p>
+        <p className="muted">รอลูกค้าชำระเงินหรือส่งหลักฐานการชำระเงินเข้ามาให้เจ้าหน้าที่ตรวจสอบ</p>
       </>
     );
   }
@@ -73,7 +75,7 @@ export function InvoiceOperationalNextAction({
         สลิป เลขอ้างอิง และ Payment Intent เป็นหลักฐานหรือ metadata เท่านั้น
         {hasPaymentIntent ? ' ไม่ใช่หลักฐานว่าเงินเข้าแล้ว' : ''}
       </p>
-      <p className="muted">ไม่มีการทำ PAID อัตโนมัติ ไม่มีการยืนยันจาก gateway ธนาคาร หรือ OCR</p>
+      <p className="muted">ไม่มีการทำ PAID อัตโนมัติ ไม่มีการยืนยันจากธนาคาร ผู้ให้บริการรับชำระเงิน หรือ OCR</p>
     </section>
   );
 }

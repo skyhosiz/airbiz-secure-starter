@@ -72,12 +72,12 @@ export function InvoicePaymentReviewActions({ invoiceId, paymentId }: InvoicePay
         />
       ) : (
         <button type="button" onClick={handleVerifyStart} disabled={isSubmitting} data-testid="invoice-payment-verify">
-          Verify payment
+          ยืนยันการชำระเงิน
         </button>
       )}
       <form onSubmit={handleReject} style={{ display: 'grid', gap: 8 }}>
         <label>
-          Rejection reason
+          เหตุผลที่ปฏิเสธ
           <input
             name="rejectionReason"
             type="text"
@@ -88,7 +88,7 @@ export function InvoicePaymentReviewActions({ invoiceId, paymentId }: InvoicePay
           />
         </label>
         <button type="submit" disabled={isSubmitting || !rejectionReason.trim()} data-testid="invoice-payment-reject">
-          Reject payment
+          ปฏิเสธหลักฐาน
         </button>
       </form>
       {message ? <InvoicePaymentReviewResultMessage action={message} /> : null}

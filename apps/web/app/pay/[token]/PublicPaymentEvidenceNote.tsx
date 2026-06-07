@@ -3,7 +3,8 @@
 export function PublicPaymentEvidenceNote() {
   return (
     <p className="muted" data-testid="public-payment-evidence-note" style={{ borderLeft: '4px solid #f2b84b', paddingLeft: 12 }}>
-      <strong>Payment review required.</strong> Uploaded slip is evidence only. The invoice is not PAID until staff verifies the payment.
+      <strong>รอตรวจสอบโดยทีมงาน</strong> สลิปที่อัปโหลดเป็นหลักฐานประกอบการตรวจสอบเท่านั้น
+      ใบแจ้งหนี้จะยังไม่ถือว่าชำระแล้วจนกว่าเจ้าหน้าที่จะตรวจสอบและยืนยัน
     </p>
   );
 }

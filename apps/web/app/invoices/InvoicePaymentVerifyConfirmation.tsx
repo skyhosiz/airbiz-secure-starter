@@ -10,15 +10,14 @@ export function InvoicePaymentVerifyConfirmation({ disabled, onConfirm, onCancel
   return (
     <div data-testid="invoice-payment-verify-confirmation" style={{ display: 'grid', gap: 8 }}>
       <p className="muted" style={{ margin: 0 }}>
-        Confirm only after checking the real-money receipt. This will mark the invoice PAID through the existing staff
-        verify path.
+        ยืนยันเฉพาะหลังตรวจรายการเงินจริงแล้วเท่านั้น ขั้นตอนนี้จะเปลี่ยนใบแจ้งหนี้เป็น PAID ผ่านเส้นทางเจ้าหน้าที่เดิม
       </p>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
         <button type="button" onClick={onConfirm} disabled={disabled} data-testid="invoice-payment-verify-confirm">
-          Confirm verified payment
+          ยืนยันว่าตรวจเงินจริงแล้ว
         </button>
         <button type="button" onClick={onCancel} disabled={disabled} data-testid="invoice-payment-verify-cancel">
-          Cancel
+          ยกเลิก
         </button>
       </div>
     </div>

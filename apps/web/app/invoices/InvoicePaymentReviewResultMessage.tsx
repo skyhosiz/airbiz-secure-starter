@@ -7,8 +7,8 @@ type InvoicePaymentReviewResultMessageProps = {
 export function InvoicePaymentReviewResultMessage({ action }: InvoicePaymentReviewResultMessageProps) {
   const message =
     action === 'verify'
-      ? 'ยืนยันการชำระเงินแล้ว ใบแจ้งหนี้ถูกทำเครื่องหมาย PAID ผ่านการตรวจสอบของพนักงาน กลับไปคิวตรวจเพื่อดูรายการที่เหลือได้'
-      : 'ปฏิเสธหลักฐานการชำระเงินแล้ว ใบแจ้งหนี้ยังไม่ถือว่าชำระแล้ว กลับไปคิวตรวจเพื่อดูรายการที่เหลือได้';
+      ? 'ยืนยันการชำระเงินแล้ว ใบแจ้งหนี้ถูกทำเครื่องหมาย PAID ผ่านการตรวจสอบของเจ้าหน้าที่ กลับไปคิวตรวจเพื่อดูรายการที่เหลือได้'
+      : 'ปฏิเสธหลักฐานประกอบการชำระเงินแล้ว ใบแจ้งหนี้ยังไม่ถือว่าชำระแล้ว กลับไปคิวตรวจเพื่อดูรายการที่เหลือได้';
 
   return (
     <p className="muted" data-testid="invoice-payment-review-result">

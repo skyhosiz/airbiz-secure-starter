@@ -19,6 +19,25 @@ export function getPaymentStatusBadgeClass(status: string) {
   return `status-badge status-badge--${statusClass}`;
 }
 
+export function getPaymentStatusLabel(status: string) {
+  const labels: Record<string, string> = {
+    PENDING_VERIFICATION: 'รอตรวจสอบโดยทีมงาน',
+    VERIFIED: 'ยืนยันโดยเจ้าหน้าที่แล้ว',
+    REJECTED: 'ปฏิเสธหลักฐานแล้ว',
+  };
+
+  return labels[status] ?? status;
+}
+
+export function getPaymentMethodLabel(method: string) {
+  const labels: Record<string, string> = {
+    PROMPTPAY: 'PromptPay',
+    TRANSFER: 'โอนธนาคาร',
+  };
+
+  return labels[method] ?? method;
+}
+
 export function formatMoney(value: string | number) {
   const amount = typeof value === 'number' ? value : Number(value);
 

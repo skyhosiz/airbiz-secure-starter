@@ -45,13 +45,13 @@ test('accountant can open invoice list and detail', async ({ context, page, requ
 test('staff can upload slip image and verify payment', async ({ context, page, request }) => {
   await staffCanUploadSlipImageAndVerifyPayment({ page, context, request });
   const nextAction = page.getByTestId('invoice-operational-next-action');
-  await expect(nextAction).toContainText('PAID มาจากการกด Verify โดย staff เท่านั้น');
+  await expect(nextAction).toContainText('PAID มาจากการกดยืนยันโดยเจ้าหน้าที่เท่านั้น');
 });
 test('staff can reject payment while invoice remains issued', async ({ context, page, request }) => {
   await staffCanRejectPaymentWhileInvoiceRemainsIssued({ page, context, request });
   const nextAction = page.getByTestId('invoice-operational-next-action');
   await expect(nextAction).toContainText('มีหลักฐานที่ถูก Reject แล้ว');
-  await expect(nextAction).toContainText('ใบแจ้งหนี้ยังไม่ถือว่าชำระแล้วจนกว่าจะมีหลักฐานที่ถูก Verify');
+  await expect(nextAction).toContainText('ใบแจ้งหนี้ยังไม่ถือว่าชำระแล้วจนกว่าจะมีหลักฐานที่เจ้าหน้าที่ยืนยันแล้ว');
 });
 test('invoice detail explains pending payment evidence handoff', async ({ context, page, request }) => {
   const { rejectInvoice } = getInvoicesUiFixturesOrSkip();
@@ -63,7 +63,7 @@ test('invoice detail explains pending payment evidence handoff', async ({ contex
 
   const nextAction = page.getByTestId('invoice-operational-next-action');
   await expect(nextAction).toContainText('มีหลักฐานการชำระเงินที่รอการตรวจสอบ');
-  await expect(nextAction).toContainText('ใช้ปุ่ม Verify/Reject เดิมใน Payment history');
+  await expect(nextAction).toContainText('ใช้ปุ่มยืนยันหรือปฏิเสธเดิมในหน้านี้');
   await expect(nextAction).toContainText('หลักฐานที่รอตรวจยังไม่ใช่การยืนยันว่าเงินเข้าแล้ว');
   await expect(nextAction).not.toContainText('auto-paid');
   await expect(nextAction).not.toContainText('bank verified');

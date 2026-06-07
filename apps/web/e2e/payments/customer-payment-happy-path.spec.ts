@@ -65,7 +65,7 @@ test('staff creates payment link, customer uploads slip, and staff verification 
       buffer: ONE_PIXEL_PNG,
     });
     await publicPage.getByTestId('public-slip-submit').click();
-    await expect(publicPage.getByTestId('public-slip-success')).toContainText('รอเจ้าหน้าที่ตรวจสอบ');
+    await expect(publicPage.getByTestId('public-slip-success')).toContainText('รอตรวจสอบโดยทีมงาน');
     await expect(publicPage.getByTestId('public-slip-success')).not.toContainText('ชำระแล้ว');
 
     const stateAfterUpload = await findCustomerPaymentHappyPathState(invoice.invoiceId);
@@ -79,8 +79,8 @@ test('staff creates payment link, customer uploads slip, and staff verification 
     await page.goto(`/invoices/${invoice.invoiceId}`);
     await expect(page.getByTestId('invoice-slip-view')).toBeVisible();
     await expect(page.getByTestId('invoice-payment-verify')).toBeVisible();
-    await expect(page.getByTestId('invoice-payment-decision-note')).toContainText('Verify only after checking real-money receipt');
-    await expect(page.getByText('PENDING_VERIFICATION')).toBeVisible();
+    await expect(page.getByTestId('invoice-payment-decision-note')).toContainText('กดยืนยันเฉพาะหลังตรวจรายการเงินจริงแล้วเท่านั้น');
+    await expect(page.getByText('รอตรวจสอบโดยทีมงาน')).toBeVisible();
 
     const invoiceSummary = page.locator('section.card').filter({ has: page.getByRole('heading', { name: 'Invoice summary' }) });
     await page.getByTestId('invoice-payment-verify').click();

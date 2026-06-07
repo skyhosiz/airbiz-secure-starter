@@ -40,13 +40,13 @@ export async function paymentSlipUploadRejectsInvalidMimeAndCrossBranchAccess({ 
   expect(response.status()).toBe(404);
 }
 async function uploadSlipFromInvoiceDetail(page: Page, method: 'PROMPTPAY' | 'TRANSFER', prefix: string) {
-  await page.getByLabel('Amount').fill('1070');
-  if (method === 'TRANSFER') await page.getByLabel('Method').selectOption('TRANSFER');
+  await page.getByLabel('ยอดที่แจ้งชำระ').fill('1070');
+  if (method === 'TRANSFER') await page.getByLabel('วิธีชำระเงิน').selectOption('TRANSFER');
   await page.getByTestId('invoice-slip-file-input').setInputFiles({ name: `${prefix}-slip-${Date.now()}.png`, mimeType: 'image/png', buffer: ONE_PIXEL_PNG });
-  await page.getByLabel('Reference').fill(`${prefix}-${Date.now()}`);
+  await page.getByLabel('เลขอ้างอิงหรือบันทึกของเจ้าหน้าที่').fill(`${prefix}-${Date.now()}`);
   await page.getByTestId('invoice-slip-submit').click();
-  await expect(page.getByText('PENDING_VERIFICATION')).toBeVisible();
-  await expect(page.getByRole('link', { name: 'View slip' })).toBeVisible();
+  await expect(page.getByText('รอตรวจสอบโดยทีมงาน')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'เปิดสลิป' })).toBeVisible();
 }
 export async function accountantCanOpenInvoiceListAndDetail({ page, context, request }: UiCaseContext) {
   const { primaryInvoice } = getInvoicesUiFixturesOrSkip();
@@ -65,7 +65,7 @@ export async function accountantCanOpenInvoiceListAndDetail({ page, context, req
   await expect(page.getByText('ชำระผ่าน PromptPay หรือโอนธนาคาร')).toBeVisible();
   await expect(page.getByText(/K PLUS, Krungthai NEXT, SCB EASY, Bangkok Bank/)).toBeVisible();
   await expect(page.getByText('ระบบนี้ยังไม่ตรวจสอบการชำระเงินอัตโนมัติ')).toBeVisible();
-  await expect(page.getByText('ยังไม่ได้ตั้งค่าข้อมูลรับชำระเงิน')).toBeVisible();
+  await expect(page.getByText('ระบบนี้รับหลักฐานเพื่อรอตรวจสอบเท่านั้น')).toBeVisible();
 }
 export async function staffCanUploadSlipImageAndVerifyPayment({ page, context, request }: UiCaseContext) {
   const { primaryInvoice } = getInvoicesUiFixturesOrSkip();
@@ -92,7 +92,7 @@ export async function staffCanRejectPaymentWhileInvoiceRemainsIssued({ page, con
   await signInAsInvoiceUiAccountant(request, context);
   await page.goto(`/invoices/${rejectInvoice.invoiceId}`);
   await uploadSlipFromInvoiceDetail(page, 'TRANSFER', 'transfer');
-  await page.getByLabel('Rejection reason').fill('Slip amount does not match invoice');
+  await page.getByLabel('เหตุผลที่ปฏิเสธ').fill('Slip amount does not match invoice');
   await page.getByTestId('invoice-payment-reject').click();
   await expectRejectedPaymentReviewOutcome(page, 'Slip amount does not match invoice');
 }
