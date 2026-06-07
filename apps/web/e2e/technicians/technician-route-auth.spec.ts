@@ -29,8 +29,12 @@ test('technician cannot open another technician workload route', async ({ contex
   await authenticateBrowserContext(request, context, getTechnicianAuthCredentials());
 
   await page.goto(`/technician/jobs/${secondaryTechnicianFixture.userId}`);
-  await expect(page.getByRole('heading', { name: 'Access denied' })).toBeVisible();
-  await expect(page.getByText('This account cannot view this technician workload.')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'ไม่มีสิทธิ์ดูรายการงานของช่างคนนี้' })).toBeVisible();
+  await expect(page.getByText('บัญชีนี้ดูได้เฉพาะรายการงานของช่างที่ได้รับอนุญาตเท่านั้น')).toBeVisible();
+
+  await page.goto(`/technician/jobs/${secondaryTechnicianFixture.userId}/${sample.jobId}`);
+  await expect(page.getByRole('heading', { name: 'ไม่มีสิทธิ์เข้าถึงรายละเอียดงานช่าง' })).toBeVisible();
+  await expect(page.getByText('บัญชีนี้ยังไม่มีสิทธิ์ดูงานช่างรายการนี้ โปรดตรวจสอบบทบาทหรือการมอบหมายงาน')).toBeVisible();
 });
 
 test('technician own job detail shows mutation forms', async ({ context, page, request }) => {
@@ -50,7 +54,7 @@ test('dispatcher can open technician job detail without mutation forms', async (
   await addAuthSessionToBrowserContext(context, dispatcherSession);
 
   await page.goto(`/technician/jobs/${sample.technicianId}/${sample.jobId}`);
-  await expect(page.getByText('Access denied')).toHaveCount(0);
+  await expect(page.getByText('ไม่มีสิทธิ์เข้าถึงรายละเอียดงานช่าง')).toHaveCount(0);
   await expect(page.getByTestId('technician-status-submit')).toHaveCount(0);
   await expect(page.getByTestId('technician-notes-submit')).toHaveCount(0);
   await expect(page.getByTestId('technician-photo-submit')).toHaveCount(0);

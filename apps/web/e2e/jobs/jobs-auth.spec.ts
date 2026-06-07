@@ -28,5 +28,6 @@ test('job detail shows access denied for authenticated technician users', async 
   await page.goto('/jobs/not-a-real-job-id');
 
   await expect(page).toHaveURL(/\/jobs\/not-a-real-job-id$/);
-  await expect(page.getByRole('heading', { name: 'Access denied' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'ไม่มีสิทธิ์เข้าถึงงานนี้' })).toBeVisible();
+  await expect(page.getByText('บัญชีนี้ยังไม่มีสิทธิ์ดูรายละเอียดงานนี้ หากต้องใช้สิทธิ์นี้ให้ติดต่อ Owner หรือ Admin')).toBeVisible();
 });
