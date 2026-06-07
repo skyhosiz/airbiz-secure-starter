@@ -3,7 +3,8 @@
 export function InvoicePaymentDecisionNote() {
   return (
     <p className="muted" data-testid="invoice-payment-decision-note" style={{ margin: 0 }}>
-      Verify only after checking real-money receipt. Reject keeps the invoice unpaid/issued. Slip and reference are supporting evidence only.
+      กดยืนยันเฉพาะหลังตรวจรายการเงินจริงแล้วเท่านั้น การปฏิเสธจะคงใบแจ้งหนี้ไว้ยังไม่ถือว่าชำระ
+      สลิปและเลขอ้างอิงเป็นหลักฐานประกอบการตรวจสอบเท่านั้น
     </p>
   );
 }

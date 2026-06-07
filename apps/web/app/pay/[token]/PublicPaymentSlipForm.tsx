@@ -119,7 +119,7 @@ export function PublicPaymentSlipForm({ token, amount, disabled = false }: Publi
       form.reset();
       setMethod('PROMPTPAY');
       setReference('');
-      setMessage('ส่งหลักฐานแล้ว สถานะอยู่ระหว่างรอเจ้าหน้าที่ตรวจสอบ');
+      setMessage('ส่งหลักฐานแล้ว ใบแจ้งหนี้ยังรอตรวจสอบโดยทีมงานก่อนยืนยันการชำระเงิน');
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : 'ยังส่งหลักฐานไม่ได้ กรุณาลองใหม่อีกครั้ง');
     } finally {
@@ -131,7 +131,7 @@ export function PublicPaymentSlipForm({ token, amount, disabled = false }: Publi
     <section className="card" data-testid="public-slip-upload-card">
       <h2>ส่งหลักฐานการชำระเงิน</h2>
       <p className="muted">
-        ยอดตามใบแจ้งหนี้คือ {formatMoney(amount)} หลังส่งสลิปแล้ว ทีมงานจะตรวจสอบด้วยตนเองก่อนปรับสถานะเป็นชำระแล้ว
+        ยอดตามใบแจ้งหนี้คือ {formatMoney(amount)} หลังส่งสลิปแล้ว ทีมงานจะตรวจสอบรายการด้วยตนเองก่อนปรับสถานะเป็นชำระแล้ว
       </p>
       <PublicPaymentEvidenceNote />
       <form className="grid" onSubmit={handleSubmit} data-testid="public-slip-form">

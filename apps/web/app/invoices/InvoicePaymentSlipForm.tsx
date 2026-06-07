@@ -4,6 +4,7 @@
 // Boundary: staff proof upload only; does not render QR codes, run OCR, verify payment, or send branch scope.
 import { FormEvent, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { getPaymentMethodLabel } from './invoice-status';
 
 type InvoicePaymentSlipFormProps = {
   invoiceId: string;
@@ -83,7 +84,7 @@ export function InvoicePaymentSlipForm({ invoiceId, disabled = false }: InvoiceP
       setAmount('');
       setMethod('PROMPTPAY');
       setReference('');
-      setMessage('บันทึกหลักฐานเป็นสถานะรอตรวจสอบแล้ว');
+      setMessage('บันทึกหลักฐานแล้ว รายการอยู่ระหว่างรอเจ้าหน้าที่ตรวจสอบ');
       router.refresh();
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : 'บันทึกหลักฐานการชำระเงินไม่สำเร็จ');
@@ -94,13 +95,13 @@ export function InvoicePaymentSlipForm({ invoiceId, disabled = false }: InvoiceP
 
   return (
     <section className="card">
-      <h2>ส่งหลักฐานการชำระเงิน</h2>
+      <h2>บันทึกหลักฐานประกอบการชำระเงิน</h2>
       <p className="muted">
-        อัปโหลดรูปสลิปการชำระเงินเพื่อให้ staff ตรวจสอบด้วยตนเอง ระบบนี้ยังไม่มี OCR หรือการยืนยันอัตโนมัติ
+        ใช้สลิปเป็นหลักฐานประกอบให้ทีมตรวจสอบด้วยตนเอง ไม่ใช่การยืนยันว่าเงินเข้าแล้ว ระบบนี้ยังไม่มี OCR หรือการยืนยันอัตโนมัติ
       </p>
       <form className="grid" onSubmit={handleSubmit}>
         <label>
-          Amount
+          ยอดที่แจ้งชำระ
           <input
             name="amount"
             type="number"
@@ -113,19 +114,19 @@ export function InvoicePaymentSlipForm({ invoiceId, disabled = false }: InvoiceP
           />
         </label>
         <label>
-          Method
+          วิธีชำระเงิน
           <select
             name="method"
             value={method}
             onChange={(event) => setMethod(event.target.value as 'PROMPTPAY' | 'TRANSFER')}
             disabled={disabled || isSubmitting}
           >
-            <option value="PROMPTPAY">PROMPTPAY</option>
-            <option value="TRANSFER">TRANSFER</option>
+            <option value="PROMPTPAY">{getPaymentMethodLabel('PROMPTPAY')}</option>
+            <option value="TRANSFER">{getPaymentMethodLabel('TRANSFER')}</option>
           </select>
         </label>
         <label>
-          Payment slip image
+          รูปสลิปประกอบการตรวจสอบ
           <input
             name="slip"
             type="file"
@@ -136,19 +137,19 @@ export function InvoicePaymentSlipForm({ invoiceId, disabled = false }: InvoiceP
           />
         </label>
         <label>
-          Reference
+          เลขอ้างอิงหรือบันทึกของเจ้าหน้าที่
           <input
             name="reference"
             type="text"
             value={reference}
             onChange={(event) => setReference(event.target.value)}
             disabled={disabled || isSubmitting}
-            placeholder="bank reference or staff note"
+            placeholder="เช่น เลขรายการโอนหรือบันทึกภายใน"
           />
         </label>
         <div>
           <button type="submit" disabled={disabled || isSubmitting} data-testid="invoice-slip-submit">
-            Upload payment proof
+            บันทึกหลักฐานให้รอตรวจสอบ
           </button>
         </div>
       </form>
