@@ -1223,3 +1223,12 @@
 - Boundaries: copy-only Thai access-denied and E2E assertion sync; no auth/RBAC, branch scope, route behavior, redirect, API/fetch, DB/schema, job status transition, technician access logic, payment, LINE, deploy, status-sync, or baseline/HEAD update.
 - Airbiz remains local/dev MVP and controlled-pilot candidate only; real customer data remains BLOCKED. No staging, pilot, production, or real customer data readiness is claimed.
 - Next step: commit this PR-prep branch, run full local E2E only when DB/API/Web/auth runtime supports it, then push/open PR only if full E2E returns failed=0, skipped=0, did-not-run=0, exitCode=0.
+
+## 2026-06-08 - Nav/root Thai truthful copy cleanup
+
+- Polished global Nav and root local entry copy to use Thai-first operational wording for Airbiz as a local/dev MVP workspace.
+- Files changed: `apps/web/components/Nav.tsx`, `apps/web/app/page.tsx`, and hook-required status docs.
+- Validation: static/type checks passed, including `git diff --check`, report-only line/context/auto-cleanup scripts, and `pnpm.cmd --dir apps/web exec tsc --noEmit --project tsconfig.json`.
+- Browser/runtime E2E was not run and is not claimed.
+- Boundaries: copy-only Thai Nav/root truthful copy cleanup; no route/href, auth/RBAC, branch scope, API/DB, payment/job/technician behavior, LINE sending, notification worker/scheduler/retry, storage/signed URL behavior, design token import, visual system overhaul, deploy, status-sync, or baseline/HEAD update.
+- Airbiz remains local/dev MVP and controlled-pilot candidate only; real customer data remains BLOCKED. No staging, pilot, production, or real customer data readiness is claimed.
