@@ -1,6 +1,7 @@
 'use client';
 
 import { CreateJobFormFields } from './CreateJobFormFields';
+import { getJobStatusLabel } from '../shared/job-status';
 import type { JobFormBootstrap } from './create-job.types';
 import { useCreateJobForm } from './useCreateJobForm';
 import { useJobFormDependentOptions } from './useJobFormDependentOptions';
@@ -42,7 +43,7 @@ export function CreateJobForm({ bootstrap }: CreateJobFormProps) {
       />
       {form.success ? (
         <p className="muted">
-          สร้างงาน {form.success.serviceType} สำเร็จ (id: {form.success.id}, status: {form.success.status})
+          สร้างงาน {form.success.serviceType} สำเร็จ (id: {form.success.id}, สถานะ: {getJobStatusLabel(form.success.status)})
         </p>
       ) : null}
       {form.error ? <p style={{ color: '#ffb4b4' }}>{form.error}</p> : null}

@@ -2,20 +2,10 @@
 // Boundary: display-only; must not fetch, mutate, or make payment decisions.
 import Link from 'next/link';
 import { formatDate } from '../shared/job-formatters';
-import { getStatusBadgeClass } from '../shared/job-status';
+import { getJobStatusLabel, getStatusBadgeClass } from '../shared/job-status';
 import type { DashboardJob, DashboardSummary } from './dashboard-summary.types';
 
-const STATUS_LABELS: Record<string, string> = {
-  SCHEDULED: 'SCHEDULED',
-  EN_ROUTE: 'EN_ROUTE',
-  IN_PROGRESS: 'IN_PROGRESS',
-  COMPLETED: 'COMPLETED',
-  CANCELLED: 'CANCELLED',
-};
-
-function getStatusLabel(status: string) {
-  return STATUS_LABELS[status] ?? status;
-}
+const ACTIVE_STATUS_TEXT = `${getJobStatusLabel('EN_ROUTE')} และ ${getJobStatusLabel('IN_PROGRESS')}`;
 
 function DashboardJobCard({ job }: { job: DashboardJob }) {
   return (
@@ -24,7 +14,7 @@ function DashboardJobCard({ job }: { job: DashboardJob }) {
         <Link href={`/jobs/${job.id}`} className="dashboard-job-card__link">{job.serviceType}</Link>
       </h3>
       <p className="muted">
-        สถานะ: <span className={getStatusBadgeClass(job.status)}>{getStatusLabel(job.status)}</span>
+        สถานะ: <span className={getStatusBadgeClass(job.status)}>{getJobStatusLabel(job.status)}</span>
       </p>
       <p className="muted">เวลานัด: {formatDate(job.scheduledStart)}</p>
       <p className="muted">ลูกค้า: {job.customer.fullName}</p>
@@ -49,9 +39,9 @@ export function DashboardJobSections({ summary }: { summary: DashboardSummary })
     <>
       <section className="card">
         <h2>งานที่กำลังดำเนินการ</h2>
-        <p className="muted">นับจาก dashboard summary เฉพาะสถานะ EN_ROUTE และ IN_PROGRESS</p>
+        <p className="muted">นับจาก dashboard summary เฉพาะสถานะ {ACTIVE_STATUS_TEXT}</p>
         {summary.activeJobCount === 0 ? (
-          <p className="muted">ยังไม่มีงานสถานะ EN_ROUTE หรือ IN_PROGRESS</p>
+          <p className="muted">ยังไม่มีงานสถานะ {ACTIVE_STATUS_TEXT}</p>
         ) : (
           <DashboardJobList jobs={summary.activeJobs} />
         )}

@@ -1232,3 +1232,13 @@
 - Browser/runtime E2E was not run and is not claimed.
 - Boundaries: copy-only Thai Nav/root truthful copy cleanup; no route/href, auth/RBAC, branch scope, API/DB, payment/job/technician behavior, LINE sending, notification worker/scheduler/retry, storage/signed URL behavior, design token import, visual system overhaul, deploy, status-sync, or baseline/HEAD update.
 - Airbiz remains local/dev MVP and controlled-pilot candidate only; real customer data remains BLOCKED. No staging, pilot, production, or real customer data readiness is claimed.
+
+## 2026-06-11 - Job status Thai label cleanup local validation checkpoint
+
+- Added display-only Thai labels for JobStatus UI surfaces and updated exact E2E assertions that read human-facing status text.
+- Files changed: `apps/web/app/shared/job-status.ts`, job/dashboard/technician/reports/customer status display files, focused E2E assertions, and hook-required status docs.
+- Validation before commit: `git diff --check` passed with CRLF warnings only; line/context/auto-cleanup scripts passed report-only; `pnpm.cmd --dir apps/web exec tsc --noEmit --project tsconfig.json` passed.
+- Accepted user PowerShell focused proof: `jobs-summary.spec.ts --workers=1` returned 2 passed; non-reports focused set returned 13 passed.
+- Reports focused E2E is pending until after the human-approved local validation commit because `reports-service-jobs-summary` blocks dirty app paths with `git-status-blocked`; full local E2E is also pending.
+- Boundaries: display-only labels and assertion sync; no enum/API/PATCH/query/filter/`<option value>`, Prisma schema, status transition, technician mutation, auth/RBAC, branch scope, payment, LINE, deploy, status-sync, baseline update, staging/pilot/production readiness, or real customer data readiness change.
+- Next step: commit the single approved local validation checkpoint, verify clean tree, then run reports focused E2E and full local E2E before any PR.

@@ -1,6 +1,7 @@
 // RTE: UI behavior cases for service jobs summary report E2E.
 // Boundary: verifies existing rendered report UI only; no product UI changes.
 import { expect, type APIRequestContext, type BrowserContext, type Page } from '@playwright/test';
+import { getJobStatusLabel } from '../../../app/shared/job-status';
 import { authenticateBrowserContext } from '../auth';
 import { expectBaseSummary } from './assertions';
 import { getServiceJobsSummary } from './requests';
@@ -29,24 +30,27 @@ export async function renderDispatcherServiceJobsSummaryCards(
   expect(response.status()).toBe(200);
   const summary = (await response.json()) as ServiceJobsSummary;
   expectBaseSummary(summary);
+  const scheduledLabel = getJobStatusLabel('SCHEDULED');
+  const completedLabel = getJobStatusLabel('COMPLETED');
+  const cancelledLabel = getJobStatusLabel('CANCELLED');
 
   await page.goto('/reports/service-jobs-summary?from=2030-01-10&to=2030-01-12');
   await expect(page.getByRole('heading', { name: 'Service Jobs Summary' })).toBeVisible();
   await expect(page.getByText(`Branch scope: ${fixture.branchId}`)).toBeVisible();
   const nextActions = page.getByTestId('service-jobs-report-next-actions');
   await expect(nextActions).toBeVisible();
-  await expect(nextActions).toContainText('SCHEDULED');
+  await expect(nextActions).toContainText(scheduledLabel);
   await expect(nextActions).toContainText('ตรวจงานที่ยังไม่ระบุช่าง');
-  await expect(nextActions).toContainText('COMPLETED เป็นสถานะงาน ไม่ใช่หลักฐานการชำระเงิน');
+  await expect(nextActions).toContainText(`${completedLabel}เป็นสถานะงาน ไม่ใช่หลักฐานการชำระเงิน`);
   await expect(nextActions).toContainText('ตรวจชำระเงินผ่านหน้าใบแจ้งหนี้หรือคิวตรวจหลักฐานชำระเงินเท่านั้น');
   await expect(page.getByRole('heading', { name: 'Service job drilldown' })).toBeVisible();
   await expect(page.getByText('Drilldown shows up to the first 50 matching jobs')).toBeVisible();
 
   for (const metric of [
     { title: 'งานทั้งหมด', value: summary.totalJobs },
-    { title: 'SCHEDULED', value: summary.byStatus.SCHEDULED },
-    { title: 'COMPLETED', value: summary.byStatus.COMPLETED },
-    { title: 'CANCELLED', value: summary.byStatus.CANCELLED },
+    { title: scheduledLabel, value: summary.byStatus.SCHEDULED },
+    { title: completedLabel, value: summary.byStatus.COMPLETED },
+    { title: cancelledLabel, value: summary.byStatus.CANCELLED },
     { title: 'ยังไม่ระบุช่าง', value: summary.unassignedJobs },
   ]) {
     await expectMetricCard(page, metric.title, metric.value);

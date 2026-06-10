@@ -1,5 +1,6 @@
 // RTE: Renders display-only technician job workflow guidance near the job detail header.
 // Boundary: presentation-only; does not fetch, mutate, or enforce completion gates.
+import { getJobStatusLabel } from '../../../../shared/job-status';
 
 type TechnicianJobNextStepsProps = {
   isOwnTechnicianRoute: boolean;
@@ -15,6 +16,7 @@ export function TechnicianJobNextSteps({
   hasJobPhotos,
 }: TechnicianJobNextStepsProps) {
   const isCompleted = status === 'COMPLETED';
+  const completedLabel = getJobStatusLabel('COMPLETED');
   const evidenceSummary = [
     hasTechnicianNotes ? 'มีโน้ตช่างแล้ว' : 'ยังไม่มีโน้ตช่าง',
     hasJobPhotos ? 'มีรูปหลักฐานแล้ว' : 'ยังไม่มีรูปหลักฐาน',
@@ -22,17 +24,17 @@ export function TechnicianJobNextSteps({
 
   return (
     <section className="card technician-job-detail-card technician-job-detail-section" data-testid="technician-next-steps">
-      <h2>{isCompleted ? 'งาน COMPLETED แล้ว' : 'ขั้นตอนถัดไปของงานนี้'}</h2>
+      <h2>{isCompleted ? `งาน${completedLabel}แล้ว` : 'ขั้นตอนถัดไปของงานนี้'}</h2>
       {isCompleted ? (
         <div className="technician-job-detail-helper">
-          <p className="muted">งานนี้ถูกทำเครื่องหมาย COMPLETED แล้ว</p>
+          <p className="muted">งานนี้ถูกทำเครื่องหมาย{completedLabel}แล้ว</p>
           <p className="muted">
             {isOwnTechnicianRoute
               ? 'ตรวจทานโน้ตช่างและรูปหลักฐานหน้างานได้จากหน้านี้'
               : 'มุมมองตรวจทานสำหรับทีมปฏิบัติการใช้ตรวจโน้ตและรูปหลักฐานเท่านั้น'}
           </p>
           <p className="muted">ไม่มีขั้นตอนถัดไปที่ต้องทำ เว้นแต่ทีมงานขอแก้ไขข้อมูล</p>
-          <p className="muted">COMPLETED ไม่ใช่หลักฐานการชำระเงิน และไม่ใช่การตรวจรับจากลูกค้าหรือหน่วยงานภายนอก</p>
+          <p className="muted">สถานะ{completedLabel}ไม่ใช่หลักฐานการชำระเงิน และไม่ใช่การตรวจรับจากลูกค้าหรือหน่วยงานภายนอก</p>
         </div>
       ) : isOwnTechnicianRoute ? (
         <ol className="technician-job-detail-check-list">
@@ -40,7 +42,7 @@ export function TechnicianJobNextSteps({
           <li>อัปเดตสถานะให้ตรงกับหน้างาน</li>
           <li>เพิ่มโน้ตช่างเมื่อพบอาการ งานที่ทำ หรือสิ่งที่ต้องติดตาม</li>
           <li>อัปโหลดรูปหลักฐานก่อน/หลัง หรือรูปปัญหาที่เกี่ยวข้อง</li>
-          <li>เลือก COMPLETED เฉพาะหลังตรวจงานและหลักฐานเรียบร้อยแล้ว</li>
+          <li>เลือก{completedLabel}เฉพาะหลังตรวจงานและหลักฐานเรียบร้อยแล้ว</li>
         </ol>
       ) : (
         <p className="muted technician-job-detail-helper">

@@ -1,5 +1,6 @@
 // RTE: Renders the closing evidence summary and manual checklist on the technician job detail route.
 // Boundary: presentation-only; receives derived state and must not fetch or mutate data.
+import { getJobStatusLabel } from '../../../../shared/job-status';
 
 type TechnicianJobEvidenceChecklistProps = {
   status: string;
@@ -13,6 +14,7 @@ export function TechnicianJobEvidenceChecklist({
   hasJobPhotos,
 }: TechnicianJobEvidenceChecklistProps) {
   const isCompleted = status === 'COMPLETED';
+  const completedLabel = getJobStatusLabel('COMPLETED');
 
   return (
     <>
@@ -20,7 +22,7 @@ export function TechnicianJobEvidenceChecklist({
         <h2>{isCompleted ? 'สรุปหลักฐานหลังปิดงาน' : 'สรุปหลักฐานก่อนปิดงาน'}</h2>
         {isCompleted ? (
           <p className="muted technician-job-detail-helper">
-            ใช้เพื่อตรวจทานหลักฐานหลังงานถูกทำเครื่องหมาย COMPLETED เท่านั้น ไม่ใช่หลักฐานการชำระเงินหรือการตรวจรับภายนอก
+            ใช้เพื่อตรวจทานหลักฐานหลังงานถูกทำเครื่องหมาย{completedLabel}เท่านั้น ไม่ใช่หลักฐานการชำระเงินหรือการตรวจรับภายนอก
           </p>
         ) : null}
         <ul className="technician-job-detail-check-list">

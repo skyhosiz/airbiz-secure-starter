@@ -2,7 +2,7 @@
 // Boundary: presentation-only; receives already-loaded jobs and must not fetch or mutate data.
 import Link from 'next/link';
 import { formatDate } from '../../shared/job-formatters';
-import { getStatusBadgeClass } from '../../shared/job-status';
+import { getJobStatusLabel, getStatusBadgeClass } from '../../shared/job-status';
 import type { CustomerJob } from './customer-detail.types';
 
 type CustomerJobsTableProps = {
@@ -40,7 +40,7 @@ export function CustomerJobsTable({ jobs, totalJobs, rowLimit }: CustomerJobsTab
               {jobs.map((job) => (
                 <tr key={job.id} className="customer-detail-jobs-table__row">
                   <td className="jobs-table__cell customer-detail-jobs-table__status">
-                    <span className={getStatusBadgeClass(job.status)}>{job.status}</span>
+                    <span className={getStatusBadgeClass(job.status)}>{getJobStatusLabel(job.status)}</span>
                   </td>
                   <td className="jobs-table__cell customer-detail-jobs-table__service">
                     <Link href={`/jobs/${job.id}`} className="customer-detail-jobs-table__link">

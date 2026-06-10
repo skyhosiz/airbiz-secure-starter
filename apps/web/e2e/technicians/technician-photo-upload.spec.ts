@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { getJobStatusLabel } from '../../app/shared/job-status';
 import { createIsolatedTechnicianJobFixture } from '../helpers/test-fixtures';
 import { authenticateBrowserContext, getTechnicianAuthCredentials } from '../helpers/auth';
 
@@ -19,13 +20,14 @@ const ONE_PIXEL_PNG = Buffer.from(
 
 test('technician can upload a job photo from job detail', async ({ context, page, request }) => {
   const sample = await createIsolatedTechnicianJobFixture(request);
+  const completedLabel = getJobStatusLabel('COMPLETED');
   await authenticateBrowserContext(request, context, getTechnicianAuthCredentials());
 
   await page.goto(`/technician/jobs/${sample.technicianId}/${sample.jobId}`);
   await expect(page.getByText('เพิ่มรูปหลักฐานหน้างาน')).toBeVisible();
   await expect(page.getByText('ใช้รูปนี้เป็นหลักฐานประกอบงานก่อนปิดงาน')).toBeVisible();
   await expect(page.getByText('รองรับ JPG, PNG หรือ WebP ขนาดไม่เกิน 5 MB')).toBeVisible();
-  await expect(page.getByText('ยังไม่มีรูปหลักฐานหน้างาน แนะนำให้อัปโหลดรูปก่อนเลือก COMPLETED')).toBeVisible();
+  await expect(page.getByText(`ยังไม่มีรูปหลักฐานหน้างาน แนะนำให้อัปโหลดรูปก่อนเลือก${completedLabel}`)).toBeVisible();
 
   await page.getByTestId('technician-photo-type-select').selectOption('ISSUE');
   await page.getByTestId('technician-photo-file-input').setInputFiles({

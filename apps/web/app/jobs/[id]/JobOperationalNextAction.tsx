@@ -1,6 +1,7 @@
 // RTE: Explains the next safe staff action for a job detail view.
 // Boundary: display-only; must not mutate jobs, invoices, assignments, or payment state.
 import type { StaffInvoice } from '../../invoices/invoices.api';
+import { getJobStatusLabel } from '../../shared/job-status';
 
 type JobOperationalNextActionProps = {
   status: string;
@@ -27,6 +28,7 @@ export function JobOperationalNextAction({
   photoCount,
 }: JobOperationalNextActionProps) {
   const isCompleted = status === 'COMPLETED';
+  const completedLabel = getJobStatusLabel('COMPLETED');
   const evidenceText = getEvidenceText(hasTechnicianNotes, photoCount);
 
   if (!technician) {
@@ -54,7 +56,7 @@ export function JobOperationalNextAction({
   return (
     <section className="card" data-testid="job-operational-next-action">
       <h2>ขั้นตอนปฏิบัติการถัดไป</h2>
-      <p className="muted">งานนี้ถูกทำเครื่องหมาย COMPLETED แล้ว</p>
+      <p className="muted">งานนี้ถูกทำเครื่องหมาย{completedLabel}แล้ว</p>
       <p className="muted">ตรวจทานสถานะงาน โน้ตช่าง และรูปหลักฐานหน้างานจากหน้านี้</p>
       <p className="muted">หลักฐานตอนนี้: {evidenceText}</p>
       {jobInvoice === 'unavailable' ? (
@@ -67,7 +69,7 @@ export function JobOperationalNextAction({
         <p className="muted">การสร้างใบแจ้งหนี้ต้องให้ Owner หรือ Admin ดำเนินการ</p>
       )}
       <p className="muted">
-        COMPLETED ไม่ใช่หลักฐานการชำระเงิน ไม่ใช่การตรวจรับจากลูกค้าหรือหน่วยงานภายนอก และการชำระเงินยังต้องผ่านใบแจ้งหนี้และ manual payment review
+        สถานะ{completedLabel}ไม่ใช่หลักฐานการชำระเงิน ไม่ใช่การตรวจรับจากลูกค้าหรือหน่วยงานภายนอก และการชำระเงินยังต้องผ่านใบแจ้งหนี้และ manual payment review
       </p>
     </section>
   );

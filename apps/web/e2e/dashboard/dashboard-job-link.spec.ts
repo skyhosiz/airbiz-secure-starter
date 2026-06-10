@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { getJobStatusLabel } from '../../app/shared/job-status';
 import { authenticateBrowserContext } from '../helpers/auth';
 
 type DashboardJobListItem = {
@@ -52,7 +53,7 @@ test('dashboard job link opens readonly job detail', async ({ context, page, req
 
   await jobLink.click();
   await expect(page).toHaveURL(new RegExp(`/jobs/${job.id}$`));
-  await expect(page.getByText(detail.status, { exact: true })).toBeVisible();
+  await expect(page.getByText(getJobStatusLabel(detail.status), { exact: true })).toBeVisible();
   await expect(page.getByText(detail.serviceType)).toBeVisible();
   await expect(page.getByText(detail.customer.fullName)).toBeVisible();
   await expect(page.getByText(detail.serviceLocation.label)).toBeVisible();

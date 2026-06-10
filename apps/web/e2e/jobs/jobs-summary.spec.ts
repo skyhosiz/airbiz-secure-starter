@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { getJobStatusLabel } from '../../app/shared/job-status';
 import { authenticateBrowserContext } from '../helpers/auth';
 
 type JobListItem = {
@@ -57,7 +58,7 @@ test('jobs page renders readonly operational summary metrics', async ({ context,
 
   const expectedMetrics = [
     { title: 'งานทั้งหมด', value: summary.totalJobs },
-    ...JOB_STATUSES.map((status) => ({ title: status, value: summary.byStatus[status] ?? 0 })),
+    ...JOB_STATUSES.map((status) => ({ title: getJobStatusLabel(status), value: summary.byStatus[status] ?? 0 })),
     { title: 'ยังไม่ระบุช่าง', value: summary.unassignedJobCount },
   ];
 

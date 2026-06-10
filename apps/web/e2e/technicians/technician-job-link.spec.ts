@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { getJobStatusLabel } from '../../app/shared/job-status';
 import { authenticateApiRequest, authenticateBrowserContext } from '../helpers/auth';
 
 type TechnicianOption = {
@@ -83,7 +84,7 @@ test('technician jobs page job link opens readonly technician job detail', async
 
   await jobLink.click();
   await expect(page).toHaveURL(new RegExp(`/technician/jobs/${sample.technicianId}/${sample.job.id}$`));
-  await expect(page.getByRole('definition').filter({ hasText: detail.status })).toBeVisible();
+  await expect(page.getByRole('definition').filter({ hasText: getJobStatusLabel(detail.status) })).toBeVisible();
   await expect(page.getByText(detail.serviceType)).toBeVisible();
   await expect(page.getByText(detail.customer.fullName)).toBeVisible();
   await expect(page.getByText(detail.serviceLocation.label)).toBeVisible();

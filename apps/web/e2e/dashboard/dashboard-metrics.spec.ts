@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { getJobStatusLabel } from '../../app/shared/job-status';
 import { authenticateBrowserContext } from '../helpers/auth';
 
 type DashboardJob = {
@@ -61,21 +62,21 @@ test('dashboard renders advanced operational metrics', async ({ context, page, r
 
   for (const status of TRACKED_STATUSES) {
     const expectedCount = summary.byStatus[status].toString();
-    const metricCard = page.locator('.summary-grid .summary-card').filter({ hasText: status });
+    const metricCard = page.locator('.summary-grid .summary-card').filter({ hasText: getJobStatusLabel(status) });
 
     await expect(metricCard).toBeVisible();
     await expect(metricCard.locator('.summary-card__value')).toHaveText(expectedCount);
   }
 
   await expect(page.getByRole('heading', { name: 'งานที่กำลังดำเนินการ' })).toBeVisible();
-  await expect(page.getByText('นับจาก dashboard summary เฉพาะสถานะ EN_ROUTE และ IN_PROGRESS')).toBeVisible();
+  await expect(page.getByText('นับจาก dashboard summary เฉพาะสถานะ กำลังเดินทาง และ กำลังทำงาน')).toBeVisible();
 
   if (summary.activeJobCount === 0) {
-    await expect(page.getByText('ยังไม่มีงานสถานะ EN_ROUTE หรือ IN_PROGRESS')).toBeVisible();
+    await expect(page.getByText('ยังไม่มีงานสถานะ กำลังเดินทาง และ กำลังทำงาน')).toBeVisible();
   } else {
     const activeSection = page.locator('.card').filter({ hasText: 'งานที่กำลังดำเนินการ' });
 
-    await expect(activeSection.getByText('EN_ROUTE').or(activeSection.getByText('IN_PROGRESS')).first()).toBeVisible();
+    await expect(activeSection.getByText('กำลังเดินทาง').or(activeSection.getByText('กำลังทำงาน')).first()).toBeVisible();
   }
 
   const unassignedSection = page

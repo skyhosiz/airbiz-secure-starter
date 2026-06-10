@@ -5,7 +5,7 @@ import { AppShell } from '../../../../components/AppShell';
 import { SummaryCards } from '../../../../components/SummaryCards';
 import { getCurrentAuthIdentity } from '../../../auth/session';
 import { formatAirconUnit, formatDate } from '../../../shared/job-formatters';
-import { JOB_STATUSES } from '../../../shared/job-status';
+import { getJobStatusLabel, JOB_STATUSES } from '../../../shared/job-status';
 
 type TechnicianJobsPageProps = {
   params: Promise<{
@@ -84,7 +84,7 @@ function countJobsByStatus(jobs: TechnicianJob[], status: string) {
 function buildTechnicianJobMetrics(jobs: TechnicianJob[]) {
   return [
     { title: 'งานทั้งหมด', value: jobs.length },
-    ...JOB_STATUSES.map((status) => ({ title: status, value: countJobsByStatus(jobs, status) })),
+    ...JOB_STATUSES.map((status) => ({ title: getJobStatusLabel(status), value: countJobsByStatus(jobs, status) })),
   ];
 }
 
@@ -168,7 +168,7 @@ export default async function TechnicianJobsPage({ params }: TechnicianJobsPageP
               <dl className="technician-job-card__details">
                 <div>
                   <dt className="technician-job-card__label">สถานะ</dt>
-                  <dd className="technician-job-card__value">{job.status}</dd>
+                  <dd className="technician-job-card__value">{getJobStatusLabel(job.status)}</dd>
                 </div>
                 <div>
                   <dt className="technician-job-card__label">ลูกค้า</dt>

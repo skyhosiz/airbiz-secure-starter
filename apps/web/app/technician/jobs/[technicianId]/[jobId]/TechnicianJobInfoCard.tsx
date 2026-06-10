@@ -1,6 +1,7 @@
 // RTE: Renders the core job detail summary on the technician job detail route.
 // Boundary: presentation-only; receives already-loaded job data and must not fetch or mutate.
 import { formatAirconUnit, formatDate } from '../../../../shared/job-formatters';
+import { getJobStatusLabel } from '../../../../shared/job-status';
 import type { TechnicianJobDetail } from './technician-job-detail.types';
 
 type TechnicianJobInfoCardProps = {
@@ -16,7 +17,7 @@ export function TechnicianJobInfoCard({ job }: TechnicianJobInfoCardProps) {
       <dl className="technician-job-detail-info-grid">
         <div className="technician-job-detail-info-item technician-job-detail-info-item--status">
           <dt className="muted technician-job-detail-label">สถานะ</dt>
-          <dd className="technician-job-detail-value">{job.status}</dd>
+          <dd className="technician-job-detail-value">{getJobStatusLabel(job.status)}</dd>
         </div>
         <div className="technician-job-detail-info-item">
           <dt className="muted technician-job-detail-label">ประเภทงาน</dt>

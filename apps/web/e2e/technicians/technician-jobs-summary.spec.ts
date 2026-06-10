@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { getJobStatusLabel } from '../../app/shared/job-status';
 import { authenticateApiRequest, authenticateBrowserContext } from '../helpers/auth';
 
 type TechnicianOption = {
@@ -43,7 +44,7 @@ test('technician jobs page renders readonly operational summary metrics', async 
 
   const expectedMetrics = [
     { title: 'งานทั้งหมด', value: jobs.length },
-    ...JOB_STATUSES.map((status) => ({ title: status, value: countJobsByStatus(jobs, status) })),
+    ...JOB_STATUSES.map((status) => ({ title: getJobStatusLabel(status), value: countJobsByStatus(jobs, status) })),
   ];
 
   await page.goto(`/technician/jobs/${technician.id}`);

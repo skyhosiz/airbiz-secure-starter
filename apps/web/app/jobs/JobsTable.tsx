@@ -2,7 +2,7 @@
 // Boundary: presentation-only; receives already-loaded jobs and must not fetch data or own client state.
 import Link from 'next/link';
 import { formatAirconUnit, formatDate } from '../shared/job-formatters';
-import { getStatusBadgeClass } from '../shared/job-status';
+import { getJobStatusLabel, getStatusBadgeClass } from '../shared/job-status';
 import { UpdateJobStatusForm } from './UpdateJobStatusForm';
 import type { Job } from './jobs-page.types';
 
@@ -28,7 +28,7 @@ export function JobsTable({ jobs }: JobsTableProps) {
           {jobs.map((job) => (
             <tr key={job.id} className="jobs-page-table__row">
               <td className="jobs-table__cell jobs-page-table__status">
-                <span className={getStatusBadgeClass(job.status)}>{job.status}</span>
+                <span className={getStatusBadgeClass(job.status)}>{getJobStatusLabel(job.status)}</span>
               </td>
               <td className="jobs-table__cell jobs-page-table__service">
                 <Link href={`/jobs/${job.id}`} className="jobs-page-table__job-link">
