@@ -2,7 +2,7 @@
 
 import { FormEvent, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { JOB_STATUSES, type JobStatusText } from '../../../../shared/job-status';
+import { getJobStatusLabel, JOB_STATUSES, type JobStatusText } from '../../../../shared/job-status';
 import { TechnicianCompletionEvidenceNote } from './TechnicianCompletionEvidenceNote';
 
 type TechnicianJobStatusFormProps = {
@@ -75,7 +75,7 @@ export function TechnicianJobStatusForm({ technicianId, jobId, currentStatus, ha
       }
 
       setStatus(result.status);
-      setMessage(`เปลี่ยนสถานะเป็น ${result.status} แล้ว`);
+      setMessage(`เปลี่ยนสถานะเป็น ${getJobStatusLabel(result.status)} แล้ว`);
       router.refresh();
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : 'เปลี่ยนสถานะงานไม่สำเร็จ');
@@ -92,12 +92,12 @@ export function TechnicianJobStatusForm({ technicianId, jobId, currentStatus, ha
         <select className="technician-job-detail-control" value={status} onChange={(event) => setStatus(event.target.value as JobStatusText)} disabled={isSubmitting} data-testid="technician-status-select">
           {JOB_STATUSES.map((jobStatus) => (
             <option key={jobStatus} value={jobStatus}>
-              {jobStatus}
+              {getJobStatusLabel(jobStatus)}
             </option>
           ))}
         </select>
       </label>
-      <p className="muted technician-job-detail-helper">เลือก COMPLETED เพื่อปิดงานนี้</p>
+      <p className="muted technician-job-detail-helper">เลือก{getJobStatusLabel('COMPLETED')}เพื่อปิดงานนี้</p>
       {isCompleted ? (
         <TechnicianCompletionEvidenceNote hasTechnicianNotes={hasTechnicianNotes} hasJobPhotos={hasJobPhotos} />
       ) : null}

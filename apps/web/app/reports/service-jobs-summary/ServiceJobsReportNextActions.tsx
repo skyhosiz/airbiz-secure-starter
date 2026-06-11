@@ -1,8 +1,14 @@
 // RTE: Explains how staff should use service job report metrics.
 // Boundary: display-only guidance; no report aggregation or payment decision behavior.
 import Link from 'next/link';
+import { getJobStatusLabel } from '../../shared/job-status';
 
 export function ServiceJobsReportNextActions() {
+  const scheduledLabel = getJobStatusLabel('SCHEDULED');
+  const enRouteLabel = getJobStatusLabel('EN_ROUTE');
+  const inProgressLabel = getJobStatusLabel('IN_PROGRESS');
+  const completedLabel = getJobStatusLabel('COMPLETED');
+
   return (
     <section className="card" data-testid="service-jobs-report-next-actions">
       <h2>แนวทางอ่านรายงานและขั้นตอนถัดไป</h2>
@@ -11,17 +17,17 @@ export function ServiceJobsReportNextActions() {
       </p>
       <ul>
         <li>
-          <strong>SCHEDULED</strong>
+          <strong>{scheduledLabel}</strong>
           <div className="muted">ตรวจตารางนัดหมายและการมอบหมายช่างก่อนติดตามหน้างาน</div>
         </li>
         <li>
-          <strong>EN_ROUTE / IN_PROGRESS</strong>
+          <strong>{enRouteLabel} / {inProgressLabel}</strong>
           <div className="muted">เปิด job detail เพื่อติดตามสถานะงาน โน้ตช่าง และรูปหลักฐานหน้างาน</div>
         </li>
         <li>
-          <strong>COMPLETED</strong>
+          <strong>{completedLabel}</strong>
           <div className="muted">
-            COMPLETED เป็นสถานะงาน ไม่ใช่หลักฐานการชำระเงิน และไม่ใช่การตรวจรับจากลูกค้าหรือหน่วยงานภายนอก
+            {completedLabel}เป็นสถานะงาน ไม่ใช่หลักฐานการชำระเงิน และไม่ใช่การตรวจรับจากลูกค้าหรือหน่วยงานภายนอก
           </div>
         </li>
         <li>

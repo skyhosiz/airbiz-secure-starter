@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { getJobStatusLabel } from '../../app/shared/job-status';
 import { authenticateBrowserContext } from '../helpers/auth';
 
 type JobListItem = {
@@ -62,7 +63,7 @@ test('job detail renders completion evidence summary', async ({ context, page, r
     await expect(page.getByText('ยังไม่มีรูปหน้างาน')).toBeVisible();
   }
 
-  await expect(page.getByText(detail.status, { exact: true })).toBeVisible();
+  await expect(page.getByText(getJobStatusLabel(detail.status), { exact: true })).toBeVisible();
   await expect(page.getByText(detail.serviceType)).toBeVisible();
   await expect(page.getByText(detail.customer.fullName)).toBeVisible();
   await expect(page.getByText(detail.serviceLocation.label)).toBeVisible();

@@ -5,6 +5,7 @@ import { getCurrentAuthIdentity } from '../../auth/session';
 import { CreateInvoiceFromJobForm } from '../../invoices/CreateInvoiceFromJobForm';
 import { getInvoiceStatusBadgeClass } from '../../invoices/invoice-status';
 import { formatAirconUnit, formatDate } from '../../shared/job-formatters';
+import { getJobStatusLabel } from '../../shared/job-status';
 import { getInvoiceForJob, getJobDetail } from './job-detail.api';
 import { JobOperationalNextAction } from './JobOperationalNextAction';
 
@@ -86,7 +87,7 @@ export default async function JobDetailPage({ params }: JobDetailPageProps) {
         <dl className="grid">
           <div>
             <dt className="muted">สถานะ</dt>
-            <dd style={{ margin: 0 }}>{job.status}</dd>
+            <dd style={{ margin: 0 }}>{getJobStatusLabel(job.status)}</dd>
           </div>
           <div>
             <dt className="muted">ประเภทงาน</dt>

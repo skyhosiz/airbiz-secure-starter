@@ -1,6 +1,7 @@
 // RTE: Renders the list of uploaded job photos on the technician job detail route.
 // Boundary: presentation-only; receives already-loaded photos and must not fetch or mutate.
 import { formatDate } from '../../../../shared/job-formatters';
+import { getJobStatusLabel } from '../../../../shared/job-status';
 import type { TechnicianJobDetail } from './technician-job-detail.types';
 
 type TechnicianJobPhotosSectionProps = {
@@ -11,12 +12,13 @@ type TechnicianJobPhotosSectionProps = {
 
 export function TechnicianJobPhotosSection({ technicianId, jobId, photos }: TechnicianJobPhotosSectionProps) {
   const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? process.env.API_URL ?? 'http://localhost:4000';
+  const completedLabel = getJobStatusLabel('COMPLETED');
 
   return (
     <section className="card technician-job-detail-card technician-job-detail-photos">
       <h2>รูปหลักฐานหน้างาน</h2>
       {photos.length === 0 ? (
-        <p className="muted">ยังไม่มีรูปหลักฐานหน้างาน แนะนำให้อัปโหลดรูปก่อนเลือก COMPLETED ถ้างานหรือหลักฐานยังไม่ชัดเจน</p>
+        <p className="muted">ยังไม่มีรูปหลักฐานหน้างาน แนะนำให้อัปโหลดรูปก่อนเลือก{completedLabel} ถ้างานหรือหลักฐานยังไม่ชัดเจน</p>
       ) : (
         <ul className="technician-job-detail-photo-list">
           {photos.map((photo) => (

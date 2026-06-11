@@ -2,7 +2,7 @@
 
 import { ChangeEvent, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { JOB_STATUSES, type JobStatusText } from '../shared/job-status';
+import { getJobStatusLabel, JOB_STATUSES, type JobStatusText } from '../shared/job-status';
 
 type UpdateJobStatusFormProps = {
   jobId: string;
@@ -38,7 +38,7 @@ export function UpdateJobStatusForm({ jobId, currentStatus }: UpdateJobStatusFor
         throw new Error(responseMessage || 'เปลี่ยนสถานะไม่สำเร็จ');
       }
 
-      setMessage(`อัปเดตเป็น ${result.status} แล้ว`);
+      setMessage(`อัปเดตเป็น ${getJobStatusLabel(result.status)} แล้ว`);
       router.refresh();
     } catch (caught) {
       setStatus(currentStatus);
@@ -53,7 +53,7 @@ export function UpdateJobStatusForm({ jobId, currentStatus }: UpdateJobStatusFor
       <select value={status} onChange={handleChange} disabled={isSubmitting} aria-label={`เปลี่ยนสถานะงาน ${jobId}`}>
         {JOB_STATUSES.map((jobStatus) => (
           <option key={jobStatus} value={jobStatus}>
-            {jobStatus}
+            {getJobStatusLabel(jobStatus)}
           </option>
         ))}
       </select>

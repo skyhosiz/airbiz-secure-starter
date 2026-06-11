@@ -7,7 +7,7 @@ import { AppShell } from '../../../components/AppShell';
 import { SummaryCards } from '../../../components/SummaryCards';
 import { getCurrentAuthIdentity } from '../../auth/session';
 import { formatAirconUnit, formatDate } from '../../shared/job-formatters';
-import { JOB_STATUSES } from '../../shared/job-status';
+import { getJobStatusLabel, JOB_STATUSES } from '../../shared/job-status';
 import { ServiceJobsReportNextActions } from './ServiceJobsReportNextActions';
 
 type ReportStatus = (typeof JOB_STATUSES)[number];
@@ -131,7 +131,7 @@ async function getServiceJobsSummaryJobs(searchParams: { from?: string; to?: str
 function buildMetrics(summary: ServiceJobsSummary) {
   return [
     { title: 'งานทั้งหมด', value: summary.totalJobs },
-    ...JOB_STATUSES.map((status) => ({ title: status, value: summary.byStatus[status] })),
+    ...JOB_STATUSES.map((status) => ({ title: getJobStatusLabel(status), value: summary.byStatus[status] })),
     { title: 'มีช่างแล้ว', value: summary.assignedJobs },
     { title: 'ยังไม่ระบุช่าง', value: summary.unassignedJobs },
     { title: 'งานที่กำลังจะถึง', value: summary.upcomingJobs },
@@ -168,7 +168,7 @@ function ServiceJobsDrilldownTable({ jobs }: { jobs: ServiceJobDrilldownRow[] })
           <tr>
             <th className="jobs-table__header">Ref</th>
             <th className="jobs-table__header">Scheduled</th>
-            <th className="jobs-table__header">Status</th>
+            <th className="jobs-table__header">สถานะ</th>
             <th className="jobs-table__header">Service</th>
             <th className="jobs-table__header">Customer</th>
             <th className="jobs-table__header">Technician</th>
@@ -185,7 +185,7 @@ function ServiceJobsDrilldownTable({ jobs }: { jobs: ServiceJobDrilldownRow[] })
                 <div>{formatDate(job.scheduledStart)}</div>
                 {job.scheduledEnd ? <div className="jobs-table__secondary">End: {formatDate(job.scheduledEnd)}</div> : null}
               </td>
-              <td className="jobs-table__cell">{job.status}</td>
+              <td className="jobs-table__cell">{getJobStatusLabel(job.status)}</td>
               <td className="jobs-table__cell">{job.serviceType}</td>
               <td className="jobs-table__cell">{job.customer.fullName}</td>
               <td className="jobs-table__cell">{job.technician?.fullName ?? 'Unassigned'}</td>
@@ -260,12 +260,12 @@ export default async function ServiceJobsSummaryPage({ searchParams }: ReportsPa
             <input name="to" type="date" defaultValue={resolvedSearchParams.to ?? ''} />
           </label>
           <label>
-            Status
+            สถานะ
             <select name="status" defaultValue={statusValue}>
-              <option value="">All statuses</option>
+              <option value="">ทุกสถานะ</option>
               {JOB_STATUSES.map((status) => (
                 <option key={status} value={status}>
-                  {status}
+                  {getJobStatusLabel(status)}
                 </option>
               ))}
             </select>
@@ -304,18 +304,18 @@ export default async function ServiceJobsSummaryPage({ searchParams }: ReportsPa
           )}
 
           <section className="card jobs-table-card">
-            <h2>Breakdown by status</h2>
+            <h2>แยกตามสถานะ</h2>
             <table className="jobs-table">
               <thead>
                 <tr>
-                  <th className="jobs-table__header">Status</th>
+                  <th className="jobs-table__header">สถานะ</th>
                   <th className="jobs-table__header">Jobs</th>
                 </tr>
               </thead>
               <tbody>
                 {JOB_STATUSES.map((status) => (
                   <tr key={status}>
-                    <td className="jobs-table__cell">{status}</td>
+                    <td className="jobs-table__cell">{getJobStatusLabel(status)}</td>
                     <td className="jobs-table__cell">{summary.byStatus[status]}</td>
                   </tr>
                 ))}
