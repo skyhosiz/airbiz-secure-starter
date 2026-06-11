@@ -7,3 +7,4 @@ export * from './branch-scope';
 export * from './dependent-options';
 export * from './jobs';
 export * from './ui';
+export * from './prefill';

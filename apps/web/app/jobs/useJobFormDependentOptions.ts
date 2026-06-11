@@ -4,22 +4,8 @@
 
 import { useRef, useState } from 'react';
 import { getJobFormCustomerRelations, searchJobFormCustomers } from './job-form-options-api';
+import { INITIAL_RELATIONS, INITIAL_SEARCH } from './job-form-dependent-initial-state';
 import type { CustomerRelationsState, CustomerSearchState, JobFormBootstrap, JobFormOptions } from './create-job.types';
-
-const INITIAL_SEARCH: CustomerSearchState = {
-  query: '',
-  isLoading: false,
-  hasSearched: false,
-  error: null,
-  limit: 20,
-};
-
-const INITIAL_RELATIONS: CustomerRelationsState = {
-  isLoading: false,
-  error: null,
-  loadedCustomerId: null,
-};
-
 export function useJobFormDependentOptions(bootstrap: JobFormBootstrap) {
   const searchSequence = useRef(0);
   const [options, setOptions] = useState<JobFormOptions>({
@@ -81,6 +67,21 @@ export function useJobFormDependentOptions(bootstrap: JobFormBootstrap) {
     }
   }
 
+  async function loadPrefillRelations(customerId: string) {
+    setOptions((current) => ({ ...current, customers: [], serviceLocations: [], airconUnits: [] }));
+    setRelationsState({ isLoading: true, error: null, loadedCustomerId: null });
+    try {
+      const result = await getJobFormCustomerRelations(customerId);
+      setOptions((current) => ({ ...current, customers: [result.customer], serviceLocations: result.serviceLocations, airconUnits: result.airconUnits }));
+      setRelationsState({ isLoading: false, error: null, loadedCustomerId: customerId });
+      return result;
+    } catch {
+      setOptions((current) => ({ ...current, customers: [], serviceLocations: [], airconUnits: [] }));
+      setRelationsState(INITIAL_RELATIONS);
+      return null;
+    }
+  }
+
   function clearCustomerRelations() {
     setOptions((current) => ({ ...current, customers: [], serviceLocations: [], airconUnits: [] }));
     setRelationsState(INITIAL_RELATIONS);
@@ -93,6 +94,7 @@ export function useJobFormDependentOptions(bootstrap: JobFormBootstrap) {
     setCustomerQuery,
     keepOnlySelectedCustomer,
     loadCustomerRelations,
+    loadPrefillRelations,
     clearCustomerRelations,
   };
 }

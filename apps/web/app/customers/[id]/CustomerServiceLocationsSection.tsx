@@ -1,13 +1,16 @@
 // RTE: Renders service locations for the customer detail route.
 // Boundary: presentation-only; receives already-loaded locations and must not fetch or mutate.
+import Link from 'next/link';
 import { formatServiceLocationArea } from './customer-detail-formatters';
 import type { ServiceLocation } from './customer-detail.types';
+import { buildCustomerJobPrefillHref } from './customer-job-prefill-link';
 
 type CustomerServiceLocationsSectionProps = {
+  customerId: string;
   locations: ServiceLocation[];
 };
 
-export function CustomerServiceLocationsSection({ locations }: CustomerServiceLocationsSectionProps) {
+export function CustomerServiceLocationsSection({ customerId, locations }: CustomerServiceLocationsSectionProps) {
   return (
     <section className="card customer-detail-section" data-testid="customer-service-locations">
       <h2>ที่อยู่บริการ</h2>
@@ -23,6 +26,9 @@ export function CustomerServiceLocationsSection({ locations }: CustomerServiceLo
                 <div>{location.addressLine1}</div>
                 {location.addressLine2 ? <div>{location.addressLine2}</div> : null}
                 <div className="muted">{formatServiceLocationArea(location)}</div>
+                <Link href={buildCustomerJobPrefillHref({ customerId, serviceLocationId: location.id })} className="button button--secondary">
+                  สร้างงานจากที่อยู่นี้
+                </Link>
               </li>
             ))}
           </ul>

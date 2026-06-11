@@ -5,24 +5,22 @@ import { SummaryCards } from '../../components/SummaryCards';
 import { CreateJobForm } from './CreateJobForm';
 import { EmptyJobsState, JobFormOptionsUnavailableState, JobsUnavailableState } from './JobsPageStates';
 import { JobsTable } from './JobsTable';
+import { parseCreateJobPrefill } from './create-job-prefill';
 import { getJobFormBootstrap, getJobsListSummary } from './jobs-page.api';
 import { buildJobMetrics } from './jobs-page.metrics';
 import type { JobFormBootstrap } from './create-job.types';
 
 const JOBS_ALLOWED_ROLES = new Set(['OWNER', 'ADMIN', 'DISPATCHER']);
+type JobsPageProps = { searchParams?: Promise<Record<string, string | string[] | undefined>> };
 
-function canAccessJobs(role: string) {
-  return JOBS_ALLOWED_ROLES.has(role);
-}
-
-export default async function JobsPage() {
+export default async function JobsPage({ searchParams }: JobsPageProps) {
   const identity = await getCurrentAuthIdentity();
 
   if (!identity) {
     redirect('/login?redirectTo=/jobs');
   }
 
-  if (!canAccessJobs(identity.role)) {
+  if (!JOBS_ALLOWED_ROLES.has(identity.role)) {
     return (
       <AppShell>
         <section className="page-header">
@@ -57,6 +55,7 @@ export default async function JobsPage() {
   }
 
   const metrics = summary ? buildJobMetrics(summary) : [];
+  const initialPrefill = parseCreateJobPrefill(await searchParams);
 
   return (
     <AppShell>
@@ -77,7 +76,7 @@ export default async function JobsPage() {
         <>
           <SummaryCards items={metrics} />
 
-          {formBootstrap ? <CreateJobForm bootstrap={formBootstrap} /> : <JobFormOptionsUnavailableState />}
+          {formBootstrap ? <CreateJobForm bootstrap={formBootstrap} initialPrefill={initialPrefill} /> : <JobFormOptionsUnavailableState />}
 
           <section className="card">
             <h2>รายการงานล่าสุด</h2>
