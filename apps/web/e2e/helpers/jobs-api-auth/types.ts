@@ -16,6 +16,7 @@ export type JobFormCustomerSearch = {
   limit: number;
 };
 export type JobFormCustomerRelations = {
+  customer: { id: string; branchId: string; fullName: string; phone: string };
   serviceLocations: Array<{ id: string; customerId: string }>;
   airconUnits: Array<{ id: string; customerId: string; serviceLocationId: string }>;
 };

@@ -1242,3 +1242,14 @@
 - Reports focused E2E is pending until after the human-approved local validation commit because `reports-service-jobs-summary` blocks dirty app paths with `git-status-blocked`; full local E2E is also pending.
 - Boundaries: display-only labels and assertion sync; no enum/API/PATCH/query/filter/`<option value>`, Prisma schema, status transition, technician mutation, auth/RBAC, branch scope, payment, LINE, deploy, status-sync, baseline update, staging/pilot/production readiness, or real customer data readiness change.
 - Next step: commit the single approved local validation checkpoint, verify clean tree, then run reports focused E2E and full local E2E before any PR.
+
+## 2026-06-11 - Customer detail prefilled create job local validation checkpoint
+
+- Added customer detail links that carry customer/location/unit context into `/jobs`, plus a create-job prefill flow that applies IDs only after branch-scoped option loading.
+- Files changed: customer detail link components, jobs create-form prefill modules, `apps/api/src/jobs/jobs-form-options.service.ts`, focused `jobs-api-auth` E2E helpers/spec, exact safety metadata, and hook-required status docs.
+- The existing `customer-relations` endpoint now returns the selected branch-scoped customer option as read-only form option data; `POST /jobs` validation remains unchanged.
+- Validation: `git diff --check` passed; line/context/auto-cleanup scripts passed report-only; `pnpm.cmd --dir apps/web exec tsc --noEmit --project tsconfig.json` passed; `pnpm.cmd --filter api build` passed.
+- Accepted user PowerShell focused proof: `pnpm.cmd --filter web test:e2e -- e2e/jobs/jobs-api-auth.spec.ts --workers=1 --reporter=line` returned 11 passed, failed=0, skipped=0, did-not-run=0, exitCode=0.
+- Full E2E is pending until after the approved local validation commit because `scripts/full-e2e-local.ps1 -Run` blocked on the dirty implementation tree.
+- Boundaries: no schema/migration, Prisma schema change, POST `/jobs` validation change, auth/RBAC/session change, payment, LINE, deploy, status-sync, baseline update, staging/pilot/production readiness, or real customer data readiness.
+- Next step: commit this single local validation checkpoint, verify clean tree, then request user full local E2E proof before any PR.

@@ -9,12 +9,10 @@ import { INITIAL_CREATE_JOB_FORM_STATE } from './create-job-initial-state';
 import { getCreateJobDerivedOptions } from './create-job-options';
 import type { CreateJobFormState, CreateJobResult, JobFormOptions } from './create-job.types';
 
-type UseCreateJobFormCallbacks = {
-  onCustomerSelected: (customerId: string) => void;
-  onCustomerCleared: () => void;
-};
-
-export function useCreateJobForm(options: JobFormOptions, callbacks: UseCreateJobFormCallbacks) {
+export function useCreateJobForm(
+  options: JobFormOptions,
+  callbacks: { onCustomerSelected: (customerId: string) => void; onCustomerCleared: () => void },
+) {
   const router = useRouter();
   const [formState, setFormState] = useState<CreateJobFormState>(INITIAL_CREATE_JOB_FORM_STATE);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -88,6 +86,8 @@ export function useCreateJobForm(options: JobFormOptions, callbacks: UseCreateJo
     success,
     error,
     handleSubmit,
+    applyPrefill: (prefill: Pick<CreateJobFormState, 'customerId' | 'serviceLocationId' | 'airconUnitId'>) =>
+      setFormState((current) => ({ ...current, ...prefill })),
     setCustomerId,
     setServiceLocationId,
     setAirconUnitId: (airconUnitId: string) => updateField('airconUnitId', airconUnitId),

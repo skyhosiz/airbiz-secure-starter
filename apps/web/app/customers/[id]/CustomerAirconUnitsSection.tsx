@@ -1,7 +1,9 @@
 // RTE: Renders customer aircon units and their edit forms on the customer detail route.
 // Boundary: presentation plus existing child form mounting only; must not fetch data directly.
+import Link from 'next/link';
 import { EditAirconUnitForm } from './EditAirconUnitForm';
 import type { AirconUnit } from './customer-detail.types';
+import { buildCustomerJobPrefillHref } from './customer-job-prefill-link';
 
 type CustomerAirconUnitsSectionProps = {
   customerId: string;
@@ -25,6 +27,16 @@ export function CustomerAirconUnitsSection({ customerId, units }: CustomerAircon
               {unit.serialNumber ? <div>Serial: {unit.serialNumber}</div> : null}
               {unit.btu ? <div>BTU: {unit.btu}</div> : null}
               {unit.notes ? <div className="muted">{unit.notes}</div> : null}
+              <Link
+                href={buildCustomerJobPrefillHref({
+                  customerId,
+                  serviceLocationId: unit.serviceLocationId,
+                  airconUnitId: unit.id,
+                })}
+                className="button button--secondary"
+              >
+                สร้างงานจากเครื่องนี้
+              </Link>
               <EditAirconUnitForm customerId={customerId} unit={unit} />
             </li>
           ))}
