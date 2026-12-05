@@ -140,7 +140,7 @@ Updated: 2026-12-05
 
 ## Safest Next Step
 
-- Remediate the confirmed Critical/High dependency findings and validate using a separate branch from the verified remote baseline. The customer detail job prefill work remains in draft PR #173.
+- Validate the local dependency remediation from remote baseline `78dc2a1`. The first isolated run stopped before E2E because the API did not declare its Express runtime import. The candidate now declares Express directly and passed frozen install, API/Web builds, and production audit enforcement (0 advisories) locally. Five development advisories remain in glob/minimatch. Focused and full E2E on the corrected candidate are pending; the patch is not on remote `main`. The customer detail job prefill work remains in draft PR #173.
 - The English README describes the portfolio scope, architecture, isolated setup, and AI-assisted development controls.
 - Keep session handoff, PR hygiene, merge/sync cleanup, and independent review guidance in `docs/agent/workflow/session-handoff-and-review.md` current as agent workflow evolves.
 - Use `docs/pilot-rehearsal-prerequisite-audit.md` to collect operator/environment evidence for prerequisites 1-7; after all are READY, run controlled pilot rehearsal with demo-like data using `docs/pilot-staging-smoke-checklist.md` and record results with `docs/pilot-rehearsal-result-template.md` before any real customer data is used.

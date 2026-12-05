@@ -81,3 +81,10 @@
 - Rewrote `README.md` in English with an architecture diagram, local setup, security boundaries, and engineering workflow links.
 - Documentation reference validation and `git diff --check` passed.
 - Next: complete dependency and runtime validation as separate changesets.
+
+## 2026-12-05 - Restore API startup for dependency validation
+
+- The isolated run completed migration and synthetic seeding but stopped before Playwright. API stderr showed `MODULE_NOT_FOUND` for `express` from the compiled entry point.
+- Declared `express@5.3.0` in the API workspace, matching the Nest adapter. Frozen install, Prisma generation, API/Web builds, and direct module resolution passed.
+- Local production enforcement reported 0 advisories. The full dependency inventory has 5 moderate development findings in glob/minimatch.
+- Next: rerun focused, critical-flow, and full E2E in the isolated environment before publishing the patch.
