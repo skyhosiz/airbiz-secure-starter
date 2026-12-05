@@ -1,0 +1,92 @@
+# Work Log Archive 2026-05
+
+### 2026-05-12
+- งานที่ทำ:
+  - started R6 docs-only context hygiene cleanup for status docs
+- ไฟล์ที่แก้:
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+  - `docs/status/archive/2026-05.md`
+- ผลลัพธ์:
+  - archived older active work-log sections into the existing May 2026 archive line-preserving
+  - compacted active work-log intent to keep only template and current/recent work
+  - planned current-status compaction to current snapshot only
+  - no app/API/schema/UI/prisma/test behavior change is included
+- หลักฐาน:
+  - `git diff --check`: passed with line-ending warning for `docs/status/archive/2026-05.md`
+  - `scripts/check-context-budget.ps1`: passed warning-only with `docs/status/current-status.md` at 65 lines and `docs/status/work-log.md` at 44 lines
+  - `scripts/auto-cleanup.ps1`: passed report-only
+  - `git status --short`: docs-only changes
+- สิ่งที่ยังไม่ได้ทำ:
+  - no commit
+  - no push
+- next step:
+  - review R6 docs-only diff before commit approval
+
+---
+### 2026-05-12
+- งานที่ทำ:
+  - chore(test): extract reset-required auth e2e helpers
+- ไฟล์ที่แก้:
+  - `apps/web/e2e/reset-required-auth.spec.ts`
+  - `apps/web/e2e/helpers/reset-required-auth.ts`
+  - `docs/status/work-log.md`
+- ผลลัพธ์:
+  - extracted reset-required auth, cookie, and audit assertion helpers
+  - reduced `reset-required-auth.spec.ts` from 1126 to 719 lines
+  - setup/cleanup graph and fixture graph unchanged
+  - no app/API/schema/UI/prisma/script/package changes
+- หลักฐาน:
+  - `pnpm.cmd --filter web exec playwright test e2e/reset-required-auth.spec.ts --workers=1 --reporter=list`: 5 passed, 0 failed, 0 skipped
+- สิ่งที่ยังไม่ได้ทำ:
+  - no push
+- next step:
+  - commit the focused test refactor
+
+---
+### 2026-05-12
+- งานที่ทำ:
+  - chore(test): extract reset-required auth fixture helpers
+- ไฟล์ที่แก้:
+  - `apps/web/e2e/reset-required-auth.spec.ts`
+  - `apps/web/e2e/helpers/reset-required-auth-fixtures.ts`
+  - `docs/status/work-log.md`
+- ผลลัพธ์:
+  - extracted reset-required fixture types, credential readers, identity builders, role enum check, and explicit user fixture helper
+  - reduced `reset-required-auth.spec.ts` from 719 to 626 lines
+  - setup/cleanup graph and fixture graph order unchanged
+  - no app/API/schema/UI/prisma/script/package changes
+- หลักฐาน:
+  - `pnpm.cmd --filter web exec playwright test e2e/reset-required-auth.spec.ts --workers=1 --reporter=list`: 5 passed, 0 failed, 0 skipped
+- สิ่งที่ยังไม่ได้ทำ:
+  - no push
+- next step:
+  - commit the focused fixture helper extraction
+
+---
+### 2026-05-12
+- งานที่ทำ:
+  - chore(test): dedupe reminders api auth assertions
+- ไฟล์ที่แก้:
+  - `apps/web/e2e/reminders-api-auth.spec.ts`
+  - `docs/status/work-log.md`
+  - `docs/status/current-status.md`
+- ผลลัพธ์:
+  - added local pure assertion helpers for dry-run envelope, sanitized output, and reminder recipient checks
+  - reduced duplicated reminders dry-run envelope, sanitized-output, and recipient assertions
+  - reduced `reminders-api-auth.spec.ts` context-budget count from 738 to 734 lines
+  - fixture graph, cleanup graph, setupState, beforeAll/afterAll, all 4 tests, role coverage, branch-scope, and exclusion assertions unchanged
+  - no app/API/schema/UI/prisma/script/package changes
+  - `v1.0.0-demo` was not moved
+- หลักฐาน:
+  - `git diff --check origin/main..HEAD`: passed
+  - `pnpm.cmd --filter web exec tsc --noEmit`: passed
+  - `scripts/check-context-budget.ps1`: OK=180, WARN=13, HIGH WARN=0
+  - `scripts/auto-cleanup.ps1`: passed report-only
+  - `pnpm.cmd --filter web exec playwright test e2e/reminders-api-auth.spec.ts --workers=1 --reporter=list`: 4 passed, 0 failed, 0 skipped
+- สิ่งที่ยังไม่ได้ทำ:
+  - no push
+- next step:
+  - push clean branch and open reminders-only PR after cherry-pick completes
+
+---
