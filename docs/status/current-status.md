@@ -142,7 +142,7 @@ Updated: 2026-12-05
 ## Safest Next Step
 
 - Keep the portfolio prototype limited to synthetic data. Track the 5 moderate development-only glob/minimatch advisories separately. The customer detail job prefill work remains in draft PR #173.
-- Portfolio dependency merge is blocked by the repository lint gate. The tested commit lacks an API ESLint flat config and the Web lint script still calls `next lint`. Keep the lint work separate from the validated dependency patch.
+- Portfolio merge still requires isolated E2E on the lint follow-up. API lint reports 0 errors; Web lint reports 0 errors and 1 retained warning for the session-protected job photo image. API/Web builds and type checks passed; production audit enforcement returned PASS with 0 advisories on the follow-up. The previous E2E result applies only to `59181f4`.
 - The English README describes the portfolio scope, architecture, isolated setup, and AI-assisted development controls.
 - Keep session handoff, PR hygiene, merge/sync cleanup, and independent review guidance in `docs/agent/workflow/session-handoff-and-review.md` current as agent workflow evolves.
 - Use `docs/pilot-rehearsal-prerequisite-audit.md` to collect operator/environment evidence for prerequisites 1-7; after all are READY, run controlled pilot rehearsal with demo-like data using `docs/pilot-staging-smoke-checklist.md` and record results with `docs/pilot-rehearsal-result-template.md` before any real customer data is used.

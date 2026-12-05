@@ -1,6 +1,7 @@
 // RTE: Generic primitives for self-contained E2E fixtures.
 // Boundary: test helper only; does not create app data, bypass auth, or print secrets.
 import { randomBytes } from 'node:crypto';
+import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import * as argon2 from '../../../api/node_modules/argon2';
 import { getRepoRoot } from './safety-gate';
@@ -12,7 +13,8 @@ export type LoginCredentials = {
 
 export function createPrismaClient<TPrismaClient>() {
   const prismaModulePath = join(getRepoRoot(), 'apps/api/node_modules/@prisma/client');
-  const prismaModule = require(prismaModulePath) as { PrismaClient: new () => TPrismaClient };
+  const loadModule = createRequire(join(getRepoRoot(), 'apps/api/package.json'));
+  const prismaModule = loadModule(prismaModulePath) as { PrismaClient: new () => TPrismaClient };
 
   return new prismaModule.PrismaClient();
 }

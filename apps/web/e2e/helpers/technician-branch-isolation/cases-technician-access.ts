@@ -25,7 +25,7 @@ export async function technicianOwnAccessStillWorks(request: APIRequestContext) 
 }
 
 export async function technicianCrossTechnicianAccessRemainsDenied(request: APIRequestContext) {
-  const { branchA, branchB, branchATechnicianCredentials } = getTechnicianBranchIsolationFixturesOrFail();
+  const { branchB, branchATechnicianCredentials } = getTechnicianBranchIsolationFixturesOrFail();
   await authenticateApiRequest(request, branchATechnicianCredentials);
 
   expect((await getTechnicianJobs(request, branchB.technicianId)).status()).toBe(403);

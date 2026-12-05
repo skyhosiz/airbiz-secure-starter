@@ -13,13 +13,11 @@ type CustomerOptionSelectProps = {
 export function CustomerOptionSelect({ value, onChange }: CustomerOptionSelectProps) {
   const [query, setQuery] = useState('');
   const [customers, setCustomers] = useState<CustomerOption[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     let isCurrent = true;
-    setIsLoading(true);
-    setError(null);
 
     searchCustomerOptions(query)
       .then((result) => {
@@ -51,7 +49,12 @@ export function CustomerOptionSelect({ value, onChange }: CustomerOptionSelectPr
           value={query}
           onChange={(event) => {
             onChange('');
-            setQuery(event.target.value);
+            const nextQuery = event.target.value;
+            if (nextQuery !== query) {
+              setIsLoading(true);
+              setError(null);
+              setQuery(nextQuery);
+            }
           }}
           placeholder="พิมพ์ชื่อลูกค้า หรือเบอร์โทร"
         />

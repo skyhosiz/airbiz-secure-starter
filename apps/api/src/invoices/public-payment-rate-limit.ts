@@ -1,7 +1,7 @@
 // RTE: Defines endpoint-specific abuse limits for tokenized public payment reads and uploads.
 // Boundary: rate limiting only; does not inspect payment state, parse files, or change invoice/payment transitions.
 import rateLimit, { ipKeyGenerator } from 'express-rate-limit';
-import type { Request, Response, NextFunction } from 'express';
+import type { Request, Response } from 'express';
 import { hashPublicPaymentToken } from './public-payment-token';
 
 const PUBLIC_PAYMENT_RATE_LIMIT_WINDOW_MS = 60 * 1000;
@@ -24,7 +24,7 @@ function publicPaymentKey(scope: PublicPaymentRateLimitScope) {
   };
 }
 
-function sendGenericRateLimitResponse(_request: Request, response: Response, _next: NextFunction) {
+function sendGenericRateLimitResponse(_request: Request, response: Response) {
   response.status(429).type('text/plain').send(PUBLIC_PAYMENT_RATE_LIMIT_MESSAGE);
 }
 

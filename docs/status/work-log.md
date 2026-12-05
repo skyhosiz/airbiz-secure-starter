@@ -96,3 +96,9 @@
 - Production dependency audit enforcement returned PASS with 0 advisories and Gitleaks found no leaks in the patch range. Five moderate dev-only glob/minimatch findings remain.
 - Updated `README.md` and the two status docs without changing the tested runtime files. No staging or deployment proof was collected.
 - Merge remains blocked by lint. The separate lint worktree passes API lint but still has 3 Web errors. Clear the lint gate without weakening rules, revalidate the changed runtime, then verify the dependency audit on remote `main` after merge.
+
+## 2026-12-05 - Restore the portfolio lint gate
+
+- Installed API/Web flat ESLint configs and resolved errors in application components and test fixtures. Split the staff payment-link, MFA recovery-code, and shared E2E fixture modules without changing endpoint authorization, payment decisions, or fixture safety gates.
+- API lint passed; Web lint passed with one retained warning for the direct session-protected job photo request. API/Web builds and type checks passed. Production dependency enforcement found 0 advisories; 5 moderate findings remain on the dev-only `@nestjs/cli > glob` and `@nestjs/cli > glob > minimatch` paths.
+- Run focused, critical-flow, and full Playwright on the clean lint checkpoint before updating or merging PR #176. Prior runtime evidence does not cover these changes.

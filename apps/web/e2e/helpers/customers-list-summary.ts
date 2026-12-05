@@ -1,7 +1,10 @@
 // RTE: Creates scoped customers for customer list-summary hardening E2E proof.
 // Boundary: test fixtures only; must not bypass production API authorization checks.
 import { randomBytes } from 'node:crypto';
+import { createRequire } from 'node:module';
+import { join } from 'node:path';
 import { expect } from '@playwright/test';
+import { getRepoRoot } from './safety-gate';
 const CUSTOMER_COUNT = 55;
 type IdResult = Promise<{ id: string }>;
 type PrismaClientLike = {
@@ -36,7 +39,8 @@ export type CustomerListSummaryFixture = {
   searchableCustomerName: string;
 };
 function createPrismaClient(): PrismaClientLike {
-  const prismaModule = require('../../../api/node_modules/@prisma/client') as {
+  const loadModule = createRequire(join(getRepoRoot(), 'apps/api/package.json'));
+  const prismaModule = loadModule('@prisma/client') as {
     PrismaClient: new () => PrismaClientLike;
   };
   return new prismaModule.PrismaClient();
