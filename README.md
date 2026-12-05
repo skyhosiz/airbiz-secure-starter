@@ -80,10 +80,10 @@ Open the web UI at `http://localhost:3000` and check API health at
   focused Playwright checks, and full-suite evidence.
 - [Agent operating contract](AGENTS.md) routes instructions into scoped policy
   modules for context budgets, approval, security, and validation.
-- [Work log](docs/status/work-log.md) and [project status](docs/status/current-status.md)
-  distinguish measured results, historical evidence, and open work.
-- The Git hook checks staged status docs and whitespace. Validation scripts
-  surface repository hygiene and test results for human review.
+- [Project status](docs/status/current-status.md) records local Playwright evidence:
+  167 passed, 0 failed, 0 skipped on an isolated PostgreSQL database with synthetic data.
+- The Git hook checks staged status docs and whitespace; the
+  [work log](docs/status/work-log.md) records validation and remaining risks.
 
 The application implements field-service workflows. AI assistance is part of
 the development process and its review controls.
