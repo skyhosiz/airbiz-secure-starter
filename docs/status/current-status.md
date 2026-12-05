@@ -141,6 +141,7 @@ Updated: 2026-12-05
 ## Safest Next Step
 
 - Remediate the confirmed Critical/High dependency findings and validate using a separate branch from the verified remote baseline. The customer detail job prefill work remains in draft PR #173.
+- The English README describes the portfolio scope, architecture, isolated setup, and AI-assisted development controls.
 - Keep session handoff, PR hygiene, merge/sync cleanup, and independent review guidance in `docs/agent/workflow/session-handoff-and-review.md` current as agent workflow evolves.
 - Use `docs/pilot-rehearsal-prerequisite-audit.md` to collect operator/environment evidence for prerequisites 1-7; after all are READY, run controlled pilot rehearsal with demo-like data using `docs/pilot-staging-smoke-checklist.md` and record results with `docs/pilot-rehearsal-result-template.md` before any real customer data is used.
 - Use `docs/pilot-backup-restore-runbook.md` to record backup/restore operator labels and proof references only; do not paste secrets, customer data, or raw payment evidence.

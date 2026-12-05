@@ -75,3 +75,9 @@
 - Updated `scripts/check-doc-references.ps1` to handle the inline archive filename template and work on Windows PowerShell.
 - Verified the archived content and order against Git and ran the documentation checker and `git diff --check`.
 - Next: address dependency advisories and verify the resulting runtime separately.
+
+## 2026-12-05 - Prepare the portfolio README
+
+- Rewrote `README.md` in English with an architecture diagram, local setup, security boundaries, and engineering workflow links.
+- Documentation reference validation and `git diff --check` passed.
+- Next: complete dependency and runtime validation as separate changesets.
