@@ -1,10 +1,10 @@
 # Current Project Status
-Updated: 2026-06-11
+Updated: 2026-12-05
 
 ## Current Baseline
 
 - Branch baseline: `main`.
-- Latest baseline: `9053ecbdd1edf0a2bf2eb8ae90be46df2f728487 docs: record prod enforcement audit proof`.
+- Latest verified pre-remediation remote baseline: `a4888555028820ea33c59cc36da7829887d38b9b ui: localize job status labels`.
 - PR #90 is merged with secure staging readiness tools and PT-1; PR #94 is merged with PT-3 outcome clarity; PR #96 is merged with PT-4 queue guidance; PR #98 is merged with OD-1 dashboard next actions; PR #100 is merged with the local rehearsal prep checklist; PR #102 is merged with TJF-1 technician job next steps guidance; PR #104 is merged with TJF-2 technician completion evidence guidance; PR #105 is merged with TJF-3 technician photo evidence upload clarity; PR #108 is merged with JOF-1 job operational next-action guidance; PR #110 is merged with CSL-1 customer service-location flow guidance; PR #112 is merged with INV-1 invoice operational next actions; PR #114 is merged with ROP-1 service jobs report guidance; PR #115 is merged with the job detail readonly assertion fix; PR #116 is merged with status sync after that fix; PR #117 is merged with PERF-1A dashboard summary; PR #118 is merged with session handoff guardrails; PR #119 is merged with E2E API wait stability; PR #121 is merged with the controlled pilot prerequisite audit artifact; PR #122 is merged with status sync after PR #121; PR #123 is merged with PERF-1 reports drilldown cap; PR #125 is merged with PERF-1 jobs bounded list summary; PR #127 is merged with PERF-1 `/jobs/form-options` dependent loading; PR #128 is merged with status sync after PR #127; PR #129 is merged with SEC-01 technician branch isolation; PR #131 is merged with SEC-02 sessionVersion revocation; PR #133 is merged with SEC-03 job photo upload/storage hardening; PR #137 is merged with SEC-04 customer list hardening; PR #139 is merged with SEC-04 customer detail summary loading; PR #141 is merged with SEC-05 report-only dependency audit tooling; PR #143 is merged with the SEC-05 Web runtime Next advisory fix; PR #145 is merged with the SEC-05 Prisma/effect advisory fix; PR #147 is merged with the SEC-05 qs advisory override fix; PR #149 is merged with the SEC-05 ip-address advisory parent bump; PR #151 is merged with the SEC-05 postcss advisory override and full E2E helper hardening; PR #153 is merged with F-01 payment review atomicity.
 - Pilot Gate A-G docs are complete and merged.
 - Controlled pilot rehearsal discovery is complete and the rehearsal plan is ready.
@@ -110,7 +110,7 @@ Updated: 2026-06-11
 - PERF-1 jobs bounded list summary local static proof: `git diff --check` exit 0; `scripts/check-line-limit.ps1` exit 0 report-only with `over-limit=67`; `scripts/check-context-budget.ps1` exit 0 with `OK=460, WARN=2, HIGH WARN=0`; `scripts/auto-cleanup.ps1` exit 0 report-only with no files modified; `pnpm.cmd --dir apps/web exec tsc --noEmit --project tsconfig.json` exit 0 with no output; `pnpm.cmd --dir apps/api run build` exit 0 with `nest build`.
 - PERF-1 `/jobs/form-options` dependent loading focused user-shell E2E proof: `pnpm.cmd --filter web test:e2e -- e2e/jobs/jobs-api-auth.spec.ts --workers=1` returned 9 passed.
 - Full E2E helper fix dry-run proof: `scripts/full-e2e-local.ps1 -DryRun` reported API `/health` reachable with status 200 and did not start Playwright.
-- Prod enforcement audit proof from user PowerShell: `security:audit:prod:enforce` returned `ENFORCEMENT_PASS` with report-only `False`, result `PASS`, pnpm audit exit code `0`, `AUDIT_EXIT_CODE: 0`, and no advisories found at audit-level low for prod mode. `security:audit:all` remains PASS from accepted evidence. No staging/pilot proof is claimed.
+- Historical audit at `9053ecb`: prod enforcement and all-dependencies audits reported PASS at that checkpoint. The later audit of `a488855` reported FINDINGS in both modes (production: 7 critical, 27 high, 26 moderate, 4 low; all dependencies: 7 critical, 48 high, 38 moderate, 6 low). This is dependency inventory evidence only.
 - Notification events read API local proof: user PowerShell focused E2E for `e2e/notifications/notification-events-api-auth.spec.ts` returned 5 passed, failed=0, skipped=0; user PowerShell payment notification outbox regression rerun returned 7 passed, failed=0, skipped=0. User PowerShell full Playwright direct run `pnpm.cmd --filter web exec playwright test --workers=1 --reporter=list` showed `Running 163 tests using 1 worker` and `163 passed (1.2m)`; no failed/skipped/did-not-run were shown in the provided Playwright summary. Local static validation before commit returned `git diff --check` exit 0, line-limit report-only `over-limit=68`, context-budget report-only `OK=524, WARN=3, HIGH WARN=0`, `scripts/auto-cleanup.ps1` report-only with no files modified, web TypeScript noEmit exit 0, and API build exit 0.
 - Notification events read-only UI local proof: static/type checks passed; user PowerShell focused UI E2E returned 4 passed; user PowerShell focused API E2E returned 5 passed. Full E2E is pending until after commit and clean worktree. Local/dev MVP proof only; no staging, pilot, production, or real customer data readiness is claimed.
 - Payment trust Thai copy cleanup local proof on PR-prep branch `ui/payment-trust-thai-copy`: `git diff --check`, line/context/auto-cleanup report-only scripts, and web TypeScript noEmit passed; accepted user PowerShell focused E2E proof returned invoices UI 8 passed, customer payment page 4 passed, pending payment review queue 5 passed, and customer payment happy path 1 passed with no failed/skipped/did-not-run shown. Scope is UI/copy-only Thai payment trust copy, presentation-only Thai labels, E2E assertion updates, and exact safety metadata. No API, Prisma schema, invoice/payment transition, auth/RBAC, branch scope, OCR, gateway, bank API, auto-paid, auto-reconcile, PromptPay QR, LINE, deploy, secrets/env access, legal/tax/accounting claim, staging proof, pilot proof, or production readiness is included. Airbiz remains local/dev MVP and controlled-pilot candidate only; real customer data remains BLOCKED.
@@ -140,8 +140,7 @@ Updated: 2026-06-11
 
 ## Safest Next Step
 
-- For the Job status Thai label cleanup checkpoint, create the single approved local validation commit, verify the tree is clean, then run reports focused E2E and full local E2E; do not push/open PR until E2E acceptance is `failed=0`, `skipped=0`, `did-not-run=0`, `exitCode=0`.
-- Next step is to pause before dependency triage, runtime pinning, unrelated security fixes, or another status-sync loop solely to chase this docs cleanup commit.
+- Remediate the confirmed Critical/High dependency findings and validate using a separate branch from the verified remote baseline. The customer detail job prefill work remains in draft PR #173.
 - Keep session handoff, PR hygiene, merge/sync cleanup, and independent review guidance in `docs/agent/workflow/session-handoff-and-review.md` current as agent workflow evolves.
 - Use `docs/pilot-rehearsal-prerequisite-audit.md` to collect operator/environment evidence for prerequisites 1-7; after all are READY, run controlled pilot rehearsal with demo-like data using `docs/pilot-staging-smoke-checklist.md` and record results with `docs/pilot-rehearsal-result-template.md` before any real customer data is used.
 - Use `docs/pilot-backup-restore-runbook.md` to record backup/restore operator labels and proof references only; do not paste secrets, customer data, or raw payment evidence.
@@ -151,14 +150,11 @@ Updated: 2026-06-11
 - PR #158 is merged into `main`; `security:audit:prod:enforce` package script is now part of the main baseline
 - command is `powershell -ExecutionPolicy Bypass -File scripts/dependency-audit.ps1 -ProdOnly`
 - existing report-only audit scripts remain unchanged
-- `security:audit:prod:enforce` has `ENFORCEMENT_PASS` proof from user PowerShell: report-only `False`, result `PASS`, pnpm audit exit code `0`, `AUDIT_EXIT_CODE: 0`, and no advisories found at audit-level low for prod mode
-- No audit was rerun in this docs-only recording task; proof came from user PowerShell output
-- `security:audit:all` remains PASS from accepted evidence; staging proof remains NOT AVAILABLE/BLOCKED and no new deploy/pilot readiness is claimed
-- no dependency, lockfile, source, test, fixture, deployment, or secrets changes
-- PR #158 post-merge status is recorded in a separate docs commit above the merge commit, matching the PR #157 reporting pattern; the PR #158 commit body has no co-author trailer
+- Staging and controlled pilot proof remain blocked.
 
 ## Archive Pointers
 
 - Historical work-log sections are stored under `docs/status/archive/`.
 - April 2026 active-log sections moved to `docs/status/archive/2026-04.md`.
 - May 2026 historical sections and the pre-hygiene current-status snapshot moved to `docs/status/archive/2026-05.md`; older existing archive remains at `docs/status/archive/work-log-2026-04-20-to-2026-04-22.md`.
+- [May and June active-log archive index](archive/work-log-2026-05-to-2026-06-index.md).
