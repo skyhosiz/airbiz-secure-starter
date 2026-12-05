@@ -30,37 +30,45 @@ export default async function DashboardPage() {
     redirect('/login?redirectTo=/dashboard');
   }
 
-  try {
-    const summary = await getDashboardSummary();
-    const metrics = buildDashboardMetrics(summary);
+  const result = await loadDashboard();
 
-    return (
-      <AppShell>
-        <DashboardHeader />
-        <SummaryCards items={metrics} />
-        <DashboardNextActions
-          activeJobCount={summary.activeJobCount}
-          unassignedJobCount={summary.unassignedJobCount}
-          totalJobCount={summary.totalJobs}
-        />
-        <DashboardJobSections summary={summary} />
-      </AppShell>
-    );
-  } catch (error) {
-    const message = error instanceof Error ? error.message : 'เกิดข้อผิดพลาดที่ไม่ทราบสาเหตุ';
-
+  if (!result.ok) {
     return (
       <AppShell>
         <DashboardHeader />
         <section className="card">
           <h2>ยังโหลด dashboard ไม่สำเร็จ</h2>
           <p className="muted">หน้า /jobs ยังใช้ดูข้อมูลงานได้ตามปกติ</p>
-          <p className="muted">สาเหตุล่าสุด: {message}</p>
+          <p className="muted">สาเหตุล่าสุด: {result.message}</p>
           <p>
             <Link href="/jobs">ไปที่หน้ารายการงาน</Link>
           </p>
         </section>
       </AppShell>
     );
+  }
+
+  const { summary, metrics } = result;
+  return (
+    <AppShell>
+      <DashboardHeader />
+      <SummaryCards items={metrics} />
+      <DashboardNextActions
+        activeJobCount={summary.activeJobCount}
+        unassignedJobCount={summary.unassignedJobCount}
+        totalJobCount={summary.totalJobs}
+      />
+      <DashboardJobSections summary={summary} />
+    </AppShell>
+  );
+}
+
+async function loadDashboard() {
+  try {
+    const summary = await getDashboardSummary();
+    return { ok: true as const, summary, metrics: buildDashboardMetrics(summary) };
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'เกิดข้อผิดพลาดที่ไม่ทราบสาเหตุ';
+    return { ok: false as const, message };
   }
 }

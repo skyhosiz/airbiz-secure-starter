@@ -81,3 +81,30 @@
 - Rewrote `README.md` in English with an architecture diagram, local setup, security boundaries, and engineering workflow links.
 - Documentation reference validation and `git diff --check` passed.
 - Next: complete dependency and runtime validation as separate changesets.
+
+## 2026-12-05 - Restore API startup for dependency validation
+
+- The isolated run completed migration and synthetic seeding but stopped before Playwright. API stderr showed `MODULE_NOT_FOUND` for `express` from the compiled entry point.
+- Declared `express@5.3.0` in the API workspace, matching the Nest adapter. Frozen install, Prisma generation, API/Web builds, and direct module resolution passed.
+- Local production enforcement reported 0 advisories. The full dependency inventory has 5 moderate development findings in glob/minimatch.
+- Next: rerun focused, critical-flow, and full E2E in the isolated environment before publishing the patch.
+
+## 2026-12-05 23:36 ICT - Record portfolio runtime validation
+
+- Recorded user-shell evidence for `59181f4cc2fd187dede89ca5a2102f0de9d68736`: focused 23 passed, critical flows 14 passed, full suite 167 passed; each run had 0 failed, 0 skipped, 0 flaky, and exit 0. Local JSON report counts matched the terminal summary.
+- Frozen install, Prisma generation, API/Web builds, Express loading, health checks, isolated PostgreSQL migrations, and synthetic fixture setup completed.
+- Production dependency audit enforcement returned PASS with 0 advisories and Gitleaks found no leaks in the patch range. Five moderate dev-only glob/minimatch findings remain.
+- Updated `README.md` and the two status docs without changing the tested runtime files. No staging or deployment proof was collected.
+- Merge remains blocked by lint. The separate lint worktree passes API lint but still has 3 Web errors. Clear the lint gate without weakening rules, revalidate the changed runtime, then verify the dependency audit on remote `main` after merge.
+
+## 2026-12-05 - Restore the portfolio lint gate
+
+- Installed API/Web flat ESLint configs and resolved errors in application components and test fixtures. Split the staff payment-link, MFA recovery-code, and shared E2E fixture modules without changing endpoint authorization, payment decisions, or fixture safety gates.
+- API lint passed; Web lint passed with one retained warning for the direct session-protected job photo request. API/Web builds and type checks passed. Production dependency enforcement found 0 advisories; 5 moderate findings remain on the dev-only `@nestjs/cli > glob` and `@nestjs/cli > glob > minimatch` paths.
+- Run focused, critical-flow, and full Playwright on the clean lint checkpoint before updating or merging PR #176. Prior runtime evidence does not cover these changes.
+
+## 2026-12-05 23:55 ICT - Verify the portfolio release candidate
+
+- User-shell evidence for `07d8b026096db5568105a263c1cfb6620891c7e9`: focused 33, critical flows 14, and full 167 passed, all with 0 failed, skipped, or flaky and exit 0. JSON counts matched the terminal results.
+- Frozen install, Prisma generation, API/Web builds, Express loading, health gates, isolated PostgreSQL migrations, and synthetic setup completed. Git object integrity, candidate manifest, Gitleaks, and production dependency audit enforcement passed.
+- Recorded the evidence in the status docs without changing the tested runtime. Web lint retains one protected-photo warning; 5 moderate development-only glob/minimatch advisories remain. No staging or production runtime was verified.
