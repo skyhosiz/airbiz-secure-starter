@@ -102,3 +102,9 @@
 - Installed API/Web flat ESLint configs and resolved errors in application components and test fixtures. Split the staff payment-link, MFA recovery-code, and shared E2E fixture modules without changing endpoint authorization, payment decisions, or fixture safety gates.
 - API lint passed; Web lint passed with one retained warning for the direct session-protected job photo request. API/Web builds and type checks passed. Production dependency enforcement found 0 advisories; 5 moderate findings remain on the dev-only `@nestjs/cli > glob` and `@nestjs/cli > glob > minimatch` paths.
 - Run focused, critical-flow, and full Playwright on the clean lint checkpoint before updating or merging PR #176. Prior runtime evidence does not cover these changes.
+
+## 2026-12-05 23:55 ICT - Verify the portfolio release candidate
+
+- User-shell evidence for `07d8b026096db5568105a263c1cfb6620891c7e9`: focused 33, critical flows 14, and full 167 passed, all with 0 failed, skipped, or flaky and exit 0. JSON counts matched the terminal results.
+- Frozen install, Prisma generation, API/Web builds, Express loading, health gates, isolated PostgreSQL migrations, and synthetic setup completed. Git object integrity, candidate manifest, Gitleaks, and production dependency audit enforcement passed.
+- Recorded the evidence in the status docs without changing the tested runtime. Web lint retains one protected-photo warning; 5 moderate development-only glob/minimatch advisories remain. No staging or production runtime was verified.
