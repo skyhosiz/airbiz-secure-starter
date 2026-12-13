@@ -7,10 +7,13 @@ import {
   createJobThroughDependentForm,
   createJobsUnderDispatcherBranch,
   enforceBranchADispatcherScopeAgainstBranchBFixtures,
+  ignoreInconsistentPrefillQuery,
+  openCustomerDetailUnitPrefillLink,
   rejectTechnicianDispatcherReads,
   rejectUnauthenticatedDispatcherReads,
   scopeDependentJobFormOptionsToDispatcherBranch,
   scopeJobFormOptionsToDispatcherBranch,
+  searchDuringPrefill,
   setupJobsApiAuthFixtures,
   updateJobsStatusUnderDispatcherBranch,
 } from '../helpers/jobs-api-auth';
@@ -54,4 +57,16 @@ test('jobs API enforces Branch A dispatcher scope against explicit Branch B fixt
 
 test('jobs page creates a job through dependent form option loading', async ({ context, page, request }) => {
   await createJobThroughDependentForm({ context, page, request });
+});
+
+test('customer detail unit link opens jobs with valid prefilled context', async ({ context, page, request }) => {
+  await openCustomerDetailUnitPrefillLink({ context, page, request });
+});
+
+test('jobs page ignores inconsistent prefill query params', async ({ context, page, request }) => {
+  await ignoreInconsistentPrefillQuery({ context, page, request });
+});
+
+test('manual customer search takes precedence over a late prefill', async ({ context, page, request }) => {
+  await searchDuringPrefill({ context, page, request });
 });

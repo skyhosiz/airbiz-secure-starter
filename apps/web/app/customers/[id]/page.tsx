@@ -84,9 +84,9 @@ export default async function CustomerDetailPage({ params }: CustomerDetailPageP
 
       <SummaryCards items={metrics} />
 
-      <CustomerOperationalNextAction locations={locations} jobs={jobs} />
+      <CustomerOperationalNextAction customerId={customer.id} locations={locations} jobs={jobs} />
 
-      <CustomerServiceLocationsSection locations={locations} />
+      <CustomerServiceLocationsSection customerId={customer.id} locations={locations} />
 
       <CreateAirconUnitForm customerId={customer.id} serviceLocations={locations} />
 

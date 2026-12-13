@@ -52,6 +52,7 @@ export type JobCustomerSearchResult = {
 };
 
 export type JobCustomerRelations = {
+  customer: JobCustomerOption;
   serviceLocations: JobServiceLocationOption[];
   airconUnits: JobAirconUnitOption[];
 };
@@ -63,6 +64,12 @@ export type CreateJobFormState = {
   technicianId: string;
   serviceType: string;
   scheduledStart: string;
+};
+
+export type CreateJobPrefillIntent = {
+  customerId?: string;
+  serviceLocationId?: string;
+  airconUnitId?: string;
 };
 
 export type CustomerSearchState = {

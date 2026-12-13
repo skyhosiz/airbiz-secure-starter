@@ -52,7 +52,7 @@ export class JobsFormOptionsService {
   async getCustomerRelations(branchId: string, customerId: string) {
     const customer = await this.prisma.customer.findFirst({
       where: { id: customerId, branchId },
-      select: { id: true },
+      select: CUSTOMER_SEARCH_SELECT,
     });
 
     if (!customer) {
@@ -80,6 +80,6 @@ export class JobsFormOptionsService {
       }),
     ]);
 
-    return { serviceLocations, airconUnits };
+    return { customer, serviceLocations, airconUnits };
   }
 }

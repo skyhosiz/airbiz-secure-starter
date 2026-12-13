@@ -1,5 +1,5 @@
 # Current Project Status
-Updated: 2026-12-05
+Updated: 2026-12-13
 
 ## Current Baseline
 
@@ -87,6 +87,7 @@ Updated: 2026-12-05
 
 ## Latest Known Proof
 
+- PR #173 fixes stale customer responses and ambiguous site selection. Eight simulated tests passed. Browser E2E remains pending for these changes.
 - Portfolio release candidate (tested commit `07d8b026096db5568105a263c1cfb6620891c7e9`): user-run Playwright passed 33 focused, 14 critical-flow, and 167 full-suite tests on isolated PostgreSQL with synthetic data. Each run reported 0 failed, 0 skipped, 0 flaky, and exit code 0; Playwright JSON counts matched. API/Web builds and type checks passed. Production dependency audit enforcement returned PASS with 0 advisories on the candidate. This is local proof only, not staging or pilot evidence.
 - PT-1 focused E2E proof from user shell: 5 passed for customer payment page and customer payment happy path specs.
 - PT-2/PT-3/PT-4 focused E2E proof from user shell: PT-2 13 passed across invoice/payment review specs; PT-3 7 passed for invoice UI spec; PT-4 5 passed for pending payment review queue spec; TJF-1 focused technician E2E proof from user shell: 3 passed; TJF-2 focused technician E2E proof passed in user shell; TJF-3 focused technician E2E proof from user shell: 3 passed, 0 failed, 0 skipped; TJF-4 focused technician E2E proof from user shell: 2 passed, 0 failed, 0 skipped; JOF-1 focused E2E proof from user shell: 5 passed (3.0s), 0 failed, 0 skipped; CSL-1 focused customer E2E proof from user shell: 1 passed, 0 failed, 0 skipped; INV-1 focused invoice E2E proof from user shell: 8 passed (4.6s), 0 failed, 0 skipped; ROP-1 focused reports E2E proof from user shell: 6 passed (3.5s), 0 failed, 0 skipped; latest job detail readonly focused E2E proof from user shell: 2 passed (1.9s), 0 failed, 0 skipped; PERF-1A focused dashboard E2E proof from user shell: 1 passed (3.8s), 0 failed, 0 skipped; E2E API wait stability focused proof from user shell: 5 passed (5.9s), 0 failed, 0 skipped; PERF-1 reports drilldown cap focused reports E2E proof from user shell: 7 passed (3.6s), 0 failed, 0 skipped; PERF-1 jobs bounded list summary focused E2E proof from user shell: 2 passed (2.5s).

@@ -2,19 +2,25 @@
 
 import { CreateJobFormFields } from './CreateJobFormFields';
 import { getJobStatusLabel } from '../shared/job-status';
-import type { JobFormBootstrap } from './create-job.types';
+import type { CreateJobPrefillIntent, JobFormBootstrap } from './create-job.types';
 import { useCreateJobForm } from './useCreateJobForm';
+import { useCreateJobPrefill } from './useCreateJobPrefill';
 import { useJobFormDependentOptions } from './useJobFormDependentOptions';
 
 type CreateJobFormProps = {
   bootstrap: JobFormBootstrap;
+  initialPrefill?: CreateJobPrefillIntent;
 };
 
-export function CreateJobForm({ bootstrap }: CreateJobFormProps) {
+export function CreateJobForm({ bootstrap, initialPrefill }: CreateJobFormProps) {
   const dependentOptions = useJobFormDependentOptions(bootstrap);
   const form = useCreateJobForm(dependentOptions.options, {
     onCustomerSelected: dependentOptions.loadCustomerRelations,
     onCustomerCleared: dependentOptions.clearCustomerRelations,
+  });
+  useCreateJobPrefill(initialPrefill, {
+    loadPrefillRelations: dependentOptions.loadPrefillRelations,
+    applyPrefill: form.applyPrefill,
   });
 
   function handleCustomerChange(customerId: string) {
