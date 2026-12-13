@@ -2,7 +2,7 @@
 // Boundary: customer option UI only; relation selects and submit controls live elsewhere.
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useSyncExternalStore } from 'react';
 import type { CustomerSearchState, JobCustomerOption } from './create-job.types';
 
 type CreateJobCustomerFieldProps = {
@@ -13,6 +13,10 @@ type CreateJobCustomerFieldProps = {
   onCustomerChange: (customerId: string) => void;
 };
 
+const subscribeToHydration = () => () => {};
+const clientHydrated = () => true;
+const serverHydrated = () => false;
+
 export function CreateJobCustomerField({
   selectedCustomerId,
   customers,
@@ -20,13 +24,9 @@ export function CreateJobCustomerField({
   onQueryChange,
   onCustomerChange,
 }: CreateJobCustomerFieldProps) {
-  const [isHydrated, setIsHydrated] = useState(false);
+  const isHydrated = useSyncExternalStore(subscribeToHydration, clientHydrated, serverHydrated);
   const selectedCustomer = customers.find((customer) => customer.id === selectedCustomerId);
   const shouldShowResults = !selectedCustomerId && customers.length > 0;
-
-  useEffect(() => {
-    setIsHydrated(true);
-  }, []);
 
   return (
     <div>

@@ -1,6 +1,7 @@
 'use client';
 
 import { FormEvent, useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { CustomerOptionSelect } from './CustomerOptionSelect';
 import { getCustomersBrowserApiUrl } from './customers-api-url';
@@ -145,7 +146,7 @@ export function CreateServiceLocationForm({ initialCustomerId = '' }: CreateServ
       </form>
       {success ? (
         <p className="muted">
-          สร้างที่อยู่บริการ {success.label} สำเร็จ (id: {success.id}) จากนั้นไปสร้างงานต่อได้ที่ <a href="/jobs">หน้า Jobs</a>
+          สร้างที่อยู่บริการ {success.label} สำเร็จ (id: {success.id}) จากนั้นไปสร้างงานต่อได้ที่ <Link href="/jobs" prefetch={false}>หน้า Jobs</Link>
         </p>
       ) : null}
       {error ? <p style={{ color: '#ffb4b4' }}>{error}</p> : null}

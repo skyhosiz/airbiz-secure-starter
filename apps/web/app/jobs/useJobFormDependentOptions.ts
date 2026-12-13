@@ -7,7 +7,8 @@ import { getJobFormCustomerRelations, searchJobFormCustomers } from './job-form-
 import { INITIAL_RELATIONS, INITIAL_SEARCH } from './job-form-dependent-initial-state';
 import type { CustomerRelationsState, CustomerSearchState, JobFormBootstrap, JobFormOptions } from './create-job.types';
 export function useJobFormDependentOptions(bootstrap: JobFormBootstrap) {
-  const searchSequence = useRef(0);
+  // A search, manual selection or prefill supersedes every earlier customer request.
+  const requestSequence = useRef(0);
   const [options, setOptions] = useState<JobFormOptions>({
     customers: [],
     serviceLocations: [],
@@ -18,16 +19,16 @@ export function useJobFormDependentOptions(bootstrap: JobFormBootstrap) {
   const [relationsState, setRelationsState] = useState<CustomerRelationsState>(INITIAL_RELATIONS);
 
   async function setCustomerQuery(query: string) {
-    const searchId = searchSequence.current + 1;
-    searchSequence.current = searchId;
+    const searchId = ++requestSequence.current;
+    setRelationsState(INITIAL_RELATIONS);
     setCustomerSearch((current) => ({ ...current, query, isLoading: true, error: null }));
     try {
       const result = await searchJobFormCustomers(query);
-      if (searchId !== searchSequence.current) return;
+      if (searchId !== requestSequence.current) return;
       setOptions((current) => ({ ...current, customers: result.customers }));
       setCustomerSearch({ query, isLoading: false, hasSearched: true, error: null, limit: result.limit });
     } catch (caught) {
-      if (searchId !== searchSequence.current) return;
+      if (searchId !== requestSequence.current) return;
       setOptions((current) => ({ ...current, customers: [] }));
       setCustomerSearch({
         query,
@@ -47,42 +48,39 @@ export function useJobFormDependentOptions(bootstrap: JobFormBootstrap) {
     setCustomerSearch((current) => ({ ...current, isLoading: false, hasSearched: false, error: null }));
   }
 
-  async function loadCustomerRelations(customerId: string) {
-    setOptions((current) => ({ ...current, serviceLocations: [], airconUnits: [] }));
+  async function loadRelations(customerId: string, prefill: boolean) {
+    const requestId = ++requestSequence.current;
+    setOptions((current) => ({
+      ...current,
+      customers: prefill ? [] : current.customers,
+      serviceLocations: [],
+      airconUnits: [],
+    }));
     setRelationsState({ isLoading: true, error: null, loadedCustomerId: null });
     try {
       const result = await getJobFormCustomerRelations(customerId);
+      if (requestId !== requestSequence.current) return null;
       setOptions((current) => ({
         ...current,
+        customers: prefill ? [result.customer] : current.customers,
         serviceLocations: result.serviceLocations,
         airconUnits: result.airconUnits,
       }));
       setRelationsState({ isLoading: false, error: null, loadedCustomerId: customerId });
+      return result;
     } catch (caught) {
-      setRelationsState({
+      if (requestId !== requestSequence.current) return null;
+      setRelationsState(prefill ? INITIAL_RELATIONS : {
         isLoading: false,
         error: caught instanceof Error ? caught.message : 'โหลดข้อมูลลูกค้าไม่สำเร็จ',
         loadedCustomerId: null,
       });
-    }
-  }
-
-  async function loadPrefillRelations(customerId: string) {
-    setOptions((current) => ({ ...current, customers: [], serviceLocations: [], airconUnits: [] }));
-    setRelationsState({ isLoading: true, error: null, loadedCustomerId: null });
-    try {
-      const result = await getJobFormCustomerRelations(customerId);
-      setOptions((current) => ({ ...current, customers: [result.customer], serviceLocations: result.serviceLocations, airconUnits: result.airconUnits }));
-      setRelationsState({ isLoading: false, error: null, loadedCustomerId: customerId });
-      return result;
-    } catch {
-      setOptions((current) => ({ ...current, customers: [], serviceLocations: [], airconUnits: [] }));
-      setRelationsState(INITIAL_RELATIONS);
       return null;
     }
   }
 
   function clearCustomerRelations() {
+    ++requestSequence.current;
     setOptions((current) => ({ ...current, customers: [], serviceLocations: [], airconUnits: [] }));
     setRelationsState(INITIAL_RELATIONS);
   }
@@ -93,8 +91,8 @@ export function useJobFormDependentOptions(bootstrap: JobFormBootstrap) {
     relationsState,
     setCustomerQuery,
     keepOnlySelectedCustomer,
-    loadCustomerRelations,
-    loadPrefillRelations,
+    loadCustomerRelations: (customerId: string) => loadRelations(customerId, false),
+    loadPrefillRelations: (customerId: string) => loadRelations(customerId, true),
     clearCustomerRelations,
   };
 }

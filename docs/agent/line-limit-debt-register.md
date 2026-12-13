@@ -1,6 +1,6 @@
 # Line-Limit Debt Register
 
-Checkpoint: 2026-05-14 after E2E domain organization. Source: `scripts/check-line-limit.ps1` compatible inventory. Current debt count: 70 files over 100 physical lines.
+Checkpoint: 2026-05-14 after E2E domain organization. Source: `scripts/check-line-limit.ps1` compatible inventory. The baseline had 70 entries; three resolved by the portfolio lint slice are removed below.
 
 ## Remaining Files
 
@@ -10,9 +10,7 @@ Checkpoint: 2026-05-14 after E2E domain organization. Source: `scripts/check-lin
 - 637 `apps/api/src/invoices/invoices.service.ts`
 - 513 `apps/web/app/login/LoginForm.tsx`
 - 499 `docs/status/work-log.md`
-- 423 `apps/web/app/invoices/InvoicePublicPaymentLinkControls.tsx`
 - 417 `apps/api/src/auth/auth.service.ts`
-- 383 `apps/web/e2e/helpers/test-fixtures.ts`
 - 339 `apps/api/scripts/bootstrap-owner.ts`
 - 315 `apps/web/app/reports/service-jobs-summary/page.tsx`
 - 303 `docs/ui/web-ui-foundation.md`
@@ -25,7 +23,6 @@ Checkpoint: 2026-05-14 after E2E domain organization. Source: `scripts/check-lin
 - 231 `apps/web/app/payments/review/page.tsx`
 - 231 `scripts/full-e2e-local.ps1`
 - 225 `apps/web/app/invoices/[id]/page.tsx`
-- 225 `apps/web/app/settings/security/MfaRecoveryCodesCard.tsx`
 - 224 `docs/staging-deployment-plan.md`
 - 223 `apps/api/src/reminders/reminders.service.ts`
 - 219 `apps/api/src/auth/auth.controller.ts`

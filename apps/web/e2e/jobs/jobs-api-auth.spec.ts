@@ -13,6 +13,7 @@ import {
   rejectUnauthenticatedDispatcherReads,
   scopeDependentJobFormOptionsToDispatcherBranch,
   scopeJobFormOptionsToDispatcherBranch,
+  searchDuringPrefill,
   setupJobsApiAuthFixtures,
   updateJobsStatusUnderDispatcherBranch,
 } from '../helpers/jobs-api-auth';
@@ -64,4 +65,8 @@ test('customer detail unit link opens jobs with valid prefilled context', async 
 
 test('jobs page ignores inconsistent prefill query params', async ({ context, page, request }) => {
   await ignoreInconsistentPrefillQuery({ context, page, request });
+});
+
+test('manual customer search takes precedence over a late prefill', async ({ context, page, request }) => {
+  await searchDuringPrefill({ context, page, request });
 });

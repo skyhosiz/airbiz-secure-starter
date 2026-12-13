@@ -1,12 +1,14 @@
 // RTE: Reset-required auth E2E role enum guard.
 // Boundary: validates local Prisma client enum availability only.
+import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { getRepoRoot } from '../safety-gate';
 import type { UserRole } from './types';
 
 function readPrismaUserRoles() {
   const prismaModulePath = join(getRepoRoot(), 'apps/api/node_modules/@prisma/client');
-  const prismaModule = require(prismaModulePath) as { UserRole?: Record<string, string> };
+  const loadModule = createRequire(join(getRepoRoot(), 'apps/api/package.json'));
+  const prismaModule = loadModule(prismaModulePath) as { UserRole?: Record<string, string> };
 
   return prismaModule.UserRole ?? {};
 }

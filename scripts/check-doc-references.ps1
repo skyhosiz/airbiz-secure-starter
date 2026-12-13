@@ -1,6 +1,6 @@
 $ErrorActionPreference = "Stop"
 
-$repoRoot = Resolve-Path (Join-Path $PSScriptRoot "..")
+$repoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 $sourceFiles = @(
   Join-Path $repoRoot "AGENTS.md"
   Join-Path $repoRoot "README.md"
@@ -68,7 +68,7 @@ function Test-Reference {
   }
 
   if (-not (Test-Path -LiteralPath $candidate)) {
-    $relativeSource = [IO.Path]::GetRelativePath($repoRoot, $SourceFile)
+    $relativeSource = $SourceFile.Substring($repoRoot.Length + 1)
     $missing.Add("$relativeSource`:$LineNumber -> $Target")
   }
 }
@@ -90,7 +90,9 @@ foreach ($file in $sourceFiles) {
 
     foreach ($match in [regex]::Matches($line, $inlinePathPattern)) {
       $target = $match.Groups["target"].Value.Trim()
-      Test-Reference -SourceFile $file -LineNumber $lineNumber -Target $target
+      if ($target -cne 'docs/status/archive/YYYY-MM.md') {
+        Test-Reference -SourceFile $file -LineNumber $lineNumber -Target $target
+      }
     }
 
     foreach ($match in [regex]::Matches($line, $barePathPattern)) {

@@ -2,15 +2,12 @@
 // Boundary: E2E assertions only; production prefill validation stays in app code.
 import { expect, type APIRequestContext, type BrowserContext, type Page } from '@playwright/test';
 import { authenticateJobsBrowserContext } from './browser-session';
+import { futureScheduledStart } from './fixtures';
 import { getJobsApiAuthFixturesOrFail } from './state';
 import { getJobFormCustomerRelations, searchJobFormCustomers } from './requests';
 import type { JobFormCustomerRelations, JobFormCustomerSearch } from './types';
 
-type UiContext = {
-  context: BrowserContext;
-  page: Page;
-  request: APIRequestContext;
-};
+type UiContext = { context: BrowserContext; page: Page; request: APIRequestContext };
 
 function isCustomerRelationsFor(url: string, customerId: string) {
   return url.includes('/jobs/form-options/customer-relations') && new URL(url).searchParams.get('customerId') === customerId;
@@ -72,5 +69,30 @@ export async function ignoreInconsistentPrefillQuery({ context, page, request }:
   await expect(page.getByLabel('ที่อยู่บริการ')).toHaveValue('');
   await expect(page.getByLabel('เครื่องแอร์')).toHaveValue('');
   await page.getByLabel('ช่าง').selectOption(branchA.technicianId);
+  await page.getByLabel('เวลานัด').fill(futureScheduledStart(2).toISOString().slice(0, 16));
   await expect(page.getByRole('button', { name: 'บันทึกงาน' })).toBeDisabled();
+  await page.getByLabel('ที่อยู่บริการ').selectOption(branchA.serviceLocationId);
+  await expect(page.getByRole('button', { name: 'บันทึกงาน' })).toBeEnabled();
+}
+
+export async function searchDuringPrefill({ context, page, request }: UiContext) {
+  const { branchA, dispatcherCredentials } = getJobsApiAuthFixturesOrFail();
+  await authenticateJobsBrowserContext(request, context, dispatcherCredentials);
+  const fullName = await getBranchACustomerName(request);
+  const matches = (r: { url(): string }) => isCustomerRelationsFor(r.url(), branchA.customerId);
+  const pending = page.waitForRequest(matches);
+  await page.route((url) => isCustomerRelationsFor(url.href, branchA.customerId), async (route) => {
+    await page.getByLabel('ผลการค้นหาลูกค้า').waitFor();
+    await route.continue();
+  }, { times: 1 });
+  await page.goto(`/jobs?customerId=${branchA.customerId}&serviceLocationId=${branchA.serviceLocationId}`);
+  await pending;
+  const prefill = page.waitForResponse(matches);
+  await page.getByLabel('ค้นหาลูกค้า').fill(fullName);
+  const response = await prefill;
+  expect(response.status()).toBe(200);
+  await response.finished();
+  await page.getByLabel('ผลการค้นหาลูกค้า').getByRole('button', { name: fullName }).click();
+  await expect(page.getByLabel('ที่อยู่บริการ')).toBeEnabled();
+  await expect(page.getByLabel('ที่อยู่บริการ')).toHaveValue('');
 }

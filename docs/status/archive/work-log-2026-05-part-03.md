@@ -1,0 +1,64 @@
+# Work Log Archive 2026-05
+
+### 2026-05-12
+- งานที่ทำ:
+  - chore(test): reuse invoices api auth e2e primitives
+- ไฟล์ที่แก้:
+  - `apps/web/e2e/invoices-api-auth.spec.ts`
+  - `docs/status/work-log.md`
+  - `docs/status/current-status.md`
+- ผลลัพธ์:
+  - reused existing self-contained fixture primitives: `createPrismaClient`, `hashPassword`, `type LoginCredentials`, and `uniqueSuffix`
+  - removed duplicated local primitive definitions
+  - removed unused `join` and `argon2` imports
+  - kept `randomBytes` because fixture phone generation still uses it
+  - direct file count changed from 738 to 706 lines
+  - context-budget count changed from 651 to 626 lines
+  - HIGH WARN remains 0
+  - no fixture graph, cleanup graph, cleanup order, tests, auth/RBAC/branch-scope/payment assertions changed
+  - no app/API/schema/UI/prisma/script/package changes
+  - `v1.0.0-demo` was not moved
+- หลักฐาน:
+  - `git diff --check`: passed
+  - `pnpm.cmd --filter web exec tsc --noEmit`: passed
+  - `scripts/check-context-budget.ps1`: OK=180, WARN=13, HIGH WARN=0
+  - `scripts/auto-cleanup.ps1`: passed report-only
+  - `pnpm.cmd --filter web exec playwright test e2e/invoices-api-auth.spec.ts --workers=1 --reporter=list`: 7 passed, 0 failed, 0 skipped
+- สิ่งที่ยังไม่ได้ทำ:
+  - no push
+- next step:
+  - commit the focused invoices API auth E2E primitive reuse
+
+---
+### 2026-05-12
+- งานที่ทำ:
+  - feat(payment): surface pending review operational flags
+- ไฟล์ที่แก้:
+  - `apps/web/app/payments/review/page.tsx`
+  - `apps/web/e2e/pending-payment-review-queue.spec.ts`
+  - `docs/status/current-status.md`
+  - `docs/status/work-log.md`
+- ผลลัพธ์:
+  - added display-only staff triage flags for duplicate pending payment evidence, payment amount mismatch, and missing or expired active PaymentIntent/reference metadata
+  - flags are UI-derived from existing pending review queue data; no API/schema/prisma/package changes
+  - verify/reject behavior, branch scope, invoice/payment/PaymentIntent state transitions, and manual-review-first behavior unchanged
+  - no auto-verify, auto-reject, auto-paid, auto-reconcile, real LINE sending, or NotificationEvent delivery-proof behavior added
+  - direct line counts: `apps/web/app/payments/review/page.tsx` 139 -> 207, `apps/web/e2e/pending-payment-review-queue.spec.ts` 495 -> 592
+  - context-budget summary: OK=179, WARN=14, HIGH WARN=0
+  - `apps/web/e2e/pending-payment-review-queue.spec.ts` is WARN at 592 context-budget lines, but not HIGH WARN
+  - `v1.0.0-demo` was not moved
+- หลักฐาน:
+  - `git diff --check`: passed
+  - `pnpm.cmd --filter web exec tsc --noEmit`: passed
+  - `scripts/check-context-budget.ps1`: OK=179, WARN=14, HIGH WARN=0
+  - `scripts/auto-cleanup.ps1`: passed report-only
+  - `pnpm.cmd --filter web exec playwright test e2e/pending-payment-review-queue.spec.ts --workers=1 --reporter=list`: 5 passed, 0 failed, 0 skipped
+  - `pnpm.cmd --filter web exec playwright test e2e/invoices-api-auth.spec.ts --workers=1 --reporter=list`: 7 passed, 0 failed, 0 skipped
+  - `pnpm.cmd --filter web exec playwright test e2e/customer-payment-link-api.spec.ts --workers=1 --reporter=list`: 9 passed, 0 failed, 0 skipped
+  - `pnpm.cmd --filter web exec playwright test e2e/payment-intent-foundation.spec.ts --workers=1 --reporter=list`: 6 passed, 0 failed, 0 skipped
+- สิ่งที่ยังไม่ได้ทำ:
+  - no push
+- next step:
+  - commit the focused payment review operational flags slice
+
+---

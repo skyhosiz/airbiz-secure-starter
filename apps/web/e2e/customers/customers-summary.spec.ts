@@ -6,12 +6,6 @@ import {
   type CustomerListSummaryFixture,
 } from '../helpers/customers-list-summary';
 
-type CustomerListSummary = {
-  totalCustomers: number;
-  serviceLocationCount: number;
-  customersWithoutServiceLocation: number;
-};
-
 test('customers page renders bounded readonly list summary metrics', async ({ context, page, request }) => {
   const identity = await authenticateBrowserContext(request, context);
   let fixture: CustomerListSummaryFixture | null = null;
